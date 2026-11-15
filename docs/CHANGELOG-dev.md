@@ -6,9 +6,15 @@ Repository-only record of player-visible changes being prepared for release. Kee
 
 ### Added
 
+- 👏 **NPC Milk Maid Movement Sounds:** Nearby Milk Maids now slap and flop too, with their own toggle and volume control. Skyrim’s dairy section has formed a percussion ensemble!
+
 ### Improved
 
+- 🔊 **Louder Flops:** Turned both flop sounds up by 75%. Your girls have requested—and received—a larger speaking role!
+
 ### Fixed
+
+- 🛑 **Movement Sound Cleanup:** Slaps and flops now follow movement more responsively, with an optional polling fallback enabled by default. The girls can stop applauding when you do!
 
 - **Elsie LaVache detection:** Compatibility detection quietly skips form lookups when Elsie is not installed. **Needs in-game testing.**
 - **Naked orgasm armor checks:** Missing body armor no longer causes invalid armor-name calls during orgasm processing; normal milking continues. Applies to common, P+ and generated OStim hooks. **Needs in-game testing.**
