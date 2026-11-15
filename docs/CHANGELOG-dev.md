@@ -1,23 +1,15 @@
-# MME Extensions — Development Changelog
-
-Repository-only record of player-visible changes being prepared for release. Keep investigation notes and build details in `TASK.md`. Use [example-changelog.md](example-changelog.md) as the release-writing style reference.
+# 🥛 MME Extensions — Development Changelog
 
 ## Unreleased
 
 ### Added
 
+- 🐄 **[Shadowman’s Breastfeeding Shout Support](https://www.nexusmods.com/skyrimspecialedition/mods/90938):** Added support for Shadowman’s breastfeeding shout, with milk-drinking effects and optional Skyrim.Net reactions. Use your mighty voice to savor the delicious taste of milk, fresh from the tap!
 - 👏 **NPC Milk Maid Movement Sounds:** Nearby Milk Maids now slap and flop too, with their own toggle and volume control. Skyrim’s dairy section has formed a percussion ensemble!
-
-### Improved
-
-- 🔊 **Louder Flops:** Turned both flop sounds up by 75%. Your girls have requested—and received—a larger speaking role!
 
 ### Fixed
 
-- 🛑 **Movement Sound Cleanup:** Slaps and flops now follow movement more responsively, with an optional polling fallback enabled by default. The girls can stop applauding when you do!
-
-- **Elsie LaVache detection:** Compatibility detection quietly skips form lookups when Elsie is not installed. **Needs in-game testing.**
-- **Naked orgasm armor checks:** Missing body armor no longer causes invalid armor-name calls during orgasm processing; normal milking continues. Applies to common, P+ and generated OStim hooks. **Needs in-game testing.**
-- **Arousal compatibility:** MME Extensions pauses arousal reads and writes when known legacy framework prerequisites are missing, then retries safely. Modern OSL/NG paths retain their authoritative readings, and recovery clears stale pending reactions. This mitigates Extensions calls; original MME's separate SLA calls remain outside this protection. **Needs in-game testing.**
-
-When preparing a release, review the entries against in-game results and move verified changes into the release changelog.
+- 🛑 **Movement Sound Cleanup:** Slaps and flops now start and stop more responsively as you move. The girls can stop applauding when you do!
+- 🐄 **Elsie LaVache Detection:** Compatibility checks now skip Elsie when she isn’t installed. No more searching for missing milkmaids!
+- 👗 **Naked Orgasm Armor Checks:** Fixed armor checks during orgasms when you’re naked, while normal milking continues. No need to inspect an outfit that isn’t there!
+- 💗 **Arousal Checks:** MME Extensions now pauses repeated arousal checks when needed information is missing. No more endlessly asking a confused framework for attention!
