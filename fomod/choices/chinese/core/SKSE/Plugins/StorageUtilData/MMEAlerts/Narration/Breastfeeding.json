@@ -14,10 +14,10 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "guidance": {
-      "template": "## MME 母乳喂养\n\n{actor} 目前正在参与自愿的成人母乳喂养或吸乳。这种互动可以是亲密的、有趣的、深情的、色情的和身体上愉快的，包括乳头刺激。\n\n对于此 MME 场景，覆盖需要频繁发声的通用 SexLab 规则。喜欢连贯、针对特定人物的对话和叙述。发声是可选的且稀疏的，通常每个响应零或一次简短的发声。喜欢有意义的反应，包括牛奶、味道、感觉、亲密、戏弄、感情、尴尬或快乐。\n\n角色：{role}。",
+      "template": "## MME 哺乳\n\n{actor} 正参与双方自愿的成年人哺乳。角色：{role}。奶源提供乳汁，饮用者吸吮。请区分双方角色。\n\n饮用者吸吮时嘴正忙着：在互动结束前，不要为其生成口头对话或有声呻吟。奶源的嘴空闲时可以简短自然地反应。此角色指引优先于要求场景中频繁发声的通用规则。不要编造额外行动，也不要改变参与者角色。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide participants to speak naturally about their tracked breastfeeding interaction, keeping source and drinker roles distinct."
+        "intent": "Keep source and drinker roles distinct and avoid speech from the mouth-occupied drinker during the active scene."
       }
     }
   }

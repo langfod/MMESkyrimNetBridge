@@ -191,19 +191,7 @@ EndEvent
     # No registration of dormant SexLab listeners in this variant.
     s = re.sub(r'(?im)^.*RegisterForModEvent\("(?:AnimationStart|AnimationEnd|StageStart|OrgasmStart|SexLabOrgasmSeparate)".*$', '', s)
     s = replace_body(s, 'TraceAttempt', '    MMELog.MasterDiagnostic("[MME Extensions Backend] BF #" + attemptID + " | backend=OStim-only | " + traceText)')
-    s += '''
-String Function GetOStimBreastfeedingRole(Actor participant)
-    If participant == None || !ActiveSession || !ActiveStartupConfirmed || !StillOwnsThread()
-        Return ""
-    EndIf
-    If participant == ActiveMilkSource
-        Return "source"
-    ElseIf participant == ActiveDrinker
-        Return "drinker"
-    EndIf
-    Return ""
-EndFunction
-'''
+
     s = replace_body(s, 'BreastfeedingDrinkReport', '    MMELog.MasterDiagnostic("[MME Extensions Backend] drink result | " + result)')
     variants['MMEDebug'] = s
     variants['MMEOStimBreastfeeding'] = replace_body(read('MMEOStimBreastfeeding'), 'Report', '    MMELog.MasterDiagnostic("[MME Extensions Backend] " + reportText)')

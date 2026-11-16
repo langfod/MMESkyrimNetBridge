@@ -74,6 +74,32 @@ class Publishing(unittest.TestCase):
   self.ns['GetActorState']=lambda a:self.store.SetIntValue(None,'MME.Prompt.Epoch',10)
   self.ns['Refresh'](self.player)
   self.assertEqual(self.store.GetIntValue(self.player,'MME.Prompt.Ready'),0)
+ def test_older_refresh_cannot_erase_newer_committed_role(self):
+  entered=[False];committed=[]
+  self.ns['MMEAlertsSkyrimNet'].BreastfeedingPromptRole=lambda a:'source'
+  self.ns['MMEAlertsSkyrimNet'].BreastfeedingGuidanceText=lambda a:'feeder guidance'
+  def overlap(actor):
+   if not entered[0]:
+    entered[0]=True
+    self.ns['Refresh'](actor)
+    committed.append(self.store.GetIntValue(actor,'MME.Prompt.Ready'))
+  self.ns['GetActorState']=overlap
+  self.ns['Refresh'](self.player)
+  self.assertEqual([1],committed)
+  self.assertEqual(1,self.store.GetIntValue(self.player,'MME.Prompt.Ready'))
+  self.assertEqual('source',self.store.GetStringValue(self.player,'MME.Prompt.Role'))
+  self.assertEqual('feeder guidance',self.store.GetStringValue(self.player,'MME.Prompt.Guidance'))
+ def test_stale_locally_composed_role_cannot_overwrite_newer_role(self):
+  entered=[False];role=['source']
+  self.ns['MMEAlertsSkyrimNet'].BreastfeedingPromptRole=lambda a:role[0]
+  self.ns['MMEAlertsSkyrimNet'].BreastfeedingGuidanceText=lambda a:role[0]+' guidance'
+  def overlap(actor):
+   if not entered[0]:
+    entered[0]=True;role[0]='drinker';self.ns['Refresh'](actor)
+  self.ns['GetActorState']=overlap
+  self.ns['Refresh'](self.player)
+  self.assertEqual('drinker',self.store.GetStringValue(self.player,'MME.Prompt.Role'))
+  self.assertEqual('drinker guidance',self.store.GetStringValue(self.player,'MME.Prompt.Guidance'))
  def test_fresh_actor_identity_and_editable_lore(self):
   self.store.SetIntValue(None,'MME.Prompt.Epoch',9);self.maid.add(self.player);self.ns['Refresh'](self.player)
   self.assertEqual(self.store.GetIntValue(self.player,'MME.Prompt.IsMaid'),1)

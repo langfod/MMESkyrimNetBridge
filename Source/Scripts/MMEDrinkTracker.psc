@@ -9,6 +9,10 @@ Scriptname MMEDrinkTracker extends ReferenceAlias
 
 String SettingsFile = "/MMEAlerts/Settings"
 
+Event OnSpellCast(Form akSpell)
+    MMEShoutBreastfeedingBridge.OnPlayerCast(akSpell)
+EndEvent
+
 Event OnInit()
     StorageUtil.SetIntValue(None, "MMEExtensions.PlayerDrink.TrackerInitialized", 1)
     StorageUtil.SetFloatValue(None, "MMEExtensions.PlayerDrink.TrackerInitTime", Utility.GetCurrentRealTime())

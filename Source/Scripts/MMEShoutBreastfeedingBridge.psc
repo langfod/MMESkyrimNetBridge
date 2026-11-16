@@ -17,6 +17,27 @@ Bool Function Safe(Actor subject) Global
     Return subject != None && !subject.IsDead() && !subject.IsDisabled() && !subject.IsDeleted() && !subject.IsChild() && subject.Is3DLoaded()
 EndFunction
 
+; Ordinary adult women may offer through the shout without MME conversion.
+Bool Function IsSourceEligible(Actor sourceActor, String caller) Global
+    If MMEExtensionsAPI.IsMilkMaid(sourceActor)
+        Return True
+    EndIf
+    If caller != "Shout" || !Safe(sourceActor)
+        Return False
+    EndIf
+    ActorBase sourceBase = sourceActor.GetActorBase()
+    Return sourceBase != None && sourceBase.GetSex() == 1
+EndFunction
+
+; Called by the player alias on actual casts, including casts that miss a target.
+Function OnPlayerCast(Form castForm) Global
+    If !IsEnabled() || castForm == None || castForm != Game.GetFormFromFile(0x0009E1, "MMEAlert.esp")
+        Return
+    EndIf
+    MMELog.MasterDiagnostic("[MME Shout BF] player cast observed | waiting for target effect")
+    MMEReactionSounds.PlayPresentationHighMoan(Game.GetPlayer(), "Shout Cast")
+EndFunction
+
 ; Safety is independent of the reward master. Never remove then re-equip a lock.
 Bool Function CanStrip(Actor subject) Global
     If MMETimedArmorLock.IsLocked(subject)
@@ -39,9 +60,6 @@ Function Feedback(Actor npc, Bool reversed) Global
         If line != ""
             Debug.Notification(MMENarrationText.Render(line, "actor", MMEThoughts.ResolveActorName(npc)))
         EndIf
-    EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNarration", 1) == 1
-        MMEAlertsSkyrimNet.NarrateShoutBreastfeeding(npc, route)
     EndIf
 EndFunction
 
@@ -94,6 +112,7 @@ EndFunction
 Function Begin(Actor participant) Global
     Actor playerActor = Game.GetPlayer()
     If !IsEnabled() || !Safe(participant) || !Safe(playerActor) || participant == playerActor
+        MMELog.MasterDiagnostic("[MME Shout BF] target effect skipped | disabled, unavailable or self target | target=" + participant)
         Return
     EndIf
     Actor source = participant

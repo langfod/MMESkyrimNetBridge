@@ -1,23 +1,30 @@
 {
   "schemaVersion": 1,
   "_authoring": {
-    "purpose": "Brief AI reactions to magically induced, mutually welcome breast-suckling.",
-    "perspective": "{actor} is the NPC; the player is the other participant.",
+    "purpose": "Brief player speech and concise offering-NPC scene context for the breastfeeding shout.",
+    "perspective": "The player is the speaker; {actor} is the NPC participant.",
     "boundary": "Do not assume who shouted or invent additional magical effects."
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "龙吼突然引导玩家吮吸{actor}的乳房。双方都欢迎这意外的亲密。请以俏皮的惊讶、调皮的暗示和自然的角色对话作出反应。",
+      "template": "魔法龙吼后，玩家刚刚结束吸吮 {actor} 的胸部。双方都欢迎这份亲密。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide the NPC's reaction to the player magically suckling her."
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "龙吼突然引导{actor}吮吸玩家的乳房。双方都欢迎这意外的亲密。请以俏皮的惊讶、调皮的暗示和自然的角色对话作出反应。",
+      "template": "魔法龙吼让 {actor} 开始吸吮玩家的胸部。双方都欢迎这份亲密。玩家的嘴是空闲的，{actor} 的嘴正忙着。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide the NPC's reaction to magically suckling the player."
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
+      }
+    },
+    "source_reaction": {
+      "template": "魔法龙吼让玩家开始吮吸{actor}的乳房。请以符合角色的方式，表现出惊喜和俏皮的调侃。",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Concise in-character context for the offering NPC during the active shout scene."
       }
     }
   }

@@ -444,6 +444,11 @@
       "tokens": [
         "actor"
       ]
+    },
+    "source_reaction": {
+      "tokens": [
+        "actor"
+      ]
     }
   }
 }

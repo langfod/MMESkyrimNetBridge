@@ -433,6 +433,13 @@ String Function BreastfeedingPromptRole(Actor participant) Global
     If !IsExtensionsEnabled() || participant == None
         Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "Extensions disabled or missing actor")
     EndIf
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service != None
+        String ostimRole = service.GetOStimBreastfeedingRole(participant)
+        If ostimRole != ""
+            Return PromptCallbackReturn("BreastfeedingPromptRole", participant, ostimRole, "validated OStim scene")
+        EndIf
+    EndIf
     String role = StorageUtil.GetStringValue(participant, "MME.Extensions.SexLabBreastfeeding.Role", "")
     Int threadID = StorageUtil.GetIntValue(participant, "MME.Extensions.SexLabBreastfeeding.Thread", -1)
     If role == "" || threadID < 0
@@ -1908,7 +1915,12 @@ String Function BreastfeedingGuidanceText(Actor participant) Global
     If role != "source" && role != "drinker"
         Return PromptCallbackReturn("BreastfeedingGuidanceText", participant, "", "no source or drinker role")
     EndIf
-    Return PromptCallbackReturn("BreastfeedingGuidanceText", participant, MMENarrationText.Text("Breastfeeding", "guidance", "actor", ResolveActorName(participant, "The participant"), "role", role), "current guidance composed")
+    String guidance = MMENarrationText.Text("Breastfeeding", "guidance", "actor", ResolveActorName(participant, "The participant"), "role", role)
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If role == "source" && service != None && service.IsShoutBreastfeedingSource(participant)
+        guidance += "\n\n" + MMENarrationText.Text("ShoutBreastfeeding", "source_reaction", "actor", ResolveActorName(participant, "The participant"))
+    EndIf
+    Return PromptCallbackReturn("BreastfeedingGuidanceText", participant, guidance, "current role-aware guidance composed")
 EndFunction
 
 ; Focused callback boundaries: no polling, lore dump, notification or game-state write.
@@ -1936,19 +1948,77 @@ String Function PromptCallbackReturn(String callbackName, Actor target, String v
 EndFunction
 
 
-; Optional shout adapter owns eligibility and one-shot feedback; this helper
-; owns only the existing optional Skyrim.Net boundary.
+; Save-compatible sink for older queued startup feedback. The persistent scene
+; service now owns the request-bound player reaction; never request NPC speech.
 Function NarrateShoutBreastfeeding(Actor npc, String route) Global
-    If npc == None || npc.IsChild() || !IsExtensionsEnabled() || !IsAvailable()
-        Return
+    MMELog.MasterDiagnostic("[MME Shout Voice] old NPC narration callback ignored")
+EndFunction
+
+Bool Function IsShoutPlayerVoiceEnabled() Global
+    Return MMEShoutBreastfeedingBridge.IsEnabled() && IsAvailable() && JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) == 1 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNarration", 1) == 1
+EndFunction
+
+Bool Function QueueShoutPlayerLine(Actor npc, String route, String replyTag) Global
+    If !IsShoutPlayerVoiceEnabled() || !MMEShoutBreastfeedingBridge.Safe(npc)
+        Return False
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNarration", 1) != 1
-        Return
+    Actor playerActor = Game.GetPlayer()
+    MMEAlertsController bridge = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEAlertsController
+    If bridge == None
+        MMEShoutBreastfeedingBridge.Alarm(playerActor, "player voice callback unavailable")
+        Return False
     EndIf
-    String prompt = MMENarrationText.Text("ShoutBreastfeeding", route, "actor", MMEThoughts.ResolveActorName(npc))
-    If prompt != ""
-        prompt = MMEDialogueKnowledge.Append(prompt, npc)
-        Int result = SkyrimNetApi.DirectNarration(prompt, npc, Game.GetPlayer())
-        MMELog.MasterDiagnostic("[MME Shout BF] narration queued | actor=" + npc + " | result=" + result)
+    String situation = MMENarrationText.Text("ShoutBreastfeeding", route, "actor", ResolveActorName(npc, "the other participant"))
+    If situation == ""
+        Return False
     EndIf
+    String instructions = MMENarrationText.Text("Common", "player_instructions", "actor", ResolveActorName(playerActor, "The player"))
+    String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(instructions) + "\",\"speaker\":\"" + EscapeJsonString(ResolveActorName(playerActor, "The player")) + "\",\"situation\":\"" + EscapeJsonString(situation) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\",\"replyTag\":\"" + EscapeJsonString(replyTag) + "\"}"
+    Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnShoutPlayerLine")
+    MMELog.MasterDiagnostic("[MME Shout Voice] player generation | tag=" + replyTag + " | route=" + route + " | queue=" + queued)
+    If queued != 1
+        MMEShoutBreastfeedingBridge.Alarm(playerActor, "player reaction queue rejected")
+    EndIf
+    Return queued == 1
+EndFunction
+
+Bool Function PlayShoutPlayerLine(String line, String replyTag) Global
+    If !IsShoutPlayerVoiceEnabled() || !MMEShoutBreastfeedingBridge.Safe(Game.GetPlayer())
+        Return False
+    EndIf
+    If !SkyrimNetApi.IsPlayerTTSFinished()
+        MMELog.MasterDiagnostic("[MME Shout Voice] playback skipped | player voice busy | tag=" + replyTag)
+        Return False
+    EndIf
+    Int result = SkyrimNetApi.TriggerPlayerTTS(line)
+    MMELog.MasterDiagnostic("[MME Shout Voice] player-only TTS | tag=" + replyTag + " | result=" + result)
+    If result != 0
+        MMEShoutBreastfeedingBridge.Alarm(Game.GetPlayer(), "player reaction playback rejected")
+    EndIf
+    Return result == 0
+EndFunction
+
+; Explicit source speaker: NPC feeder speaks to the drinker, never vice versa.
+Int Function RequestShoutFeederReaction(Actor feeder, Actor drinker, Int requestID) Global
+    If !IsShoutPlayerVoiceEnabled() || !MMEShoutBreastfeedingBridge.Safe(feeder) || !MMEShoutBreastfeedingBridge.Safe(drinker) || feeder == Game.GetPlayer()
+        MMELog.MasterDiagnostic("[MME BF Feeder Voice] skipped before dispatch | request=" + requestID + " | feeder unavailable or narration disabled")
+        Return -1
+    EndIf
+    String prompt = MMENarrationText.Text("ShoutBreastfeeding", "source_reaction", "actor", ResolveActorName(feeder, "The feeder"))
+    If prompt == ""
+        MMEShoutBreastfeedingBridge.Alarm(feeder, "feeder reaction prompt was empty")
+        Return -1
+    EndIf
+    prompt = MMEDialogueKnowledge.Append(prompt, feeder)
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service == None || service.GetBreastfeedingRequestState(requestID) != "started" || !service.IsShoutBreastfeedingSource(feeder)
+        MMELog.MasterDiagnostic("[MME BF Feeder Voice] skipped before API | request=" + requestID + " | scene no longer current")
+        Return -1
+    EndIf
+    Int result = SkyrimNetApi.DirectNarration(prompt, feeder, drinker)
+    MMELog.MasterDiagnostic("[MME BF Feeder Voice] dispatch | request=" + requestID + " | speaker=" + feeder + " | listener=" + drinker + " | characters=" + StringUtil.GetLength(prompt) + " | result=" + result)
+    If result != 0
+        MMEShoutBreastfeedingBridge.Alarm(feeder, "Skyrim.Net rejected the feeder reaction request")
+    EndIf
+    Return result
 EndFunction

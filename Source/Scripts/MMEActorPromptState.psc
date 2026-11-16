@@ -230,8 +230,6 @@ Function Refresh(Actor target) Global
     ; Preserve the existing facade's exact eligibility semantics.
     Bool maid = MMEAlertsSkyrimNet.IsRealMMEMilkmaid(target)
     String recent = MMEAlertsSkyrimNet.RecentMilkDrinkerPrompt(target)
-    StorageUtil.SetIntValue(target, "MME.Prompt.IsMaid", maid as Int)
-    StorageUtil.SetIntValue(target, "MME.Prompt.Recent", (recent == "true") as Int)
     If recent == "true"
         TrackRecent(target)
     EndIf
@@ -239,16 +237,23 @@ Function Refresh(Actor target) Global
     If maid || recent == "true"
         lore = MMEAlertsSkyrimNet.MilkLoreText(target)
     EndIf
-    StorageUtil.SetStringValue(target, "MME.Prompt.Lore", lore)
     String role = MMEAlertsSkyrimNet.BreastfeedingPromptRole(target)
-    StorageUtil.SetStringValue(target, "MME.Prompt.Role", role)
-    StorageUtil.SetStringValue(target, "MME.Prompt.Guidance", MMEAlertsSkyrimNet.BreastfeedingGuidanceText(target))
+    String guidance = MMEAlertsSkyrimNet.BreastfeedingGuidanceText(target)
     String ignored = GetActorState(target)
     If requestEpoch != StorageUtil.GetIntValue(None, "MME.Prompt.Epoch", 0) || requestVersion != StorageUtil.GetIntValue(target, "MME.Prompt.Version", 0)
-        Invalidate(target, "snapshot superseded during load or state change")
+        MMELog.MasterDiagnostic("[MME Actor Prompt] stale refresh discarded | actor=" + target + " | version=" + requestVersion + " | epoch=" + requestEpoch + " | newer snapshot preserved")
         Return
     EndIf
+    StorageUtil.SetIntValue(target, "MME.Prompt.IsMaid", maid as Int)
+    StorageUtil.SetIntValue(target, "MME.Prompt.Recent", (recent == "true") as Int)
+    StorageUtil.SetStringValue(target, "MME.Prompt.Lore", lore)
+    StorageUtil.SetStringValue(target, "MME.Prompt.Role", role)
+    StorageUtil.SetStringValue(target, "MME.Prompt.Guidance", guidance)
     StorageUtil.SetIntValue(target, "MME.Prompt.Epoch", requestEpoch)
+    If requestEpoch != StorageUtil.GetIntValue(None, "MME.Prompt.Epoch", 0) || requestVersion != StorageUtil.GetIntValue(target, "MME.Prompt.Version", 0)
+        MMELog.MasterDiagnostic("[MME Actor Prompt] refresh commit superseded | actor=" + target + " | version=" + requestVersion)
+        Return
+    EndIf
     ; Commit last; readers suppress incomplete snapshots.
     StorageUtil.SetIntValue(target, "MME.Prompt.Ready", 1)
     String signature = (maid as String) + "|" + role + "|" + lore + "|" + ignored

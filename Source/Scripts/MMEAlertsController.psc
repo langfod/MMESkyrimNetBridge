@@ -1,5 +1,12 @@
 Scriptname MMEAlertsController extends Quest
 
+Function OnShoutPlayerLine(String response, Int success)
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service != None
+        service.HandleShoutPlayerLine(response, success)
+    EndIf
+EndFunction
+
 Function OnPostMilkingPlayerLine(String response, Int success)
     MMEPostMilking.PlayPlayerLine(response, success)
 EndFunction

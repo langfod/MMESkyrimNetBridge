@@ -11,6 +11,14 @@
 
 ### Fixed
 
+- 💬 **Feeder Reactions:** The offering NPC now gets an explicit Skyrim.Net response request after breastfeeding starts. A free mouth finally gets a turn!
+
+- 💬 **Breastfeeding Reactions:** Fixed missing Skyrim.Net context during OStim breastfeeding, with delighted shout reactions for the offering NPC. The girls finally know what all the fuss is about!
+
+- 📣 **Breastfeeding Shout:** The shout now works with ordinary women and adds an intense moan on every cast. The girls no longer need a dairy license!
+
+- 🗣️ **Shout Reactions:** Skyrim.Net shout reactions now use the player's voice, waiting until after drinking when needed. Busy mouths can leave the cheeky commentary to someone else!
+
 - 🛑 **Movement Sound Cleanup:** Slaps and flops now start and stop more responsively as you move. The girls can stop applauding when you do!
 - 🐄 **Elsie LaVache Detection:** Compatibility checks now skip Elsie when she isn’t installed. No more searching for missing milkmaids!
 - 👗 **Naked Orgasm Armor Checks:** Fixed armor checks during orgasms when you’re naked, while normal milking continues. No need to inspect an outfit that isn’t there!

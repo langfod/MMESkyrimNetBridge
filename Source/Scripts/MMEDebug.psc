@@ -25,6 +25,14 @@ Actor BFAbortedDrinker
 Int BFAbortedThread = -1
 String BFAbortedBackend = ""
 Float BFAbortedAt = -100.0
+; Generation replies carry this exact request/load token. A late old callback
+; must not consume or speak a newer request's pending line.
+Int BFFeederReactionState = 0 ; 0 waiting,1 claimed,2 accepted,3 skipped/failed
+Float BFFeederReactionDeadline = 0.0
+String BFPlayerReplyTag = ""
+Int BFPlayerReplyState = 0 ; 0 not queued, 1 pending, 2 played, 3 discarded
+Bool BFPlayerReplyAfterScene = False
+Float BFPlayerReplyExpiresAt = 0.0
 
 String SettingsFile = "/MMEAlerts/Settings"
 
@@ -175,6 +183,8 @@ EndFunction
 ; Resume only an exact owned transaction; otherwise discard our bookkeeping
 ; without stopping a thread or removing a spell we can no longer prove we own.
 Function RecoverAfterLoad()
+    BFPlayerReplyTag = ""
+    BFPlayerReplyState = 3
     RegisterForModEvent("MMEExtensionsBFLaunch", "OnBFLaunch")
     If BFIsBusy()
         ; Runtime identities cannot be trusted across load. Do not stop a reused thread.
@@ -214,7 +224,7 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
     SexLabTrace(requestID, diagnostic, "REQUEST RECEIVED | ENTRY ROUTE=" + caller + " | source=" + GetActorName(milkSource) + " " + milkSource + " | drinker=" + GetActorName(drinker) + " " + drinker)
 
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    String failure = SexLabPairFailure(milkSource, drinker, milkController)
+    String failure = SexLabPairFailure(milkSource, drinker, milkController, caller)
     If failure != ""
         SexLabTrace(requestID, diagnostic, "INITIAL VALIDATION FAIL: " + failure)
         Return False
@@ -232,7 +242,7 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
     EndIf
     SexLabTrace(requestID, diagnostic, "ACTOR ACQUIRE PASS")
 
-    failure = SexLabPairFailure(milkSource, drinker, milkController)
+    failure = SexLabPairFailure(milkSource, drinker, milkController, caller)
     If failure != ""
         ReleaseSexLabPair(milkSource, drinker, requestID)
         SexLabTrace(requestID, diagnostic, "PRE-COMMIT VALIDATION FAIL: " + failure + " | actors released")
@@ -1393,7 +1403,7 @@ Function BreastfeedingDrinkReport(Bool enabled, String result) Global
     EndIf
 EndFunction
 
-String Function SexLabPairFailure(Actor milkSource, Actor drinker, MilkQUEST milkController)
+String Function SexLabPairFailure(Actor milkSource, Actor drinker, MilkQUEST milkController, String caller = "Unknown")
     If milkSource == None
         Return "source actor is None"
     ElseIf drinker == None
@@ -1402,8 +1412,8 @@ String Function SexLabPairFailure(Actor milkSource, Actor drinker, MilkQUEST mil
         Return "source and drinker are the same actor"
     ElseIf milkController == None || milkController.SexLab == None || milkController.SexLab.AnimSlots == None
         Return "MME/SexLab framework unavailable"
-    ElseIf !StorageUtil.HasFloatValue(milkSource, "MME.MilkMaid.Level")
-        Return "source is not an authoritative MME Milk Maid"
+    ElseIf !MMEShoutBreastfeedingBridge.IsSourceEligible(milkSource, caller)
+        Return "source is not eligible for this breastfeeding route"
     ElseIf milkSource.IsDead() || milkSource.IsDisabled() || !milkSource.Is3DLoaded()
         Return "source is dead, disabled, or unloaded"
     ElseIf drinker.IsDead() || drinker.IsDisabled() || !drinker.Is3DLoaded()
@@ -1678,6 +1688,8 @@ Bool Function TryConfirmOStimStartup(String confirmationSource)
     ActiveStartupConfirmed = True
     MMEActorPromptState.Refresh(ActiveMilkSource)
     MMEActorPromptState.Refresh(ActiveDrinker)
+    TraceOStimPromptSnapshot(ActiveMilkSource, "source")
+    TraceOStimPromptSnapshot(ActiveDrinker, "drinker")
     PublishAPIStarted()
     String finalSceneID = MMEOStimIntegration.GetThreadScene(ActiveThreadID)
     TraceActive("OStim startup confirmed asynchronously by " + confirmationSource + " | thread=" + ActiveThreadID + " | selected scene=" + ActiveSceneID + " | current scene=" + finalSceneID)
@@ -2111,13 +2123,15 @@ Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller
         BFStarting = False
     EndIf
     If BFIsBusy() || BFStarting || ActiveSession || !MMEAlertsController.IsExtensionsEnabled()
+        MMELog.MasterDiagnostic("[MME BF Request] rejected | busy, starting or Extensions disabled | caller=" + caller + " | state=" + BFState)
         Return 0
     EndIf
     If !MMEShoutBreastfeedingBridge.Safe(milkSource) || !MMEShoutBreastfeedingBridge.Safe(drinker) || milkSource == drinker
+        MMELog.MasterDiagnostic("[MME BF Request] rejected | unavailable, child or identical actors | source=" + milkSource + " | drinker=" + drinker)
         Return 0
     EndIf
-    If !MMEExtensionsAPI.IsMilkMaid(milkSource)
-        MMELog.MasterDiagnostic("[MME BF Request] rejected | source is not a Milk Maid | source=" + milkSource + " | caller=" + caller)
+    If !MMEShoutBreastfeedingBridge.IsSourceEligible(milkSource, caller)
+        MMELog.MasterDiagnostic("[MME BF Request] rejected | source is not eligible | source=" + milkSource + " | caller=" + caller)
         Return 0
     EndIf
     If caller != "Shout" && MME_Storage.getMilkCurrent(milkSource) < 1.0
@@ -2126,9 +2140,16 @@ Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller
     EndIf
     String backend = AvailableBFBackend()
     If backend == ""
+        MMELog.MasterDiagnostic("[MME BF Request] rejected | no enabled compatible breastfeeding backend")
         Return 0
     EndIf
     BFSequence += 1
+    BFFeederReactionState = 0
+    BFFeederReactionDeadline = 0.0
+    BFPlayerReplyTag = ""
+    BFPlayerReplyState = 0
+    BFPlayerReplyAfterScene = False
+    BFPlayerReplyExpiresAt = 0.0
     BFRequest = BFSequence
     BFEpoch = MMEExtensionsNative.GetMovementSlapSession()
     BFThread = -1
@@ -2235,6 +2256,13 @@ Function BFStarted()
         Return
     EndIf
     BFState = "started"
+    BFFeederReactionDeadline = Utility.GetCurrentRealTime() + 5.0
+    If BFBackend != "OStim"
+        ; SexLab's early event-owned snapshot precedes the final request state.
+        ; Republish now so shout-specific source context is immediately present.
+        MMEActorPromptState.Refresh(BFSource)
+        MMEActorPromptState.Refresh(BFDrinker)
+    EndIf
     Float duration = JsonUtil.GetFloatValue(SettingsFile, "ostimBreastfeedingDuration", 20.0)
     If duration < 5.0
         duration = 5.0
@@ -2251,6 +2279,11 @@ Function BFStarted()
             npc = BFDrinker
         EndIf
         MMEShoutBreastfeedingBridge.Feedback(npc, reversed)
+        If reversed
+            QueueShoutPlayerReaction(False)
+        Else
+            TryShoutFeederReaction()
+        EndIf
     EndIf
     RequestWatchdog()
 EndFunction
@@ -2268,7 +2301,12 @@ Function BFTerminal(Bool completed, String reason)
         BFState = "completed"
         BFFailure = ""
         MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingCompleted", BFSource, BFDrinker, BFBackend, BFRequest)
+        If BFCaller == "Shout" && BFDrinker == Game.GetPlayer()
+            QueueShoutPlayerReaction(True)
+        EndIf
     Else
+        BFPlayerReplyState = 3
+        BFPlayerReplyTag = ""
         BFAbortedSource = BFSource
         BFAbortedDrinker = BFDrinker
         BFAbortedThread = BFThread
@@ -2300,6 +2338,9 @@ Function BFWatchdog()
             StopBFThread()
             BFTerminal(False, "startup or scene-end confirmation timed out")
         EndIf
+    EndIf
+    If BFState == "started" && !BFStopRequested
+        TryShoutFeederReaction()
     EndIf
     If BFIsBusy()
         RequestWatchdog()
@@ -2339,5 +2380,155 @@ Function StopBFSexLabThread()
     pair = thread.Positions
     If pair.Length == 2 && pair[0] == BFSource && pair[1] == BFDrinker && MMESexLabBreastfeedingBackend.IsBreastfeedingThread(milkController, thread, BFThread)
         MMESexLabBreastfeedingBackend.EndOwnedScene(milkController, BFThread)
+    EndIf
+EndFunction
+
+Bool Function IsShoutPlayerReplyCurrent(Bool afterScene)
+    If BFCaller != "Shout" || BFCancelled || BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
+        Return False
+    EndIf
+    If !MMEShoutBreastfeedingBridge.Safe(Game.GetPlayer()) || Game.GetPlayer().IsInCombat() || !MMEShoutBreastfeedingBridge.Safe(BFSource) || !MMEShoutBreastfeedingBridge.Safe(BFDrinker)
+        Return False
+    EndIf
+    If afterScene
+        If BFState != "completed" || BFDrinker != Game.GetPlayer()
+            Return False
+        EndIf
+        MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+        ; A new external scene or animation must not receive this delayed line.
+        If MMEAnimationSafety.GetStartBlockReason(Game.GetPlayer(), milkController, False) != ""
+            Return False
+        EndIf
+    ElseIf BFState != "started" || BFSource != Game.GetPlayer()
+        Return False
+    EndIf
+    Return MMEAlertsSkyrimNet.IsShoutPlayerVoiceEnabled()
+EndFunction
+
+Function QueueShoutPlayerReaction(Bool afterScene)
+    If BFPlayerReplyState != 0 || !IsShoutPlayerReplyCurrent(afterScene)
+        Return
+    EndIf
+    Actor npc = BFDrinker
+    String route = "npc_suckles_player"
+    If afterScene
+        npc = BFSource
+        route = "player_suckles_npc"
+    EndIf
+    BFPlayerReplyTag = "MME_SHOUT_" + BFEpoch + "_" + BFRequest
+    BFPlayerReplyAfterScene = afterScene
+    BFPlayerReplyExpiresAt = Utility.GetCurrentRealTime() + 90.0
+    BFPlayerReplyState = 1
+    If !MMEAlertsSkyrimNet.QueueShoutPlayerLine(npc, route, BFPlayerReplyTag)
+        BFPlayerReplyState = 3
+    EndIf
+EndFunction
+
+Function HandleShoutPlayerLine(String response, Int success)
+    If success != 1
+        MMEShoutBreastfeedingBridge.Alarm(Game.GetPlayer(), "player reaction generation failed")
+        Return
+    EndIf
+    If BFPlayerReplyState != 1 || BFPlayerReplyTag == ""
+        Return
+    EndIf
+    String prefix = BFPlayerReplyTag + "|"
+    ; Check correlation before claiming state: an old reply must not discard
+    ; the current request. Strict malformed replies fail closed.
+    If StringUtil.Find(response, prefix) != 0
+        MMELog.MasterDiagnostic("[MME Shout Voice] stale or untagged response ignored | expected=" + BFPlayerReplyTag)
+        Return
+    EndIf
+    BFPlayerReplyState = 3
+    If Utility.GetCurrentRealTime() > BFPlayerReplyExpiresAt || !IsShoutPlayerReplyCurrent(BFPlayerReplyAfterScene)
+        MMELog.MasterDiagnostic("[MME Shout Voice] response discarded | request=" + BFRequest + " | scene, expiry or playback gates changed")
+        Return
+    EndIf
+    String line = StringUtil.Substring(response, StringUtil.GetLength(prefix))
+    If line == "" || StringUtil.GetLength(line) > 240 || StringUtil.Find(line, "\n") >= 0 || StringUtil.Find(line, "MME_SHOUT_") >= 0
+        MMEShoutBreastfeedingBridge.Alarm(Game.GetPlayer(), "malformed player reaction reply")
+        Return
+    EndIf
+    If MMEAlertsSkyrimNet.PlayShoutPlayerLine(line, BFPlayerReplyTag)
+        BFPlayerReplyState = 2
+    EndIf
+EndFunction
+
+
+String Function GetOStimBreastfeedingRole(Actor participant)
+    If participant == None || !ActiveSession || !ActiveStartupConfirmed || !StillOwnsThread()
+        Return ""
+    EndIf
+    If participant == ActiveMilkSource
+        Return "source"
+    ElseIf participant == ActiveDrinker
+        Return "drinker"
+    EndIf
+    Return ""
+EndFunction
+
+Bool Function IsShoutBreastfeedingSource(Actor participant)
+    If participant == None || participant == Game.GetPlayer()
+        Return False
+    EndIf
+    If ActiveCaller == "Shout" && GetOStimBreastfeedingRole(participant) == "source"
+        Return True
+    EndIf
+    Return BFCaller == "Shout" && !BFCancelled && (BFState == "started" || BFStarting) && BFSource == participant && BFThread >= 0 && BFEpoch == MMEExtensionsNative.GetMovementSlapSession() && StorageUtil.GetIntValue(participant, "MME.Extensions.SexLabBreastfeeding.Thread", -1) == BFThread
+EndFunction
+
+Function TraceOStimPromptSnapshot(Actor participant, String expectedRole)
+    If Game.GetModByName("SkyrimNet.esp") == 255 || !MMEAlertsSkyrimNet.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1
+        Return
+    EndIf
+    String publishedRole = StorageUtil.GetStringValue(participant, "MME.Prompt.Role", "")
+    Int ready = StorageUtil.GetIntValue(participant, "MME.Prompt.Ready", 0)
+    Int guidanceLength = StringUtil.GetLength(StorageUtil.GetStringValue(participant, "MME.Prompt.Guidance", ""))
+    MMELog.MasterDiagnostic("[MME BF Prompt] startup snapshot | backend=OStim | request=" + BFRequest + " | thread=" + ActiveThreadID + " | actor=" + participant + " | expected=" + expectedRole + " | published=" + publishedRole + " | ready=" + ready + " | guidance characters=" + guidanceLength)
+    ; A concurrent refresh may still be publishing. The request watchdog owns
+    ; the bounded readiness retry and reports a genuine timeout only.
+EndFunction
+
+Bool Function IsShoutFeederRequestCurrent(Int requestID, Int requestEpoch)
+    Return BFRequest == requestID && BFEpoch == requestEpoch && requestEpoch == MMEExtensionsNative.GetMovementSlapSession() && BFCaller == "Shout" && BFState == "started" && !BFCancelled && !BFStopRequested && BFSource != Game.GetPlayer()
+EndFunction
+
+Function TryShoutFeederReaction()
+    Int requestID = BFRequest
+    Int requestEpoch = BFEpoch
+    If BFFeederReactionState != 0 || !IsShoutFeederRequestCurrent(requestID, requestEpoch)
+        Return
+    EndIf
+    BFFeederReactionState = 1
+    If !MMEAlertsSkyrimNet.IsShoutPlayerVoiceEnabled()
+        BFFeederReactionState = 3
+        MMELog.MasterDiagnostic("[MME BF Feeder Voice] skipped | request=" + requestID + " | narration disabled or unavailable")
+        Return
+    EndIf
+    MMEActorPromptState.Refresh(BFSource)
+    If !IsShoutFeederRequestCurrent(requestID, requestEpoch)
+        Return
+    EndIf
+    Int ready = StorageUtil.GetIntValue(BFSource, "MME.Prompt.Ready", 0)
+    String role = StorageUtil.GetStringValue(BFSource, "MME.Prompt.Role", "")
+    String guidance = StorageUtil.GetStringValue(BFSource, "MME.Prompt.Guidance", "")
+    Int snapshotEpoch = StorageUtil.GetIntValue(BFSource, "MME.Prompt.Epoch", -1)
+    Bool validContext = ready == 1 && role == "source" && guidance != "" && snapshotEpoch == StorageUtil.GetIntValue(None, "MME.Prompt.Epoch", 0) && MMEAlertsSkyrimNet.BreastfeedingPromptRole(BFSource) == "source"
+    If !validContext
+        If Utility.GetCurrentRealTime() < BFFeederReactionDeadline
+            BFFeederReactionState = 0
+            MMELog.MasterDiagnostic("[MME BF Feeder Voice] waiting for context | request=" + requestID + " | actor=" + BFSource + " | ready=" + ready + " | role=" + role)
+        Else
+            BFFeederReactionState = 3
+            MMEShoutBreastfeedingBridge.Alarm(BFSource, "feeder reaction context did not become ready within five seconds")
+        EndIf
+        Return
+    EndIf
+    Int result = MMEAlertsSkyrimNet.RequestShoutFeederReaction(BFSource, BFDrinker, requestID)
+    If IsShoutFeederRequestCurrent(requestID, requestEpoch)
+        BFFeederReactionState = 3
+        If result == 0
+            BFFeederReactionState = 2
+        EndIf
     EndIf
 EndFunction

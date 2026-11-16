@@ -12,13 +12,13 @@ class Tests(unittest.TestCase):
   self.events=[];self.stops=[];self.ticks=[];self.now=100.;self.epoch=3
   self.actor=NS(IsInCombat=lambda:False)
   self.ns=dict(BFState='accepted',BFRequest=1000001,BFEpoch=3,BFThread=7,BFSource=self.actor,BFDrinker=self.actor,
-    BFAbortedSource=None,BFAbortedDrinker=None,BFAbortedThread=-1,BFAbortedBackend='',BFAbortedAt=-100.,BFBackend='OStim',BFCaller='API',BFFailure='',BFDeadline=120.,BFStarting=False,BFCancelled=False,BFMMEStarted=True,BFEnding=False,BFStopRequested=False,
+    BFAbortedSource=None,BFAbortedDrinker=None,BFAbortedThread=-1,BFAbortedBackend='',BFAbortedAt=-100.,BFPlayerReplyTag='',BFPlayerReplyState=0,BFPlayerReplyAfterScene=False,BFPlayerReplyExpiresAt=0.,BFBackend='OStim',BFCaller='API',BFFailure='',BFDeadline=120.,BFStarting=False,BFCancelled=False,BFMMEStarted=True,BFEnding=False,BFStopRequested=False,
     MMEExtensionsNative=NS(GetMovementSlapSession=lambda:self.epoch),
     Utility=NS(GetCurrentRealTime=lambda:self.now),
     MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True,IsEnabled=lambda:True,Alarm=lambda *a:None),
     MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),
     MMEExtensionsAPI=NS(PublishBreastfeedingStage=lambda *a:self.events.append(a),PublishBreastfeedingAborted=lambda *a:self.events.append(a)),
-    StopBFThread=lambda:self.stops.append(True),RequestWatchdog=lambda:self.ticks.append(True))
+    StopBFThread=lambda:self.stops.append(True),RequestWatchdog=lambda:self.ticks.append(True),TryShoutFeederReaction=lambda:None)
   source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',D)
   globals_=', '.join(k for k in self.ns if k.startswith('BF'))
   for name,args in [('BFIsBusy',''),('BFTerminal','completed, reason'),('GetBreastfeedingRequestState','requestID'),('GetBreastfeedingRequestBackend','requestID'),('GetBreastfeedingRequestFailure','requestID'),('CancelBreastfeedingRequest','requestID'),('BFWatchdog','')]:
@@ -78,12 +78,38 @@ class Tests(unittest.TestCase):
   source='Int Function RequestBreastfeeding('+prefix+'    Return 1\nEndFunction'
   source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',source)
   ns=dict(BFIsBusy=lambda:False,BFStarting=False,ActiveSession=False,
-   MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True),
+   MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True,IsSourceEligible=lambda a,c:c=="Shout"),
    MMEExtensionsAPI=NS(IsMilkMaid=lambda a:True),MME_Storage=NS(getMilkCurrent=lambda a:0.),AvailableBFBackend=lambda:'OStim')
   py=translate('RequestBreastfeeding','milkSource, drinker, caller',source).splitlines();py.insert(1,'    global BFStarting');exec('\n'.join(py),ns)
   self.assertEqual(1,ns['RequestBreastfeeding']('source','drinker','Shout'))
   self.assertEqual(0,ns['RequestBreastfeeding']('source','drinker','API'))
   self.assertIn('(!BFMMEStarted && BFCaller != "Shout") || BFCancelled',D)
+ def test_ordinary_sources_are_shout_only_and_adult_female(self):
+  actor=NS(GetActorBase=lambda:NS(GetSex=lambda:1))
+  ns=dict(MMEExtensionsAPI=NS(IsMilkMaid=lambda a:False),Safe=lambda a:a is actor)
+  exec(translate('IsSourceEligible','sourceActor, caller',S.replace('ActorBase sourceBase =','Actor sourceBase =')),ns)
+  self.assertTrue(ns['IsSourceEligible'](actor,'Shout'))
+  self.assertFalse(ns['IsSourceEligible'](actor,'API'))
+  actor.GetActorBase=lambda:NS(GetSex=lambda:0)
+  self.assertFalse(ns['IsSourceEligible'](actor,'Shout'))
+  self.assertFalse(ns['IsSourceEligible'](None,'Shout'))
+  ns['MMEExtensionsAPI'].IsMilkMaid=lambda a:True
+  self.assertTrue(ns['IsSourceEligible'](actor,'API'))
+ def test_cast_sound_is_independent_of_hit_or_scene_acceptance(self):
+  played=[];enabled=[True]
+  ns=dict(MMELog=NS(MasterDiagnostic=lambda *a:None),IsEnabled=lambda:enabled[0],Game=NS(GetFormFromFile=lambda *a:'power',GetPlayer=lambda:'player'),
+   MMEReactionSounds=NS(PlayPresentationHighMoan=lambda *a:played.append(a)))
+  exec(translate('OnPlayerCast','castForm',S),ns)
+  ns['OnPlayerCast']('other');ns['OnPlayerCast'](None)
+  self.assertEqual([],played)
+  ns['OnPlayerCast']('power');ns['OnPlayerCast']('power')
+  self.assertEqual([('player','Shout Cast')]*2,played)
+  enabled[0]=False;ns['OnPlayerCast']('power');self.assertEqual(2,len(played))
+  tracker=(R/'Source/Scripts/MMEDrinkTracker.psc').read_text()
+  self.assertIn('Event OnSpellCast(Form akSpell)',tracker)
+  self.assertIn('MMEShoutBreastfeedingBridge.OnPlayerCast(akSpell)',tracker)
+  start=D.split('Bool Function StartSexLabBreastfeeding(',1)[1].split('EndFunction',1)[0]
+  self.assertEqual(2,start.count('SexLabPairFailure(milkSource, drinker, milkController, caller)'))
  def test_ostim_duplicate_end_cannot_abort_or_award_twice(self):
   # Re-enter the opposite callback at the first external call: the actual race
   # seen in-game when modern and legacy OStim end events arrive together.

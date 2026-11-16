@@ -20,3 +20,5 @@ String Function GetBuildType() Global Native
 Int Function RegisterEventSchema(String eventType, String displayName, String description, String fieldsJson, String formatTemplatesJson, Bool isEphemeral, Int defaultTTLMs, Bool shortLivedEnabled = True, Bool interrupt = False) Global Native
 Bool Function IsEventTypeRegistered(String eventType) Global Native
 Int Function TriggerPlayerTTS(String dialogue) Global Native
+
+Bool Function IsPlayerTTSFinished() Global Native

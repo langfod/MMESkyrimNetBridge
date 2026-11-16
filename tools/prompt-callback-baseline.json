@@ -1,13 +1,13 @@
 {
   "Source/Scripts/MMEAlertsSkyrimNet.psc|MilkmaidPromptDebug": "5939e5c2311f770b937b4c2194558f3442858a236f7035dd5d561f5a46df3fad",
   "Source/Scripts/MMEAlertsSkyrimNet.psc|RecentMilkDrinkerPrompt": "9ac68868d24349b5a8078618593ce2dabb720875f2c643a298d883fef23c5f19",
-  "Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingPromptRole": "8668d950ef29427bad87d939b3d0a1ccbcb19533a1916d6636844ca74274876d",
+  "Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingPromptRole": "9ef52c2a433e75741ca2df912ef2a68cd6005d2a2feb532f7c4ec727637bc86f",
   "Source/Scripts/MMEAlertsSkyrimNet.psc|MilkLoreText": "0a5bdf77608be075991889153c3087b51de8ae7ccd372475857e92083c22ba04",
-  "Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingGuidanceText": "69d8bbcc8c0c67d0935ec3926f1a627cf0c0990c239472d4126d25558137869d",
+  "Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingGuidanceText": "17bb9aaa878d6d83553e010badc64cda327222b358deb1c6f112e753f4a191b1",
   "Source/Scripts/MMEActorPromptState.psc|GetActorState": "60f972d9c7efc875449ac7e4e293c7be02a4ea7ecd95d340083322a014bebf76",
   "fomod/choices/ostim-only/Source/Scripts/MMEAlertsSkyrimNet.psc|MilkmaidPromptDebug": "5939e5c2311f770b937b4c2194558f3442858a236f7035dd5d561f5a46df3fad",
   "fomod/choices/ostim-only/Source/Scripts/MMEAlertsSkyrimNet.psc|RecentMilkDrinkerPrompt": "9ac68868d24349b5a8078618593ce2dabb720875f2c643a298d883fef23c5f19",
   "fomod/choices/ostim-only/Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingPromptRole": "887ffb18d685495adac9955589ef28eb45bb225f180a4261b42e20d09e738c73",
   "fomod/choices/ostim-only/Source/Scripts/MMEAlertsSkyrimNet.psc|MilkLoreText": "0a5bdf77608be075991889153c3087b51de8ae7ccd372475857e92083c22ba04",
-  "fomod/choices/ostim-only/Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingGuidanceText": "69d8bbcc8c0c67d0935ec3926f1a627cf0c0990c239472d4126d25558137869d"
+  "fomod/choices/ostim-only/Source/Scripts/MMEAlertsSkyrimNet.psc|BreastfeedingGuidanceText": "17bb9aaa878d6d83553e010badc64cda327222b358deb1c6f112e753f4a191b1"
 }

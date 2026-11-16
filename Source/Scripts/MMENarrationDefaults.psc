@@ -86,7 +86,7 @@ Int Function RouteCount(String fileKey) Global
         Return 2
     EndIf
     If fileKey == "ShoutBreastfeeding"
-        Return 2
+        Return 3
     EndIf
     Return 0
 EndFunction
@@ -356,6 +356,9 @@ String Function RouteKey(String fileKey, Int index) Global
     If fileKey == "ShoutBreastfeeding" && index == 1
         Return "npc_suckles_player"
     EndIf
+    If fileKey == "ShoutBreastfeeding" && index == 2
+        Return "source_reaction"
+    EndIf
     Return ""
 EndFunction
 
@@ -385,7 +388,7 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("[Living Parasite] {actor} is wearing Living Parasite armor. Parasitic tendrils are buried into her nipples, injecting stimulants and pleasurably draining milk.")
     EndIf
     If fileKey == "Breastfeeding" && routeKey == "guidance"
-        Return MMELocalization.Text("## MME Breastfeeding\n\n{actor} is currently participating in consensual adult breastfeeding or breast-sucking. The interaction may be intimate, playful, affectionate, erotic, and physically pleasurable, including nipple stimulation.\n\nFor this MME scene, override generic SexLab rules requiring frequent pleasure vocalizations. Prefer coherent, character-specific dialogue and narration. Vocalizations are optional and sparse, usually zero or one brief vocalization per response. Favor meaningful reactions involving milk, taste, sensation, intimacy, teasing, affection, embarrassment, or pleasure.\n\nRole: {role}.")
+        Return MMELocalization.Text("## MME Breastfeeding\n\n{actor} is participating in consensual adult breastfeeding. Role: {role}. The source offers milk; the drinker suckles. Keep these roles distinct.\n\nWhile drinking, the drinker's mouth is occupied: do not generate spoken dialogue or voiced pleasure lines for that participant until the interaction ends. The source may give a brief natural reaction when their mouth is free. Role-aware guidance takes precedence over generic scene rules requesting frequent vocalizations. Never invent extra actions or change the participants' roles.")
     EndIf
     If fileKey == "Common" && routeKey == "player_instructions"
         Return MMELocalization.Text("Write a brief, non-graphic spoken self-comment for {actor}.\nThe speaker is the person experiencing the supplied situation, not an observer.\nReturn only one plain-text first-person line. No speaker labels, stage directions,\ndialogue partners, markup, or replies from other people. Do not invent effects.")
@@ -682,10 +685,13 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("{actor}'s situation: {thought} React to the described restraint and milk-related details.")
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "player_suckles_npc"
-        Return MMELocalization.Text("A dragon shout suddenly draws the player to suckle {actor}'s breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.")
+        Return MMELocalization.Text("The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.")
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "npc_suckles_player"
-        Return MMELocalization.Text("A dragon shout suddenly draws {actor} to suckle the player's breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.")
+        Return MMELocalization.Text("A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.")
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && routeKey == "source_reaction"
+        Return MMELocalization.Text("A magical shout draws the player to suckle {actor}'s breasts. React in character with delighted surprise and playful teasing.")
     EndIf
     Return ""
 EndFunction
@@ -975,6 +981,9 @@ String Function Tokens(String fileKey, String routeKey) Global
         Return "|actor|"
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "npc_suckles_player"
+        Return "|actor|"
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && routeKey == "source_reaction"
         Return "|actor|"
     EndIf
     Return ""

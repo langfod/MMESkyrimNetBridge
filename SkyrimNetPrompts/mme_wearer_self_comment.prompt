@@ -4,6 +4,9 @@
 {% if exists("milkKnowledge") %}
 {{ milkKnowledge }}
 {% endif %}
+{% if exists("replyTag") %}
+Transport requirement for this request only: return exactly {{ replyTag }}| followed immediately by the single plain-text spoken line. Copy the tag exactly. It is correlation metadata, not part of the speech. No quotes around the packet, extra lines, speaker labels or markup.
+{% endif %}
 [ end system ]
 [ user ]
 Situation: {{ situation }}

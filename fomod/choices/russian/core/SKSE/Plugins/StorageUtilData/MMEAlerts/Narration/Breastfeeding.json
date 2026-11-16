@@ -14,10 +14,10 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "guidance": {
-      "template": "## ММЕ Грудное вскармливание\n\n{actor} в настоящее время участвует в грудном вскармливании или сосании груди взрослым по обоюдному согласию. Взаимодействие может быть интимным, игривым, нежным, эротичным и физически приятным, включая стимуляцию сосков.\n\nДля этой сцены MME переопределите общие правила SexLab, требующие частых звуков удовольствия. Предпочитайте связные, специфичные для персонажей диалоги и повествование. Вокализации необязательны и редки, обычно ноль или одна короткая вокализация на ответ. Отдавайте предпочтение значимым реакциям, включающим молоко, вкус, ощущения, близость, поддразнивание, привязанность, смущение или удовольствие.\n\nРоль: {role}.",
+      "template": "## Грудное кормление MME\n\n{actor} участвует в добровольном кормлении взрослых. Роль: {role}. Источник предлагает молоко, пьющий сосёт грудь. Не путайте роли.\n\nВо время питья рот пьющего занят: не создавайте для него устные реплики или озвученные стоны до завершения взаимодействия. Источник может коротко отреагировать, пока его рот свободен. Эти ролевые указания важнее общих правил о частых возгласах в сценах. Не придумывайте дополнительных действий и не меняйте роли участников.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide participants to speak naturally about their tracked breastfeeding interaction, keeping source and drinker roles distinct."
+        "intent": "Keep source and drinker roles distinct and avoid speech from the mouth-occupied drinker during the active scene."
       }
     }
   }

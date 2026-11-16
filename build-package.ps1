@@ -404,6 +404,12 @@ Copy-Item -LiteralPath $shoutCoreOutput -Destination $pluginPath -Force
 if ($LASTEXITCODE) { throw 'Shout addon regressions failed' }
 & python -B (Join-Path $projectRoot 'tools/test_legacy_armor_flush.py')
 if ($LASTEXITCODE) { throw 'Legacy armor flush regressions failed' }
+& python -B (Join-Path $projectRoot 'tools/test_shout_player_voice.py')
+if ($LASTEXITCODE) { throw 'Shout player voice regressions failed' }
+& python -B (Join-Path $PSScriptRoot 'tools/test_breastfeeding_prompt_backend.py')
+if ($LASTEXITCODE) { throw 'Breastfeeding prompt backend regressions failed' }
+& python -B (Join-Path $PSScriptRoot 'tools/test_shout_feeder_voice.py')
+if ($LASTEXITCODE) { throw 'Shout feeder voice regressions failed' }
 
 # Recreate a clean staging directory with Skyrim/Vortex-compatible paths.
 if (Test-Path -LiteralPath $stageDir) {

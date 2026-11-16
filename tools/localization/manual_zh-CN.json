@@ -308,5 +308,21 @@
   "Legacy artisan armor entries cleared: ": "已清除旧版工匠护甲记录：",
   "Legacy armor cleanup failed. Check the Papyrus log.": "旧版护甲记录清理失败。请查看 Papyrus 日志。",
   "The built-in breastfeeding shout is required.": "需要内置哺乳龙吼。",
-  "Actor is always the NPC. Built-in breastfeeding shout.": "角色始终指 NPC。内置哺乳龙吼。"
+  "Actor is always the NPC. Built-in breastfeeding shout.": "角色始终指 NPC。内置哺乳龙吼。",
+  "Player Shout Reactions": "玩家龙吼反应",
+  "Let the player speak a short Skyrim.Net reaction. Speak during the scene when offering milk, or after completion when drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on.": "通过 Skyrim.Net 让玩家说出简短反应。喂奶时在场景中说话，吸吮时在结束后说话。需要全局启用 Skyrim.Net。提示可在 Magelight 编辑。默认开启。",
+  "Player Drinks — Spoken Afterward": "玩家吸吮——结束后说话",
+  "Customize the player reaction spoken after drinking finishes.": "自定义玩家吸吮结束后的口头反应。",
+  "Player Offers — Spoken Reaction": "玩家喂奶——口头反应",
+  "Customize the player reaction spoken while the NPC drinks.": "自定义 NPC 吸吮时玩家的口头反应。",
+  "Player-only voice. Actor is the NPC participant.": "仅使用玩家声音。Actor 指 NPC 参与者。",
+  "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.": "魔法龙吼后，玩家刚刚结束吸吮 {actor} 的胸部。双方都欢迎这份亲密。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
+  "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.": "魔法龙吼让 {actor} 开始吸吮玩家的胸部。双方都欢迎这份亲密。玩家的嘴是空闲的，{actor} 的嘴正忙着。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
+  "## MME Breastfeeding\n\n{actor} is participating in consensual adult breastfeeding. Role: {role}. The source offers milk; the drinker suckles. Keep these roles distinct.\n\nWhile drinking, the drinker's mouth is occupied: do not generate spoken dialogue or voiced pleasure lines for that participant until the interaction ends. The source may give a brief natural reaction when their mouth is free. Role-aware guidance takes precedence over generic scene rules requesting frequent vocalizations. Never invent extra actions or change the participants' roles.": "## MME 哺乳\n\n{actor} 正参与双方自愿的成年人哺乳。角色：{role}。奶源提供乳汁，饮用者吸吮。请区分双方角色。\n\n饮用者吸吮时嘴正忙着：在互动结束前，不要为其生成口头对话或有声呻吟。奶源的嘴空闲时可以简短自然地反应。此角色指引优先于要求场景中频繁发声的通用规则。不要编造额外行动，也不要改变参与者角色。",
+  "A magical shout draws the player to suckle {actor}'s breasts. React in character with delighted surprise and playful teasing.": "魔法龙吼让玩家开始吮吸{actor}的乳房。请以符合角色的方式，表现出惊喜和俏皮的调侃。",
+  "NPC Offers — Shout Reaction": "NPC哺乳——龙吼反应",
+  "Customize the offering NPC’s reaction during the shout scene.": "自定义龙吼场景中提供哺乳的NPC的反应。",
+  "NPC source context. The player is drinking.": "提供哺乳的NPC的情境。玩家正在吮吸。",
+  "Shout Reactions": "龙吼反应",
+  "Let the feeder react through Skyrim.Net during breastfeeding. The player can also comment after drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on.": "让哺乳者在哺乳时通过Skyrim.Net做出反应。玩家也可以在喝完后发表评论。需要全局启用Skyrim.Net。可在Magelight中编辑提示词。默认开启。"
 }

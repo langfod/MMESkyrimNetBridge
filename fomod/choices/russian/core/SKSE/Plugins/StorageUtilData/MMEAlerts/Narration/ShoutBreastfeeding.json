@@ -1,23 +1,30 @@
 {
   "schemaVersion": 1,
   "_authoring": {
-    "purpose": "Brief AI reactions to magically induced, mutually welcome breast-suckling.",
-    "perspective": "{actor} is the NPC; the player is the other participant.",
+    "purpose": "Brief player speech and concise offering-NPC scene context for the breastfeeding shout.",
+    "perspective": "The player is the speaker; {actor} is the NPC participant.",
     "boundary": "Do not assume who shouted or invent additional magical effects."
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "Драконий крик внезапно побуждает игрока сосать грудь {actor}. Оба рады неожиданной близости. Реагируйте с игривым удивлением, озорными намёками и естественным для персонажа диалогом.",
+      "template": "Игрок только что закончил пить из груди {actor} после магического крика. Оба приветствовали близость. Напишите одну короткую игривую реплику игрока от первого лица о пережитом. Используйте молочные намёки без графических подробностей. Не пишите реплики за {actor} и не придумывайте дальнейших действий.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide the NPC's reaction to the player magically suckling her."
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "Драконий крик внезапно побуждает {actor} сосать грудь игрока. Оба рады неожиданной близости. Реагируйте с игривым удивлением, озорными намёками и естественным для персонажа диалогом.",
+      "template": "Магический крик привлёк {actor} к груди игрока. Оба приветствуют близость. Рот игрока свободен, а рот {actor} занят. Напишите одну короткую игривую реплику игрока от первого лица о происходящем. Используйте молочные намёки без графических подробностей. Не пишите реплики за {actor} и не придумывайте дальнейших действий.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide the NPC's reaction to magically suckling the player."
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
+      }
+    },
+    "source_reaction": {
+      "template": "Магический крик заставляет игрока припасть к груди {actor}. Отреагируй в духе персонажа: с приятным удивлением и игривыми поддразниваниями.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Concise in-character context for the offering NPC during the active shout scene."
       }
     }
   }

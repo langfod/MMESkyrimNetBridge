@@ -14,10 +14,10 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "guidance": {
-      "template": "## MME Breastfeeding\n\n{actor} is currently participating in consensual adult breastfeeding or breast-sucking. The interaction may be intimate, playful, affectionate, erotic, and physically pleasurable, including nipple stimulation.\n\nFor this MME scene, override generic SexLab rules requiring frequent pleasure vocalizations. Prefer coherent, character-specific dialogue and narration. Vocalizations are optional and sparse, usually zero or one brief vocalization per response. Favor meaningful reactions involving milk, taste, sensation, intimacy, teasing, affection, embarrassment, or pleasure.\n\nRole: {role}.",
+      "template": "## MME Breastfeeding\n\n{actor} is participating in consensual adult breastfeeding. Role: {role}. The source offers milk; the drinker suckles. Keep these roles distinct.\n\nWhile drinking, the drinker's mouth is occupied: do not generate spoken dialogue or voiced pleasure lines for that participant until the interaction ends. The source may give a brief natural reaction when their mouth is free. Role-aware guidance takes precedence over generic scene rules requesting frequent vocalizations. Never invent extra actions or change the participants' roles.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide participants to speak naturally about their tracked breastfeeding interaction, keeping source and drinker roles distinct."
+        "intent": "Keep source and drinker roles distinct and avoid speech from the mouth-occupied drinker during the active scene."
       }
     }
   }

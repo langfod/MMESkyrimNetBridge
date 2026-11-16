@@ -1,23 +1,30 @@
 {
   "schemaVersion": 1,
   "_authoring": {
-    "purpose": "Brief AI reactions to magically induced, mutually welcome breast-suckling.",
-    "perspective": "{actor} is the NPC; the player is the other participant.",
+    "purpose": "Brief player speech and concise offering-NPC scene context for the breastfeeding shout.",
+    "perspective": "The player is the speaker; {actor} is the NPC participant.",
     "boundary": "Do not assume who shouted or invent additional magical effects."
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "A dragon shout suddenly draws the player to suckle {actor}'s breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.",
+      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide the NPC's reaction to the player magically suckling her."
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "A dragon shout suddenly draws {actor} to suckle the player's breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.",
+      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Guide the NPC's reaction to magically suckling the player."
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
+      }
+    },
+    "source_reaction": {
+      "template": "A magical shout draws the player to suckle {actor}'s breasts. React in character with delighted surprise and playful teasing.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Concise in-character context for the offering NPC during the active shout scene."
       }
     }
   }

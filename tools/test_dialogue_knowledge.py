@@ -77,6 +77,12 @@ class Contracts(unittest.TestCase):
   for filename in ['MMEAlertsSkyrimNet','MMEChestCurseNarration']:
    source=(ROOT/'Source/Scripts'/f'{filename}.psc').read_text(encoding='utf-8')
    calls=re.findall(r'(\w+) = MMEDialogueKnowledge.Append\((\w+), ([^\n]+)\)\s+Int result = SkyrimNetApi.DirectNarration\((\w+), ([^,\n]+), ([^\n]+)\)',source)
+   if filename=='MMEAlertsSkyrimNet':
+    body=source.split('Int Function RequestShoutFeederReaction(',1)[1].split('EndFunction',1)[0]
+    self.assertIn('prompt = MMEDialogueKnowledge.Append(prompt, feeder)',body)
+    self.assertIn('Int result = SkyrimNetApi.DirectNarration(prompt, feeder, drinker)',body)
+    self.assertLess(body.index('MMEDialogueKnowledge.Append'),body.index('service.GetBreastfeedingRequestState'))
+    calls.append(('prompt','prompt','feeder','prompt','feeder','drinker'))
    expected=17 if filename=='MMEAlertsSkyrimNet' else 1
    self.assertEqual(len(calls),expected)
    self.assertEqual(source.count('SkyrimNetApi.DirectNarration('),expected)
@@ -95,7 +101,7 @@ class Contracts(unittest.TestCase):
     self.assertRegex(line,r'EscapeJsonString\(MMEDialogueKnowledge.ForRequest')
     self.assertIn('milkKnowledge',line)
    count+=len(lines)
-  self.assertEqual(count,8)
+  self.assertEqual(count,9)
   template=(ROOT/'SkyrimNetPrompts/mme_wearer_self_comment.prompt').read_text(encoding='utf-8')
   system=template.split('[ system ]')[1].split('[ end system ]')[0]
   self.assertIn('{{ milkKnowledge }}',system);self.assertIn('{{ playerInstructions }}',system)

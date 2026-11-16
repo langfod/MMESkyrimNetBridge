@@ -362,7 +362,7 @@ Int diagnosticMageBusFailureOption
 
 ; SkyUI uses this version to run settings migrations on existing saves.
 Int Function GetVersion()
-    Return 179
+    Return 180
 EndFunction
 
 Function SetPageNames()
@@ -2638,7 +2638,7 @@ Event OnOptionHighlight(Int option)
     ElseIf option == shoutLearningOption
         SetInfoText(MMELocalization.Text("Learn the Breastfeeding Shout after drinking MME milk or Hearthfire milk. Works for male and female players, including non-Milk-Maids. Lactacid does not count. Default on."))
     ElseIf option == shoutNarrationOption
-        SetInfoText(MMELocalization.Text("Request one optional NPC reaction through Skyrim.Net. Also requires Skyrim.Net enabled globally. Edit its instructions in Magelight. Default on."))
+        SetInfoText(MMELocalization.Text("Let the feeder react through Skyrim.Net during breastfeeding. The player can also comment after drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on."))
     ElseIf option == elsieDetectedOption
         SetInfoText(MMELocalization.Text("Read-only detection status for Elsie LaVache 3.4. Install the recommended Elsie FOMOD compatibility patch to enable its breastfeeding integration."))
     ElseIf option == elsieBreastfeedingMilkEffectsOption
@@ -6262,5 +6262,5 @@ Function DrawShoutBreastfeeding()
     If !MMEAlertsSkyrimNet.IsAvailable() || JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1
         narrationFlags = OPTION_FLAG_DISABLED
     EndIf
-    shoutNarrationOption = AddToggleOption(MMELocalization.Text("Skyrim.Net Shout Narration"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingNarration", 1) == 1, narrationFlags)
+    shoutNarrationOption = AddToggleOption(MMELocalization.Text("Shout Reactions"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingNarration", 1) == 1, narrationFlags)
 EndFunction

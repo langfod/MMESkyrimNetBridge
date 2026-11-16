@@ -2839,11 +2839,11 @@
       "section": "skyrimnet",
       "feature": "Drinking Milk & Breastfeeding",
       "order": 90,
-      "title": "Player Suckles NPC — Shout Reaction",
-      "description": "Customize the shout breastfeeding NPC narration instructions.",
+      "title": "Player Drinks — Spoken Afterward",
+      "description": "Customize the player reaction spoken after drinking finishes.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "Actor is always the NPC. Built-in breastfeeding shout.",
+      "note": "Player-only voice. Actor is the NPC participant.",
       "tokenHelp": {
         "actor": "NPC participant’s name."
       },
@@ -2869,11 +2869,11 @@
       "section": "skyrimnet",
       "feature": "Drinking Milk & Breastfeeding",
       "order": 91,
-      "title": "NPC Suckles Player — Shout Reaction",
-      "description": "Customize the shout breastfeeding NPC narration instructions.",
+      "title": "Player Offers — Spoken Reaction",
+      "description": "Customize the player reaction spoken while the NPC drinks.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "Actor is always the NPC. Built-in breastfeeding shout.",
+      "note": "Player-only voice. Actor is the NPC participant.",
       "tokenHelp": {
         "actor": "NPC participant’s name."
       },
@@ -2906,6 +2906,21 @@
       "note": "Shown only when the power is newly learned.",
       "tokenHelp": {},
       "formatBadge": "Notification"
+    },
+    "ShoutBreastfeeding.source_reaction": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Drinking Milk & Breastfeeding",
+      "order": 93,
+      "title": "NPC Offers — Shout Reaction",
+      "description": "Customize the offering NPC’s reaction during the shout scene.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "NPC source context. The player is drinking.",
+      "tokenHelp": {
+        "actor": "NPC participant’s name."
+      },
+      "formatBadge": "Narration"
     }
   }
 }
