@@ -1813,6 +1813,8 @@ Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller
     BFSource = milkSource
     BFDrinker = drinker
     BFState = "accepted"
+    MMEFullnessState.Block(BFSource, "bf:" + BFRequest, True)
+    MMEFullnessState.Block(BFDrinker, "bf:" + BFRequest, True)
     BFBackend = backend
     BFFailure = ""
     BFCaller = caller
@@ -1949,6 +1951,9 @@ Function BFTerminal(Bool completed, String reason)
     If !BFIsBusy()
         Return
     EndIf
+    Actor fullnessSource = BFSource
+    Actor fullnessDrinker = BFDrinker
+    String fullnessOwner = "bf:" + BFRequest
     If reason == "startup or scene-end confirmation timed out"
         MMEShoutBreastfeedingBridge.Alarm(BFSource, "shared breastfeeding request timed out")
     EndIf
@@ -1971,6 +1976,10 @@ Function BFTerminal(Bool completed, String reason)
         BFAbortedAt = Utility.GetCurrentRealTime()
         MMEExtensionsAPI.PublishBreastfeedingAborted(BFSource, BFDrinker, BFBackend, BFRequest, reason)
     EndIf
+    MMEFullnessState.Block(fullnessSource, fullnessOwner, False)
+    MMEFullnessState.Block(fullnessDrinker, fullnessOwner, False)
+    MMEFullnessState.Refresh(fullnessSource)
+    MMEFullnessState.Refresh(fullnessDrinker)
     MMELog.MasterDiagnostic("[MME BF Request] terminal | request=" + BFRequest + " | state=" + BFState + " | reason=" + reason)
 EndFunction
 

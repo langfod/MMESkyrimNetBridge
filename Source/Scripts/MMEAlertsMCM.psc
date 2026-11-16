@@ -72,6 +72,7 @@ Int forcedMilkMaidLactacidStoryOption
 Int forcedMilkMaidNarrationOption
 Int forcedMilkMaidDiagnosticOption
 Int movementSlapOption
+Int milkFullnessIdlesOption = -1
 Int movementPollingOption = -1
 Int movementNPCOption = -1
 Int movementNPCVolumeOption = -1
@@ -362,7 +363,7 @@ Int diagnosticMageBusFailureOption
 
 ; SkyUI uses this version to run settings migrations on existing saves.
 Int Function GetVersion()
-    Return 180
+    Return 181
 EndFunction
 
 Function SetPageNames()
@@ -1743,6 +1744,10 @@ Function EnsureDefaults()
         JsonUtil.SetIntValue(SettingsFile, "movementSlapFlatStripMigration156", 1)
         JsonUtil.Save(SettingsFile, False)
     EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "enableMilkFullnessIdles")
+        JsonUtil.SetIntValue(SettingsFile, "enableMilkFullnessIdles", 1)
+        JsonUtil.Save(SettingsFile, False)
+    EndIf
     If !JsonUtil.HasIntValue(SettingsFile, "enableMovementSoundPolling")
         JsonUtil.SetIntValue(SettingsFile, "enableMovementSoundPolling", 1)
         JsonUtil.Save(SettingsFile, False)
@@ -1881,6 +1886,7 @@ Event OnPageReset(String page)
     ; never be persisted. Runtime values are always reread from JsonUtil.
     EnsureDefaults()
     NormalizeArousalThresholdSettings()
+    milkFullnessIdlesOption = -1
     movementPollingOption = -1
     movementSlapOption = -1
     movementNPCOption = -1
@@ -2259,6 +2265,10 @@ Event OnOptionHighlight(Int option)
     EndIf
     If option == narrationReloadOption || option == narrationImportOption
         SetInfoText(MMELocalization.Text("Edit SKSE/Plugins/StorageUtilData/MMEAlerts/Narration JSON in a text editor. Reload reads your edits without saving over them. Import copies recognized legacy text only into unchanged defaults; customized entries are kept. Back up presets before updating the mod."))
+        Return
+    EndIf
+    If option == milkFullnessIdlesOption && option >= 0
+        SetInfoText(MMELocalization.Text("Optional fullness idle animations: above 50% has a 50% chance; full is always eligible. Modesty takes priority. Disable safely to restore other idle rules. Requires the Milk Fullness Idles FOMOD option and OAR. Status API remains active."))
         Return
     EndIf
     If option == movementPollingOption && option >= 0
@@ -3017,6 +3027,15 @@ Event OnOptionSelect(Int option)
         JsonUtil.Save(SettingsFile, False)
         MMELog.MasterDiagnostic("[MME Extensions Movement Slap] notification setting changed | enabled=" + enabled)
         ForcePageReset()
+        Return
+    EndIf
+    If option == milkFullnessIdlesOption && option >= 0
+        Int enabledIdles = 1 - JsonUtil.GetIntValue(SettingsFile, "enableMilkFullnessIdles", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableMilkFullnessIdles", enabledIdles)
+        JsonUtil.Save(SettingsFile, False)
+        MMEFullnessState.Configure()
+        MMELog.MasterDiagnostic("[MME Fullness] idle toggle changed | enabled=" + enabledIdles)
+        SetToggleOptionValue(option, enabledIdles == 1)
         Return
     EndIf
     If option == movementPollingOption && option >= 0
@@ -5421,6 +5440,11 @@ Function DrawBodyPage()
     MMEOriginalSettings.DrawBody(Self)
     DrawMilkLeakOptions()
     AddHeaderOption(MMELocalization.Text("Milk Fullness Reactions"))
+    Int fullnessIdleFlags = OPTION_FLAG_NONE
+    If !MMEFullnessState.IsAddonInstalled()
+        fullnessIdleFlags = OPTION_FLAG_DISABLED
+    EndIf
+    milkFullnessIdlesOption = AddToggleOption(MMELocalization.Text("Milk Fullness Idles"), JsonUtil.GetIntValue(SettingsFile, "enableMilkFullnessIdles", 1) == 1, fullnessIdleFlags)
     capacityOption = AddToggleOption(MMELocalization.Text("Enable 50% Capacity Reactions"), JsonUtil.GetIntValue(SettingsFile, "enableCapacityReactions", 1) == 1)
     notificationOption = AddToggleOption(MMELocalization.Text("Enable Capacity Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableCapacityNotifications", 1) == 1)
     fullnessMoansOption = AddToggleOption(MMELocalization.Text("Milk Fullness Moans"), JsonUtil.GetIntValue(SettingsFile, "enableFullnessMoans", 1) == 1)

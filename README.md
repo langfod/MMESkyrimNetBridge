@@ -245,3 +245,8 @@ Released under the MIT License.
 Feel free to use, modify, redistribute, or build on MME Extensions under the MIT License.
 
 Credit is appreciated. Third-party dependencies and assets remain subject to their own permissions.
+
+
+### Optional Milk Fullness Idles
+
+The FOMOD can install standing/sneaking chest-support idles for adult female Milk Maids, including shield-compatible poses. Requires OAR 3.2.1+, not the Modesty mod or its ESP. Above 50% fullness has a 50% chance; full always qualifies when safe. Modesty takes priority over fullness, which takes priority over arousal idles. Disable safely through **Body > Milk Fullness Idles**; the read-only fullness API remains available. See [fullness API and addon details](docs/Milk-Fullness-API.md). Visual/gameplay acceptance is pending.

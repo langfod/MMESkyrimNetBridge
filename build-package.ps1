@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+& (Join-Path $PSScriptRoot "tools/Test-FullnessState.ps1")
 & (Join-Path $PSScriptRoot "tools/Test-MovementPlayback.ps1")
 & python -B (Join-Path $PSScriptRoot "tools/test_movement_routes.py")
 if ($LASTEXITCODE) { throw "Movement sound regression checks failed" }
@@ -65,6 +66,7 @@ $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
 $scriptNames += "MMEItemAttachments"
+$scriptNames += "MMEFullnessState"
 $scriptNames += "MMEMovementSounds"
 $scriptNames += "MMEMovementSoundPlayback"
 & python -B (Join-Path $projectRoot 'tools/test_npc_movement.py')
@@ -478,6 +480,8 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Narration-Dashboard-Impleme
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Tentacle-Four-Tier-Implementation.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Shout-Breastfeeding.md') -Destination $packageDocs
 New-Item -ItemType Directory -Force (Join-Path $packageDocs 'licenses') | Out-Null
+Copy-Item -LiteralPath (Join-Path $projectRoot "extern/oar-api") -Destination (Join-Path $packageDocs "licenses/OAR-API") -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot "docs/Milk-Fullness-API.md") -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\licenses\nlohmann-json.txt') -Destination (Join-Path $packageDocs 'licenses')
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\OStim-Only-Compatibility.md") -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\MOVEMENT-SLAP-FLAT-MILK-STRIPPING.md") -Destination $packageDocs

@@ -1,4 +1,6 @@
 {
+  "Milk Fullness Idles": "Позы при наполненной груди",
+  "Optional fullness idle animations: above 50% has a 50% chance; full is always eligible. Modesty takes priority. Disable safely to restore other idle rules. Requires the Milk Fullness Idles FOMOD option and OAR. Status API remains active.": "Необязательные позы: выше 50% шанс 50%, при полном наполнении всегда. Скромность важнее. Отключение возвращает обычные позы. Нужны опция FOMOD и OAR; API состояния продолжает работать.",
   "Movement Polling Fallback": "Резервная проверка движения",
   "Checks movement to recover missed footstep events. Default on. Off uses footsteps and a short inactivity timeout only. Applies to player and NPC movement sounds; other monitoring is unchanged.": "Проверяет движение, если событие шага пропущено. По умолчанию включено. При отключении используются только шаги и короткий таймер остановки. Для игрока и NPC; другие проверки не меняются.",
   "Knowledge Pack": "Пакет знаний",

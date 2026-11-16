@@ -1,0 +1,22 @@
+[
+  {
+    "source": "nude_top_free/female/_variants_mt_idle/GS312editS.hkx",
+    "destination": "Meshes/actors/character/animations/OpenAnimationReplacer/MME_FullnessIdles/Standing/female/mt_idle.hkx",
+    "sha256": "99728b82f207d2eea905f4e77fc11cbae0c2c83ceacc9c07f5af26b14f8bcfce"
+  },
+  {
+    "source": "nude_top_free_shield/female/_variants_mt_idle/GS312editSshield2.hkx",
+    "destination": "Meshes/actors/character/animations/OpenAnimationReplacer/MME_FullnessIdles/StandingShield/female/mt_idle.hkx",
+    "sha256": "15ce8d8c9f4d4028ec71e4cc9896dee27fc2c1c8601ce5cbff65eea6ffbce753"
+  },
+  {
+    "source": "nude_sneak_top_free/_variants_sneakmtidle/sneakidlecrouch7.hkx",
+    "destination": "Meshes/actors/character/animations/OpenAnimationReplacer/MME_FullnessIdles/Sneaking/sneakmtidle.hkx",
+    "sha256": "52b9ea67dadce1fd40c2172489ee975def4fec6d103435f213bbf66cabf0c687"
+  },
+  {
+    "source": "nude_sneak_top_free_shield/_variants_sneakmtidle/sneakidlecrouch7hkx.hkx",
+    "destination": "Meshes/actors/character/animations/OpenAnimationReplacer/MME_FullnessIdles/SneakingShield/sneakmtidle.hkx",
+    "sha256": "7f6660313ede0e1b135791705eac4b27e8f0cb192c6511713b160fcd4b0f979a"
+  }
+]

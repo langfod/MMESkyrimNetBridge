@@ -95,3 +95,14 @@ Int Function QueueItemAttachment(Actor wearer, Armor item, Int operation, String
 Function ConfigureMovementAudio(Actor target, Int[] choices, Float[] gains, Float[] sneakGains, Int baseRoute, Bool polling, Bool traceEnabled) Global Native
 Function RemoveMovementAudio(Actor target) Global Native
 Int Function GetMovementAudioInstance(Actor target) Global Native
+
+; Internal publishers. Public consumers use MMEExtensionsAPI read-only wrappers.
+Int Function GetFullnessEpoch() Global Native
+Function ResetFullnessState() Global Native
+Function SetMilkFullnessIdlesEnabled(Bool enabled) Global Native
+Int Function PublishFullnessState(Actor target, Int epoch, Float current, Float maximum, Bool idleSafe, Float lifetime) Global Native
+Function BlockFullnessIdle(Actor target, Int epoch, String owner, Bool blocked) Global Native
+Int Function GetMilkFullnessState(Actor target) Global Native
+Float Function GetMilkFullnessPercent(Actor target) Global Native
+Float Function GetMilkFullnessAgeSeconds(Actor target) Global Native
+String Function GetMilkFullnessSnapshot(Actor target) Global Native

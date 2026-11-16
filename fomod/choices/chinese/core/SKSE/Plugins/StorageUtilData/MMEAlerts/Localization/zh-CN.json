@@ -2322,6 +2322,8 @@
     "Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary. Keep reactions brief, natural, and non-graphic.": "俏皮、性感、爱逗弄。多用暗示、俏皮比喻和多样的委婉说法，避免露骨的性词汇。反应简短、自然，不作直白描写。",
     "Only Produce Preferred Milk Type": "仅产出优先类型的奶",
     "Default on. Always produce milk matching MME's detected or forced supernatural type, then race. Priority: Succubus, Vampire, Werewolf, ordinary race. Unrecognized races use the matching Exotic variant. Uses basic variants without Maid-level quality tiers. Off restores MME's normal milk selection. Shared with original MME's Simple Milk setting; affects player and NPC Milk Maids.": "默认开启。按 MME 检测或强制指定的超自然类型，其次按种族选择奶。优先级：魅魔、吸血鬼、狼人、普通种族。未知种族使用对应的异族奶。使用基础款，不按奶妈等级提升品质。关闭恢复 MME 原有选择规则。与原版 MME 的 Simple Milk 设置共用，适用于玩家和 NPC 奶妈。",
+    "Milk Fullness Idles": "乳量丰满待机",
+    "Optional fullness idle animations: above 50% has a 50% chance; full is always eligible. Modesty takes priority. Disable safely to restore other idle rules. Requires the Milk Fullness Idles FOMOD option and OAR. Status API remains active.": "可选待机动作：超过50%有50%几率，满乳时始终符合条件。遮羞动作优先。关闭可安全恢复其他待机规则。需要FOMOD选项和OAR，状态API仍保持启用。",
     "Movement Polling Fallback": "移动轮询后备",
     "Checks movement to recover missed footstep events. Default on. Off uses footsteps and a short inactivity timeout only. Applies to player and NPC movement sounds; other monitoring is unchanged.": "检查移动以补偿遗漏的脚步事件，默认开启。关闭后仅使用脚步事件和短暂的停止计时。适用于玩家和NPC的移动音效，不影响其他监测。",
     "Knowledge Pack": "知识包",

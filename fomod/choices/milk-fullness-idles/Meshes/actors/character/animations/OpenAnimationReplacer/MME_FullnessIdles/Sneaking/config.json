@@ -1,0 +1,110 @@
+{
+  "name": "Milk Fullness Sneaking",
+  "priority": 10000002,
+  "requiredBehaviorProjectName": "DefaultFemale",
+  "interruptible": true,
+  "replaceOnLoop": true,
+  "hasCustomBlendTimeOnInterrupt": true,
+  "blendTimeOnInterrupt": 0.3,
+  "hasCustomBlendTimeOnLoop": true,
+  "blendTimeOnLoop": 0.3,
+  "conditions": [
+    {
+      "condition": "IsFemale",
+      "requiredVersion": "1.0.0.0"
+    },
+    {
+      "condition": "IsChild",
+      "requiredVersion": "1.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsInCombat",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsWeaponDrawn",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsInAir",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsSwimming",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsInScene",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsAttacking",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsBlocking",
+      "requiredVersion": "3.0.0.0",
+      "negated": true
+    },
+    {
+      "condition": "IsSneaking",
+      "requiredVersion": "1.0.0.0",
+      "negated": false
+    },
+    {
+      "condition": "IsEquippedType",
+      "requiredVersion": "1.0.0.0",
+      "Type": {
+        "value": 11.0
+      },
+      "Left hand": true,
+      "negated": true
+    },
+    {
+      "condition": "OR",
+      "requiredVersion": "1.0.0.0",
+      "Conditions": [
+        {
+          "condition": "MMEFullMilkIdle",
+          "requiredPlugin": "MMEExtensions",
+          "requiredVersion": "0.5.0.0"
+        },
+        {
+          "condition": "AND",
+          "requiredVersion": "1.0.0.0",
+          "Conditions": [
+            {
+              "condition": "MMEAboveHalfMilkIdle",
+              "requiredPlugin": "MMEExtensions",
+              "requiredVersion": "0.5.0.0"
+            },
+            {
+              "condition": "Random",
+              "requiredVersion": "2.3.0.0",
+              "Minimum random value": {
+                "value": 0.0
+              },
+              "Maximum random value": {
+                "value": 1.0
+              },
+              "Comparison": "<",
+              "Numeric value": {
+                "value": 0.5
+              },
+              "State": {
+                "shouldResetOnLoopOrEcho": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

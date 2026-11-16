@@ -4,6 +4,9 @@
 
 ### Added
 
+- 👙 **Milk Fullness Idles:** Optional standing and sneaking poses help Milk Maids support their growing bounty, with shield-friendly versions and a Body MCM off switch. Heavy girls deserve a helping hand! **Needs in-game testing.**
+- 🥛 **Fullness Status API:** Other mods can read cached milk fullness without doing the dairy maths themselves. One ledger, fewer confused milkmaids!
+
 - 🐄 **Breastfeeding Shout:** Added a built-in breastfeeding shout with milk-drinking effects and optional Skyrim.Net reactions. Use your mighty voice to savor the delicious taste of milk, fresh from the tap!
 - 📣 **Milk Maid Shout Learning:** Any player can learn the Breastfeeding Shout by drinking milk, with a new toggle enabled by default. Your thirst has found its voice!
 - 🧹 **Special Armor Cleanup:** Added a troubleshooting button to clear old artisan armor modifications while keeping current item upgrades. Give yesterday’s naughty tailoring a clean break!

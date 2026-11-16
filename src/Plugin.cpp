@@ -1,3 +1,4 @@
+#include "../include/MilkFullnessNative.h"
 #include "../include/MovementSoundPlayback.h"
 #include "../include/DwemerAttachmentRegistry.h"
 #include <SKSE/SKSE.h>
@@ -932,6 +933,7 @@ namespace
         vm->RegisterFunction("ConfigureMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Configure);
         vm->RegisterFunction("RemoveMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Remove);
         vm->RegisterFunction("GetMovementAudioInstance", "MMEExtensionsNative", MME::MovementPlayback::Instance);
+        MME::Fullness::Register(vm);
         vm->RegisterFunction("GetMovementSlapSession", "MMEExtensionsNative", GetMovementSlapSession);
         vm->RegisterFunction("GetArousalFrameworkKind", "MMEExtensionsNative", GetArousalFrameworkKind);
         vm->RegisterFunction("GetMaidBodyFailureReason", "MMEExtensionsNative", GetMaidBodyFailureReason);
@@ -1279,8 +1281,10 @@ namespace
 
     void OnSKSEMessage(SKSE::MessagingInterface::Message* message)
     {
+        if (message->type == SKSE::MessagingInterface::kPostLoad) MME::Fullness::RegisterOAR();
         if (message->type == SKSE::MessagingInterface::kPreLoadGame ||
             message->type == SKSE::MessagingInterface::kNewGame) {
+            MME::Fullness::Reset();
             MME::MovementPlayback::Reset();
             MME::DwemerAttachments::Invalidate();
             gMovementSlapSession.fetch_add(1);

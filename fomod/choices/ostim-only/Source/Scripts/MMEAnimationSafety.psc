@@ -18,7 +18,11 @@ Bool Function TryAcquire(Actor target, String owner) Global
         Return False
     EndIf
     StorageUtil.SetStringValue(target, "MMEExtensions.ForcedAnimation.Owner", owner)
-    Return GetOwner(target) == owner
+    Bool acquired = GetOwner(target) == owner
+    If acquired
+        MMEFullnessState.Block(target, "owner:" + owner, True)
+    EndIf
+    Return acquired
 EndFunction
 
 Bool Function Owns(Actor target, String owner) Global
@@ -28,6 +32,8 @@ EndFunction
 Function Release(Actor target, String owner) Global
     If Owns(target, owner)
         StorageUtil.UnsetStringValue(target, "MMEExtensions.ForcedAnimation.Owner")
+        MMEFullnessState.Block(target, "owner:" + owner, False)
+        MMEFullnessState.Refresh(target)
     EndIf
 EndFunction
 

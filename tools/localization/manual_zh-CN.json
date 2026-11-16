@@ -1,4 +1,6 @@
 {
+  "Milk Fullness Idles": "乳量丰满待机",
+  "Optional fullness idle animations: above 50% has a 50% chance; full is always eligible. Modesty takes priority. Disable safely to restore other idle rules. Requires the Milk Fullness Idles FOMOD option and OAR. Status API remains active.": "可选待机动作：超过50%有50%几率，满乳时始终符合条件。遮羞动作优先。关闭可安全恢复其他待机规则。需要FOMOD选项和OAR，状态API仍保持启用。",
   "Movement Polling Fallback": "移动轮询后备",
   "Checks movement to recover missed footstep events. Default on. Off uses footsteps and a short inactivity timeout only. Applies to player and NPC movement sounds; other monitoring is unchanged.": "检查移动以补偿遗漏的脚步事件，默认开启。关闭后仅使用脚步事件和短暂的停止计时。适用于玩家和NPC的移动音效，不影响其他监测。",
   "Knowledge Pack": "知识包",

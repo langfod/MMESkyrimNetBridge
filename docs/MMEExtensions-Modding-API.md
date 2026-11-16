@@ -1,7 +1,7 @@
 # MME Extensions Modding API
 
 This document describes the stable Papyrus entry points and ModEvents intended
-for other Skyrim mods. The current API version is **21**.
+for other Skyrim mods. The current API version is **22**.
 
 Use `MMEExtensionsAPI.psc`. Do not call `MMEDebug`, `MMENewMilkMaid`,
 `MMEOStimBreastfeeding`, or the Skyrim.Net bridge scripts directly. Those are
@@ -15,6 +15,7 @@ API names are deliberately explicit:
 - A function with **OStim** in its name is OStim-only.
 - A function without a framework name is backend-neutral and does not promise
   OStim, SexLab, or any other scene framework.
+- Version 22 adds read-only cached fullness state, percentage, validity, sample age, coherent snapshots and a typed state-change event. See [fullness status API](Milk-Fullness-API.md).
 - Version 21 adds `RequestBreastfeeding(source, drinker)` with request state, backend, failure and cancellation queries. It uses the enabled OStim service or installed standard SexLab/P+ backend.
 
 The breastfeeding lifecycle events are backend-neutral. Their `backend`
@@ -833,3 +834,8 @@ separate task. Live generation wording and timing still need player/NPC testing.
 `Bool CancelBreastfeedingRequest(Int requestID)` cancels only the matching owned request; startup cancellation is latched until a backend identity is available. It never ends an unrelated scene. Existing source/drinker/backend/request-ID lifecycle ModEvents publish accepted, started and one terminal result. The request ID is independent of framework thread IDs.
 
 The MME service owns milk processing and normal start sounds. Bounded duration uses the existing breastfeeding duration preference (20 seconds by default, clamped to 5–60). Aborts do not award completion bonuses and do not refund milk already processed by MME. See [Shout compatibility](Shout-Breastfeeding.md) for the optional shout adapter.
+
+
+## Version 22: cached fullness status
+
+See [Milk-Fullness-API.md](Milk-Fullness-API.md) for read-only state/percentage/freshness getters, atomic snapshots and the typed state-change event. Does not require OAR or the optional animation addon. Existing breastfeeding request APIs remain unchanged.

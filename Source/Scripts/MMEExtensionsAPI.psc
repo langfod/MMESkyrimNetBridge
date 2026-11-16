@@ -1,7 +1,7 @@
 Scriptname MMEExtensionsAPI Hidden
 
 ; =============================================================================
-; MME Extensions public Papyrus API (version 21)
+; MME Extensions public Papyrus API (version 22)
 ; =============================================================================
 ; This is the stable entry point for other mods. Call these wrappers instead
 ; of MMEDebug, MMENewMilkMaid, MMEOStimBreastfeeding, or other internal scripts.
@@ -15,7 +15,7 @@ Scriptname MMEExtensionsAPI Hidden
 ; transaction finishes. Listen for the documented ModEvents to observe results.
 
 Int Function GetAPIVersion() Global
-    Return 21
+    Return 22
 EndFunction
 
 ; Version 17: commits the gameplay effects for one externally owned,
@@ -460,4 +460,27 @@ EndFunction
 Bool Function CancelBreastfeedingRequest(Int requestID) Global
     MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
     Return service != None && service.CancelBreastfeedingRequest(requestID)
+EndFunction
+
+; Version 22. Derived cached status; never changes milk, capacity or Maid membership.
+; -1 Unknown; 0 Empty; 1 BelowHalf; 2 Half; 3 AboveHalf; 4 Full (including overflow).
+Int Function GetMilkFullnessState(Actor target) Global
+    Return MMEExtensionsNative.GetMilkFullnessState(target)
+EndFunction
+
+Float Function GetMilkFullnessPercent(Actor target) Global
+    Return MMEExtensionsNative.GetMilkFullnessPercent(target)
+EndFunction
+
+Bool Function IsMilkFullnessStateValid(Actor target) Global
+    Return GetMilkFullnessState(target) >= 0
+EndFunction
+
+Float Function GetMilkFullnessAgeSeconds(Actor target) Global
+    Return MMEExtensionsNative.GetMilkFullnessAgeSeconds(target)
+EndFunction
+
+; Atomic snapshot JSON: schemaVersion, valid, state, current, maximum, percent, ageSeconds.
+String Function GetMilkFullnessSnapshot(Actor target) Global
+    Return MMEExtensionsNative.GetMilkFullnessSnapshot(target)
 EndFunction

@@ -44,7 +44,7 @@ add_commonlibsse_plugin(
     AUTHOR "MMEAlert contributors"
     VERSION ${PROJECT_VERSION}
     USE_ADDRESS_LIBRARY
-    SOURCES src/MovementSoundPlayback.cpp src/Plugin.cpp src/NarrationStore.cpp src/LockProtection.cpp src/DwemerAttachmentRegistry.cpp
+    SOURCES src/MilkFullnessState.cpp src/MilkIdleConditions.cpp src/OARConditionAPI.cpp src/MovementSoundPlayback.cpp src/Plugin.cpp src/NarrationStore.cpp src/LockProtection.cpp src/DwemerAttachmentRegistry.cpp
 )
 
 target_compile_features(MMEExtensions PRIVATE cxx_std_23)
@@ -62,3 +62,10 @@ set_target_properties(
         OUTPUT_NAME "MMEExtensions"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/package/SKSE/Plugins"
 )
+
+# OAR's unmodified API instantiates CommonLib's string_view -> BSString bridge.
+# The API descriptions are bounded literals; limit this upstream narrowing warning
+# exception to these two interface consumers, preserving /W4 /WX elsewhere.
+if(MSVC)
+    set_source_files_properties(src/OARConditionAPI.cpp src/MilkIdleConditions.cpp PROPERTIES COMPILE_OPTIONS "/wd4267")
+endif()

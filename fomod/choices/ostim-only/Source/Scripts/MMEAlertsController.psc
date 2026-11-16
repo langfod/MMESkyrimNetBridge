@@ -412,6 +412,7 @@ Function DisableController()
     ; Runtime compatibility tags stop with observation; saved lock data survives.
     MMEExtensionsNative.ResetLockProtection()
     MMEMaidBodyScaling.ReconcileAll("Extensions disabled")
+    MMEFullnessState.Reset()
     StopMovementSlap("Extensions disabled")
     MMEMovementSoundPlayback.Reset("Extensions disabled")
     NextMovementSlapUpdate = 0.0
@@ -1737,6 +1738,7 @@ Event OnMMEMilkingStart(Form actorForm, Int animationSpeed, Int milkingType)
         Return
     EndIf
     Actor milkMaid = actorForm as Actor
+    MMEFullnessState.Block(milkMaid, "mme-milking", True)
     ; Dwemer Mode 4 resets MME's animation flag before this authoritative
     ; start event. Reassert its prepared standing event here so its ordering
     ; matches MME's original Living/Parasite Mode-3 sequence.
@@ -1774,6 +1776,8 @@ EndEvent
 
 ; Provides an authoritative completion fallback if the earlier stop was missed.
 Event OnMMEMilkingDone(Form actorForm, Int bottles, Int boobgasmCount, Int cumCount)
+    MMEFullnessState.Block(actorForm as Actor, "mme-milking", False)
+    MMEFullnessState.Refresh(actorForm as Actor)
     If !IsExtensionsEnabled()
         Return
     EndIf
@@ -1796,6 +1800,7 @@ EndEvent
 ; actor payload, so the dedicated Dwemer service performs one native nearby scan.
 ; SendModEvent appends the fourth sender argument to the three explicit values.
 Event OnMMEMilkCycleComplete(String eventName, String strArg, Float numArg, Form sender)
+    MMEFullnessState.RefreshNearby()
     MMEMilkingDiagnostics.Trace("completion event received | sender=" + sender)
     If !IsExtensionsEnabled()
         MMEMilkingDiagnostics.Trace("completion ignored | Extensions disabled")
@@ -1814,6 +1819,8 @@ Function FinishMilking(Actor milkMaid)
         Return
     EndIf
     StorageUtil.UnsetIntValue(milkMaid, MilkingStateKey)
+    MMEFullnessState.Block(milkMaid, "mme-milking", False)
+    MMEFullnessState.Refresh(milkMaid)
     If milkMaid == Game.GetPlayer()
         RefreshNewMilkMaidDialogueAvailability(IsMMESexLabBreastfeedingAvailable())
     EndIf
@@ -1867,6 +1874,7 @@ EndFunction
 
 ; Synchronizes optional capacity polling with its persisted MCM toggle.
 Function UpdatePolling()
+    MMEFullnessState.Configure()
     MMEMovementSounds.Invalidate()
     MovementSlapLastBlockReason = "<not checked>"
     StopMovementSlap("scheduler settings changed")
@@ -2142,7 +2150,8 @@ EndFunction
 Event OnUpdate()
     MMEActorPromptState.ExpireRecent()
     If !IsExtensionsEnabled()
-        StopMovementSlap("Extensions disabled")
+        MMEFullnessState.Reset()
+    StopMovementSlap("Extensions disabled")
         MMEMovementSoundPlayback.Reset("Extensions disabled during update")
         NextMovementSlapUpdate = 0.0
     EndIf
@@ -2461,6 +2470,9 @@ Function ScanNearbyMilkMaids(Bool publishSkyrimNet = False, Bool processReaction
     MMEMilkLeakAPI.Observe(nearbyActors)
     MMEArmorFamiliarity.Observe(nearbyActors)
     MMEActorPromptState.Observe(nearbyActors)
+    If processReactions
+        MMEFullnessState.Observe(nearbyActors)
+    EndIf
     If processArousalEffects
         MMEArousalEffects.ProcessNearbyActors(nearbyActors)
     EndIf
@@ -2668,6 +2680,8 @@ Event OnMovementSlapPause(String eventName, String menuName, Float unusedValue, 
 EndEvent
 
 Function ResetMovementSlapAfterLoad()
+    MMEFullnessState.Reset()
+    MMEFullnessState.RefreshNearby()
     RegisterForModEvent("MMEExtensions_MovementAudioTrace", "OnMovementAudioTrace")
     RegisterForModEvent("MMEExtensions_MovementAudioAlarm", "OnMovementAudioAlarm")
     MMEMovementSounds.Invalidate()

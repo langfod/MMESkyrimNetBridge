@@ -9,23 +9,34 @@ Q=(R/'Source/Scripts/MMEBreastfeedingShoutEffect.psc').read_text(encoding='utf-8
 D=(R/'Source/Scripts/MMEDebug.psc').read_text(encoding='utf-8')
 class Tests(unittest.TestCase):
  def setUp(self):
-  self.events=[];self.stops=[];self.ticks=[];self.now=100.;self.epoch=3
+  self.events=[];self.stops=[];self.ticks=[];self.idle_blocks=[];self.idle_refreshes=[];self.now=100.;self.epoch=3
   self.actor=NS(IsInCombat=lambda:False)
   self.ns=dict(BFState='accepted',BFRequest=1000001,BFEpoch=3,BFThread=7,BFSource=self.actor,BFDrinker=self.actor,
     BFAbortedSource=None,BFAbortedDrinker=None,BFAbortedThread=-1,BFAbortedBackend='',BFAbortedAt=-100.,BFPlayerReplyTag='',BFPlayerReplyState=0,BFPlayerReplyAfterScene=False,BFPlayerReplyExpiresAt=0.,BFBackend='OStim',BFCaller='API',BFFailure='',BFDeadline=120.,BFStarting=False,BFCancelled=False,BFMMEStarted=True,BFEnding=False,BFStopRequested=False,
+    MMEFullnessState=NS(Block=lambda *a:self.idle_blocks.append(a),Refresh=self.idle_refreshes.append),
     MMEExtensionsNative=NS(GetMovementSlapSession=lambda:self.epoch),
     Utility=NS(GetCurrentRealTime=lambda:self.now),
     MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True,IsEnabled=lambda:True,Alarm=lambda *a:None),
     MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),
     MMEExtensionsAPI=NS(PublishBreastfeedingStage=lambda *a:self.events.append(a),PublishBreastfeedingAborted=lambda *a:self.events.append(a)),
     StopBFThread=lambda:self.stops.append(True),RequestWatchdog=lambda:self.ticks.append(True),TryShoutFeederReaction=lambda:None)
-  source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',D)
+  source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',D).replace('"bf:" + BFRequest','"bf:" + str(BFRequest)')
   globals_=', '.join(k for k in self.ns if k.startswith('BF'))
   for name,args in [('BFIsBusy',''),('BFTerminal','completed, reason'),('GetBreastfeedingRequestState','requestID'),('GetBreastfeedingRequestBackend','requestID'),('GetBreastfeedingRequestFailure','requestID'),('CancelBreastfeedingRequest','requestID'),('BFWatchdog','')]:
    py=translate(name,args,source).splitlines();py.insert(1,'    global '+globals_);exec('\n'.join(py),self.ns)
  def test_duplicate_terminal_is_at_most_once(self):
   self.ns['BFTerminal'](True,'done');self.ns['BFTerminal'](True,'duplicate')
   self.assertEqual('completed',self.ns['BFState']);self.assertEqual(1,len(self.events))
+ def test_old_completion_keeps_its_own_idle_tokens_during_reentrant_acceptance(self):
+  source=object();drinker=object();self.ns['BFSource']=source;self.ns['BFDrinker']=drinker
+  def publish(*args):
+   self.events.append(args)
+   self.ns.update(BFRequest=1000002,BFState='accepted',BFSource='new source',BFDrinker='new drinker')
+  self.ns['MMEExtensionsAPI'].PublishBreastfeedingStage=publish
+  self.ns['BFTerminal'](True,'done')
+  self.assertEqual([(source,'bf:1000001',False),(drinker,'bf:1000001',False)],self.idle_blocks)
+  self.assertEqual([source,drinker],self.idle_refreshes)
+  self.assertEqual('accepted',self.ns['BFState'])
  def test_cancellation_during_launch_waits_for_bound_identity(self):
   self.ns['BFStarting']=True
   self.assertTrue(self.ns['CancelBreastfeedingRequest'](1000001));self.assertTrue(self.ns['BFCancelled']);self.assertEqual([],self.stops)

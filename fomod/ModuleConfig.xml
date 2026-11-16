@@ -312,6 +312,7 @@
         <plugin name="Chinese (Simplified)"><description>Simplified Chinese MCM, messages, stories, Extensions dialogue and Magelight dashboard. Requires Skyrim fonts with Chinese character support. Personal text and presets remain unchanged. Original MME and other mods need their own translations.</description><files><folder source="fomod/choices/chinese/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">zh-CN</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
       </plugins></group></optionalFileGroups>
     </installStep>
+    <installStep name="Milk Fullness Idles"><optionalFileGroups order="Explicit"><group name="Optional idle animations" type="SelectAny"><plugins><plugin name="Milk Fullness Idles (requires OAR)"><description>Optional standing and sneaking chest-support poses for adult female Milk Maids. Above 50%: 50% chance; full: always eligible. Modesty wins over these poses; these win over ordinary arousal idles. Includes shield-compatible poses. OAR 3.2.1 or newer is required; Modesty and its ESP are not required. Disable safely in Body MCM. Status API works without this option.</description><files><folder source="fomod/choices/milk-fullness-idles" destination="" priority="70" /></files><typeDescriptor><type name="Optional" /></typeDescriptor></plugin></plugins></group></optionalFileGroups></installStep>
   </installSteps>
   <conditionalFileInstalls>
     <patterns>
