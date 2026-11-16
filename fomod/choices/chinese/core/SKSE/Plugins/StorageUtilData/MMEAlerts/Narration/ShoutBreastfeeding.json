@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "_authoring": {
+    "purpose": "Brief AI reactions to magically induced, mutually welcome breast-suckling.",
+    "perspective": "{actor} is the NPC; the player is the other participant.",
+    "boundary": "Do not assume who shouted or invent additional magical effects."
+  },
+  "routes": {
+    "player_suckles_npc": {
+      "template": "龙吼突然引导玩家吮吸{actor}的乳房。双方都欢迎这意外的亲密。请以俏皮的惊讶、调皮的暗示和自然的角色对话作出反应。",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide the NPC's reaction to the player magically suckling her."
+      }
+    },
+    "npc_suckles_player": {
+      "template": "龙吼突然引导{actor}吮吸玩家的乳房。双方都欢迎这意外的亲密。请以俏皮的惊讶、调皮的暗示和自然的角色对话作出反应。",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide the NPC's reaction to magically suckling the player."
+      }
+    }
+  }
+}

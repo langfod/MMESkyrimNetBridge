@@ -630,6 +630,7 @@ EndFunction
 
 ; Broadcasts a normalized drink event for future native/SkyrimNet consumers.
 Function PublishDrinkEvent(Actor drinker, Form drinkItem, Int drinkKind) Global
+    MMEShoutBreastfeedingBridge.LearnFromMilkDrink(drinker, drinkKind)
     MMEAlertsSkyrimNet.MarkRecentMilkDrinker(drinker)
     Int handle = ModEvent.Create("MMEAlerts_DrinkDetected")
     If handle

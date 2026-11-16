@@ -499,3 +499,78 @@ Int Function ClassifyForActor(Actor wearer, Armor item, Bool diagnostic = False)
     EndIf
     Return intrinsic
 EndFunction
+
+; Manual troubleshooting only. Never touches inventory, native item identities,
+; active locks, current compatibility entries or Milk Maid registration/progress.
+Int Function CountLegacyNames(String[] entries) Global
+    If !(entries as Bool)
+        Return 0
+    EndIf
+    Int count = 0
+    Int index = 0
+    While index < entries.Length
+        If entries[index] != "" && entries[index] != "Empty"
+            count += 1
+        EndIf
+        index += 1
+    EndWhile
+    Return count
+EndFunction
+
+Int Function FlushLegacyArtisanArmor() Global
+    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If milkController == None
+        LegacyFlushAlarm("MME controller unavailable")
+        Return -1
+    EndIf
+    String file = GetConfigFile()
+    Bool hasFile = JsonUtil.JsonExists(file)
+    If hasFile && !JsonUtil.IsGood(file)
+        LegacyFlushAlarm("armor registry JSON is malformed; no legacy data changed")
+        Return -1
+    EndIf
+    Int names = CountLegacyNames(milkController.MilkingEquipment) + CountLegacyNames(milkController.BasicLivingArmor) + CountLegacyNames(milkController.ParasiteLivingArmor)
+    Int forms = StorageUtil.FormListCount(None, GetDwemerArtisanKey())
+    String[] oldRoot = JsonUtil.PathStringElements(file, ".dwemer_artisan_names")
+    String[] oldTyped = JsonUtil.StringListToArray(file, "dwemer_artisan_names")
+    Int cached = oldRoot.Length + oldTyped.Length
+    Trace("legacy flush entry | MME names=" + names + " | artisan forms=" + forms + " | cached names=" + cached)
+    ; Save only the obsolete cache first. A failed disk write leaves save data
+    ; untouched; restore its in-memory JSON view before returning failure.
+    If hasFile && cached > 0
+        JsonUtil.ClearPath(file, ".dwemer_artisan_names")
+        JsonUtil.StringListClear(file, "dwemer_artisan_names")
+        If !JsonUtil.Save(file, False)
+            JsonUtil.SetPathStringArray(file, ".dwemer_artisan_names", oldRoot)
+            Int index = 0
+            While index < oldTyped.Length
+                JsonUtil.StringListAdd(file, "dwemer_artisan_names", oldTyped[index], True)
+                index += 1
+            EndWhile
+            LegacyFlushAlarm("legacy cache save failed; save data unchanged")
+            Return -1
+        EndIf
+    EndIf
+    If names > 0
+        ; Original MME owns the ten-slot Empty convention for all three lists.
+        milkController.Armor_Purge()
+    EndIf
+    If forms > 0
+        StorageUtil.FormListClear(None, GetDwemerArtisanKey())
+    EndIf
+    If CountLegacyNames(milkController.MilkingEquipment) + CountLegacyNames(milkController.BasicLivingArmor) + CountLegacyNames(milkController.ParasiteLivingArmor) > 0 || StorageUtil.FormListCount(None, GetDwemerArtisanKey()) > 0
+        LegacyFlushAlarm("legacy lists remained after cleanup")
+        Return -1
+    EndIf
+    Trace("legacy flush result | cleared=" + (names + forms + cached) + " | current item upgrades, locks and Maid data preserved")
+    Return names + forms + cached
+EndFunction
+
+Function LegacyFlushAlarm(String reason) Global
+    Float now = Utility.GetCurrentRealTime()
+    Float last = StorageUtil.GetFloatValue(None, "MME.LegacyArmor.FlushAlarm", -100.0)
+    If now < last || now - last >= 60.0
+        StorageUtil.SetFloatValue(None, "MME.LegacyArmor.FlushAlarm", now)
+        Alarm("legacy flush failed | " + reason)
+    EndIf
+EndFunction

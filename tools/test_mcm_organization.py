@@ -57,7 +57,8 @@ for page, text in builders.items():
         assignments[option] = page
 for option, page in homes.items():
     assert assignments.get(option) == page, (option, assignments.get(option), page)
-assert len(assignments) == 333
+assert len(assignments) == 334
+assert assignments['flushSpecialArmorOption'] == 'DrawTroubleshootPage'
 assert assignments['movementPollingOption'] == 'DrawBodyPage'
 assert assignments['movementNPCOption'] == 'DrawBodyPage'
 assert assignments['movementNPCVolumeOption'] == 'DrawBodyPage'

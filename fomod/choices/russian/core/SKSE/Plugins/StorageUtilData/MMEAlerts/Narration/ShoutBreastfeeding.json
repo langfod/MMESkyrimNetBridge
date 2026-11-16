@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "_authoring": {
+    "purpose": "Brief AI reactions to magically induced, mutually welcome breast-suckling.",
+    "perspective": "{actor} is the NPC; the player is the other participant.",
+    "boundary": "Do not assume who shouted or invent additional magical effects."
+  },
+  "routes": {
+    "player_suckles_npc": {
+      "template": "Драконий крик внезапно побуждает игрока сосать грудь {actor}. Оба рады неожиданной близости. Реагируйте с игривым удивлением, озорными намёками и естественным для персонажа диалогом.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide the NPC's reaction to the player magically suckling her."
+      }
+    },
+    "npc_suckles_player": {
+      "template": "Драконий крик внезапно побуждает {actor} сосать грудь игрока. Оба рады неожиданной близости. Реагируйте с игривым удивлением, озорными намёками и естественным для персонажа диалогом.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide the NPC's reaction to magically suckling the player."
+      }
+    }
+  }
+}

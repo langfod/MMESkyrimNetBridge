@@ -183,7 +183,7 @@ EndEvent
     variants['MMEAlertsController'] = common_calls(s)
 
     s = read('MMEDebug')
-    for name, value in [('StartSexLabBreastfeeding','False'), ('ClaimMMENewMilkMaidSexLabStartup','False'), ('OnNewMilkMaidSexLabEnding',None), ('ObserveDialogueSexLabBreastfeeding',None), ('SexLabIntentStillOwned','False'), ('SexLabPairFailure','"SexLab route intentionally disabled by OStim-only backend"')]:
+    for name, value in [('StopBFSexLabThread',None), ('StartSexLabBreastfeeding','False'), ('ClaimMMENewMilkMaidSexLabStartup','False'), ('OnNewMilkMaidSexLabEnding',None), ('ObserveDialogueSexLabBreastfeeding',None), ('SexLabIntentStillOwned','False'), ('SexLabPairFailure','"SexLab route intentionally disabled by OStim-only backend"')]:
         s = skip(s, name, value)
     s = replace_body(s, 'EnsureNewMilkMaidSexLabListeners', '    UnregisterForModEvent("AnimationEnding")\n    UnregisterForModEvent("AnimationEnd")\n    UnregisterForModEvent("MMEExtensionsNewMilkMaidSexLabTimeout")')
     s = replace_body(s, 'RecoverBreastfeedingAnimationAfterLoad', '    ClearPendingSexLabBreastfeedingAnimation()')

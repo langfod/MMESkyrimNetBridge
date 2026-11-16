@@ -6,7 +6,7 @@ DATA=ROOT/'SKSE/Plugins/StorageUtilData/MMEAlerts'
 POOLS=('Thoughts','MilkCravings','ArmorIntroductionStories','DwemerArmorStories',
        'ForcedMilkMaidConversion','ArmorCheckReminders','ArousalEffects',
        'BreastBounceNotifications','DwemerEffectNotifications','Injection',
-       'NonMilkmaidDrinkNotifications','TimedArmorNotifications')
+       'NonMilkmaidDrinkNotifications','TimedArmorNotifications','ShoutBreastfeedingNotifications')
 def tokens(s):return set(re.findall(r'\{([^{}]+)\}',s))
 def label(s):
     friendly={'milk_lore':'General milk and milking-armor lore','milkmaid_lore':'Milk Maid character lore',
@@ -35,7 +35,7 @@ def generate():
                 group=name,label=label(key),family='Stories, thoughts & notifications',
                 required=sorted(set.intersection(*observed)),allowed=sorted(set.union(*observed)),
                 aliases=False,poolOnly=True,default=value)
-    assert len(entries)==144 and len([x for x in entries if x.startswith('Pools.')])==58
+    assert len(entries)==149 and len([x for x in entries if x.startswith('Pools.')])==61
     for tier in ('low','medium','high','extreme'):
         for outcome in ('lines','milk','arousal','milkAndArousal'):
             notification=outcome=='lines'
@@ -48,7 +48,7 @@ def generate():
                 label=tier.title()+' '+('notification' if notification else outcome+' narration'),
                 family='Stories, thoughts & notifications',required=['actor'],allowed=['actor'],
                 aliases=not notification,poolOnly=True,default=default,optionalTier=True,fallbackEntry=fallback)
-    assert len(entries)==160
+    assert len(entries)==165
     flavor=json.loads((DATA/'FlavorNotifications.json').read_text(encoding='utf-8-sig'))
     flavor={key:value for key,value in flavor.items() if not key.startswith('_')}
     flavor_schema=json.loads((ROOT/'tools/flavor-notification-schema.json').read_text(encoding='utf-8'))
@@ -61,7 +61,7 @@ def generate():
         entries['Pools.FlavorNotifications.'+key]=dict(file='FlavorNotifications.json',path=[key],
             group='FlavorNotifications',label=label(key),family='Stories, thoughts & notifications',
             required=contract['required'],allowed=contract['allowed'],aliases=False,poolOnly=True,default=value)
-    assert len(entries)==186
+    assert len(entries)==191
     presentation=json.loads((ROOT/'tools/narration-presentation.json').read_text(encoding='utf-8'))
     assert set(presentation['entries'])==set(entries), 'Presentation metadata must cover every catalog ID exactly'
     for entry_id,meta in entries.items():

@@ -1,0 +1,35 @@
+{
+  "_authoring": {
+    "entries": {
+      "player_suckles_npc": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "A dragon shout magically causes the player to suckle an NPC's breasts. Both welcome the sudden, silly intimacy."
+      },
+      "npc_suckles_player": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "A dragon shout magically causes an NPC to suckle the player's breasts. Both welcome the sudden, silly intimacy."
+      },
+      "shout_learned": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "The player has just learned the Breastfeeding Shout after drinking milk, regardless of gender or Milk Maid status."
+      }
+    }
+  },
+  "player_suckles_npc": [
+    "The shout lands, and {actor}'s girls gain a thirsty admirer. She giggles!",
+    "One Thu'um turns {actor}'s melons into a surprise milk bar. What a treat!",
+    "{actor}'s girls receive a magical suckle. Such scandalous shoutcraft!",
+    "A sudden spell brings eager lips to {actor}'s bounty. She seems delighted!",
+    "Oops! {actor}'s girls are suddenly on the menu, and she looks rather pleased!"
+  ],
+  "npc_suckles_player": [
+    "The shout draws {actor} to a welcoming pair of melons. What a lucky girl!",
+    "One Thu'um, and {actor} is suckling happily. The girls have a new admirer!",
+    "{actor} discovers a magical milk bar and eagerly samples its treasures!",
+    "A naughty shout gives {actor} a thirst only a pair of girls can satisfy!",
+    "Magic guides {actor} to an unexpected suckling session. Such delicious luck!"
+  ],
+  "shout_learned": [
+    "You instinctively learn the Breastfeeding Shout. Your thirst has found its voice!"
+  ]
+}

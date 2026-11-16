@@ -77,13 +77,13 @@ class Contracts(unittest.TestCase):
   for filename in ['MMEAlertsSkyrimNet','MMEChestCurseNarration']:
    source=(ROOT/'Source/Scripts'/f'{filename}.psc').read_text(encoding='utf-8')
    calls=re.findall(r'(\w+) = MMEDialogueKnowledge.Append\((\w+), ([^\n]+)\)\s+Int result = SkyrimNetApi.DirectNarration\((\w+), ([^,\n]+), ([^\n]+)\)',source)
-   expected=16 if filename=='MMEAlertsSkyrimNet' else 1
+   expected=17 if filename=='MMEAlertsSkyrimNet' else 1
    self.assertEqual(len(calls),expected)
    self.assertEqual(source.count('SkyrimNetApi.DirectNarration('),expected)
    for assigned,content,known,submitted,origin,target in calls:
     self.assertEqual(assigned,content);self.assertEqual(content,submitted);self.assertEqual(known,origin)
    count+=len(calls)
-  self.assertEqual(count,17)
+  self.assertEqual(count,18)
  def test_all_private_contexts_escape_and_render_knowledge(self):
   count=0
   for filename in ['MMEAlertsSkyrimNet','MMEChestCurseNarration']:

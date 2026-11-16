@@ -1,7 +1,7 @@
 Scriptname MMEExtensionsAPI Hidden
 
 ; =============================================================================
-; MME Extensions public Papyrus API (version 20)
+; MME Extensions public Papyrus API (version 21)
 ; =============================================================================
 ; This is the stable entry point for other mods. Call these wrappers instead
 ; of MMEDebug, MMENewMilkMaid, MMEOStimBreastfeeding, or other internal scripts.
@@ -15,7 +15,7 @@ Scriptname MMEExtensionsAPI Hidden
 ; transaction finishes. Listen for the documented ModEvents to observe results.
 
 Int Function GetAPIVersion() Global
-    Return 20
+    Return 21
 EndFunction
 
 ; Version 17: commits the gameplay effects for one externally owned,
@@ -420,4 +420,44 @@ Bool Function HasWornDwemerAttachment(Actor wearer) Global
         Return False
     EndIf
     Return MMEDwemerAttachment.Has(wearer, wearer.GetWornForm(Armor.GetMaskForSlot(32)) as Armor)
+EndFunction
+
+; Version 21. Explicit source/drinker, asynchronous accepted request ID (0=rejected).
+; State: accepted, started, completed, aborted, unknown. Only the latest accepted
+; request is retained. IDs expire on load. Existing OStim-only API is unchanged.
+Int Function RequestBreastfeeding(Actor milkSource, Actor drinker) Global
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service == None
+        Return 0
+    EndIf
+    Return service.RequestBreastfeeding(milkSource, drinker)
+EndFunction
+
+String Function GetBreastfeedingRequestState(Int requestID) Global
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service == None
+        Return "unknown"
+    EndIf
+    Return service.GetBreastfeedingRequestState(requestID)
+EndFunction
+
+String Function GetBreastfeedingRequestBackend(Int requestID) Global
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service == None
+        Return ""
+    EndIf
+    Return service.GetBreastfeedingRequestBackend(requestID)
+EndFunction
+
+String Function GetBreastfeedingRequestFailure(Int requestID) Global
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service == None
+        Return "service unavailable"
+    EndIf
+    Return service.GetBreastfeedingRequestFailure(requestID)
+EndFunction
+
+Bool Function CancelBreastfeedingRequest(Int requestID) Global
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    Return service != None && service.CancelBreastfeedingRequest(requestID)
 EndFunction

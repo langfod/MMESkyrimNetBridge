@@ -4,7 +4,9 @@
 
 ### Added
 
-- 🐄 **[Shadowman’s Breastfeeding Shout Support](https://www.nexusmods.com/skyrimspecialedition/mods/90938):** Added support for Shadowman’s breastfeeding shout, with milk-drinking effects and optional Skyrim.Net reactions. Use your mighty voice to savor the delicious taste of milk, fresh from the tap!
+- 🐄 **Breastfeeding Shout:** Added a built-in breastfeeding shout with milk-drinking effects and optional Skyrim.Net reactions. Use your mighty voice to savor the delicious taste of milk, fresh from the tap!
+- 📣 **Milk Maid Shout Learning:** Any player can learn the Breastfeeding Shout by drinking milk, with a new toggle enabled by default. Your thirst has found its voice!
+- 🧹 **Special Armor Cleanup:** Added a troubleshooting button to clear old artisan armor modifications while keeping current item upgrades. Give yesterday’s naughty tailoring a clean break!
 - 👏 **NPC Milk Maid Movement Sounds:** Nearby Milk Maids now slap and flop too, with their own toggle and volume control. Skyrim’s dairy section has formed a percussion ensemble!
 
 ### Fixed

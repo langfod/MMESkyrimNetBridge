@@ -110,3 +110,7 @@ Thoughts.json
   narrate_milk_maid_thought_1: {actor}, {thought}
   narrate_bound_milk_maid_thought_1: {actor}, {thought}
 
+ShoutBreastfeeding.json
+  player_suckles_npc: {actor}
+  npc_suckles_player: {actor}
+

@@ -79,3 +79,7 @@ Int Property Milking_Duration Auto
 Int Property MilkPriceMod Auto
 Function PostMilk(Actor akActor)
 EndFunction
+
+; Original MME 20220522: resets the three legacy artisan name arrays only.
+Function Armor_Purge()
+EndFunction

@@ -2833,6 +2833,79 @@
         "actor": "Affected character’s name."
       },
       "formatBadge": "Narration"
+    },
+    "ShoutBreastfeeding.player_suckles_npc": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Drinking Milk & Breastfeeding",
+      "order": 90,
+      "title": "Player Suckles NPC — Shout Reaction",
+      "description": "Customize the shout breastfeeding NPC narration instructions.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "Actor is always the NPC. Built-in breastfeeding shout.",
+      "tokenHelp": {
+        "actor": "NPC participant’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.ShoutBreastfeedingNotifications.player_suckles_npc": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Drinking Milk & Breastfeeding",
+      "order": 90,
+      "title": "Player Suckles NPC — Shout Message",
+      "description": "Customize the shout breastfeeding notification.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "Actor is always the NPC. Built-in breastfeeding shout.",
+      "tokenHelp": {
+        "actor": "NPC participant’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "ShoutBreastfeeding.npc_suckles_player": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Drinking Milk & Breastfeeding",
+      "order": 91,
+      "title": "NPC Suckles Player — Shout Reaction",
+      "description": "Customize the shout breastfeeding NPC narration instructions.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "Actor is always the NPC. Built-in breastfeeding shout.",
+      "tokenHelp": {
+        "actor": "NPC participant’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.ShoutBreastfeedingNotifications.npc_suckles_player": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Drinking Milk & Breastfeeding",
+      "order": 91,
+      "title": "NPC Suckles Player — Shout Message",
+      "description": "Customize the shout breastfeeding notification.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "Actor is always the NPC. Built-in breastfeeding shout.",
+      "tokenHelp": {
+        "actor": "NPC participant’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "Pools.ShoutBreastfeedingNotifications.shout_learned": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Drinking Milk & Breastfeeding",
+      "order": 92,
+      "title": "Breastfeeding Shout Learned",
+      "description": "Customize the notification shown when the player learns the shout after drinking milk.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "Shown only when the power is newly learned.",
+      "tokenHelp": {},
+      "formatBadge": "Notification"
     }
   }
 }

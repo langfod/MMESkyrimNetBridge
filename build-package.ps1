@@ -69,6 +69,8 @@ $scriptNames += "MMEMovementSounds"
 $scriptNames += "MMEMovementSoundPlayback"
 & python -B (Join-Path $projectRoot 'tools/test_npc_movement.py')
 if ($LASTEXITCODE) { throw 'NPC movement playback regressions failed' }
+$scriptNames += "MMEShoutBreastfeedingBridge"
+$scriptNames += "MMEBreastfeedingShoutEffect"
 $scriptNames += "MMEOriginalSettings"
 $scriptNames += "MMELocalization"
 $scriptNames += "MMEMilkingSource"
@@ -393,6 +395,16 @@ finally {
 # Validate after every compiler has finished, before staging any startup PEX.
 & (Join-Path $projectRoot 'tools/Test-MMEStartupContracts.ps1')
 
+# Author and validate the built-in power without any optional-plugin input.
+$shoutCoreOutput = Join-Path $projectRoot 'build/diagnostics/built-in-shout/MMEAlert.esp'
+& dotnet run --project (Join-Path $projectRoot 'tools/shout-core-builder') -- $pluginPath $shoutCoreOutput
+if ($LASTEXITCODE) { throw 'Core shout record build failed' }
+Copy-Item -LiteralPath $shoutCoreOutput -Destination $pluginPath -Force
+& python -B (Join-Path $projectRoot 'tools/test_shout_breastfeeding.py')
+if ($LASTEXITCODE) { throw 'Shout addon regressions failed' }
+& python -B (Join-Path $projectRoot 'tools/test_legacy_armor_flush.py')
+if ($LASTEXITCODE) { throw 'Legacy armor flush regressions failed' }
+
 # Recreate a clean staging directory with Skyrim/Vortex-compatible paths.
 if (Test-Path -LiteralPath $stageDir) {
     $resolvedStage = (Resolve-Path -LiteralPath $stageDir).Path
@@ -458,6 +470,7 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Milk-Maid-Knowledge-Pack.md
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Narration-Editor-Proof.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Narration-Dashboard-Implementation.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Tentacle-Four-Tier-Implementation.md') -Destination $packageDocs
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Shout-Breastfeeding.md') -Destination $packageDocs
 New-Item -ItemType Directory -Force (Join-Path $packageDocs 'licenses') | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\licenses\nlohmann-json.txt') -Destination (Join-Path $packageDocs 'licenses')
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\OStim-Only-Compatibility.md") -Destination $packageDocs
@@ -498,7 +511,7 @@ $packageConfig = Join-Path $stageDir "SKSE\Plugins\StorageUtilData\MMEAlerts"
 New-Item -ItemType Directory -Force -Path $packageConfig | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\Narration") -Destination $packageConfig -Recurse -Force
 
-foreach ($configName in @("SkyrimNet.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json")) {
+foreach ($configName in @("SkyrimNet.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
     $configPath = Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\$configName"
     if (!(Test-Path -LiteralPath $configPath)) {
         throw "Required JSON configuration is missing: $configPath"

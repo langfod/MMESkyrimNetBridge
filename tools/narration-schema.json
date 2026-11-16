@@ -433,5 +433,17 @@
         "thought"
       ]
     }
+  },
+  "ShoutBreastfeeding": {
+    "player_suckles_npc": {
+      "tokens": [
+        "actor"
+      ]
+    },
+    "npc_suckles_player": {
+      "tokens": [
+        "actor"
+      ]
+    }
   }
 }

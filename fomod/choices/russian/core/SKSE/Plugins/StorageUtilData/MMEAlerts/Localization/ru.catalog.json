@@ -114,6 +114,8 @@
   ],
   "Thoughts.narrate_milk_maid_thought_1": "Ситуация {actor}: {thought} Выразите краткое мнение по этому поводу.",
   "Thoughts.narrate_bound_milk_maid_thought_1": "Ситуация {actor}: {thought} Реагируйте на описанные ограничения и детали, связанные с молоком.",
+  "ShoutBreastfeeding.player_suckles_npc": "Драконий крик внезапно побуждает игрока сосать грудь {actor}. Оба рады неожиданной близости. Реагируйте с игривым удивлением, озорными намёками и естественным для персонажа диалогом.",
+  "ShoutBreastfeeding.npc_suckles_player": "Драконий крик внезапно побуждает {actor} сосать грудь игрока. Оба рады неожиданной близости. Реагируйте с игривым удивлением, озорными намёками и естественным для персонажа диалогом.",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} начинает замечать лишнюю тяжесть на своей груди.",
     "{actor} чувствует, как ее грудь снова становится тяжелее.",
@@ -501,6 +503,23 @@
     "Устройство самодовольно жужжит — так просто не убежишь.",
     "Броня сжимается вокруг вашего тела, очевидно, вас позабавила эта попытка.",
     "Игривый пульс напоминает вам, что броня решает, когда она снимется."
+  ],
+  "Pools.ShoutBreastfeedingNotifications.player_suckles_npc": [
+    "The shout lands, and {actor}'s girls gain a thirsty admirer. She giggles!",
+    "One Thu'um turns {actor}'s melons into a surprise milk bar. What a treat!",
+    "{actor}'s girls receive a magical suckle. Such scandalous shoutcraft!",
+    "A sudden spell brings eager lips to {actor}'s bounty. She seems delighted!",
+    "Oops! {actor}'s girls are suddenly on the menu, and she looks rather pleased!"
+  ],
+  "Pools.ShoutBreastfeedingNotifications.npc_suckles_player": [
+    "The shout draws {actor} to a welcoming pair of melons. What a lucky girl!",
+    "One Thu'um, and {actor} is suckling happily. The girls have a new admirer!",
+    "{actor} discovers a magical milk bar and eagerly samples its treasures!",
+    "A naughty shout gives {actor} a thirst only a pair of girls can satisfy!",
+    "Magic guides {actor} to an unexpected suckling session. Such delicious luck!"
+  ],
+  "Pools.ShoutBreastfeedingNotifications.shout_learned": [
+    "You instinctively learn the Breastfeeding Shout. Your thirst has found its voice!"
   ],
   "Pools.Injection.tiers.low.lines": [
     "{actor} задыхается, когда усики жалят ее соски и закачивают внутрь что-то теплое.",

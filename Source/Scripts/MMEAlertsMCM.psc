@@ -124,6 +124,13 @@ Int customMilkWeightOption
 Int milkWeightMultiplierOption
 Int addMilkDebugOption
 Int breastfeedingMilkEffectsOption
+Int flushSpecialArmorOption
+Int shoutDetectedOption
+Int shoutMasterOption
+Int shoutEffectsOption
+Int shoutNotificationsOption
+Int shoutLearningOption
+Int shoutNarrationOption
 Int elsieDetectedOption
 Int elsieBreastfeedingMilkEffectsOption
 Int estrusTestTypeOption
@@ -355,7 +362,7 @@ Int diagnosticMageBusFailureOption
 
 ; SkyUI uses this version to run settings migrations on existing saves.
 Int Function GetVersion()
-    Return 175
+    Return 179
 EndFunction
 
 Function SetPageNames()
@@ -1603,6 +1610,23 @@ Function EnsureDefaults()
         JsonUtil.SetIntValue(SettingsFile, "milkingEquipmentRefitMigration144", 1)
         JsonUtil.Save(SettingsFile, False)
     EndIf
+    ; Missing-only initialization preserves saved explicit Off preferences.
+    If !JsonUtil.HasIntValue(SettingsFile, "enableShoutBreastfeedingLearning")
+        JsonUtil.SetIntValue(SettingsFile, "enableShoutBreastfeedingLearning", 1)
+    EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "enableShoutBreastfeeding")
+        JsonUtil.SetIntValue(SettingsFile, "enableShoutBreastfeeding", 1)
+    EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "enableShoutBreastfeedingEffects")
+        JsonUtil.SetIntValue(SettingsFile, "enableShoutBreastfeedingEffects", 1)
+    EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "enableShoutBreastfeedingNotifications")
+        JsonUtil.SetIntValue(SettingsFile, "enableShoutBreastfeedingNotifications", 1)
+    EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "enableShoutBreastfeedingNarration")
+        JsonUtil.SetIntValue(SettingsFile, "enableShoutBreastfeedingNarration", 1)
+    EndIf
+    JsonUtil.Save(SettingsFile, False)
     ; Optional Elsie scenes use the established breastfeeding transaction but
     ; retain an independent, default-on control for existing saves.
     If JsonUtil.GetIntValue(SettingsFile, "elsieBreastfeedingMigration145", 0) == 0
@@ -1911,6 +1935,13 @@ Event OnPageReset(String page)
     milkWeightMultiplierOption = -1
     addMilkDebugOption = -1
     breastfeedingMilkEffectsOption = -1
+    flushSpecialArmorOption = -1
+    shoutDetectedOption = -1
+    shoutMasterOption = -1
+    shoutEffectsOption = -1
+    shoutNotificationsOption = -1
+    shoutLearningOption = -1
+    shoutNarrationOption = -1
     elsieDetectedOption = -1
     elsieBreastfeedingMilkEffectsOption = -1
     estrusTestTypeOption = -1
@@ -2256,6 +2287,9 @@ Event OnOptionHighlight(Int option)
     If option == timedArmorDurationOption
         SetInfoText(MMELocalization.Text("How many game days supported chest armor remains locked after equip. Zero releases immediately; default 3 days, range 0-30. This standalone system does not require Devious Devices."))
         Return
+    ElseIf option == flushSpecialArmorOption
+        SetInfoText(MMELocalization.Text("Clears old artisan armor modifications left by earlier versions for troubleshooting. Keeps current individual-item upgrades, equipped armor, armor locks and Milk Maid progress."))
+        Return
     ElseIf option == timedArmorReleaseOption
         SetInfoText(MMELocalization.Text("Debug release for the player's current timed armor bond. It clears MME Extensions' lock and unequips that chest piece."))
         Return
@@ -2595,6 +2629,16 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Report the full player milk-drink transaction: detection, sound, milk bonus math, arousal, notification, and MME add results."))
     ElseIf option == breastfeedingMilkEffectsOption
         SetInfoText(MMELocalization.Text("After a validated OStim or SexLab breastfeeding scene completes, apply only the milk and milk-drink arousal bonuses to the drinker."))
+    ElseIf option == shoutMasterOption
+        SetInfoText(MMELocalization.Text("Use the shout to begin normal MME breastfeeding, with a bounded scene and normal MME sounds. Turning this off prevents shout requests. Default on."))
+    ElseIf option == shoutEffectsOption
+        SetInfoText(MMELocalization.Text("Apply the normal breastfeeding drink bonuses when a shout-triggered MME scene completes. Requires Breastfeeding Gives Milk. Source milk processing follows normal MME rules. Default on."))
+    ElseIf option == shoutNotificationsOption
+        SetInfoText(MMELocalization.Text("Show one directional shout notification at startup. Edit its text in Magelight. Default on."))
+    ElseIf option == shoutLearningOption
+        SetInfoText(MMELocalization.Text("Learn the Breastfeeding Shout after drinking MME milk or Hearthfire milk. Works for male and female players, including non-Milk-Maids. Lactacid does not count. Default on."))
+    ElseIf option == shoutNarrationOption
+        SetInfoText(MMELocalization.Text("Request one optional NPC reaction through Skyrim.Net. Also requires Skyrim.Net enabled globally. Edit its instructions in Magelight. Default on."))
     ElseIf option == elsieDetectedOption
         SetInfoText(MMELocalization.Text("Read-only detection status for Elsie LaVache 3.4. Install the recommended Elsie FOMOD compatibility patch to enable its breastfeeding integration."))
     ElseIf option == elsieBreastfeedingMilkEffectsOption
@@ -3006,7 +3050,18 @@ Event OnOptionSelect(Int option)
         ForcePageReset()
         Return
     EndIf
-    If option == timedArmorReleaseOption
+    If option == flushSpecialArmorOption
+        If ShowMessage(MMELocalization.Text("Clear older artisan armor modifications? Current individual-item upgrades, equipped armor, locks and Milk Maid progress are kept. The obsolete name cache is shared between saves."))
+            Int cleared = MMECustomArmorRegistry.FlushLegacyArtisanArmor()
+            If cleared >= 0
+                Debug.Notification(MMELocalization.Text("Legacy artisan armor entries cleared: ") + cleared)
+            Else
+                Debug.Notification(MMELocalization.Text("Legacy armor cleanup failed. Check the Papyrus log."))
+            EndIf
+        EndIf
+        ForcePageReset()
+        Return
+    ElseIf option == timedArmorReleaseOption
         MMETimedArmorLock.Release(Game.GetPlayer(), "MCM Debug")
         ForcePageReset()
         Return
@@ -3513,6 +3568,21 @@ Event OnOptionSelect(Int option)
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableBreastfeedingMilkEffects", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableBreastfeedingMilkEffects", value)
         SetToggleOptionValue(option, value == 1)
+    ElseIf option == shoutMasterOption || option == shoutEffectsOption || option == shoutNotificationsOption || option == shoutNarrationOption || option == shoutLearningOption
+        String setting = "enableShoutBreastfeeding"
+        If option == shoutEffectsOption
+            setting = "enableShoutBreastfeedingEffects"
+        ElseIf option == shoutNotificationsOption
+            setting = "enableShoutBreastfeedingNotifications"
+        ElseIf option == shoutLearningOption
+            setting = "enableShoutBreastfeedingLearning"
+        ElseIf option == shoutNarrationOption
+            setting = "enableShoutBreastfeedingNarration"
+        EndIf
+        Int selected = 1 - JsonUtil.GetIntValue(SettingsFile, setting, 1)
+        JsonUtil.SetIntValue(SettingsFile, setting, selected)
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
     ElseIf option == elsieBreastfeedingMilkEffectsOption
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableElsieBreastfeedingMilkEffects", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableElsieBreastfeedingMilkEffects", value)
@@ -5586,6 +5656,7 @@ Function DrawMilkDrinkingPage()
         ostimFlags = OPTION_FLAG_NONE
     EndIf
     ostimBreastfeedingDurationOption = AddSliderOption(MMELocalization.Text("OStim Breastfeeding Scene Duration"), JsonUtil.GetFloatValue(SettingsFile, "ostimBreastfeedingDuration", 20.0), MMELocalization.Text("{0} seconds"), ostimFlags)
+    DrawShoutBreastfeeding()
     AddHeaderOption(MMELocalization.Text("Easy Mode"))
     giveMilkEasyModeOption = AddToggleOption(MMELocalization.Text("Free Jug for Give Milk"), JsonUtil.GetIntValue(SettingsFile, "enableGiveMilkEasyMode", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Player Milk Drinking"))
@@ -5917,6 +5988,7 @@ Function DrawTroubleshootPage()
     AddHeaderOption(MMELocalization.Text("Output"))
     diagnosticNotificationsOption = AddToggleOption(MMELocalization.Text("In-Game Audit Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableDiagnosticNotifications", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Recovery"))
+    flushSpecialArmorOption = AddTextOption(MMELocalization.Text("Flush Special Armor"), MMELocalization.Text("RUN"))
     Int timedArmorReleaseFlags = OPTION_FLAG_DISABLED
     If MMETimedArmorLock.IsLocked(Game.GetPlayer())
         timedArmorReleaseFlags = OPTION_FLAG_NONE
@@ -6170,3 +6242,25 @@ Event OnOptionMenuAccept(Int option, Int index)
     SetMenuOptionValue(option, MMEMovementSounds.Name(index))
     RefreshMovementSlapSettings()
 EndEvent
+
+
+Function DrawShoutBreastfeeding()
+    AddHeaderOption(MMELocalization.Text("Shout Breastfeeding"))
+    Int availableFlags = OPTION_FLAG_DISABLED
+    If MMEShoutBreastfeedingBridge.IsAvailable() && MMEAlertsController.IsExtensionsEnabled()
+        availableFlags = OPTION_FLAG_NONE
+    EndIf
+    shoutMasterOption = AddToggleOption(MMELocalization.Text("Enable Breastfeeding Shout"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeeding", 1) == 1, availableFlags)
+    Int childFlags = availableFlags
+    If JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeeding", 1) != 1
+        childFlags = OPTION_FLAG_DISABLED
+    EndIf
+    shoutLearningOption = AddToggleOption(MMELocalization.Text("Learn Shout by Drinking Milk"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingLearning", 1) == 1, childFlags)
+    shoutEffectsOption = AddToggleOption(MMELocalization.Text("Milk Maid Breastfeeding Effects"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingEffects", 1) == 1, childFlags)
+    shoutNotificationsOption = AddToggleOption(MMELocalization.Text("Shout Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingNotifications", 1) == 1, childFlags)
+    Int narrationFlags = childFlags
+    If !MMEAlertsSkyrimNet.IsAvailable() || JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1
+        narrationFlags = OPTION_FLAG_DISABLED
+    EndIf
+    shoutNarrationOption = AddToggleOption(MMELocalization.Text("Skyrim.Net Shout Narration"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingNarration", 1) == 1, narrationFlags)
+EndFunction

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "_authoring": {
+    "purpose": "Brief AI reactions to magically induced, mutually welcome breast-suckling.",
+    "perspective": "{actor} is the NPC; the player is the other participant.",
+    "boundary": "Do not assume who shouted or invent additional magical effects."
+  },
+  "routes": {
+    "player_suckles_npc": {
+      "template": "A dragon shout suddenly draws the player to suckle {actor}'s breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide the NPC's reaction to the player magically suckling her."
+      }
+    },
+    "npc_suckles_player": {
+      "template": "A dragon shout suddenly draws {actor} to suckle the player's breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide the NPC's reaction to magically suckling the player."
+      }
+    }
+  }
+}

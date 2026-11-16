@@ -2,7 +2,7 @@
 Scriptname MMENarrationDefaults Hidden
 
 Int Function FileCount() Global
-    Return 12
+    Return 13
 EndFunction
 
 String Function FileName(Int index) Global
@@ -42,6 +42,9 @@ String Function FileName(Int index) Global
     If index == 11
         Return "Thoughts"
     EndIf
+    If index == 12
+        Return "ShoutBreastfeeding"
+    EndIf
     Return ""
 EndFunction
 
@@ -80,6 +83,9 @@ Int Function RouteCount(String fileKey) Global
         Return 5
     EndIf
     If fileKey == "Thoughts"
+        Return 2
+    EndIf
+    If fileKey == "ShoutBreastfeeding"
         Return 2
     EndIf
     Return 0
@@ -343,6 +349,12 @@ String Function RouteKey(String fileKey, Int index) Global
     EndIf
     If fileKey == "Thoughts" && index == 1
         Return "narrate_bound_milk_maid_thought_1"
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && index == 0
+        Return "player_suckles_npc"
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && index == 1
+        Return "npc_suckles_player"
     EndIf
     Return ""
 EndFunction
@@ -669,6 +681,12 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
     If fileKey == "Thoughts" && routeKey == "narrate_bound_milk_maid_thought_1"
         Return MMELocalization.Text("{actor}'s situation: {thought} React to the described restraint and milk-related details.")
     EndIf
+    If fileKey == "ShoutBreastfeeding" && routeKey == "player_suckles_npc"
+        Return MMELocalization.Text("A dragon shout suddenly draws the player to suckle {actor}'s breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.")
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && routeKey == "npc_suckles_player"
+        Return MMELocalization.Text("A dragon shout suddenly draws {actor} to suckle the player's breasts. Both welcome the unexpected intimacy. React with playful surprise, cheeky innuendo, and natural character dialogue.")
+    EndIf
     Return ""
 EndFunction
 
@@ -952,6 +970,12 @@ String Function Tokens(String fileKey, String routeKey) Global
     EndIf
     If fileKey == "Thoughts" && routeKey == "narrate_bound_milk_maid_thought_1"
         Return "|actor|thought|"
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && routeKey == "player_suckles_npc"
+        Return "|actor|"
+    EndIf
+    If fileKey == "ShoutBreastfeeding" && routeKey == "npc_suckles_player"
+        Return "|actor|"
     EndIf
     Return ""
 EndFunction

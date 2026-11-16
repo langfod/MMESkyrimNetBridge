@@ -1,7 +1,7 @@
 # MME Extensions Modding API
 
 This document describes the stable Papyrus entry points and ModEvents intended
-for other Skyrim mods. The current API version is **20**.
+for other Skyrim mods. The current API version is **21**.
 
 Use `MMEExtensionsAPI.psc`. Do not call `MMEDebug`, `MMENewMilkMaid`,
 `MMEOStimBreastfeeding`, or the Skyrim.Net bridge scripts directly. Those are
@@ -15,12 +15,10 @@ API names are deliberately explicit:
 - A function with **OStim** in its name is OStim-only.
 - A function without a framework name is backend-neutral and does not promise
   OStim, SexLab, or any other scene framework.
-- The API does not expose a generic backend-neutral breastfeeding starter.
-  It exposes the proven OStim service directly and labels it accordingly.
+- Version 21 adds `RequestBreastfeeding(source, drinker)` with request state, backend, failure and cancellation queries. It uses the enabled OStim service or installed standard SexLab/P+ backend.
 
 The breastfeeding lifecycle events are backend-neutral. Their `backend`
-argument reports which implementation produced the event. Version 1 emits
-`"OStim"`.
+argument reports which implementation produced the event. Generic requests report `"OStim"`, `"Standard SexLab"` or the installed P+ facade label. Existing OStim-only calls retain their established event contract.
 
 ## Requirements
 
@@ -825,3 +823,13 @@ already accepted by Skyrim.Net remains under its own asynchronous control.
 actor/chest/outcome/delta, skips, route, queue results and player playback results.
 Fullness narration and gameplay are unchanged; potential follow-up dialogue is a
 separate task. Live generation wording and timing still need player/NPC testing.
+
+## Version 21: shared breastfeeding requests
+
+`Int RequestBreastfeeding(Actor milkSource, Actor drinker)` returns a positive accepted request ID, or 0 if rejected. The source must already be an MME Milk Maid with at least one milk; neither actor is converted. Acceptance does not guarantee startup. At most one generic request is active at a time.
+
+`String GetBreastfeedingRequestState(Int requestID)` returns `accepted`, `started`, `completed`, `aborted` or `unknown`. `GetBreastfeedingRequestBackend` reports the selected backend; `GetBreastfeedingRequestFailure` reports an abort reason. Only the latest accepted report is retained, and IDs expire when a save is loaded.
+
+`Bool CancelBreastfeedingRequest(Int requestID)` cancels only the matching owned request; startup cancellation is latched until a backend identity is available. It never ends an unrelated scene. Existing source/drinker/backend/request-ID lifecycle ModEvents publish accepted, started and one terminal result. The request ID is independent of framework thread IDs.
+
+The MME service owns milk processing and normal start sounds. Bounded duration uses the existing breastfeeding duration preference (20 seconds by default, clamped to 5–60). Aborts do not award completion bonuses and do not refund milk already processed by MME. See [Shout compatibility](Shout-Breastfeeding.md) for the optional shout adapter.

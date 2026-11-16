@@ -1934,3 +1934,21 @@ String Function PromptCallbackReturn(String callbackName, Actor target, String v
     EndIf
     Return value
 EndFunction
+
+
+; Optional shout adapter owns eligibility and one-shot feedback; this helper
+; owns only the existing optional Skyrim.Net boundary.
+Function NarrateShoutBreastfeeding(Actor npc, String route) Global
+    If npc == None || npc.IsChild() || !IsExtensionsEnabled() || !IsAvailable()
+        Return
+    EndIf
+    If JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNarration", 1) != 1
+        Return
+    EndIf
+    String prompt = MMENarrationText.Text("ShoutBreastfeeding", route, "actor", MMEThoughts.ResolveActorName(npc))
+    If prompt != ""
+        prompt = MMEDialogueKnowledge.Append(prompt, npc)
+        Int result = SkyrimNetApi.DirectNarration(prompt, npc, Game.GetPlayer())
+        MMELog.MasterDiagnostic("[MME Shout BF] narration queued | actor=" + npc + " | result=" + result)
+    EndIf
+EndFunction

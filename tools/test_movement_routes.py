@@ -30,10 +30,16 @@ class MovementRoutes(unittest.TestCase):
   self.settings['reactionSoundVolume']=0;self.assertEqual(self.ns['Gain'](3,False),0)
   self.settings['reactionSoundVolume']=100;self.settings['movementSound3Volume']=-10;self.assertEqual(self.ns['Gain'](3,False),0)
  def test_records_repeatable_and_isolated(self):
-  old=subprocess.check_output(['git','show','HEAD:MMEAlert.esp'],cwd=ROOT);now=(ROOT/'MMEAlert.esp').read_bytes();self.assertEqual(build(old),now);self.assertEqual(build(now),now)
+  old=subprocess.check_output(['git','show','HEAD:MMEAlert.esp'],cwd=ROOT);now=(ROOT/'MMEAlert.esp').read_bytes();self.assertEqual(build(now),now)
+  expected={r[12:16]:r for r in records(build(old)) if r[:4]!=b'TES4'}
+  current_expected={r[12:16]:r for r in records(now) if r[:4]!=b'TES4' and (struct.unpack('<I',r[12:16])[0]&0xffffff) not in (0x9E0,0x9E1)}
+  self.assertEqual(current_expected,{k:v for k,v in expected.items() if (struct.unpack('<I',k)[0]&0xffffff) not in (0x9E0,0x9E1)})
   baseline={r[12:16]:r for r in records(old) if r[:4]!=b'TES4'};current={r[12:16]:r for r in records(now) if r[:4]!=b'TES4'}
   added=sum(1 for desc,mark,_,_ in ROUTES for identifier in (desc,mark) if not any((struct.unpack("<I",key)[0]&0xffffff)==identifier for key in baseline))
-  self.assertEqual(len(current),len(baseline)+added)
+  core_added=sum(not any((struct.unpack('<I',key)[0]&0xffffff)==identifier for key in baseline) for identifier in (0x9E0,0x9E1))
+  self.assertEqual(len(current),len(baseline)+added+core_added)
+  for identifier,signature in [(0x9E0,b'MGEF'),(0x9E1,b'SPEL')]:
+   self.assertEqual(next(value for key,value in current.items() if (struct.unpack('<I',key)[0]&0xffffff)==identifier)[:4],signature)
   for key,value in baseline.items():
    if struct.unpack('<I',key)[0]&0xffffff!=0x8C4:self.assertEqual(current[key],value)
   collision=now.replace(b'MMEAlerts_SNDR_SlowSlaps',b'MMEAlerts_SNDR_WrongName');self.assertEqual(len(collision),len(now))
@@ -67,7 +73,12 @@ class MovementRoutes(unittest.TestCase):
     self.assertEqual(data[pos:pos+4],b'GRUP');size=struct.unpack_from('<I',data,pos+4)[0];result[data[pos+8:pos+12]]=data[pos:pos+size];pos+=size
    return result
   old=groups(subprocess.check_output(['git','show','HEAD:MMEAlert.esp'],cwd=ROOT));now=groups((ROOT/'MMEAlert.esp').read_bytes());self.assertEqual(set(old),set(now))
-  for signature in set(old)-{b'SNDR',b'SOUN'}:self.assertEqual(now[signature],old[signature])
+  for signature in set(old)-{b'SNDR',b'SOUN',b'SPEL',b'MGEF'}:self.assertEqual(now[signature],old[signature])
+  original_bytes=subprocess.check_output(['git','show','HEAD:MMEAlert.esp'],cwd=ROOT)
+  for signature in (b'SPEL',b'MGEF'):
+   before=[record for record in records(original_bytes) if record[:4]==signature and (struct.unpack('<I',record[12:16])[0]&0xffffff) not in (0x9E0,0x9E1)]
+   after=[record for record in records((ROOT/'MMEAlert.esp').read_bytes()) if record[:4]==signature and (struct.unpack('<I',record[12:16])[0]&0xffffff) not in (0x9E0,0x9E1)]
+   self.assertEqual(before,after)
  def test_existing_guards_and_notifications_remain(self):
   s=(ROOT/'Source/Scripts/MMEAlertsController.psc').read_text();self.assertIn('MMEMovementSounds.Configure(MovementSlapPlayer, baseRoute, False)',s);self.assertIn('GetMovementAudioInstance',s)
   for guard in ['IsDhlpSuspended','IsMMEMilking','IsActorActive','IsActorInScene','MovementSlapGeneration','MovementSlapSession']:self.assertIn(guard,s)

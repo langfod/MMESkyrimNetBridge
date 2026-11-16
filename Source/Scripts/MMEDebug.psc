@@ -2,6 +2,30 @@ Scriptname MMEDebug extends Quest
 
 ; Persistent shared OStim breastfeeding service. Dialogue INFO fragments and
 ; Skyrim.Net both call this one quest-owned session implementation.
+; One public request at a time; keep its terminal report until replaced.
+; IDs occupy a separate range from backend IDs and are never backend handles.
+Int BFSequence = 1000000
+Int BFRequest = 0
+Int BFEpoch = -1
+Int BFThread = -1
+Actor BFSource
+Actor BFDrinker
+String BFState = "unknown"
+String BFBackend = ""
+String BFFailure = ""
+String BFCaller = ""
+Float BFDeadline = 0.0
+Bool BFStarting = False
+Bool BFCancelled = False
+Bool BFMMEStarted = False
+Bool BFEnding = False
+Bool BFStopRequested = False
+Actor BFAbortedSource
+Actor BFAbortedDrinker
+Int BFAbortedThread = -1
+String BFAbortedBackend = ""
+Float BFAbortedAt = -100.0
+
 String SettingsFile = "/MMEAlerts/Settings"
 
 ; ---------------------------------------------------------------------------
@@ -18,6 +42,7 @@ Actor ActiveMilkSource = None
 Actor ActiveDrinker = None
 Spell ActivePassiveSpell = None
 Bool ActiveSession = False
+Bool ActiveEndHandling = False
 Bool ActiveOwnsThread = False
 Bool ActiveMMERequested = False
 Bool ActiveMMEStarted = False
@@ -126,6 +151,7 @@ Actor CompletedEarlyDialogueMilkDrinker = None
 
 ; Quest startup delegates normal scheduling to the controller.
 Event OnInit()
+    RegisterForModEvent("MMEExtensionsBFLaunch", "OnBFLaunch")
     EnsureNewMilkMaidSexLabListeners()
     EnsureBreastfeedingAnimationListener()
     UpdateDebugLoop()
@@ -149,6 +175,11 @@ EndFunction
 ; Resume only an exact owned transaction; otherwise discard our bookkeeping
 ; without stopping a thread or removing a spell we can no longer prove we own.
 Function RecoverAfterLoad()
+    RegisterForModEvent("MMEExtensionsBFLaunch", "OnBFLaunch")
+    If BFIsBusy()
+        ; Runtime identities cannot be trusted across load. Do not stop a reused thread.
+        BFTerminal(False, "save loaded")
+    EndIf
     EnsureNewMilkMaidSexLabListeners()
     EnsureBreastfeedingAnimationListener()
     RecoverSexLabIntentAfterLoad()
@@ -224,6 +255,15 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
         MMELog.Alarm("[MME Extensions SexLab BF] FAILURE | scene start rejected | backend=" + backend)
         Return False
     EndIf
+    If BFStarting && BFSource == milkSource && BFDrinker == drinker && BFBackend != "OStim"
+        BFThread = threadID
+        If BFCancelled
+            StopBFThread()
+            ReleaseSexLabPair(milkSource, drinker, requestID)
+            BFTerminal(False, "cancelled during startup")
+            Return False
+        EndIf
+    EndIf
     SexLabTrace(requestID, diagnostic, "SEXLAB START REQUESTED | backend=" + backend + " | thread=" + threadID)
 
     Int checks = 0
@@ -251,6 +291,15 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
         SexLabTrace(requestID, diagnostic, "MME START CONFIRMED | Mode4 passive active")
     Else
         SexLabTrace(requestID, diagnostic, "FAIL: MME Mode4 did not begin after SexLab startup | thread=" + threadID)
+    EndIf
+    If BFStarting && BFThread == threadID && BFSource == milkSource && BFDrinker == drinker
+        BFMMEStarted = passive != None && milkSource.HasSpell(passive)
+        If (!BFMMEStarted && BFCaller != "Shout") || BFCancelled
+            StopBFThread()
+            BFTerminal(False, "MME startup failed or request cancelled")
+            Return False
+        EndIf
+        BFStarted()
     EndIf
     Return True
 EndFunction
@@ -855,6 +904,9 @@ Event OnSexLabBreastfeedingEnd(String eventName, String threadIDText, Float numA
         ClearPendingSexLabBreastfeedingAnimation()
     EndIf
 
+    If BFIsBusy() && BFBackend != "OStim" && BFThread == threadID
+        BFTerminal(BFEnding && !BFCancelled, "SexLab scene ended")
+    EndIf
     If ActiveSexLabSemanticIntent == "" || threadID != ActiveSexLabIntentThreadID
         Return
     EndIf
@@ -1214,6 +1266,25 @@ Bool Function CompleteBreastfeedingDrink(Actor milkSource, Actor drinker, String
         BreastfeedingDrinkReport(diagnostic, "ignored non-MME source | backend=" + backend + " | thread=" + threadID)
         Return False
     EndIf
+    Bool sameAbortedBackend = (backend == "OStim" && BFAbortedBackend == "OStim") || (backend == "SexLab" && BFAbortedBackend != "OStim")
+    If threadID == BFAbortedThread && milkSource == BFAbortedSource && drinker == BFAbortedDrinker && sameAbortedBackend && Utility.GetCurrentRealTime() - BFAbortedAt < 10.0
+        Return False
+    EndIf
+    Bool shoutRoute = False
+    If BFIsBusy() && BFThread == threadID && BFSource == milkSource && BFDrinker == drinker && ((backend == "OStim" && BFBackend == "OStim") || (backend == "SexLab" && BFBackend != "OStim"))
+        If !MMEShoutBreastfeedingBridge.Safe(milkSource) || !MMEShoutBreastfeedingBridge.Safe(drinker) || BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
+            BFCancelled = True
+            Return False
+        EndIf
+        If BFState != "started" || BFCancelled || !BFMMEStarted
+            Return False
+        EndIf
+        BFEnding = True
+        shoutRoute = BFCaller == "Shout"
+        If shoutRoute && (!MMEShoutBreastfeedingBridge.IsEnabled() || JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingEffects", 1) != 1)
+            Return False
+        EndIf
+    EndIf
     If ClaimBreastfeedingCompletion(drinker, backend, threadID)
         BreastfeedingDrinkReport(diagnostic, "duplicate completion suppressed | backend=" + backend + " | thread=" + threadID)
         Return False
@@ -1267,12 +1338,14 @@ Bool Function CompleteBreastfeedingDrink(Actor milkSource, Actor drinker, String
         Return False
     EndIf
     MMEMilkDrinkEffects.PlayDrinkReaction(drinker, diagnostic)
-    MMENPCDrinkDialogue.ShowBreastfeedingNotification(drinker, isMilkMaid, renderedReaction)
+    If !shoutRoute
+        MMENPCDrinkDialogue.ShowBreastfeedingNotification(drinker, isMilkMaid, renderedReaction)
+    EndIf
     ; Refresh only the Skyrim.Net action gate. Dialogue remains callable, while
     ; completion narration cannot recursively request another breastfeeding scene.
     MMESkyrimNetVoiceControls.MarkBreastfeedingActionCooldown()
     Bool conversionRoute = semanticIntent == "CreateMilkMaid" || semanticIntent == "CreateMilkMaidSexLab"
-    If !conversionRoute
+    If !conversionRoute && !shoutRoute
         If drinker == Game.GetPlayer()
             MMEAlertsSkyrimNet.NarratePlayerMilkDrink(drinker, basicMilk, renderedReaction)
         Else
@@ -1498,6 +1571,7 @@ Function BeginSession(Int sessionID, String caller, String semanticIntent, Actor
     ; are registered. ActiveLaunching prevents asynchronous completion from
     ; clearing fields while StartBreastfeeding is still on its startup stack.
     ActiveSession = True
+    ActiveEndHandling = False
     ActiveOwnsThread = True
     ActiveMMERequested = False
     ActiveMMEStarted = False
@@ -1744,7 +1818,8 @@ Event OnOStimSceneChanged(String eventName, String sceneID, Float numArg, Form s
 EndEvent
 
 Event OnOStimThreadEnd(String eventName, String json, Float threadID, Form sender)
-    If ActiveSession && threadID as Int == ActiveThreadID
+    If ActiveSession && !ActiveEndHandling && threadID as Int == ActiveThreadID
+        ActiveEndHandling = True
         TraceActive("OStim thread_end received | thread=" + (threadID as Int))
         Bool completed = ActiveOwnsThread && ActiveStartupConfirmed
         Bool mmeProcessed = ActiveMMERequested && (ActiveMMEStarted || ActiveMMECompleted)
@@ -1755,6 +1830,10 @@ Event OnOStimThreadEnd(String eventName, String json, Float threadID, Form sende
             AlarmActive("OStim thread ended before asynchronous startup ownership was confirmed")
         EndIf
         RelinquishOwnership("OStim breastfeeding thread ended")
+        If BFBackend == "OStim" && BFThread == ActiveThreadID && BFSource == milkSource && BFDrinker == drinker
+            BFMMEStarted = mmeProcessed
+            completed = completed && !BFCancelled
+        EndIf
         If completed
             CompleteBreastfeedingDrink(milkSource, drinker, "OStim", threadID as Int, semanticIntent)
             If semanticIntent == "CreateMilkMaid"
@@ -1767,7 +1846,8 @@ Event OnOStimThreadEnd(String eventName, String json, Float threadID, Form sende
 EndEvent
 
 Event OnOStimEnd(String eventName, String json, Float numArg, Form sender)
-    If ActiveSession && ActiveIncludesPlayer && ActiveThreadID == 0
+    If ActiveSession && !ActiveEndHandling && ActiveIncludesPlayer && ActiveThreadID == 0
+        ActiveEndHandling = True
         TraceActive("legacy OStim end received | thread=0")
         Int completedThreadID = ActiveThreadID
         Bool completed = ActiveOwnsThread && ActiveStartupConfirmed
@@ -1779,6 +1859,10 @@ Event OnOStimEnd(String eventName, String json, Float numArg, Form sender)
             AlarmActive("OStim player thread ended before asynchronous startup ownership was confirmed")
         EndIf
         RelinquishOwnership("OStim breastfeeding thread ended")
+        If BFBackend == "OStim" && BFThread == ActiveThreadID && BFSource == milkSource && BFDrinker == drinker
+            BFMMEStarted = mmeProcessed
+            completed = completed && !BFCancelled
+        EndIf
         If completed
             CompleteBreastfeedingDrink(milkSource, drinker, "OStim", completedThreadID, semanticIntent)
             If semanticIntent == "CreateMilkMaid"
@@ -1806,6 +1890,7 @@ Event OnMMEMilkingDone(Form actorForm, Int bottles, Int boobgasmCount, Int cumCo
 EndEvent
 
 Function HandleWatchdogUpdate()
+    BFWatchdog()
     ; This one-second watchdog exists only during an active interaction. OStim
     ; ownership drives its lifetime; MME passive loss is recorded but never
     ; treated as a reason to stop the animation.
@@ -1884,6 +1969,10 @@ EndFunction
 ; not from Skyrim.Net or dialogue adapters. Per-session flags make every stage
 ; at-most-once even when OStim sends both modern and legacy callbacks.
 Function PublishAPIAccepted()
+    If BFStarting && BFBackend == "OStim" && BFSource == ActiveMilkSource && BFDrinker == ActiveDrinker
+        BFThread = ActiveThreadID
+        Return
+    EndIf
     If ActiveSession && !ActiveAPIAcceptedPublished && ActiveThreadID >= 0
         ActiveAPIAcceptedPublished = True
         MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingRequestAccepted", ActiveMilkSource, ActiveDrinker, "OStim", ActiveSessionID)
@@ -1891,6 +1980,11 @@ Function PublishAPIAccepted()
 EndFunction
 
 Function PublishAPIStarted()
+    If BFIsBusy() && BFBackend == "OStim" && BFThread == ActiveThreadID
+        ; Shared sidecar confirms processing after startup, before rewards.
+        BFStarted()
+        Return
+    EndIf
     If ActiveSession && ActiveAPIAcceptedPublished && !ActiveAPIStartedPublished
         ActiveAPIStartedPublished = True
         MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingStarted", ActiveMilkSource, ActiveDrinker, "OStim", ActiveSessionID)
@@ -1898,6 +1992,10 @@ Function PublishAPIStarted()
 EndFunction
 
 Function PublishAPITerminal(Bool completedNormally, String reason)
+    If BFIsBusy() && BFBackend == "OStim" && BFThread == ActiveThreadID
+        BFTerminal(completedNormally && !BFCancelled, reason)
+        Return
+    EndIf
     If !ActiveSession || !ActiveAPIAcceptedPublished || ActiveAPITerminalPublished
         Return
     EndIf
@@ -2002,5 +2100,244 @@ Function Report(Bool showNotification, String reportText) Global
     MMELog.Diagnostic("[MME Extensions OStim] " + reportText)
     If showNotification
         Debug.Notification(MMELocalization.Text("OStim Debug: ") + reportText)
+    EndIf
+EndFunction
+
+; Generic asynchronous request API. Rejected calls return 0 without disturbing
+; the current request. A request report is retained until the next accepted call.
+Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller = "API")
+    If BFIsBusy() && BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
+        BFTerminal(False, "load session changed")
+        BFStarting = False
+    EndIf
+    If BFIsBusy() || BFStarting || ActiveSession || !MMEAlertsController.IsExtensionsEnabled()
+        Return 0
+    EndIf
+    If !MMEShoutBreastfeedingBridge.Safe(milkSource) || !MMEShoutBreastfeedingBridge.Safe(drinker) || milkSource == drinker
+        Return 0
+    EndIf
+    If !MMEExtensionsAPI.IsMilkMaid(milkSource)
+        MMELog.MasterDiagnostic("[MME BF Request] rejected | source is not a Milk Maid | source=" + milkSource + " | caller=" + caller)
+        Return 0
+    EndIf
+    If caller != "Shout" && MME_Storage.getMilkCurrent(milkSource) < 1.0
+        MMELog.MasterDiagnostic("[MME BF Request] rejected | source has less than one milk | source=" + milkSource + " | caller=" + caller)
+        Return 0
+    EndIf
+    String backend = AvailableBFBackend()
+    If backend == ""
+        Return 0
+    EndIf
+    BFSequence += 1
+    BFRequest = BFSequence
+    BFEpoch = MMEExtensionsNative.GetMovementSlapSession()
+    BFThread = -1
+    BFSource = milkSource
+    BFDrinker = drinker
+    BFState = "accepted"
+    BFBackend = backend
+    BFFailure = ""
+    BFCaller = caller
+    BFDeadline = Utility.GetCurrentRealTime() + 35.0
+    BFStarting = False
+    BFCancelled = False
+    BFMMEStarted = False
+    BFEnding = False
+    BFStopRequested = False
+    RegisterForModEvent("MMEExtensionsBFLaunch", "OnBFLaunch")
+    MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingRequestAccepted", BFSource, BFDrinker, BFBackend, BFRequest)
+    Int handle = ModEvent.Create("MMEExtensionsBFLaunch")
+    If handle
+        ModEvent.PushString(handle, BFRequest as String)
+        ModEvent.PushFloat(handle, 0.0)
+        ModEvent.PushForm(handle, Self)
+        ModEvent.Send(handle)
+    Else
+        BFTerminal(False, "launch event unavailable")
+    EndIf
+    RequestWatchdog()
+    Return BFRequest
+EndFunction
+
+Event OnBFLaunch(String requestText, Float unused, Form origin)
+    Int requestID = requestText as Int
+    If origin != Self || requestID != BFRequest || BFState != "accepted" || BFCancelled
+        Return
+    EndIf
+    BFStarting = True
+    Bool accepted = False
+    If BFBackend == "OStim"
+        accepted = StartBreastfeeding(BFSource, BFDrinker, False, BFCaller)
+    Else
+        accepted = StartSexLabBreastfeeding(BFSource, BFDrinker, BFCaller)
+    EndIf
+    BFStarting = False
+    If BFRequest == requestID && BFIsBusy()
+        If !accepted
+            BFTerminal(False, "backend rejected startup")
+        ElseIf BFCancelled
+            StopBFThread()
+            BFTerminal(False, "cancelled during startup")
+        EndIf
+    EndIf
+EndEvent
+
+String Function AvailableBFBackend()
+    If MMEExtensionsAPI.IsOStimBreastfeedingAvailable()
+        Return "OStim"
+    EndIf
+    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If MMESexLabBreastfeedingBackend.IsAvailable(milkController)
+        Return MMESexLabBreastfeedingBackend.GetBackendName()
+    EndIf
+    Return ""
+EndFunction
+
+Bool Function BFIsBusy()
+    Return BFState == "accepted" || BFState == "started"
+EndFunction
+
+String Function GetBreastfeedingRequestState(Int requestID)
+    If requestID != BFRequest || BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
+        Return "unknown"
+    EndIf
+    Return BFState
+EndFunction
+
+String Function GetBreastfeedingRequestBackend(Int requestID)
+    If GetBreastfeedingRequestState(requestID) == "unknown"
+        Return ""
+    EndIf
+    Return BFBackend
+EndFunction
+
+String Function GetBreastfeedingRequestFailure(Int requestID)
+    If GetBreastfeedingRequestState(requestID) == "unknown"
+        Return "unknown request or previous load session"
+    EndIf
+    Return BFFailure
+EndFunction
+
+Bool Function CancelBreastfeedingRequest(Int requestID)
+    If requestID != BFRequest || !BFIsBusy() || BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
+        Return False
+    EndIf
+    BFCancelled = True
+    If !BFStarting
+        StopBFThread()
+        BFTerminal(False, "cancelled")
+    EndIf
+    Return True
+EndFunction
+
+Function BFStarted()
+    If BFState != "accepted" || BFCancelled
+        Return
+    EndIf
+    BFState = "started"
+    Float duration = JsonUtil.GetFloatValue(SettingsFile, "ostimBreastfeedingDuration", 20.0)
+    If duration < 5.0
+        duration = 5.0
+    ElseIf duration > 60.0
+        duration = 60.0
+    EndIf
+    BFDeadline = Utility.GetCurrentRealTime() + duration
+    MMELog.MasterDiagnostic("[MME BF Request] started | request=" + BFRequest + " | backend=" + BFBackend + " | thread=" + BFThread + " | source=" + BFSource + " | drinker=" + BFDrinker)
+    MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingStarted", BFSource, BFDrinker, BFBackend, BFRequest)
+    If BFCaller == "Shout"
+        Actor npc = BFSource
+        Bool reversed = BFSource == Game.GetPlayer()
+        If reversed
+            npc = BFDrinker
+        EndIf
+        MMEShoutBreastfeedingBridge.Feedback(npc, reversed)
+    EndIf
+    RequestWatchdog()
+EndFunction
+
+Function BFTerminal(Bool completed, String reason)
+    If !BFIsBusy()
+        Return
+    EndIf
+    If reason == "startup or scene-end confirmation timed out"
+        MMEShoutBreastfeedingBridge.Alarm(BFSource, "shared breastfeeding request timed out")
+    EndIf
+    BFState = "aborted"
+    BFFailure = reason
+    If completed && !BFCancelled
+        BFState = "completed"
+        BFFailure = ""
+        MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingCompleted", BFSource, BFDrinker, BFBackend, BFRequest)
+    Else
+        BFAbortedSource = BFSource
+        BFAbortedDrinker = BFDrinker
+        BFAbortedThread = BFThread
+        BFAbortedBackend = BFBackend
+        BFAbortedAt = Utility.GetCurrentRealTime()
+        MMEExtensionsAPI.PublishBreastfeedingAborted(BFSource, BFDrinker, BFBackend, BFRequest, reason)
+    EndIf
+    MMELog.MasterDiagnostic("[MME BF Request] terminal | request=" + BFRequest + " | state=" + BFState + " | reason=" + reason)
+EndFunction
+
+Function BFWatchdog()
+    If !BFIsBusy()
+        Return
+    EndIf
+    If BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
+        BFTerminal(False, "load session changed")
+        Return
+    EndIf
+    If !MMEShoutBreastfeedingBridge.Safe(BFSource) || !MMEShoutBreastfeedingBridge.Safe(BFDrinker) || BFSource.IsInCombat() || BFDrinker.IsInCombat() || !MMEAlertsController.IsExtensionsEnabled() || (BFCaller == "Shout" && !MMEShoutBreastfeedingBridge.IsEnabled())
+        CancelBreastfeedingRequest(BFRequest)
+    ElseIf Utility.GetCurrentRealTime() >= BFDeadline
+        If BFState == "started" && !BFStopRequested
+            BFStopRequested = True
+            BFDeadline = Utility.GetCurrentRealTime() + 10.0
+            ; Backend callbacks complete the request, never the stop call itself.
+            StopBFThread()
+        Else
+            BFCancelled = True
+            StopBFThread()
+            BFTerminal(False, "startup or scene-end confirmation timed out")
+        EndIf
+    EndIf
+    If BFIsBusy()
+        RequestWatchdog()
+    EndIf
+EndFunction
+
+Function StopBFThread()
+    If BFThread < 0
+        Return
+    EndIf
+    If BFBackend == "OStim"
+        If ActiveSession && ActiveThreadID == BFThread && ActiveMilkSource == BFSource && ActiveDrinker == BFDrinker && StillOwnsThread()
+            ; Mark first: synchronous end events must never award cancelled work.
+            If BFCancelled
+                RelinquishOwnership("public request cancelled")
+            EndIf
+            MMEOStimIntegration.StopThread(BFThread)
+            If BFCancelled && ActiveSession
+                EndSession("public request cancelled")
+            EndIf
+        EndIf
+    Else
+        StopBFSexLabThread()
+    EndIf
+EndFunction
+
+Function StopBFSexLabThread()
+    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If milkController == None || milkController.SexLab == None
+        Return
+    EndIf
+    sslThreadController thread = milkController.SexLab.GetController(BFThread)
+    If thread == None
+        Return
+    EndIf
+    Actor[] pair
+    pair = thread.Positions
+    If pair.Length == 2 && pair[0] == BFSource && pair[1] == BFDrinker && MMESexLabBreastfeedingBackend.IsBreastfeedingThread(milkController, thread, BFThread)
+        MMESexLabBreastfeedingBackend.EndOwnedScene(milkController, BFThread)
     EndIf
 EndFunction

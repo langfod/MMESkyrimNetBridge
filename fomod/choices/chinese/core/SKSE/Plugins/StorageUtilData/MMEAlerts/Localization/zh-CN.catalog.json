@@ -114,6 +114,8 @@
   ],
   "Thoughts.narrate_milk_maid_thought_1": "{actor}的情况： {thought}表达一下简单的想法。",
   "Thoughts.narrate_bound_milk_maid_thought_1": "{actor} 的情况： {thought} 对所描述的约束和牛奶相关细节做出反应。",
+  "ShoutBreastfeeding.player_suckles_npc": "龙吼突然引导玩家吮吸{actor}的乳房。双方都欢迎这意外的亲密。请以俏皮的惊讶、调皮的暗示和自然的角色对话作出反应。",
+  "ShoutBreastfeeding.npc_suckles_player": "龙吼突然引导{actor}吮吸玩家的乳房。双方都欢迎这意外的亲密。请以俏皮的惊讶、调皮的暗示和自然的角色对话作出反应。",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} 开始注意到她胸部的额外重量。",
     "{actor}可以感觉到她的乳房又变重了。",
@@ -501,6 +503,23 @@
     "设备发出得意的嗡嗡声——你没那么容易逃脱。",
     "盔甲在你的身体周围收紧，显然对你的尝试感到很有趣。",
     "有趣的脉搏提醒您，盔甲决定何时脱落。"
+  ],
+  "Pools.ShoutBreastfeedingNotifications.player_suckles_npc": [
+    "The shout lands, and {actor}'s girls gain a thirsty admirer. She giggles!",
+    "One Thu'um turns {actor}'s melons into a surprise milk bar. What a treat!",
+    "{actor}'s girls receive a magical suckle. Such scandalous shoutcraft!",
+    "A sudden spell brings eager lips to {actor}'s bounty. She seems delighted!",
+    "Oops! {actor}'s girls are suddenly on the menu, and she looks rather pleased!"
+  ],
+  "Pools.ShoutBreastfeedingNotifications.npc_suckles_player": [
+    "The shout draws {actor} to a welcoming pair of melons. What a lucky girl!",
+    "One Thu'um, and {actor} is suckling happily. The girls have a new admirer!",
+    "{actor} discovers a magical milk bar and eagerly samples its treasures!",
+    "A naughty shout gives {actor} a thirst only a pair of girls can satisfy!",
+    "Magic guides {actor} to an unexpected suckling session. Such delicious luck!"
+  ],
+  "Pools.ShoutBreastfeedingNotifications.shout_learned": [
+    "You instinctively learn the Breastfeeding Shout. Your thirst has found its voice!"
   ],
   "Pools.Injection.tiers.low.lines": [
     "当卷须刺痛她的乳头并在里面泵入一些温暖的东西时，{actor} 喘息着。",
