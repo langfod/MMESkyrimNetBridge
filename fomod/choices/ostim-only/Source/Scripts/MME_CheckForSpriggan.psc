@@ -9,7 +9,7 @@ Event OnObjectEquipped( Form akBaseObject, ObjectReference akReference)
 	|| 	StringUtil.Find(akArmorName, "Spriggan Host" ) >= 0\
 	|| 	StringUtil.Find(akArmorName, "Living Arm" ) >= 0\
 	|| 	StringUtil.Find(akArmorName, "Hermaeus Mora" ) >= 0\
-	|| 	StringUtil.Find(akArmorName, "HM Priestess" ) >= 0\
+	|| 	(StringUtil.Find(akArmorName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(akArmorName))\
 	|| 	StringUtil.Find(akArmorName, "Tentacle Parasite" ) >= 0\
 	|| 	StringUtil.Find(akArmorName, "Tentacle Armor" ) >= 0\
 	|| 	StringUtil.Find(akArmorName, "Dwemer milking device" ) >= 0\
@@ -29,7 +29,7 @@ Event OnObjectEquipped( Form akBaseObject, ObjectReference akReference)
 			|| StringUtil.Find(akArmorName, "Spriggan Host" ) >= 0\
 			|| StringUtil.Find(akArmorName, "Living Arm" ) >= 0\
 			|| StringUtil.Find(akArmorName, "Hermaeus Mora" ) >= 0\
-			|| StringUtil.Find(akArmorName, "HM Priestess" ) >= 0\
+			|| (StringUtil.Find(akArmorName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(akArmorName))\
 			|| StringUtil.Find(akArmorName, "Tentacle Parasite" ) >= 0\
 			|| StringUtil.Find(akArmorName, "Tentacle Armor" ) >= 0\
 			|| False)\
@@ -88,7 +88,7 @@ Event OnObjectUnequipped( Form akBaseObject, ObjectReference akReference )
 		|| StringUtil.Find(akArmorName, "Spriggan Host" ) >= 0\
 		|| StringUtil.Find(akArmorName, "Living Arm" ) >= 0\
 		|| StringUtil.Find(akArmorName, "Hermaeus Mora" ) >= 0\
-		|| StringUtil.Find(akArmorName, "HM Priestess" ) >= 0\
+		|| (StringUtil.Find(akArmorName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(akArmorName))\
 		|| StringUtil.Find(akArmorName, "Tentacle Parasite" ) >= 0\
 		|| StringUtil.Find(akArmorName, "Tentacle Armor" ) >= 0\
 		|| False\

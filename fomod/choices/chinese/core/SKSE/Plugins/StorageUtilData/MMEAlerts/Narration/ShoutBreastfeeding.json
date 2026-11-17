@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "_authoring": {
     "purpose": "Brief player speech and concise offering-NPC scene context for the breastfeeding shout.",
-    "perspective": "The player is the speaker; {actor} is the NPC participant.",
+    "perspective": "Player routes use the player as speaker; source_reaction addresses {actor}, the offering NPC listener.",
     "boundary": "Do not assume who shouted or invent additional magical effects."
   },
   "routes": {
@@ -21,10 +21,10 @@
       }
     },
     "source_reaction": {
-      "template": "魔法龙吼让玩家开始吮吸{actor}的乳房。请以符合角色的方式，表现出惊喜和俏皮的调侃。",
+      "template": "{actor}认出这声龙吼是泰姆瑞尔古老分享乳汁传统的召唤。请以符合角色的方式回应，带着故作庄严的俏皮感、诙谐幽默和巧妙的乳汁双关，不使用露骨描写。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Concise in-character context for the offering NPC during the active shout scene."
+        "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."
       }
     }
   }

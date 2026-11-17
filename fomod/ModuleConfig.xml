@@ -19,9 +19,10 @@
         <group name="MAKE SURE MME EXTENSIONS LOADS AFTER THE ORIGINAL MILK MOD ECONOMY&#10;Choose a startup profile" type="SelectExactlyOne">
           <plugins order="Explicit">
             <plugin name="(Quick Start) Convenience MCM Defaults + Free milk on start">
-              <description>Applies the Convenience MCM defaults once, then leaves your MME settings alone. Grants starter milk and armor, plus an open-bust heavy straitjacket when Devious Devices Expansion is installed.</description>
+              <description>Applies the Convenience MCM defaults once, then leaves your MME settings alone. Grants starter milk and the original MME Milk Cuirass. Extra armor belongs to the separate Dev Quick Start option.</description>
               <files>
                 <file source="fomod\choices\recommended\Installer.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\Installer.json" priority="0" />
+                <file source="fomod\choices\recommended-quickstart\QuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\QuickStart.json" priority="1" />
                 <file source="fomod\choices\recommended-quickstart\Scripts\MMEAlertsQuickTest.pex" destination="Scripts\MMEAlertsQuickTest.pex" priority="1" />
                 <file source="fomod\choices\recommended-quickstart\Source\Scripts\MMEAlertsQuickTest.psc" destination="Source\Scripts\MMEAlertsQuickTest.psc" priority="1" />
               </files>
@@ -148,6 +149,15 @@
               <typeDescriptor>
                 <type name="Optional" />
               </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+        <group name="Development Testing" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Dev Quick Start">
+              <description>Optional test inventory: Mashed Meat Living and Tentacle sets, plus all 12 Hermaeus Mora wearables when their mods are installed. No test spells. Independent of normal Quick Start; grants once per item, including on an existing save.</description>
+              <files><file source="fomod\choices\dev-quickstart\DevQuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\DevQuickStart.json" priority="1" /></files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
           </plugins>
         </group>
@@ -281,6 +291,11 @@
                   </patterns>
                 </dependencyType>
               </typeDescriptor>
+            </plugin>
+            <plugin name="Trap Treasure Chest with Hermaeus Mora Armor">
+              <description>Requires Nexus49677 No Tomes The Horse (NT) version. Adds both chest cuirasses as Living Armor traps, favored in Solstheim and Apocrypha before Dwemer rolls. Other armor pieces are never trap candidates. https://www.nexusmods.com/skyrimspecialedition/mods/49677</description>
+              <files><file source="fomod\choices\timed-armor-mora\TimedArmor_Mora.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\TimedArmor_Mora.json" priority="10" /></files>
+              <typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern><dependencies operator="And"><fileDependency file="C5Kev's HM Priestess Armor Legenday 3BA NT.esp" state="Active" /></dependencies><type name="Recommended" /></pattern></patterns></dependencyType></typeDescriptor>
             </plugin>
             <plugin name="Trap Treasure Chest with Devious Dwemer Armor">
               <description>Requires Dwarven Devious Cuirass - 3BA SE/AE and its active base plugin, DwarvenDeviousCuirass.esp. Download: https://www.loverslab.com/files/file/23018-dwarven-devious-cuirass-3ba-seae/. The separate Devious Devices add-on ESP is not required. For treasure chests with an ancient Dwemer surprise. Questionable machinery included.</description>

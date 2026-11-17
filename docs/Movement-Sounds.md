@@ -1,20 +1,25 @@
 # Movement sounds
 
-Player-only movement audio uses the existing Extensions, reaction-sound and movement-sound toggles. Mining is excluded. Standing still, menus, mounts, swimming, incompatible scenes and existing movement guards remain silent.
+> Current routing: walking and sneaking use Slow; normal running uses Fast; sprinting uses Faster at 25% above Fast cadence. Six selectors and existing saved IDs remain available.
 
-| Fullness | Walking, normal running or sneaking | Sprinting |
+Player and eligible nearby NPC Milk Maids use the same sound-only fullness threshold. Body → Movement Sounds → Flop Fullness Threshold defaults to 50%, range 0–100%, steps of 5%. At the threshold uses flops; below uses slaps. No hysteresis or new polling loop. Notifications keep their existing above-half-full rules.
+
+| Movement | Below threshold | At/above threshold |
 |---|---|---|
-| Below 50% | Slow slaps | Fast slaps |
-| 50% or higher | Slow flops | Fast flops |
+| Walking / sneaking | Slow slaps | Slow flops |
+| Normal running / jogging | Fast slaps | Fast flops |
+| Stamina-consuming sprint | Faster slaps | Faster flops |
 
-Four dropdowns allow any of the four sounds or None per route. Each route has a 0�200% volume slider in 5% steps. Missing route volumes inherit the previous movementSlapVolume value (100% when absent); an explicitly chosen zero remains zero. Dropdown defaults are the table above. Reset defaults are 100% per route, 50% for the sneak multiplier. No save reset is needed.
+Six dropdowns offer Off and all six WAVs. Off retains saved choice 0 (silence); the caption avoids SkyUI's reserved "None" end-of-list marker. Each route retains a 0–200% volume slider in 5% steps; sneak multiplier defaults to 50%. Existing sound masters, NPC multiplier, scene/menu/load guards and combined gain cap remain unchanged. Stationary actors are silent. Mining remains excluded.
 
-The existing reactionSoundVolume remains a shared multiplier. Sneaking always uses the walking route and applies movementSoundSneakVolume (default 50%). All factors combined cap at 200%. Playback assets represent the 200% reference; at 100% the sound instance uses half amplitude. This provides 200% relative to the new default without exceeding Skyrim's 0�1 instance-volume clamp or digitally clipping the supplied PCM. It does not promise the old recording's absolute loudness. Final perceived balance needs in-game listening.
+Saved route keys 0/1/2/3 retain low walk/low sprint/high walk/high sprint. New low/high jogging routes append 4/5. Explicit saved choices, mute values and volumes are not rewritten. New defaults are slow for walking, fast for jogging, faster for sprinting; a saved customized sprint selection remains selected. Existing sound IDs 1–4 remain stable; 5/6 are Faster slaps/flops. A fresh native session and six-entry cache validation discard old four-entry caches.
 
-The four mono PCM WAVs under assets/sounds/Movement Loops are 44.1 kHz / 16-bit. Slap loops last 4.275 seconds with 5/10 hits; flop loops last 4.4 seconds with 4/8 hits. Individual hits retain their pitch. Seams fall between hits with tiny segment fades. Flop base WAVs include the earlier 1.3x amplitude gain and a further 1.75x gain (+4.86 dB) for the movement responsiveness update, without clipping. Perceived loudness remains a listening check.
+Four existing WAVs are byte-preserved. Faster loops interleave an unchanged copy halfway between impacts without resampling, at original gain (no normalization was required). Slaps retain 4.275 seconds and increase from 10 to 20 impacts; flops retain 4.4 seconds and increase from 8 to 16. All are mono 44.1 kHz, 16-bit PCM, with silent seams and no clipping. tools/prepare_faster_movement_audio.py reproduces both files from the verified Fast WAVs; exact sample and measured cadence tests guard pitch and timing.
 
-MMEMovementSounds.psc owns selection, record resolution and volume calculations. MMEAlertsController.psc remains the single playback owner and stops the previous sound before replacing it. Existing generation/session cleanup and master-gated traces remain. Missing selected records and failed playback use deduplicated alarms. Notifications retain their original above-50% eligibility and cooldown independently of the expanded low-fullness audio.
+Original SOUN/SNDR pairs remain unchanged. New pairs 9E2/9E3 (Faster slaps) and 9E4/9E5 (Faster flops) retain existing output/category/loop policy. The source builder rejects record collisions and changes only sound groups and TES4 counts. No new masters or new save required.
 
-Sound records retain old movement SOUN 0008C5 / SNDR 0008C4 for fast flops. New pairs are 0008D3/0008D4 (slow slaps), 0008D5/0008D6 (fast slaps), 0008D7/0008D8 (slow flops). Existing record identities are preserved, with no new ESP master. tools/prepare_movement_routes.py is repeatable and rejects occupied IDs. It changes only the sound groups and record-count metadata. The legacy preparation/test entry points now delegate to this system.
+MMEMovementSounds owns threshold/settings/cache and Papyrus routing, MovementPlaybackPolicy/MovementSoundPlayback owns native movement routing/playback. Existing controller/NPC owners renew eligibility; they do not add new timers. Master-gated route traces include actor, route, family base, chosen sound and gain. Missing descriptors/playback failures retain deduplicated alarms. Static audio/routing/build checks do not establish perceived loudness or live acceptance.
 
-Verification: behavioral route/default/gain checks, record isolation and repeatability, marker links, PCM format, duration, clipping and seam endpoints. Papyrus compilation, optional-backend generation and archive validation are separate checks. Live walk/run/sneak switching, menu/load interruptions and listening are required for live acceptance; static checks do not establish it.
+### Current pace routing
+
+Walking and sneaking use Slow, normal running uses Fast, and sprinting uses Faster by default. Faster has 25% more impacts per second than Fast (80% intervals), preserving impact pitch. Six saved route keys and seven sound IDs remain stable; saved custom selections take precedence over defaults.

@@ -450,7 +450,17 @@ String Function BreastfeedingPromptRole(Actor participant) Global
     If milkController != None && milkController.SexLab != None
         thread = milkController.SexLab.GetActorController(participant)
     EndIf
-    If thread == None || thread.tid != threadID || thread.Positions == None || thread.Positions.Find(participant) < 0 || !milkController.SexLab.IsActorActive(participant)
+    If thread == None || thread.tid != threadID
+        ClearBreastfeedingPromptState(participant, threadID)
+        Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "stored thread no longer valid; cleared")
+    EndIf
+    ; Snapshot once. Comparing an Actor[] directly with None emits an invalid
+    ; None-to-array cast in Papyrus; an unready array is not a terminal scene.
+    Actor[] positions = thread.Positions
+    If !(positions as Bool)
+        Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "thread actors not ready")
+    EndIf
+    If positions.Find(participant) < 0 || !milkController.SexLab.IsActorActive(participant)
         ClearBreastfeedingPromptState(participant, threadID)
         Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "stored scene no longer valid; cleared")
     EndIf

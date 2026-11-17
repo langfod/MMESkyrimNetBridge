@@ -6,6 +6,14 @@ namespace MME::MovementPlayback
     constexpr double FootstepHold = 0.85;
     constexpr double LeaseSeconds = 8.0;
     constexpr unsigned MaxActors = 32;
+    // Saved keys 0-3 retain their meanings; jogging appends routes 4/5.
+    inline int Route(int base, bool running, bool sprinting, bool sneaking)
+    {
+        if (sneaking) return base;
+        if (sprinting) return base + 1;
+        if (running) return base == 0 ? 4 : 5;
+        return base;
+    }
     inline bool HasMotion(float dx, float dy, double seconds)
     {
         if (seconds <= 0.0 || seconds > 0.5) return false;

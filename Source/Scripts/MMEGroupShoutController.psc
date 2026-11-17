@@ -71,23 +71,117 @@ Function Schedule()
 EndFunction
 
 Bool Function Eligible(Actor target)
-    If !MMEShoutBreastfeedingBridge.Safe(target) || target.IsInCombat() || target.GetParentCell() != Game.GetPlayer().GetParentCell()
-        Return False
+    Return SelectionBlockReason(target) == ""
+EndFunction
+
+String Function SelectionBlockReason(Actor target)
+    String blocked = PreparationBlockReason(target)
+    If blocked != ""
+        Return blocked
+    EndIf
+    ; Visibility is a selection condition, not a scene-start condition: the
+    ; player can turn away during preparation without invalidating the pair.
+    If target != Game.GetPlayer() && !Game.GetPlayer().HasLOS(target)
+        Return "not visible at selection"
     EndIf
     Keyword humanoid = Game.GetFormFromFile(0x00013794, "Skyrim.esm") as Keyword
-    If humanoid == None || !target.HasKeyword(humanoid) || target.GetDistance(Game.GetPlayer()) > 2000.0 || (target != Game.GetPlayer() && !Game.GetPlayer().HasLOS(target))
-        Return False
+    If humanoid == None || !target.HasKeyword(humanoid)
+        Return "not humanoid"
     EndIf
     ActorBase baseInfo = target.GetLeveledActorBase()
-    If baseInfo == None || baseInfo.GetSex() < 0 || baseInfo.GetSex() > 1 || WorkerForActor(target) != None
-        Return False
+    If baseInfo == None || baseInfo.GetSex() < 0 || baseInfo.GetSex() > 1
+        Return "unsupported actor sex"
     EndIf
-    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    If MMEAnimationSafety.GetStartBlockReason(target, milkController, True) != ""
-        Return False
+    If WorkerForActor(target) != None
+        Return "already reserved"
     EndIf
     MMEDebug main = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
-    Return main != None && !main.OwnsParticipant(target)
+    If main == None || main.OwnsParticipant(target)
+        Return "main service missing or owns actor"
+    EndIf
+    Return ""
+EndFunction
+
+; This is the only path allowed to defer sitting. No safety bypass for scenes.
+String Function PreparationBlockReason(Actor target, String owner = "")
+    If !MMEShoutBreastfeedingBridge.Safe(target)
+        Return "actor unavailable, child or unloaded"
+    EndIf
+    If target.GetParentCell() != Game.GetPlayer().GetParentCell()
+        Return "changed cell"
+    EndIf
+    If target.GetDistance(Game.GetPlayer()) > 2000.0
+        Return "outside room range"
+    EndIf
+    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    Return MMEActorPreparation.BlockReason(target, True, owner)
+EndFunction
+
+Package Function PreparationPackage()
+    Return Game.GetFormFromFile(0x000B16, "MMEAlert.esp") as Package
+EndFunction
+
+Function HoldPreparation(MMEBreastfeedingSession item)
+    item.PreparationHeld = True
+    String owner = LeadOwner(item)
+    item.SourcePreparationRequest = MMEActorPreparation.Begin(item.SourceActor, owner, True)
+    item.DrinkerPreparationRequest = MMEActorPreparation.Begin(item.DrinkerActor, owner, True)
+    item.PreparationFailed = item.SourcePreparationRequest <= 0 || item.DrinkerPreparationRequest <= 0
+    item.PreparationDeadline = Utility.GetCurrentRealTime() + 8.0
+    MMELog.MasterDiagnostic("[MME Group Shout] preparation hold | cast=" + CastID + " | slot=" + item.Slot + " | source=" + item.SourceActor + " | sit=" + item.SourceActor.GetSitState() + " | drinker=" + item.DrinkerActor + " | sit=" + item.DrinkerActor.GetSitState())
+EndFunction
+
+Bool Function PreparePair(MMEBreastfeedingSession item, Float now)
+    If item.PreparationFailed
+        Return True
+    EndIf
+    If item.PreparationReady
+        Return now >= item.LeadUntil
+    EndIf
+    String sourceBlock = PreparationBlockReason(item.SourceActor, LeadOwner(item))
+    String drinkerBlock = PreparationBlockReason(item.DrinkerActor, LeadOwner(item))
+    If sourceBlock != "" || drinkerBlock != ""
+        item.PreparationFailed = True
+        MMELog.MasterDiagnostic("[MME Group Shout] preparation blocked | cast=" + CastID + " | slot=" + item.Slot + " | source=" + sourceBlock + " | drinker=" + drinkerBlock)
+        Return True
+    EndIf
+    Int sourceState = MMEActorPreparation.GetReadiness(item.SourceActor, LeadOwner(item), item.SourcePreparationRequest)
+    Int drinkerState = MMEActorPreparation.GetReadiness(item.DrinkerActor, LeadOwner(item), item.DrinkerPreparationRequest)
+    If sourceState < 0 || drinkerState < 0
+        item.PreparationFailed = True
+        MMELog.MasterDiagnostic("[MME Group Shout] interruption blocked | cast=" + CastID + " | slot=" + item.Slot + " | source state=" + sourceState + " | drinker state=" + drinkerState)
+        Return True
+    EndIf
+    If sourceState != 1 || drinkerState != 1
+        If now >= item.PreparationDeadline
+            item.PreparationFailed = True
+            MMEShoutBreastfeedingBridge.Alarm(item.SourceActor, "basic activity interruption timed out")
+            MMELog.MasterDiagnostic("[MME Group Shout] idle exit timed out | cast=" + CastID + " | slot=" + item.Slot + " | source=" + item.SourceActor + " | sit=" + item.SourceActor.GetSitState() + " | drinker=" + item.DrinkerActor + " | sit=" + item.DrinkerActor.GetSitState())
+            Return True
+        EndIf
+        Return False
+    EndIf
+    item.PreparationReady = True
+    If item.SourceActor != Game.GetPlayer()
+        Debug.SendAnimationEvent(item.SourceActor, "staggerStart")
+    EndIf
+    If item.DrinkerActor != Game.GetPlayer()
+        Debug.SendAnimationEvent(item.DrinkerActor, "staggerStart")
+    EndIf
+    MMELog.MasterDiagnostic("[MME Group Shout] stagger only | cast=" + CastID + " | slot=" + item.Slot)
+    item.LeadUntil = Utility.GetCurrentRealTime() + 1.0
+    MMELog.MasterDiagnostic("[MME Group Shout] preparation ready | cast=" + CastID + " | slot=" + item.Slot + " | source=" + item.SourceActor + " | drinker=" + item.DrinkerActor + " | lead source=" + item.LeadSource + " | lead drinker=" + item.LeadDrinker + " | failed=" + item.PreparationFailed)
+    Return False
+EndFunction
+
+Function ReleasePreparation(MMEBreastfeedingSession item)
+    If !item.PreparationHeld
+        Return
+    EndIf
+    MMEActorPreparation.Release(item.SourceActor, LeadOwner(item), "shout cleanup")
+    MMEActorPreparation.Release(item.DrinkerActor, LeadOwner(item), "shout cleanup")
+    item.PreparationHeld = False
+    MMELog.MasterDiagnostic("[MME Group Shout] preparation released | cast=" + item.CastID + " | slot=" + item.Slot + " | source=" + item.SourceActor + " | drinker=" + item.DrinkerActor)
 EndFunction
 
 Function Cast(Int tier, Actor target = None)
@@ -105,7 +199,7 @@ Function Cast(Int tier, Actor target = None)
     Failed = 0
     NextLaunch = 0
     SummaryWritten = False
-    LeadIn = JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutArousalLeadIn", 1) == 1
+    LeadIn = False ; Deprecated setting intentionally ignored; no warm-up.
     MMELog.MasterDiagnostic("[MME Group Shout] cast | cast=" + CastID + " | epoch=" + Epoch + " | tier=" + tier + " | lead-in=" + LeadIn)
     MMEDebug main = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
     If main == None || main.AvailableBFBackend() == ""
@@ -121,11 +215,19 @@ Function Cast(Int tier, Actor target = None)
             Reserve(source, drinker)
         EndIf
     Else
-        Int limit = 3
+        Int limit = 2
         If tier == 3
-            limit = 5
+            limit = 4
         EndIf
-        Actor[] candidates = MMEExtensionsNative.GetNearbyActors(2000.0)
+        Actor[] candidates = MMEExtensionsNative.GetShoutActors(2000.0, 15.0)
+        Int examined = 0
+        While JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1 && examined < candidates.Length && examined < 24
+            Actor candidate = candidates[examined]
+            String reason = SelectionBlockReason(candidate)
+            MMELog.MasterDiagnostic("[MME Group Shout] candidate | cast=" + CastID + " | actor=" + candidate + " | reason=" + reason + " | can offer=" + (candidate != None && MMEShoutBreastfeedingBridge.IsSourceEligible(candidate, "Shout")))
+            examined += 1
+        EndWhile
+        MMELog.MasterDiagnostic("[MME Group Shout] selection pool | cast=" + CastID + " | candidates=" + candidates.Length + " | pair limit=" + limit + " | cone half-angle=15 | range=2000 | candidate trace cap=24")
         ; Fisher-Yates: random order without repeated random searches.
         Int i = candidates.Length - 1
         While i > 0
@@ -138,7 +240,7 @@ Function Cast(Int tier, Actor target = None)
         i = 0
         While i < candidates.Length && Count < limit
             Actor source = candidates[i]
-            If source != Game.GetPlayer() && Eligible(source) && MMEShoutBreastfeedingBridge.IsSourceEligible(source, "Shout")
+            If Eligible(source) && MMEShoutBreastfeedingBridge.IsSourceEligible(source, "Shout")
                 Bool paired = False
                 Int selectionPass = 0
                 ; Preserve scarce sources: prefer drinker-only actors first.
@@ -147,7 +249,7 @@ Function Cast(Int tier, Actor target = None)
                     Int j = 0
                     While j < candidates.Length && !paired
                         Actor drinker = candidates[j]
-                        If drinker != Game.GetPlayer() && drinker != source && Eligible(drinker)
+                        If drinker != source && Eligible(drinker)
                             If selectionPass == 1 || !MMEShoutBreastfeedingBridge.IsSourceEligible(drinker, "Shout")
                                 paired = Reserve(source, drinker)
                             EndIf
@@ -161,20 +263,7 @@ Function Cast(Int tier, Actor target = None)
         EndWhile
     EndIf
     If Count > 0
-        Int i = 0
-        While i < Count
-            MMEBreastfeedingSession item = Worker(i)
-            If LeadIn
-                String owner = LeadOwner(item)
-                item.LeadSource = MMEReactionAnimation.StartCustomEvent(item.SourceActor, owner, "Shout lead-in", MMEArousalAnimations.GetAnimationEvent(3, item.SourceActor.GetLeveledActorBase().GetSex() == 1), True, False)
-                item.LeadDrinker = MMEReactionAnimation.StartCustomEvent(item.DrinkerActor, owner, "Shout lead-in", MMEArousalAnimations.GetAnimationEvent(3, item.DrinkerActor.GetLeveledActorBase().GetSex() == 1), True, False)
-            EndIf
-            i += 1
-        EndWhile
         ReadyAt = Utility.GetCurrentRealTime()
-        If LeadIn
-            ReadyAt += 3.0
-        EndIf
         MMELog.MasterDiagnostic("[MME Group Shout] selected | cast=" + CastID + " | pairs=" + Count)
     Else
         Phase = 0
@@ -197,6 +286,12 @@ Bool Function Reserve(Actor source, Actor drinker)
         MMEShoutBreastfeedingBridge.Alarm(source, "group session slot missing or unexpectedly owned")
         Return False
     EndIf
+    String sourceReason = SelectionBlockReason(source)
+    String drinkerReason = SelectionBlockReason(drinker)
+    If sourceReason != "" || drinkerReason != ""
+        MMELog.MasterDiagnostic("[MME Group Shout] reservation skipped | cast=" + CastID + " | source=" + source + " | reason=" + sourceReason + " | drinker=" + drinker + " | reason=" + drinkerReason)
+        Return False
+    EndIf
     item.ConfigureSessionSlot(Count + 1)
     item.SourceActor = source
     item.DrinkerActor = drinker
@@ -206,7 +301,12 @@ Bool Function Reserve(Actor source, Actor drinker)
     item.Highlighted = False
     item.LeadSource = False
     item.LeadDrinker = False
+    item.PreparationHeld = False
+    item.PreparationReady = False
+    item.PreparationFailed = False
     Count += 1
+    HoldPreparation(item)
+    PreparePair(item, Utility.GetCurrentRealTime())
     MMELog.MasterDiagnostic("[MME Group Shout] reserved | cast=" + CastID + " | slot=" + item.Slot + " | source=" + source + " | drinker=" + drinker)
     Return True
 EndFunction
@@ -243,17 +343,22 @@ Event OnUpdate()
     EndIf
     Float now = Utility.GetCurrentRealTime()
     Bool cancelled = !MMEShoutBreastfeedingBridge.IsEnabled()
-    If Phase == 1 && (now >= ReadyAt || cancelled)
-        Phase = 2
-        Int i = 0
-        While i < Count
-            EndLead(Worker(i))
+    If Phase == 1
+        Bool ready = True
+        Int prepareIndex = 0
+        While prepareIndex < Count && !cancelled
+            If !PreparePair(Worker(prepareIndex), now)
+                ready = False
+            EndIf
             If !CurrentBatch(castToken, epochToken)
                 Return
             EndIf
-            i += 1
+            prepareIndex += 1
         EndWhile
-        LaunchAt = now
+        If ready || cancelled
+            Phase = 2
+            LaunchAt = now
+        EndIf
     EndIf
     If Phase == 2 && now >= LaunchAt && NextLaunch < Count
         MMEBreastfeedingSession item = Worker(NextLaunch)
@@ -263,15 +368,27 @@ Event OnUpdate()
             Return
         EndIf
         NextLaunch += 1
+        ; Only this pair relinquishes its lead-in. Its AI hold remains through
+        ; asynchronous backend startup; later pairs retain their own holds.
+        EndLead(item)
+        If !CurrentBatch(castToken, epochToken)
+            Return
+        EndIf
+        MMEActorPreparation.Handoff(item.SourceActor, LeadOwner(item))
+        MMEActorPreparation.Handoff(item.DrinkerActor, LeadOwner(item))
         String sourceBlock = LaunchBlockReason(item.SourceActor)
         String drinkerBlock = LaunchBlockReason(item.DrinkerActor)
-        If !cancelled && sourceBlock == "" && drinkerBlock == ""
+        Bool backendCalled = False
+        If !cancelled && !item.PreparationFailed && sourceBlock == "" && drinkerBlock == ""
+            backendCalled = True
             item.RequestID = item.RequestBreastfeeding(item.SourceActor, item.DrinkerActor, "Shout")
         EndIf
         If item.RequestID == 0
             Failed += 1
-            MMELog.MasterDiagnostic("[MME Group Shout] pair skipped | cast=" + CastID + " | slot=" + item.Slot + " | cancelled=" + cancelled + " | source skip=" + sourceBlock + " | drinker skip=" + drinkerBlock + " | backend returned no request")
+            MMELog.MasterDiagnostic("[MME Group Shout] pair skipped | cast=" + CastID + " | slot=" + item.Slot + " | cancelled=" + cancelled + " | source skip=" + sourceBlock + " | drinker skip=" + drinkerBlock + " | preparation failed=" + item.PreparationFailed + " | backend called=" + backendCalled + " | request=0")
+            ReleasePreparation(item)
         EndIf
+        MMELog.MasterDiagnostic("[MME Group Shout] handoff | cast=" + CastID + " | slot=" + item.Slot + " | source=" + item.SourceActor + " | drinker=" + item.DrinkerActor + " | hold=" + item.PreparationHeld + " | backend called=" + backendCalled + " | request=" + item.RequestID)
         If !CurrentBatch(castToken, epochToken)
             Return
         EndIf
@@ -301,6 +418,11 @@ Event OnUpdate()
             EndIf
             If item.HasOwnedSession()
                 live += 1
+            Else
+                If item.PreparationHeld
+                    MMELog.MasterDiagnostic("[MME Group Shout] request terminal | cast=" + CastID + " | slot=" + item.Slot + " | request=" + item.RequestID + " | state=" + requestState + " | reason=" + item.GetBreastfeedingRequestFailure(item.RequestID))
+                EndIf
+                ReleasePreparation(item)
             EndIf
         EndIf
         i += 1
@@ -346,8 +468,11 @@ String Function LaunchBlockReason(Actor target)
     If target.GetParentCell() != Game.GetPlayer().GetParentCell()
         Return "changed cell"
     EndIf
-    If target.GetDistance(Game.GetPlayer()) > 2000.0 || (target != Game.GetPlayer() && !Game.GetPlayer().HasLOS(target))
-        Return "outside room range or line of sight"
+    If target.GetDistance(Game.GetPlayer()) > 2000.0
+        Return "outside room range"
+    EndIf
+    If target.GetSitState() != 0
+        Return "furniture transition not finished"
     EndIf
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     Return MMEAnimationSafety.GetStartBlockReason(target, milkController, True)
@@ -355,6 +480,7 @@ EndFunction
 
 Function ClearWorker(MMEBreastfeedingSession item)
     EndLead(item)
+    ReleasePreparation(item)
     StorageUtil.UnsetIntValue(item.SourceActor, "MMEExtensions.GroupShout.SkipStrip")
     StorageUtil.UnsetIntValue(item.DrinkerActor, "MMEExtensions.GroupShout.SkipStrip")
     item.SourceActor = None
@@ -364,6 +490,7 @@ EndFunction
 
 Function Recover()
     UnregisterForUpdate()
+    MMEActorPreparation.Recover()
     Int i = 0
     While i < 5
         MMEBreastfeedingSession item = Worker(i)

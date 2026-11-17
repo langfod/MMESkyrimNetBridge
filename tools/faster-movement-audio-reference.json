@@ -1,0 +1,42 @@
+{
+  "faster slaps loop.wav": {
+    "sourceSha256": "67e96bbfad66c900ca7dbe23041d8b9de35f27495cd8c479048f5031c18f5e64",
+    "sha256": "40716da6dd5358df875e0e606e2be05748f3839ef54b6c45079467bea71d4362",
+    "impactStarts": [
+      0,
+      15082,
+      30164,
+      45247,
+      60329,
+      75411,
+      90493,
+      105575,
+      120658,
+      135740
+    ],
+    "outputGain": 1.0,
+    "sourceHits": 10,
+    "resultHits": 10,
+    "cadenceMultiplier": 1.25,
+    "duration": 3.42
+  },
+  "faster flops loop.wav": {
+    "sourceSha256": "fd559ed0872ea2241904579c2bd61c216b3eac0532c8c2ec838f949cb3786aaf",
+    "sha256": "53bb902ffbedb802c6ba68ba03bb17a693d60734622478ff1e404d0d66988f6c",
+    "impactStarts": [
+      0,
+      19404,
+      38808,
+      58212,
+      77616,
+      97020,
+      116424,
+      135828
+    ],
+    "outputGain": 1.0,
+    "sourceHits": 8,
+    "resultHits": 8,
+    "cadenceMultiplier": 1.25,
+    "duration": 3.52
+  }
+}

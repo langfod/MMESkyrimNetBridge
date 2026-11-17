@@ -79,7 +79,11 @@ Function ApplyDefaults()
     AddSpellIfMissing(playerActor, milkController.MilkSelf)
     AddSpellIfMissing(playerActor, milkController.MilkTarget)
     ; Optional Armor Management MilkEquipment spell; a missing form is harmless.
-    AddSpellIfMissing(playerActor, milkEquipment)
+    ; Startup test profiles no longer grant armor-management spells.
+    ; Preserve ordinary Convenience installs and the self/friend milking tools.
+    If JsonUtil.GetIntValue("/MMEAlerts/QuickStart", "enabled", 0) != 1 && !MMEDevQuickStart.Enabled()
+        AddSpellIfMissing(playerActor, milkEquipment)
+    EndIf
 
     ; Commit the save latch only after every available preference/grant ran.
     defaultsApplied = True

@@ -9,7 +9,7 @@ S=(R/'Source/Scripts/MMEAlertsSkyrimNet.psc').read_text(encoding='utf-8')
 def load(name,args,source,ns):
  if "Game" in ns and hasattr(ns["Game"], "GetFormFromFile"):
   ns.setdefault("MMEGroupShoutController",NS(ServiceForActor=lambda actor:ns["Game"].GetFormFromFile(0,"MMEAlert.esp")))
- source=source.replace('; cleared',' cleared').replace(' as MMEDebug','').replace('MMEDebug service =','Actor service =').replace('sslThreadController thread =','Actor thread =')
+ source=source.replace(' as Bool','').replace('; cleared',' cleared').replace(' as MMEDebug','').replace('MMEDebug service =','Actor service =').replace('sslThreadController thread =','Actor thread =')
  source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',source)
  exec(translate(name,args,source),ns)
 class Tests(unittest.TestCase):
@@ -40,6 +40,11 @@ class Tests(unittest.TestCase):
   ns=self.role_ns('',stored='source',thread=NS(tid=4,Positions=positions))
   load('BreastfeedingPromptRole','participant',S,ns)
   self.assertEqual('source',ns['BreastfeedingPromptRole'](self.source))
+ def test_unready_actor_array_defers_without_clearing(self):
+  ns=self.role_ns('',stored='source',thread=NS(tid=4,Positions=None));cleared=[]
+  ns['ClearBreastfeedingPromptState']=lambda *a:cleared.append(a)
+  load('BreastfeedingPromptRole','participant',S,ns)
+  self.assertEqual('',ns['BreastfeedingPromptRole'](self.source));self.assertEqual([],cleared)
  def test_no_framework_role_produces_no_context(self):
   ns=self.role_ns('');load('BreastfeedingPromptRole','participant',S,ns)
   self.assertEqual('',ns['BreastfeedingPromptRole'](self.source))

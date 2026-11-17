@@ -5,12 +5,12 @@
                   {
                       "script":  "MMELeakPlayerAlias",
                       "sourceSHA256":  "128875A437106047B5019261AFED34ED53201E51F70480183C5FA7FF90F1CDAF",
-                      "compiledSHA256":  "C9C3C750BCB539FBDB278E72595D8AAEE454C8BBE4A4FB64F0B49C77C850190F"
+                      "compiledSHA256":  "FDCCB1DFCB8C6F44443AD9F1E1CF157E524DA6AAFFA7956F94BFFDAF46143908"
                   },
                   {
                       "script":  "MMELeakVisual",
                       "sourceSHA256":  "7E10B48137EB3E83AC61D01DFC9A5F791FB1865F8B0E52010930CAF54E403FFE",
-                      "compiledSHA256":  "67E467DF10E77894DE024F4BDD3C049033AACC3B84B95C2E24A4E697E5D2650A"
+                      "compiledSHA256":  "D4348AA8ED3DEA1071E22D8F643219B56003530B06B0AFDD046137325E21DED5"
                   }
               ]
 }

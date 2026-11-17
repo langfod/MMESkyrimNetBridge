@@ -51,6 +51,8 @@ Actor ActiveDrinker = None
 Spell ActivePassiveSpell = None
 Bool ActiveSession = False
 Bool ActiveEndHandling = False
+Bool ActiveCleanupRunning = False
+Float ActiveEndGraceUntil = 0.0
 Bool ActiveOwnsThread = False
 Bool ActiveMMERequested = False
 Bool ActiveMMEStarted = False
@@ -298,6 +300,16 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
             ReleaseSexLabPair(milkSource, drinker, requestID)
             BFTerminal(False, "cancelled during startup")
             Return False
+        EndIf
+    EndIf
+    ; A committed SexLab thread owns both actors, but has not yet walked them
+    ; together. Our HoldPosition package would override that approach package.
+    If IsGroupSession()
+        MMEBreastfeedingSession preparationWorker = Self as MMEBreastfeedingSession
+        If preparationWorker != None
+            String preparationOwner = "GroupShout." + preparationWorker.Epoch + "." + preparationWorker.CastID + "." + preparationWorker.Slot
+            MMEActorPreparation.ReleaseFrameworkHold(milkSource, preparationOwner)
+            MMEActorPreparation.ReleaseFrameworkHold(drinker, preparationOwner)
         EndIf
     EndIf
     SexLabTrace(requestID, diagnostic, "SEXLAB START REQUESTED | backend=" + backend + " | thread=" + threadID)
@@ -787,11 +799,13 @@ Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float num
         EndIf
     EndIf
     Int threadID = threadIDText as Int
+    BFTraceSexLabBoundary("ending received", threadID)
     If threadID < 0
         Return
     EndIf
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     If milkController == None || milkController.SexLab == None
+        BFTraceSexLabBoundary("ending skipped: framework missing", threadID)
         Return
     EndIf
     ; SexLab sends this event from the live thread controller itself. Prefer the
@@ -801,6 +815,7 @@ Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float num
         thread = milkController.SexLab.GetController(threadID)
     EndIf
     If thread == None
+        BFTraceSexLabBoundary("ending skipped: controller unavailable", threadID)
         Return
     EndIf
     ; Use a two-step assignment so the compiler does not emit an invalid
@@ -810,11 +825,14 @@ Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float num
     ; SexLab supplies a positions array for an active controller. Comparing an
     ; array with None makes this compiler emit an invalid array cast.
     If positions.Length < 2
+        BFTraceSexLabBoundary("ending skipped: positions unavailable", threadID)
         Return
     EndIf
+    MMELog.MasterDiagnostic("[MME BF SexLab Bus] ending snapshot | request=" + BFRequest + " | thread=" + threadID + " | controller tid=" + thread.tid + " | source=" + positions[0] + " | drinker=" + positions[1] + " | animation=" + thread.Animation)
     Bool elsieTaste = MMEElsieBreastfeeding.IsTasteAnimation(milkController, thread)
     Bool recognizedBreastfeeding = MMESexLabBreastfeedingBackend.IsBreastfeedingThread(milkController, thread, threadID) || elsieTaste
     If !recognizedBreastfeeding
+        BFTraceSexLabBoundary("ending skipped: animation unrecognized", threadID)
         Return
     EndIf
     If elsieTaste && !MMEElsieBreastfeeding.IsEnabled()
@@ -841,6 +859,9 @@ Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float num
     Actor completedDrinker = positions[1]
     If IsGroupSession() && BFThread == threadID && BFSource == completedSource && BFDrinker == completedDrinker
         BFEnding = !BFCancelled
+        BFTraceSexLabBoundary("ending verified", threadID)
+    ElseIf IsGroupSession()
+        BFTraceSexLabBoundary("ending skipped: owned actor order or thread mismatch", threadID)
     EndIf
     If elsieTaste && (!MMEElsieBreastfeeding.IsSafeParticipant(completedSource) || !MMEElsieBreastfeeding.IsSafeParticipant(completedDrinker) || completedSource == completedDrinker)
         MMELog.Alarm("[MME Extensions Elsie BF] ROUTE CLOG | ELV_Taste completed with invalid source/drinker actors | thread=" + threadID)
@@ -958,7 +979,14 @@ Event OnSexLabBreastfeedingEnd(String eventName, String threadIDText, Float numA
     EndIf
 
     If BFIsBusy() && BFBackend != "OStim" && BFThread == threadID
-        BFTerminal(BFEnding && !BFCancelled, "SexLab scene ended")
+        BFTraceSexLabBoundary("end received", threadID)
+        String endReason = "SexLab scene ended"
+        If BFCancelled
+            endReason = "SexLab scene ended after cancellation"
+        ElseIf !BFEnding
+            endReason = "SexLab ended without verified ending callback"
+        EndIf
+        BFTerminal(BFEnding && !BFCancelled, endReason)
     EndIf
     If ActiveSexLabSemanticIntent == "" || threadID != ActiveSexLabIntentThreadID
         Return
@@ -1643,6 +1671,8 @@ Function BeginSession(Int sessionID, String caller, String semanticIntent, Actor
     ; clearing fields while StartBreastfeeding is still on its startup stack.
     ActiveSession = True
     ActiveEndHandling = False
+    ActiveCleanupRunning = False
+    ActiveEndGraceUntil = 0.0
     ActiveOwnsThread = True
     ActiveMMERequested = False
     ActiveMMEStarted = False
@@ -1718,58 +1748,111 @@ Function ClearSessionState()
 EndFunction
 
 Function EndSession(String reason = "completed", Bool completedNormally = False)
+    If !ActiveSession || ActiveCleanupRunning
+        Return
+    EndIf
+    ActiveCleanupRunning = True
+    Int closingSession = ActiveSessionID
     ; Cleanup is deliberately idempotent and local. Never stop an OStim thread
     ; here: callers must first prove StillOwnsThread, then stop it explicitly.
     TraceActive("cleanup reason=" + reason)
     PublishAPITerminal(completedNormally, reason)
+    If !ActiveSession || ActiveSessionID != closingSession
+        Return
+    EndIf
     UnregisterSessionEvents()
     ClearSessionState()
+EndFunction
+
+Bool Function StartupIdentityMatches(Int sessionID, Int threadID, Actor milkSource, Actor drinker)
+    Return sessionID > 0 && threadID >= 0 && milkSource != None && drinker != None && ActiveSession && !ActiveEndHandling && !ActiveCleanupRunning && ActiveSessionID == sessionID && ActiveThreadID == threadID && ActiveMilkSource == milkSource && ActiveDrinker == drinker
 EndFunction
 
 Bool Function TryConfirmOStimStartup(String confirmationSource)
     If !ActiveSession || ActiveStartupConfirmed || ActiveStartupConfirming || ActiveThreadID < 0
         Return ActiveStartupConfirmed
     EndIf
+    Int sessionID = ActiveSessionID
+    Int threadID = ActiveThreadID
+    Actor milkSource = ActiveMilkSource
+    Actor drinker = ActiveDrinker
     ActiveStartupConfirming = True
-    If !MMEOStimIntegration.IsThreadRunning(ActiveThreadID)
+    Bool running = MMEOStimIntegration.IsThreadRunning(threadID)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
+    If !running
         ActiveStartupConfirming = False
         Return False
     EndIf
-    If MMEOStimIntegration.IsThreadInAutoMode(ActiveThreadID)
+    Bool autoMode = MMEOStimIntegration.IsThreadInAutoMode(threadID)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
+    If autoMode
         ActiveStartupConfirming = False
         RelinquishOwnership("another integration enabled OStim auto mode during startup")
         EndSession("OStim startup entered auto mode")
         Return False
     EndIf
-    If !MMEOStimIntegration.OwnsManualThreadForActors(ActiveThreadID, ActiveMilkSource, ActiveDrinker)
+    Bool owned = MMEOStimIntegration.OwnsManualThreadForActors(threadID, milkSource, drinker)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
+    If !owned
         ActiveStartupConfirming = False
         Return False
     EndIf
-
     ActiveStartupConfirmed = True
-    MMEActorPromptState.Refresh(ActiveMilkSource)
-    MMEActorPromptState.Refresh(ActiveDrinker)
-    TraceOStimPromptSnapshot(ActiveMilkSource, "source")
-    TraceOStimPromptSnapshot(ActiveDrinker, "drinker")
     PublishAPIStarted()
-    String finalSceneID = MMEOStimIntegration.GetThreadScene(ActiveThreadID)
-    TraceActive("OStim startup confirmed asynchronously by " + confirmationSource + " | thread=" + ActiveThreadID + " | selected scene=" + ActiveSceneID + " | current scene=" + finalSceneID)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        MMELog.MasterDiagnostic("[MME BF Lifecycle] startup continuation discarded after terminal | session=" + sessionID + " | thread=" + threadID)
+        Return False
+    EndIf
+    MMEActorPromptState.Refresh(milkSource)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
+    MMEActorPromptState.Refresh(drinker)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
+    TraceOStimPromptSnapshot(milkSource, "source")
+    TraceOStimPromptSnapshot(drinker, "drinker")
+    String finalSceneID = MMEOStimIntegration.GetThreadScene(threadID)
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
+    TraceActive("OStim startup confirmed asynchronously by " + confirmationSource + " | thread=" + threadID + " | selected scene=" + ActiveSceneID + " | current scene=" + finalSceneID)
     If ActiveSemanticIntent == "CreateMilkMaid"
         MMENewMilkMaid.TraceStep("scene started")
     EndIf
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
     StartConfirmedOStimSidecar()
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return False
+    EndIf
     ActiveStartupConfirming = False
-    Return ActiveSession && ActiveStartupConfirmed
+    Return ActiveStartupConfirmed
 EndFunction
 
 Function StartConfirmedOStimSidecar()
     ; MME is an optional gameplay sidecar. Its eligibility, startup, completion,
     ; or failure never determines the lifetime of the valid OStim animation.
     Int sessionID = ActiveSessionID
+    Int threadID = ActiveThreadID
     Actor milkSource = ActiveMilkSource
     Actor drinker = ActiveDrinker
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return
+    EndIf
     String semanticIntent = ActiveSemanticIntent
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return
+    EndIf
     Bool isMilkMaid = milkController != None && StorageUtil.HasFloatValue(milkSource, "MME.MilkMaid.Level")
     Bool mmeEligible = IsMMEProcessingEligible(milkSource, milkController)
     Float sourceMilk = 0.0
@@ -1864,29 +1947,37 @@ Function RelinquishOwnership(String reason)
     EndIf
 EndFunction
 
-Event OnOStimThreadSceneChanged(String eventName, String sceneID, Float threadID, Form sender)
-    If ActiveSession && threadID as Int == ActiveThreadID
-        TraceActive("OStim thread_scenechanged received | scene=" + sceneID)
-        If !ActiveStartupConfirmed
-            TryConfirmOStimStartup("thread_scenechanged")
-        ElseIf !MMEOStimIntegration.OwnsManualThreadForActors(ActiveThreadID, ActiveMilkSource, ActiveDrinker)
-            RelinquishOwnership("OStim thread actors changed or thread entered auto mode at scene " + sceneID)
-            EndSession("OStim thread ownership changed")
-        ElseIf sceneID != ActiveSceneID
-            TraceActive("OStim scene ID changed but actor/manual ownership remains confirmed")
-        EndIf
+Function HandleOwnedOStimSceneChanged(Int threadID, String sceneID)
+    If !ActiveSession || ActiveEndHandling || threadID != ActiveThreadID || sceneID == ""
+        Return
     EndIf
+    Int sessionID = ActiveSessionID
+    Actor milkSource = ActiveMilkSource
+    Actor drinker = ActiveDrinker
+    If !ActiveStartupConfirmed
+        TryConfirmOStimStartup("thread_scenechanged")
+        Return
+    EndIf
+    Bool owned = MMEOStimIntegration.OwnsManualThreadForActors(threadID, milkSource, drinker)
+    If ActiveEndHandling || !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return
+    EndIf
+    If !owned
+        ; Ending events may precede their terminal callback. Let the watchdog
+        ; grant a bounded grace period instead of racing normal completion.
+        RequestWatchdog()
+    ElseIf sceneID != ActiveSceneID
+        TraceActive("OStim scene ID changed but actor/manual ownership remains confirmed")
+    EndIf
+EndFunction
+
+Event OnOStimThreadSceneChanged(String eventName, String sceneID, Float threadID, Form sender)
+    HandleOwnedOStimSceneChanged(threadID as Int, sceneID)
 EndEvent
 
 Event OnOStimSceneChanged(String eventName, String sceneID, Float numArg, Form sender)
-    If ActiveSession && ActiveIncludesPlayer && ActiveThreadID == 0
-        TraceActive("legacy OStim scenechanged received | scene=" + sceneID)
-        If !ActiveStartupConfirmed
-            TryConfirmOStimStartup("legacy scenechanged")
-        ElseIf sceneID != ActiveSceneID
-            RelinquishOwnership("OStim player thread changed to " + sceneID)
-            EndSession("OStim player scene changed")
-        EndIf
+    If ActiveIncludesPlayer
+        HandleOwnedOStimSceneChanged(0, sceneID)
     EndIf
 EndEvent
 
@@ -1963,6 +2054,9 @@ Event OnMMEMilkingDone(Form actorForm, Int bottles, Int boobgasmCount, Int cumCo
 EndEvent
 
 Function HandleWatchdogUpdate()
+    If ActiveEndHandling && ActiveSession
+        Return
+    EndIf
     BFWatchdog()
     ; This one-second watchdog exists only during an active interaction. OStim
     ; ownership drives its lifetime; MME passive loss is recorded but never
@@ -2006,13 +2100,38 @@ Function HandleWatchdogUpdate()
 
     ; Revalidate ownership before scheduling another watchdog tick. Cleanup is
     ; final as soon as OStim or MME no longer belongs to this transaction.
-    If ActiveOwnsThread && !StillOwnsThread()
-        If ActiveSemanticIntent == "CreateMilkMaid"
-            AlarmActive("new Milk Maid route lost OStim ownership before its completion callback")
+    Int sessionID = ActiveSessionID
+    Int threadID = ActiveThreadID
+    Actor milkSource = ActiveMilkSource
+    Actor drinker = ActiveDrinker
+    Bool owned = StillOwnsThread()
+    If ActiveEndHandling || !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return
+    EndIf
+    If ActiveOwnsThread && !owned
+        Bool running = MMEOStimIntegration.IsThreadRunning(threadID)
+        If ActiveEndHandling || !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+            Return
+        EndIf
+        If !running
+            Float now = Utility.GetCurrentRealTime()
+            If ActiveEndGraceUntil <= 0.0
+                ActiveEndGraceUntil = now + 5.0
+                MMELog.MasterDiagnostic("[MME BF Lifecycle] waiting for terminal callback | session=" + sessionID + " | thread=" + threadID)
+            EndIf
+            If now < ActiveEndGraceUntil
+                RequestWatchdog()
+                Return
+            EndIf
+            AlarmActive("OStim thread ended but its terminal callback was not received within five seconds")
         EndIf
         RelinquishOwnership("OStim breastfeeding scene ended, changed, or entered auto mode")
     EndIf
-    If ActiveSession && ActiveOwnsThread
+    If ActiveEndHandling || !StartupIdentityMatches(sessionID, threadID, milkSource, drinker)
+        Return
+    EndIf
+    If ActiveOwnsThread
+        ActiveEndGraceUntil = 0.0
         RequestWatchdog()
     Else
         EndSession("OStim ownership ended or changed")
@@ -2318,6 +2437,7 @@ Bool Function CancelBreastfeedingRequest(Int requestID)
     If requestID != BFRequest || !BFIsBusy() || BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
         Return False
     EndIf
+    BFTraceSexLabBoundary("cancellation requested", BFThread)
     BFCancelled = True
     If !BFStarting
         StopBFThread()
@@ -2331,7 +2451,13 @@ Function BFStarted()
         Return
     EndIf
     BFState = "started"
+    Int startedRequest = BFRequest
+    Int startedEpoch = BFEpoch
     OnRequestStarted()
+    If BFRequest != startedRequest || BFEpoch != startedEpoch || BFState != "started" || BFCancelled
+        MMELog.MasterDiagnostic("[MME BF Lifecycle] request startup continuation discarded | request=" + startedRequest)
+        Return
+    EndIf
     BFFeederReactionDeadline = Utility.GetCurrentRealTime() + 5.0
     If BFBackend != "OStim"
         ; SexLab's early event-owned snapshot precedes the final request state.
@@ -2376,6 +2502,9 @@ Function BFTerminal(Bool completed, String reason)
     EndIf
     BFState = "aborted"
     BFFailure = reason
+    If !completed && !BFCancelled && reason == "SexLab ended without verified ending callback"
+        MMELog.Alarm("[MME BF SexLab Bus] UNVERIFIED END | request=" + BFRequest + " | thread=" + BFThread + " | source=" + BFSource + " | drinker=" + BFDrinker + " | stop requested=" + BFStopRequested + " | inspect ending callback footprints")
+    EndIf
     If completed && !BFCancelled
         BFState = "completed"
         BFFailure = ""
@@ -2401,6 +2530,9 @@ Function BFTerminal(Bool completed, String reason)
 EndFunction
 
 Function BFWatchdog()
+    If BFBackend == "OStim" && ActiveSession && ActiveEndHandling
+        Return
+    EndIf
     If !BFIsBusy()
         Return
     EndIf
@@ -2446,6 +2578,7 @@ Function StopBFThread()
             EndIf
         EndIf
     Else
+        BFTraceSexLabBoundary("stop requested", BFThread)
         StopBFSexLabThread()
     EndIf
 EndFunction
@@ -2658,4 +2791,9 @@ EndFunction
 
 Function OnRequestStarted()
     ; Optional worker presentation hook, before asynchronous narration work.
+EndFunction
+
+; Event-boundary footprints only: no polling, actor scans, or extra framework reads.
+Function BFTraceSexLabBoundary(String boundary, Int eventThread)
+    MMELog.MasterDiagnostic("[MME BF SexLab Bus] " + boundary + " | request=" + BFRequest + " | event thread=" + eventThread + " | owned thread=" + BFThread + " | state=" + BFState + " | ending verified=" + BFEnding + " | cancelled=" + BFCancelled + " | stop requested=" + BFStopRequested + " | source=" + BFSource + " | drinker=" + BFDrinker + " | time=" + Utility.GetCurrentRealTime())
 EndFunction

@@ -43,16 +43,16 @@ for(int i=0;i<3;i++) {
  Check(wordID,"MMEExt_ShoutWord"+(i+1)); Check(spellID,"MMEExt_GroupShoutTier"+(i+1)); Check(effectID,"MMEExt_GroupShoutEffect"+(i+1));
  var word=mod.WordsOfPower.SingleOrDefault(x=>x.FormKey==Key(wordID));
  if(word==null){word=new WordOfPower(Key(wordID),SkyrimRelease.SkyrimSE);mod.WordsOfPower.Add(word);}
- word.EditorID="MMEExt_ShoutWord"+(i+1); word.Name=new[]{"Ah","Oh","Mmm"}[i];word.Translation=new[]{"Invitation","Company","Chorus"}[i];
+ word.EditorID="MMEExt_ShoutWord"+(i+1); word.Name=new[]{"Suck","My","Melons"}[i];word.Translation=new[]{"Suck","My","Melons"}[i];
  var fx=mod.MagicEffects.SingleOrDefault(x=>x.FormKey==Key(effectID));
  if(fx==null){fx=new MagicEffect(Key(effectID),SkyrimRelease.SkyrimSE);mod.MagicEffects.Add(fx);}
  fx.EditorID="MMEExt_GroupShoutEffect"+(i+1); fx.Name="Milk Chorus";
- fx.CastType=CastType.FireAndForget;fx.TargetType=TargetType.Self;
+ fx.CastType=CastType.FireAndForget;fx.TargetType=i==0?TargetType.TargetActor:TargetType.Self;
  fx.Archetype=new MagicEffectArchetype{Type=MagicEffectArchetype.TypeEnum.Script,ActorValue=ActorValue.None};
  fx.MagicSkill=ActorValue.None;fx.ResistValue=ActorValue.None;fx.BaseCost=0;fx.Flags=MagicEffect.Flag.NoMagnitude|MagicEffect.Flag.NoArea;
- fx.Projectile.Clear();
+ if(i==0)fx.Projectile.SetTo(FormKey.Factory("07331D:Skyrim.esm"));else fx.Projectile.Clear();
  fx.VirtualMachineAdapter=new VirtualMachineAdapter{Version=5,ObjectFormat=2};
- var script=new ScriptEntry{Name="MMEBreastfeedingShoutEffect"};script.Properties.Add(new ScriptIntProperty{Name="Tier",Flags=ScriptProperty.Flag.Edited,Data=i+1});script.Properties.Add(new ScriptBoolProperty{Name="CoreVoice",Flags=ScriptProperty.Flag.Edited,Data=true});fx.VirtualMachineAdapter.Scripts.Add(script);
+ var script=new ScriptEntry{Name="MMEBreastfeedingShoutEffect"};script.Properties.Add(new ScriptIntProperty{Name="Tier",Flags=ScriptProperty.Flag.Edited,Data=i+1});script.Properties.Add(new ScriptBoolProperty{Name="CoreVoice",Flags=ScriptProperty.Flag.Edited,Data=i!=0});fx.VirtualMachineAdapter.Scripts.Add(script);
  var voice=mod.Spells.SingleOrDefault(x=>x.FormKey==Key(spellID));
  if(voice==null){voice=new Spell(Key(spellID),SkyrimRelease.SkyrimSE);mod.Spells.Add(voice);}
  voice.EditorID="MMEExt_GroupShoutTier"+(i+1);voice.Name="Milk Chorus";voice.Type=SpellType.Voice;
@@ -64,7 +64,7 @@ Check(0xB00,"MMEExt_MilkChorus");
 var shout=mod.Shouts.SingleOrDefault(x=>x.FormKey==Key(0xB00));
 if(shout==null){shout=new Shout(Key(0xB00),SkyrimRelease.SkyrimSE);mod.Shouts.Add(shout);}
 shout.EditorID="MMEExt_MilkChorus";shout.Name="Breastfeeding Shout";
-shout.Description="Release a little invitation for your target, a chorus for three pairs, or a roomful for five. Stand to drink; sneak to offer.";
+shout.Description="Release a little invitation for your target, a chorus for two pairs, or a forward invitation for four pairs. Stand to drink; sneak to offer.";
 shout.WordsOfPower.Clear();
 for(int i=0;i<3;i++)shout.WordsOfPower.Add(new ShoutWord{Word=new FormLink<IWordOfPowerGetter>(Key((uint)(0xB01+i))),Spell=new FormLink<ISpellGetter>(Key((uint)(0xB04+i))),RecoveryTime=new[]{5f,10f,15f}[i]});
 for(int i=-1;i<5;i++) {
@@ -77,20 +77,55 @@ for(int i=-1;i<5;i++) {
  if(i>=0)script.Properties.Add(new ScriptIntProperty{Name="Slot",Flags=ScriptProperty.Flag.Edited,Data=i+1});
  quest.VirtualMachineAdapter.Scripts.Add(script);
 }
-mod.ModHeader.Stats.NextFormID=Math.Max(mod.ModHeader.Stats.NextFormID,0xB16u);
+// Own the temporary AI hold: vanilla HoldPosition, current location, no weapon
+// drawing, no sandbox/furniture and combat still interrupts. Never depend on SL.
+Check(0xB16,"MMEExt_ShoutPreparationHold");
+if(!mod.Packages.Any(x=>x.FormKey==Key(0xB16))) {
+ using var vanilla=SkyrimMod.CreateFromBinaryOverlay(@"E:\Steam\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm",SkyrimRelease.SkyrimSE);
+ var hold=vanilla.Packages.Single(x=>x.FormKey.ID==0xA6854).Duplicate(Key(0xB16));
+ hold.EditorID="MMEExt_ShoutPreparationHold";hold.Flags=0;
+ mod.Packages.Add(hold);
+}
+// Visual/audio-only Fus presentation, independent of scene selection.
+// Retain vanilla cone mesh and wind sound, never the vanilla combat effects.
+Check(0xB17,"MMEExt_ShoutWindProjectile");
+Check(0xB18,"MMEExt_ShoutWindEffect");
+Check(0xB19,"MMEExt_ShoutWindSpell");
+using (var vanilla=SkyrimMod.CreateFromBinaryOverlay(@"E:\Steam\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm",SkyrimRelease.SkyrimSE)) {
+ var wind=vanilla.Projectiles.Single(x=>x.FormKey.ID==0x14000).Duplicate(Key(0xB17));
+ wind.EditorID="MMEExt_ShoutWindProjectile";wind.ImpactForce=0;wind.Range=2000;wind.ConeSpread=15;wind.Explosion.Clear();
+ mod.Projectiles.Remove(Key(0xB17));mod.Projectiles.Add(wind);
+ var fx=new MagicEffect(Key(0xB18),SkyrimRelease.SkyrimSE) {
+  EditorID="MMEExt_ShoutWindEffect",Name="Ceremonial Wind",CastType=CastType.FireAndForget,TargetType=TargetType.Aimed,
+  Archetype=new MagicEffectArchetype {Type=MagicEffectArchetype.TypeEnum.Script,ActorValue=ActorValue.None},
+  MagicSkill=ActorValue.None,ResistValue=ActorValue.None,BaseCost=0,
+  Flags=MagicEffect.Flag.NoHitEvent|MagicEffect.Flag.NoMagnitude|MagicEffect.Flag.NoArea|MagicEffect.Flag.HideInUI
+ };
+ fx.Projectile.SetTo(wind.FormKey);
+ fx.Sounds = new();
+ foreach(var sound in vanilla.MagicEffects.Single(x=>x.FormKey.ID==0x7F82F).Sounds ?? throw new Exception("Vanilla Fus wind sound missing"))fx.Sounds.Add(sound.DeepCopy());
+ mod.MagicEffects.Remove(Key(0xB18));mod.MagicEffects.Add(fx);
+ var visual=new Spell(Key(0xB19),SkyrimRelease.SkyrimSE) {EditorID="MMEExt_ShoutWindSpell",Name="Ceremonial Wind",Type=SpellType.Spell,CastType=CastType.FireAndForget,TargetType=TargetType.Aimed,BaseCost=0,Flags=SpellDataFlag.ManualCostCalc};
+ visual.Effects.Add(new Effect {BaseEffect=new FormLinkNullable<IMagicEffectGetter>(fx.FormKey),Data=new EffectData {Area=0,Duration=0,Magnitude=0}});
+ mod.Spells.Remove(Key(0xB19));mod.Spells.Add(visual);
+}
+mod.ModHeader.Stats.NextFormID=Math.Max(mod.ModHeader.Stats.NextFormID,0xB1Au);
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 mod.WriteToBinary(output,new BinaryWriteParameters {MastersListContent=MastersListContentOption.NoCheck,MastersListOrdering=MastersListOrderingOption.NoCheck});
 var check=SkyrimMod.CreateFromBinary(output,SkyrimRelease.SkyrimSE);
 var actual=check.EnumerateMajorRecords().ToDictionary(x=>x.FormKey);
-bool Owned(FormKey key) => key.ModKey==mod.ModKey && (key==effectKey||key==powerKey||(key.ID>=0xB00&&key.ID<=0xB09)||(key.ID>=0xB10&&key.ID<=0xB15));
+bool Owned(FormKey key) => key.ModKey==mod.ModKey && (key==effectKey||key==powerKey||(key.ID>=0xB00&&key.ID<=0xB09)||(key.ID>=0xB10&&key.ID<=0xB19));
 foreach(var (key,record) in original)
  if(!Owned(key) && (!actual.ContainsKey(key)||!record.Equals(actual[key])))throw new Exception("Unrelated record changed: "+key);
 if(!mod.ModHeader.MasterReferences.Select(x=>x.Master).SequenceEqual(check.ModHeader.MasterReferences.Select(x=>x.Master))) throw new Exception("Masters changed");
+var verifiedWind=check.Projectiles.Single(x=>x.FormKey==Key(0xB17));
+var verifiedWindEffect=check.MagicEffects.Single(x=>x.FormKey==Key(0xB18));
+if(verifiedWind.ImpactForce!=0 || !verifiedWind.Explosion.IsNull || verifiedWindEffect.Flags.HasFlag(MagicEffect.Flag.Hostile) || verifiedWindEffect.Flags.HasFlag(MagicEffect.Flag.Detrimental) || (verifiedWindEffect.Archetype as MagicEffectArchetype)?.Type!=MagicEffectArchetype.TypeEnum.Script)throw new Exception("Wind acquired a combat effect");
 if(check.Shouts.Single(x=>x.FormKey==Key(0xB00)).WordsOfPower.Count!=3)throw new Exception("Missing charge tier");
 for(int i=0;i<3;i++) {
  var fx=check.MagicEffects.Single(x=>x.FormKey==Key((uint)(0xB07+i)));
  var properties=fx.VirtualMachineAdapter!.Scripts.Single().Properties;
- if(properties.OfType<ScriptIntProperty>().Single(x=>x.Name=="Tier").Data!=i+1 || !properties.OfType<ScriptBoolProperty>().Single(x=>x.Name=="CoreVoice").Data || properties.Any(x=>!x.Flags.HasFlag(ScriptProperty.Flag.Edited)))throw new Exception("Tier VMAD initialization mismatch");
+ if(properties.OfType<ScriptIntProperty>().Single(x=>x.Name=="Tier").Data!=i+1 || properties.OfType<ScriptBoolProperty>().Single(x=>x.Name=="CoreVoice").Data!=(i!=0) || properties.Any(x=>!x.Flags.HasFlag(ScriptProperty.Flag.Edited)))throw new Exception("Tier VMAD initialization mismatch");
 }
 for(int i=0;i<5;i++) {
  var slot=check.Quests.Single(x=>x.FormKey==Key((uint)(0xB11+i))).VirtualMachineAdapter!.Scripts.Single().Properties.OfType<ScriptIntProperty>().Single();

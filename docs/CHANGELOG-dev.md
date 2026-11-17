@@ -4,7 +4,12 @@
 
 ### Added
 
-- 📣 **Milk Chorus:** A little moan invites one pair, a bigger one gathers three, and the full chorus gathers five—with an optional warm-up and a five-second rosy glow! **Needs in-game testing.**
+- 📣 **Milk Chorus:** A little moan invites one pair, a bigger one gathers two, and the full chorus gathers four pairs in front of you, with a five-second rosy glow! **Needs in-game testing.**
+
+- 👏 **Three Movement Paces:** Walk slowly, jog briskly, sprint into Faster slaps or flops—and pick the fullness where the percussion changes teams!
+
+- 🐙 **Mora Armor:** Two priestess cuirasses join the Living Armor club, with optional traps favoring Solstheim and Apocrypha. Hermaeus called dibs!
+- 🧰 **Dev Quick Start:** Tentacle and Mora wardrobes get their own test checkbox; regular Quick Start keeps the milk and MME cuirass. Pack light—or pack tentacles!
 
 - 👙 **Milk Fullness Idles:** Optional standing and sneaking poses help Milk Maids support their growing bounty, with shield-friendly versions and a Body MCM off switch. Heavy girls deserve a helping hand! **Needs in-game testing.**
 - 🥛 **Fullness Status API:** Other mods can read cached milk fullness without doing the dairy maths themselves. One ledger, fewer confused milkmaids!
@@ -15,6 +20,19 @@
 - 👏 **NPC Milk Maid Movement Sounds:** Nearby Milk Maids now slap and flop too, with their own toggle and volume control. Skyrim’s dairy section has formed a percussion ensemble!
 
 ### Fixed
+
+- 🌐 **Missing Translations:** Russian and Chinese menus caught up with the latest sound pacing and milk-sharing call. No phrase left behind!
+
+- 📣 **Ancient Milk-Sharing Call:** Offering listeners recognize the old tradition—with mock solemnity and a wink. Magelight remembers the words too!
+
+- 📣 **Shout Invitation:** Four pairs, one forward invitation, and a familiar gust of wind—without sending anyone into orbit!
+- 👏 **Three-Speed Percussion:** Slow walks, Fast jogs, and Faster sprints—with just 25% more hurry and the same pitch!
+
+- 📣 **Shout Warm-up:** Chairs get a polite eviction notice, and each pair keeps its place until the dairy duet starts!
+
+- 🎵 **Sound Selectors:** Replaced the menu's accidental disappearing act with “Off.” The slap-and-flop jukebox has choices again!
+
+- 👏 **Movement Sounds:** NPC cleanup no longer steals the player's percussion. Everyone gets their own drum solo!
 
 - 💬 **Feeder Reactions:** The offering NPC now gets an explicit Skyrim.Net response request after breastfeeding starts. A free mouth finally gets a turn!
 

@@ -116,7 +116,7 @@
   "Thoughts.narrate_bound_milk_maid_thought_1": "{actor} 的情况： {thought} 对所描述的约束和牛奶相关细节做出反应。",
   "ShoutBreastfeeding.player_suckles_npc": "魔法龙吼后，玩家刚刚结束吸吮 {actor} 的胸部。双方都欢迎这份亲密。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
   "ShoutBreastfeeding.npc_suckles_player": "魔法龙吼让 {actor} 开始吸吮玩家的胸部。双方都欢迎这份亲密。玩家的嘴是空闲的，{actor} 的嘴正忙着。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
-  "ShoutBreastfeeding.source_reaction": "魔法龙吼让玩家开始吮吸{actor}的乳房。请以符合角色的方式，表现出惊喜和俏皮的调侃。",
+  "ShoutBreastfeeding.source_reaction": "{actor}认出这声龙吼是泰姆瑞尔古老分享乳汁传统的召唤。请以符合角色的方式回应，带着故作庄严的俏皮感、诙谐幽默和巧妙的乳汁双关，不使用露骨描写。",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} 开始注意到她胸部的额外重量。",
     "{actor}可以感觉到她的乳房又变重了。",

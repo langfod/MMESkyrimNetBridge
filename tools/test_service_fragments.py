@@ -875,21 +875,16 @@ class ServiceTests(unittest.TestCase):
         self.assertIn('breast-induced orgasm', messages['closingStory'])
         self.assertIn('SetSliderDialogInterval(5.0)', mcm)
 
-    def test_quickstart_grants_optional_dd_open_straitjacket_once(self):
-        quickstart = (ROOT / 'fomod/choices/recommended-quickstart/Source/Scripts/MMEAlertsQuickTest.psc').read_text()
-        fomod = (ROOT / 'fomod/ModuleConfig.xml').read_text()
-        self.assertIn('QuickStartDDOpenStraitjacketGrantKey', quickstart)
-        self.assertIn('"Devious Devices - Expansion.esm"', quickstart)
-        self.assertIn('Game.GetModByName(deviousDevicesPlugin) != 255', quickstart)
-        self.assertIn('GrantOptionalArmor(playerActor, deviousDevicesPlugin, 0x039C6F)', quickstart)
-        self.assertEqual(quickstart.count('GrantOptionalArmor(playerActor, deviousDevicesPlugin'), 1)
-        self.assertLess(
-            quickstart.index('Game.GetModByName(deviousDevicesPlugin) != 255'),
-            quickstart.index('GrantOptionalArmor(playerActor, deviousDevicesPlugin')
-        )
-        completion_guard = quickstart.split('Function ScheduleTestSetup()', 1)[1].split('EndFunction', 1)[0]
-        self.assertIn('QuickStartDDOpenStraitjacketGrantKey', completion_guard)
-        self.assertIn('open-bust heavy straitjacket when Devious Devices Expansion is installed', fomod)
+    def test_quickstart_separates_dev_inventory(self):
+        quick = (ROOT / 'Source/Scripts/MMEAlertsQuickTest.psc').read_text()
+        dev = (ROOT / 'Source/Scripts/MMEDevQuickStart.psc').read_text()
+        self.assertIn('MMEDevQuickStart.Grant(playerActor)', quick)
+        self.assertIn('"/MMEAlerts/QuickStart"', quick)
+        self.assertNotIn('    GrantOptionalArmorBonuses(playerActor)', quick)
+        self.assertNotIn('    GrantDwarvenDeviousCuirassOnce(playerActor)', quick)
+        self.assertNotIn('AddSpell(', dev)
+        self.assertEqual(dev.count('GrantItem(target, mora,'), 12)
+        self.assertEqual(dev.count('GrantItem(target, tentacle,'), 6)
 
 
 if __name__ == '__main__':

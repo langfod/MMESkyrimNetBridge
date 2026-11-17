@@ -691,7 +691,7 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.")
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "source_reaction"
-        Return MMELocalization.Text("A magical shout draws the player to suckle {actor}'s breasts. React in character with delighted surprise and playful teasing.")
+        Return MMELocalization.Text("{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition. React in character with playful mock solemnity, silly humor, and clever milk-themed innuendo, without graphic language.")
     EndIf
     Return ""
 EndFunction

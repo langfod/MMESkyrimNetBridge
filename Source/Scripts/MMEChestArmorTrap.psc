@@ -4,6 +4,31 @@ String Function GetC5Catalog() Global
     Return "/MMEAlerts/TimedArmor_C5Kev"
 EndFunction
 
+String Function GetMoraCatalog() Global
+    Return "/MMEAlerts/TimedArmor_Mora"
+EndFunction
+
+; Runs only on chest activation; opener shares the activated chest's loaded cell.
+; Location.IsChild is called on the root, with the current location as argument.
+Bool Function IsMoraRegion(Actor opener) Global
+    If opener == None || Game.GetModByName("Dragonborn.esm") == 255
+        Return False
+    EndIf
+    Location here = opener.GetCurrentLocation()
+    Location solstheim = Game.GetFormFromFile(0x016E2A, "Dragonborn.esm") as Location
+    Location apocrypha = Game.GetFormFromFile(0x016E2B, "Dragonborn.esm") as Location
+    If here != None
+        If here == solstheim || here == apocrypha
+            Return True
+        EndIf
+        If (solstheim != None && solstheim.IsChild(here)) || (apocrypha != None && apocrypha.IsChild(here))
+            Return True
+        EndIf
+    EndIf
+    WorldSpace island = Game.GetFormFromFile(0x000800, "Dragonborn.esm") as WorldSpace
+    Return island != None && opener.GetWorldSpace() == island
+EndFunction
+
 String Function GetDwemerCatalog() Global
     Return "/MMEAlerts/TimedArmor_Dwemer"
 EndFunction
@@ -71,7 +96,20 @@ Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerR
     EndIf
 
     Armor selected = None
-    If inDwemerRuin
+    Bool inMoraRegion = IsMoraRegion(opener)
+    Trace("region | Solstheim/Apocrypha=" + inMoraRegion + " | Dwemer=" + inDwemerRuin)
+    If inMoraRegion && JsonUtil.GetIntValue(settings, "enableMoraArmorChestTrap", 1) == 1
+        Int moraChance = ClampChance(JsonUtil.GetIntValue(settings, "moraRegionArmorTrapChance", 25))
+        Int moraRoll = Utility.RandomInt(1, 100)
+        Trace("Mora regional roll | chance=" + moraChance + " | roll=" + moraRoll)
+        If moraChance > 0 && moraRoll <= moraChance
+            Int available = CountCandidates(GetMoraCatalog(), False)
+            If available > 0
+                selected = GetCandidate(GetMoraCatalog(), Utility.RandomInt(0, available - 1), False)
+            EndIf
+        EndIf
+    EndIf
+    If selected == None && inDwemerRuin
         Int ruinChance = ClampChance(JsonUtil.GetIntValue(settings, "dwemerRuinArmorTrapChance", 25))
         Int ruinRoll = Utility.RandomInt(1, 100)
         Trace("Dwemer ruin roll | chance=" + ruinChance + " | roll=" + ruinRoll)
@@ -88,6 +126,17 @@ Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerR
         EndIf
         Bool allowDwemer = inDwemerRuin || JsonUtil.GetIntValue(settings, "enableDwemerArmorOutsideRuins", 0) == 1
         selected = SelectCandidate(False, allowDwemer)
+        ; Regional Mora is never rolled a second time in the general fallback.
+        If !inMoraRegion && JsonUtil.GetIntValue(settings, "enableMoraArmorChestTrap", 1) == 1 && JsonUtil.GetIntValue(settings, "enableMoraArmorOutsideRegion", 0) == 1
+            Int moraCount = CountCandidates(GetMoraCatalog(), False)
+            Int otherCount = CountCandidates(GetC5Catalog(), False)
+            If allowDwemer
+                otherCount += CountCandidates(GetDwemerCatalog(), True)
+            EndIf
+            If moraCount > 0 && Utility.RandomInt(0, moraCount + otherCount - 1) < moraCount
+                selected = GetCandidate(GetMoraCatalog(), Utility.RandomInt(0, moraCount - 1), False)
+            EndIf
+        EndIf
     EndIf
     If selected == None
         Trace("roll succeeded but no installed eligible armor candidate | chest=" + chestIdentity)
@@ -194,6 +243,9 @@ Armor Function ResolveEntry(String entry, Bool requireDwemer) Global
         Return None
     EndIf
     Int armorClass = parts[2] as Int
+    If StringUtil.Find(entry, "HM Priestess Armor Legenday 3BA NT.esp|") >= 0 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMoraArmorChestTrap", 1) != 1
+        Return None
+    EndIf
     If (requireDwemer && armorClass != 4) || (!requireDwemer && (armorClass < 2 || armorClass > 3))
         Return None
     EndIf
@@ -227,7 +279,10 @@ Bool Function IsArmorClassEnabled(Int armorClass) Global
 EndFunction
 
 Int Function GetCatalogClass(Armor targetArmor) Global
-    Int result = FindClass(GetC5Catalog(), targetArmor)
+    Int result = FindClass(GetMoraCatalog(), targetArmor)
+    If result == 0
+        result = FindClass(GetC5Catalog(), targetArmor)
+    EndIf
     If result == 0
         result = FindClass(GetDwemerCatalog(), targetArmor)
     EndIf
@@ -252,6 +307,7 @@ Function EnsureCustomClassification(Armor targetArmor, Int armorClass) Global
         Return
     EndIf
     ; Provider entries are registered by matching their exact resolved form.
+    RegisterMatchingEntry(GetMoraCatalog(), targetArmor, armorClass)
     RegisterMatchingEntry(GetC5Catalog(), targetArmor, armorClass)
     RegisterMatchingEntry(GetDwemerCatalog(), targetArmor, armorClass)
 EndFunction

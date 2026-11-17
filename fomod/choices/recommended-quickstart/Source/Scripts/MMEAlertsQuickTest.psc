@@ -1,7 +1,8 @@
 Scriptname MMEAlertsQuickTest extends Quest
 
-; Installed only by the Recommended FOMOD choice. The global latch prevents
-; duplicate grants when normal startup hooks invoke this helper more than once.
+; Inert unless the corresponding FOMOD startup JSON enables grants.
+; Normal and Dev Quick Start are independent and use persistent latches.
+Bool testSetupApplied = False
 String QuickStartGrantKey = "MMEExtensions.QuickStart.Granted"
 String QuickStartMilkCuirassGrantKey = "MMEExtensions.QuickStart.MilkCuirassGranted"
 String QuickStartTentacleMeatGrantKey = "MMEExtensions.QuickStart.TentacleMeatGranted"
@@ -24,12 +25,7 @@ Function ScheduleTestSetup()
     If quickStartScheduled
         Return
     EndIf
-    If StorageUtil.GetIntValue(None, QuickStartGrantKey, 0) != 0 \
-    && StorageUtil.GetIntValue(None, QuickStartMilkCuirassGrantKey, 0) != 0 \
-    && StorageUtil.GetIntValue(None, QuickStartTentacleMeatGrantKey, 0) != 0 \
-    && StorageUtil.GetIntValue(None, QuickStartDDOpenStraitjacketGrantKey, 0) != 0 \
-    && StorageUtil.GetIntValue(None, QuickStartDwarvenDeviousCuirassGrantKey, 0) != 0 \
-    && StorageUtil.GetIntValue(None, QuickStartClothingCopyGrantKey, 0) != 0
+    If JsonUtil.GetIntValue("/MMEAlerts/QuickStart", "enabled", 0) != 1 && !MMEDevQuickStart.Enabled()
         Return
     EndIf
     quickStartScheduled = True
@@ -50,10 +46,11 @@ Function ApplyTestSetup()
     If playerActor == None
         Return
     EndIf
-    GrantClothingCopyOnce(playerActor)
+    MMEDevQuickStart.Grant(playerActor)
+    If JsonUtil.GetIntValue("/MMEAlerts/QuickStart", "enabled", 0) != 1
+        Return
+    EndIf
     GrantMilkCuirassOnce(playerActor)
-    GrantOptionalArmorBonuses(playerActor)
-    GrantDwarvenDeviousCuirassOnce(playerActor)
     If milkVarietyGranted || StorageUtil.GetIntValue(None, QuickStartGrantKey, 0) != 0
         Return
     EndIf
@@ -66,7 +63,10 @@ Function ApplyTestSetup()
     Potion lactacid = Game.GetFormFromFile(0x0343F2, "MilkModNEW.esp") as Potion
     Potion regularMilk = Game.GetFormFromFile(0x003534, "HearthFires.esm") as Potion
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    Potion bretonMilk = FindMilkByName(milkController.MME_Milk_Race, "Breton")
+    Potion bretonMilk = None
+    If milkController != None
+        bretonMilk = FindMilkByName(milkController.MME_Milk_Race, "Breton")
+    EndIf
     Potion succubusMilk = Game.GetFormFromFile(0x0394C2, "MilkModNEW.esp") as Potion
 
     GrantMilkVariety(playerActor, lactacid, regularMilk, bretonMilk, succubusMilk)
@@ -76,89 +76,23 @@ EndFunction
 ; Never clone the worn item's enchantment, inventory identity or attachment.
 ; A separate latch supports existing QuickStart saves without repeating milk grants.
 Function GrantClothingCopyOnce(Actor playerActor)
-    If playerActor == None || clothingCopyInProgress || StorageUtil.GetIntValue(None, QuickStartClothingCopyGrantKey, 0) != 0
-        Return
-    EndIf
-    clothingCopyInProgress = True
-    Armor clothing = playerActor.GetWornForm(Armor.GetMaskForSlot(32)) as Armor
-    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    If clothing == None || milkController == None
-        MMELog.MasterDiagnostic("[MME Extensions QuickStart] clothing copy skipped | actor=" + playerActor + " | no worn body item or MME not initialized; retry on later startup")
-        clothingCopyInProgress = False
-        Return
-    EndIf
-    If MMEArmorScript.ClassifyArmorQuiet(milkController, clothing, playerActor) > 0 || MMEArmorScript.GetMMEArmorProtectionReason(milkController, clothing, "quickstart-clothing-copy", playerActor) != ""
-        MMELog.MasterDiagnostic("[MME Extensions QuickStart] clothing copy skipped | actor=" + playerActor + " | managed/protected armor=" + clothing)
-        clothingCopyInProgress = False
-        Return
-    EndIf
-    Int countBefore = playerActor.GetItemCount(clothing)
-    MMELog.MasterDiagnostic("[MME Extensions QuickStart] clothing copy entry | actor=" + playerActor + " | armor=" + clothing + " | count=" + countBefore)
-    playerActor.AddItem(clothing, 1, False)
-    If playerActor.GetItemCount(clothing) > countBefore
-        StorageUtil.SetIntValue(None, QuickStartClothingCopyGrantKey, 1)
-        MMELog.MasterDiagnostic("[MME Extensions QuickStart] clothing copy granted/cleanup | actor=" + playerActor + " | armor=" + clothing)
-    ElseIf StorageUtil.GetIntValue(None, "MMEExtensions.QuickStart.ClothingCopyAlarm", 0) == 0
-        StorageUtil.SetIntValue(None, "MMEExtensions.QuickStart.ClothingCopyAlarm", 1)
-        MMELog.Alarm("[MME Extensions QuickStart] clothing copy failed | actor=" + playerActor + " | armor=" + clothing + " | inventory count did not increase; grant remains pending")
-    EndIf
-    clothingCopyInProgress = False
+    ; Deprecated starter grant; retained for saved script compatibility.
+    Return
 EndFunction
 
 ; These plugins remain completely optional: their load-order index is checked
 ; before any form lookup, and every individual unresolved armor form is skipped.
 Function GrantOptionalArmorBonuses(Actor playerActor)
-    If playerActor == None
-        Return
-    EndIf
-
-    String tentaclePlugin = "C5Kev's Tentacled Terrors Of Tamriel 3BA.esp"
-    If StorageUtil.GetIntValue(None, QuickStartTentacleMeatGrantKey, 0) == 0
-        StorageUtil.SetIntValue(None, QuickStartTentacleMeatGrantKey, 1)
-        If Game.GetModByName(tentaclePlugin) != 255
-            ; The plugin contains two three-piece armor families. Grant only each
-            ; family's Mashed Meat records, never its Slime or Magma alternatives.
-            GrantOptionalArmor(playerActor, tentaclePlugin, 0x0012F0) ; Living Armor cuirass
-            GrantOptionalArmor(playerActor, tentaclePlugin, 0x0012F1) ; Living Armor shoes
-            GrantOptionalArmor(playerActor, tentaclePlugin, 0x0012F2) ; Living Armor gauntlets
-            GrantOptionalArmor(playerActor, tentaclePlugin, 0x00131F) ; Tentacle Parasite cuirass
-            GrantOptionalArmor(playerActor, tentaclePlugin, 0x001320) ; Tentacle Parasite shoes
-            GrantOptionalArmor(playerActor, tentaclePlugin, 0x001321) ; Tentacle Parasite gauntlets
-        EndIf
-    EndIf
-
-    ; Inventory device only: Devious Devices owns its normal equip swap to the
-    ; rendered restraint, which carries HeavyBondage, StraitJacket, and
-    ; ExposedBreasts. This remains inert when DD Expansion is not installed.
-    String deviousDevicesPlugin = "Devious Devices - Expansion.esm"
-    If StorageUtil.GetIntValue(None, QuickStartDDOpenStraitjacketGrantKey, 0) == 0
-        StorageUtil.SetIntValue(None, QuickStartDDOpenStraitjacketGrantKey, 1)
-        If Game.GetModByName(deviousDevicesPlugin) != 255
-            GrantOptionalArmor(playerActor, deviousDevicesPlugin, 0x039C6F) ; Black Ebonite Straitjacket (Open)
-        EndIf
-    EndIf
+    ; Deprecated starter grant; retained for saved script compatibility.
+    Return
 EndFunction
 
 ; Optional test support for the JSON-backed Living Armor registry. The latch is
 ; deliberately left unset while the plugin is absent, allowing a later install
 ; to receive the unenchanted test cuirass without a new save or MCM reset.
 Function GrantDwarvenDeviousCuirassOnce(Actor playerActor)
-    If playerActor == None || StorageUtil.GetIntValue(None, QuickStartDwarvenDeviousCuirassGrantKey, 0) != 0
-        Return
-    EndIf
-    String pluginName = "DwarvenDeviousCuirass.esp"
-    If Game.GetModByName(pluginName) == 255
-        Return
-    EndIf
-
-    Armor unenchantedCuirass = Game.GetFormFromFile(0x000800, pluginName) as Armor
-    If unenchantedCuirass != None
-        playerActor.AddItem(unenchantedCuirass, 1, False)
-        StorageUtil.SetIntValue(None, QuickStartDwarvenDeviousCuirassGrantKey, 1)
-        MMEArmorScript.ReportArmor(MMEArmorScript.GetArmorDiagnostic(), "Recommended QuickStart granted the unenchanted Dwarven Devious Cuirass")
-    Else
-        MMELog.Alarm("[MME Extensions QuickStart] DwarvenDeviousCuirass.esp is loaded, but the unenchanted cuirass did not resolve")
-    EndIf
+    ; Deprecated starter grant; retained for saved script compatibility.
+    Return
 EndFunction
 
 Function GrantOptionalArmor(Actor playerActor, String pluginName, Int localFormID)

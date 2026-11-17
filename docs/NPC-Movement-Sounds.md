@@ -1,7 +1,12 @@
 # NPC movement sounds
 
+> Current routing: walking, normal running and sneaking share Slow by default;
+> stamina-consuming sprinting uses Fast. Four selectors remain (two paces per
+> fullness family). Faster selections are retired; saved IDs 5/6 safely resolve
+> to Fast slaps/flops. Legacy audio records remain for save compatibility.
+
 Body → Movement Sounds includes NPC Movement Sounds (default on) and NPC Volume
-Multiplier (default 100%, range 0–200%). NPCs share the player's four route
+Multiplier (default 100%, range 0–200%). NPCs share the player's six route
 selections, route volumes, sneak multiplier and sound-master setting. The NPC
 multiplier is applied before the final combined 200% cap. Existing custom
 settings are preserved; missing new settings receive defaults.
@@ -13,6 +18,10 @@ reuse the existing half-second scheduler. Stationary, swimming, mounted,
 furniture, unloaded, out-of-range and scene/milking actors stop playback.
 This feature never converts NPCs or modifies MME slots or milk values.
 
+The sound-family threshold is shared with the player (default 50%, adjustable
+in 5% steps). Walking/sneaking, normal running and sprinting default to Slow,
+Fast and Faster respectively. Notification eligibility remains above half full.
+
 Actor-named movement notifications use the existing notification toggle and
 per-actor game-hour cooldown, plus a ten-second NPC HUD throttle. They require
 more than half fullness, matching player notifications. NPC text is editable in
@@ -21,9 +30,17 @@ the narration library under Breast Bounce Notifications.
 Menu entry, feature disable, settings refresh and load discard or stop owned
 instances. Numeric sound IDs from another native session are never stopped.
 The original player native and Papyrus signatures remain unchanged.
+NPC discovery excludes the player before cleanup. Stale player entries are
+discarded when rebuilding the NPC list; even a direct NPC stop request cannot
+withdraw player audio. Such an invalid request raises one deduplicated alarm.
 Routine actor/start/stop traces follow the master Papyrus logging toggle;
 missing sounds, failed playback and missing notification pools use deduplicated
 failure alarms. Skyrim.Net and scene frameworks remain optional.
+
+Sound-menu open, resolved route, supplied choice count and accepted selection
+also follow master Papyrus logging (`[MME Movement MCM]`). The silent choice is
+captioned Off while retaining saved ID 0: SkyUI treats literal "None" as the end
+of the choice list, which caused the reproduced empty-dropdown bug.
 
 
 ## Responsive native playback

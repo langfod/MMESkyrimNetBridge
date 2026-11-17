@@ -1,3 +1,5 @@
+#include "../include/ActorPreparation.h"
+#include "../include/ShoutTargeting.h"
 #include "../include/MilkFullnessNative.h"
 #include "../include/MovementSoundPlayback.h"
 #include "../include/DwemerAttachmentRegistry.h"
@@ -21,6 +23,7 @@
 #include <RE/I/IStackCallbackFunctor.h>
 #include <RE/O/ObjectTypeInfo.h>
 #include <cmath>
+#include <algorithm>
 #include <mutex>
 #include "NarrationEditor.h"
 #include "../include/MaidMorphValidation.h"
@@ -486,6 +489,22 @@ namespace
         return result;
     }
 
+    std::vector<RE::Actor*> GetShoutActors(RE::StaticFunctionTag* tag, float radius, float halfAngle)
+    {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!player || !std::isfinite(radius) || radius <= 0 || radius > 10000 ||
+            !std::isfinite(halfAngle) || halfAngle <= 0 || halfAngle > 90) return {};
+        auto actors = GetNearbyActors(tag, radius);
+        const auto origin = player->GetPosition();
+        const float yaw = player->GetAngleZ();
+        std::erase_if(actors, [&](RE::Actor* actor) {
+            if (actor == player) return false; // Caster may participate once.
+            const auto delta = actor->GetPosition() - origin;
+            return !MME::ShoutTargeting::InsideCone(delta.x, delta.y, yaw, halfAngle);
+        });
+        return actors; // Frozen facing/position snapshot; visibility checked by caller.
+    }
+
     RE::TESForm* GetFormByEditorID(RE::StaticFunctionTag*, RE::BSFixedString editorID)
     {
         if (editorID.empty()) {
@@ -903,6 +922,7 @@ namespace
 
     bool RegisterPapyrus(RE::BSScript::IVirtualMachine* vm)
     {
+        MME::ActorPreparation::Register(vm);
         MME::LockProtection::Register(vm);
         MME::DwemerAttachments::Register(vm);
         vm->RegisterFunction("QueueNarrationEditorRequest", "MMEExtensionsNative", MME::NarrationEditor::Queue);
@@ -920,6 +940,7 @@ namespace
         // Keep registration names synchronized with MMEExtensionsNative.psc.
         // Renaming either side is an API break for existing compiled scripts.
         vm->RegisterFunction("GetNearbyActors", "MMEExtensionsNative", GetNearbyActors);
+        vm->RegisterFunction("GetShoutActors", "MMEExtensionsNative", GetShoutActors);
         vm->RegisterFunction("GetFormByEditorID", "MMEExtensionsNative", GetFormByEditorID);
         vm->RegisterFunction("GetTopicInfos", "MMEExtensionsNative", GetTopicInfos);
         vm->RegisterFunction("GetPreviousTopicInfo", "MMEExtensionsNative", GetPreviousTopicInfo);
@@ -1284,6 +1305,7 @@ namespace
         if (message->type == SKSE::MessagingInterface::kPostLoad) MME::Fullness::RegisterOAR();
         if (message->type == SKSE::MessagingInterface::kPreLoadGame ||
             message->type == SKSE::MessagingInterface::kNewGame) {
+            MME::ActorPreparation::Reset();
             MME::Fullness::Reset();
             MME::MovementPlayback::Reset();
             MME::DwemerAttachments::Invalidate();

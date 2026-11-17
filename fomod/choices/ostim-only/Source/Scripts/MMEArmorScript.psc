@@ -513,7 +513,7 @@ String Function ResolveArmorProtectionReason(MilkQUEST milkController, Armor slo
     ElseIf StringUtil.Find(armorName, "Spriggan") >= 0 \
     || StringUtil.Find(armorName, "Living Arm") >= 0 \
     || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 \
-    || StringUtil.Find(armorName, "HM Priestess") >= 0 \
+    || (StringUtil.Find(armorName, "HM Priestess") >= 0 || MMEArmorNames.IsMoraChestName(armorName)) \
     || StringUtil.Find(armorName, "Tentacle Armor") >= 0 \
     || StringUtil.Find(armorName, "Tentacle Parasite") >= 0 \
     || StringUtil.Find(armorName, "Dwemer milking device") >= 0 \
@@ -790,7 +790,7 @@ String Function GetMMEProtectedForBasicLivingArmorReason(MilkQUEST milkControlle
         Return "registry=ParasiteLivingArmor | index=" + parasiteIndex
     ElseIf StringUtil.Find(armorName, "Milk") >= 0 || StringUtil.Find(armorName, "Cow") >= 0 \
         || StringUtil.Find(armorName, "Spriggan") >= 0 || StringUtil.Find(armorName, "Living Arm") >= 0 \
-        || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 || StringUtil.Find(armorName, "HM Priestess") >= 0 \
+        || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 || (StringUtil.Find(armorName, "HM Priestess") >= 0 || MMEArmorNames.IsMoraChestName(armorName)) \
         || StringUtil.Find(armorName, "Tentacle Armor") >= 0 || StringUtil.Find(armorName, "Tentacle Parasite") >= 0 \
         || StringUtil.Find(armorName, "Dwemer milking device") >= 0 || StringUtil.Find(armorName, "Cow Harness") >= 0 \
         || StringUtil.Find(armorName, "Milking Cuirass") >= 0 || StringUtil.Find(armorName, "Milker") >= 0
@@ -866,7 +866,7 @@ String Function GetMMEProtectedForParasiteLivingArmorReason(MilkQUEST milkContro
         Return "registry=BasicLivingArmor | index=" + basicIndex
     ElseIf StringUtil.Find(armorName, "Milk") >= 0 || StringUtil.Find(armorName, "Cow") >= 0 \
         || StringUtil.Find(armorName, "Spriggan") >= 0 || StringUtil.Find(armorName, "Living Arm") >= 0 \
-        || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 || StringUtil.Find(armorName, "HM Priestess") >= 0 \
+        || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 || (StringUtil.Find(armorName, "HM Priestess") >= 0 || MMEArmorNames.IsMoraChestName(armorName)) \
         || StringUtil.Find(armorName, "Tentacle Armor") >= 0 || StringUtil.Find(armorName, "Tentacle Parasite") >= 0 \
         || StringUtil.Find(armorName, "Dwemer milking device") >= 0 || StringUtil.Find(armorName, "Cow Harness") >= 0 \
         || StringUtil.Find(armorName, "Milking Cuirass") >= 0 || StringUtil.Find(armorName, "Milker") >= 0
@@ -991,7 +991,7 @@ Int Function GetSpecialArmorNameClass(String armorName) Global
     If StringUtil.Find(armorName, "Spriggan") >= 0 \
     || StringUtil.Find(armorName, "Living Arm") >= 0 \
     || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 \
-    || StringUtil.Find(armorName, "HM Priestess") >= 0
+    || (StringUtil.Find(armorName, "HM Priestess") >= 0 || MMEArmorNames.IsMoraChestName(armorName))
         Return 2
     EndIf
     Return 0
@@ -1051,7 +1051,7 @@ String Function GetArmorClassificationSource(MilkQUEST milkController, Armor equ
         Return "MME special name rule=Living Arm"
     ElseIf StringUtil.Find(armorName, "Hermaeus Mora") >= 0
         Return "MME special name rule=Hermaeus Mora"
-    ElseIf StringUtil.Find(armorName, "HM Priestess") >= 0
+    ElseIf (StringUtil.Find(armorName, "HM Priestess") >= 0 || MMEArmorNames.IsMoraChestName(armorName))
         Return "MME special name rule=HM Priestess"
     EndIf
     Return "none"

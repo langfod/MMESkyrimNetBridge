@@ -110,13 +110,13 @@ def build_plugin(data):
 
 
 def main():
-    # Legacy command retained; current gameplay uses the four-route records.
+    # Legacy command retained; current gameplay uses the six-route records.
     from prepare_movement_routes import build
     plugin = ROOT / "MMEAlert.esp"
     result = build(plugin.read_bytes())
     assert build(result) == result
     plugin.write_bytes(result)
-    print("Prepared current four-route movement sounds; legacy WAV not recreated")
+    print("Prepared current six-route movement sounds; legacy WAV not recreated")
 
 
 if __name__ == "__main__":

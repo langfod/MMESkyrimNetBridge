@@ -38,5 +38,4 @@ Assert-Contract ($controller -match 'MMECustomArmorRegistry\.HandleCustomArmorEq
 Assert-Contract ($api -match 'Return (1[5-9]|[2-9][0-9])' -and $api -match 'Function IsCustomDwemerArmor\(' -and $api -match 'Function RegisterCustomArmor\(' -and $api -match 'Function UnregisterCustomArmor\(') "public API version 15 or later retains generic Dwemer registry calls"
 Assert-Contract ($api -match 'Function InstallDwemerAttachment\(' -and $api -match 'Function RemoveDwemerAttachment\(' -and $api -match 'Function HasDwemerAttachment\(') "public API retains legacy artisan signatures for migration"
 Assert-Contract ($build -match '"MMECustomArmorRegistry"' -and $build -match '"CustomArmorRegistry\.json"') "build packages the registry script and JSON"
-Assert-Contract ($quickStart -match 'Game\.GetModByName\(pluginName\) == 255' -and $quickStart -match 'DwarvenDeviousCuirass\.esp') "Quick Start keeps Dwarven Devious Cuirass optional"
-Assert-Contract ($quickStart -match 'Game\.GetFormFromFile\(0x000800, pluginName\)' -and $quickStart -notmatch 'Game\.GetFormFromFile\(0x00080A, pluginName\)') "Quick Start grants only the unenchanted Dwarven cuirass"
+Assert-Contract ($quickStart -match 'MMEDevQuickStart\.Grant\(playerActor\)' -and $quickStart -notmatch '    GrantDwarvenDeviousCuirassOnce\(playerActor\)') "Extra test armor is separated from normal Quick Start"

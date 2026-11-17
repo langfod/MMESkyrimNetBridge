@@ -10,6 +10,13 @@ Int Property Epoch Auto Hidden
 Bool Property LeadSource Auto Hidden
 Bool Property LeadDrinker Auto Hidden
 Bool Property Highlighted Auto Hidden
+Bool Property PreparationHeld Auto Hidden
+Bool Property PreparationReady Auto Hidden
+Bool Property PreparationFailed Auto Hidden
+Float Property PreparationDeadline Auto Hidden
+Float Property LeadUntil Auto Hidden
+Int Property SourcePreparationRequest Auto Hidden
+Int Property DrinkerPreparationRequest Auto Hidden
 
 Event OnInit()
     ; No global completion observers: the main service forwards exact threads.
@@ -27,7 +34,8 @@ Function RequestWatchdog()
 EndFunction
 
 Function OnRequestStarted()
-    If GetBreastfeedingRequestState(RequestID) == "started" && !Highlighted
+    Int startedRequest = RequestID
+    If GetBreastfeedingRequestState(startedRequest) == "started" && !Highlighted
         Highlighted = True
         EffectShader shader = Game.GetFormFromFile(0x000FE68C, "Skyrim.esm") as EffectShader
         If shader != None
@@ -38,13 +46,21 @@ Function OnRequestStarted()
         EndIf
         If GetBreastfeedingRequestBackend(RequestID) == "OStim" && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutFemaleStripping", 1) == 1
             StripFemale(SourceActor)
-            StripFemale(DrinkerActor)
+            If RequestID == startedRequest && GetBreastfeedingRequestState(startedRequest) == "started"
+                StripFemale(DrinkerActor)
+            EndIf
+        EndIf
+        If RequestID != startedRequest || GetBreastfeedingRequestState(startedRequest) != "started"
+            Return
         EndIf
         MMELog.MasterDiagnostic("[MME Group Shout] confirmed | cast=" + CastID + " | slot=" + Slot + " | request=" + RequestID + " | thread=" + GetOwnedThread() + " | source=" + SourceActor + " | drinker=" + DrinkerActor)
     EndIf
 EndFunction
 
 Function StripFemale(Actor target)
+    If target == None || GetBreastfeedingRequestState(RequestID) != "started"
+        Return
+    EndIf
     ActorBase baseInfo = target.GetLeveledActorBase()
     If baseInfo != None && baseInfo.GetSex() == 1 && MMEOStimIntegration.OwnsManualThreadForActors(GetOwnedThread(), SourceActor, DrinkerActor) && MMELockProtection.EnsureActor(target) && MMEShoutBreastfeedingBridge.CanStrip(target)
         ; OStim owns exclusion checks, removed-item tracking and redressing.

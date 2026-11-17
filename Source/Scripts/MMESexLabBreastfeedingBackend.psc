@@ -67,6 +67,9 @@ Int Function StartBreastfeeding(MilkQUEST milkController, Actor milkSource, Acto
             EndIf
         EndIf
     EndIf
+    ; This dedicated standing scene does not negotiate beds or choose foreplay.
+    model.DisableBedUse(True)
+    model.DisableLeadIn(True)
     model.SetAnimations(animations)
     model.SetHook(hookName)
     sslThreadController thread = model.StartThread()

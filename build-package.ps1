@@ -1,4 +1,14 @@
+& python -B (Join-Path $PSScriptRoot "tools/test_sexlab_end_evidence.py")
+if ($LASTEXITCODE) { throw "SexLab ending evidence regressions failed" }
 $ErrorActionPreference = "Stop"
+& python -B (Join-Path $PSScriptRoot "tools/test_shout_startup_identity.py")
+if ($LASTEXITCODE) { throw "Shout startup lifecycle regressions failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_actor_preparation.py")
+if ($LASTEXITCODE) { throw "Actor preparation regressions failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_faster_movement_audio.py")
+if ($LASTEXITCODE) { throw "Faster movement audio regressions failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_mora_armor.py")
+if ($LASTEXITCODE) { throw "Mora armor regressions failed" }
 & (Join-Path $PSScriptRoot "tools/Test-FullnessState.ps1")
 & (Join-Path $PSScriptRoot "tools/Test-MovementPlayback.ps1")
 & python -B (Join-Path $PSScriptRoot "tools/test_movement_routes.py")
@@ -66,6 +76,8 @@ $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
 $scriptNames += "MMEItemAttachments"
+$scriptNames += "MMEDevQuickStart"
+$scriptNames += "MMEArmorNames"
 $scriptNames += "MMEFullnessState"
 $scriptNames += "MMEMovementSounds"
 $scriptNames += "MMEMovementSoundPlayback"
@@ -73,7 +85,7 @@ $scriptNames += "MMEMovementSoundPlayback"
 if ($LASTEXITCODE) { throw 'NPC movement playback regressions failed' }
 $scriptNames += "MMEShoutBreastfeedingBridge"
 $scriptNames += "MMEBreastfeedingShoutEffect"
-$scriptNames += @("MMEGroupShoutController", "MMEBreastfeedingSession")
+$scriptNames += @("MMEGroupShoutController", "MMEBreastfeedingSession", "MMEActorPreparation")
 $scriptNames += "MMEOriginalSettings"
 $scriptNames += "MMELocalization"
 $scriptNames += "MMEMilkingSource"
@@ -482,6 +494,7 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Narration-Editor-Proof.md')
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Narration-Dashboard-Implementation.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Tentacle-Four-Tier-Implementation.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Shout-Breastfeeding.md') -Destination $packageDocs
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Actor-Preparation-API.md') -Destination $packageDocs
 New-Item -ItemType Directory -Force (Join-Path $packageDocs 'licenses') | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot "extern/oar-api") -Destination (Join-Path $packageDocs "licenses/OAR-API") -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs/Milk-Fullness-API.md") -Destination $packageDocs

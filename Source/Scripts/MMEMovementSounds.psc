@@ -1,26 +1,63 @@
 Scriptname MMEMovementSounds Hidden
 
-; Four routes: low normal movement, low sprinting, full normal movement, full sprinting.
-; Sound IDs: 0 None, 1 slow slaps, 2 fast slaps, 3 slow flops, 4 fast flops.
+; Stable saved routes: 0 low walk, 1 low sprint, 2 high walk, 3 high sprint.
+; New jogging routes append: 4 low jog, 5 high jog. Never reinterpret old keys.
+; Sound IDs 0-4 remain unchanged; 5 faster slaps, 6 faster flops.
 String Function Key(Int route, String suffix) Global
     Return "movementSound" + route + suffix
 EndFunction
 
-Int Function Route(Actor player, Float current, Float maximum) Global
-    Int result = 0
-    If current >= maximum * 0.5
-        result = 2
+Int Function Threshold() Global
+    Int value = JsonUtil.GetIntValue("/MMEAlerts/Settings", "movementSoundFlopThreshold", 50)
+    If value < 0
+        Return 0
+    ElseIf value > 100
+        Return 100
     EndIf
-    If !player.IsSneaking() && player.IsSprinting()
-        result += 1
+    Return value
+EndFunction
+
+Int Function BaseRoute(Float current, Float maximum) Global
+    If maximum > 0.0 && current >= maximum * Threshold() / 100.0
+        Return 2
+    EndIf
+    Return 0
+EndFunction
+
+Int Function Route(Actor player, Float current, Float maximum) Global
+    Int result = BaseRoute(current, maximum)
+    If player.IsSneaking()
+        Return result
+    ElseIf player.IsSprinting()
+        Return result + 1
+    ElseIf player.IsRunning()
+        If result == 0
+            Return 4
+        EndIf
+        Return 5
     EndIf
     Return result
 EndFunction
 
+Int Function DefaultSelection(Int route) Global
+    If route == 1
+        Return 5
+    ElseIf route == 3
+        Return 6
+    ElseIf route == 4
+        Return 2
+    ElseIf route == 5
+        Return 4
+    ElseIf route == 2
+        Return 3
+    EndIf
+    Return 1
+EndFunction
+
 Int Function Selection(Int route) Global
-    Int choice = JsonUtil.GetIntValue("/MMEAlerts/Settings", Key(route, "Selection"), route + 1)
-    If choice < 0 || choice > 4
-        Return route + 1
+    Int choice = JsonUtil.GetIntValue("/MMEAlerts/Settings", Key(route, "Selection"), DefaultSelection(route))
+    If choice < 0 || choice > 6
+        Return DefaultSelection(route)
     EndIf
     Return choice
 EndFunction
@@ -34,8 +71,14 @@ String Function Name(Int choice) Global
         Return MMELocalization.Text("Slow flops")
     ElseIf choice == 4
         Return MMELocalization.Text("Fast flops")
+    ElseIf choice == 5
+        Return MMELocalization.Text("Faster slaps")
+    ElseIf choice == 6
+        Return MMELocalization.Text("Faster flops")
     EndIf
-    Return MMELocalization.Text("None")
+    ; SkyUI stops reading a menu at "None" (case-insensitive). Choice 0 still
+    ; means silence; only its display caption changes, never the saved ID.
+    Return MMELocalization.Text("Off")
 EndFunction
 
 Sound Function Resolve(Int choice) Global
@@ -48,6 +91,10 @@ Sound Function Resolve(Int choice) Global
         formID = 0x0008D8
     ElseIf choice == 4
         formID = 0x0008C5
+    ElseIf choice == 5
+        formID = 0x0009E3
+    ElseIf choice == 6
+        formID = 0x0009E5
     Else
         Return None
     EndIf
@@ -94,12 +141,12 @@ Function Configure(Actor target, Int baseRoute, Bool npc) Global
     Int[] choices = StorageUtil.IntListToArray(None, cache + ".Choices")
     Float[] gains = StorageUtil.FloatListToArray(None, cache + ".Gains")
     Float[] sneakGains = StorageUtil.FloatListToArray(None, cache + ".Sneak")
-    If StorageUtil.GetIntValue(None, cache + ".Session", -1) != session || choices.Length != 4 || gains.Length != 4 || sneakGains.Length != 4
-        choices = new Int[4]
-        gains = new Float[4]
-        sneakGains = new Float[4]
+    If StorageUtil.GetIntValue(None, cache + ".Session", -1) != session || choices.Length != 6 || gains.Length != 6 || sneakGains.Length != 6
+        choices = new Int[6]
+        gains = new Float[6]
+        sneakGains = new Float[6]
         Int i = 0
-        While i < 4
+        While i < 6
             choices[i] = Selection(i)
             gains[i] = GainForActor(i, False, npc)
             sneakGains[i] = GainForActor(i, True, npc)

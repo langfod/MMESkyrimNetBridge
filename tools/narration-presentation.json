@@ -2916,7 +2916,7 @@
       "description": "Customize the offering NPC’s reaction during the shout scene.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "NPC source context. The player is drinking.",
+      "note": "Offering NPC recognizes the ancient milk-sharing call. Keep the established source/drinker roles.",
       "tokenHelp": {
         "actor": "NPC participant’s name."
       },

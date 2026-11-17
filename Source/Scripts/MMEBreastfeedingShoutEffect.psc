@@ -22,7 +22,8 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
             EndIf
         EndIf
     Else
-        ; Upgrade-safe relay for an old lesser power or in-flight target effect.
+        ; 1.6 hit-delivered target, also compatible with the legacy lesser power.
+        MMEShoutBreastfeedingBridge.PlayCastMoan(1)
         MMEShoutBreastfeedingBridge.Begin(akTarget)
     EndIf
 EndEvent

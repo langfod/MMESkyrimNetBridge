@@ -1,4 +1,4 @@
-"""Legacy entry point: retain notification coverage alongside four-route checks."""
+"""Legacy entry point: retain notification coverage alongside six-route checks."""
 import json,subprocess,unittest
 from test_movement_routes import MovementRoutes,ROOT
 class MovementSlapAssets(MovementRoutes):

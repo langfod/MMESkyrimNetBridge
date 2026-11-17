@@ -126,6 +126,7 @@ class Guards(unittest.TestCase):
                 env={'maidArmor':None if name=='' else object(), 'maidArmorName':name, 'akActor':'actor',
                      'MilkQ':NS(MilkCuirass=object(),MilkCuirassFuta=object(),MMEExtSLSDCheck=lambda actor:slsd),
                      'MMEItemAttachments':NS(GetClassFast=lambda actor,armor:kind),
+                     'MMEArmorNames':NS(IsMoraChestName=lambda text:text in ("C5Kev's Herme Mora Cuirass Bikini", "C5Kev's Herme Mora Cuirass 1-Pc")),
                      'StringUtil':NS(Find=lambda text,part:text.find(part))}
                 actual=tuple(bool(eval(expression(text),{},env)) for text in (first,second))
                 self.assertEqual(expected,actual,(path,name,kind,slsd))

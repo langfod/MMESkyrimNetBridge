@@ -30,8 +30,11 @@ Int armorTrapNearbyAlliesOption
 Int livingArmorChestTrapOption
 Int parasiteArmorChestTrapOption
 Int dwemerArmorChestTrapOption
+Int moraArmorChestTrapOption
 Int dwemerArmorOutsideRuinsOption
+Int moraArmorOutsideRegionOption
 Int dwemerRuinArmorTrapChanceOption
+Int moraRegionArmorTrapChanceOption
 Int chestArmorTrapChanceOption
 Int chestArmorTrapCooldownOption
 Int dungeonChestMilkMaidOption
@@ -78,6 +81,7 @@ Int movementNPCOption = -1
 Int movementNPCVolumeOption = -1
 Int[] movementSoundMenus
 Int[] movementSoundVolumes
+Int movementFlopThresholdOption = -1
 Int movementSneakVolumeOption = -1
 Int movementSlapVolumeOption
 Int movementSlapNotificationsOption
@@ -1845,8 +1849,11 @@ Event OnPageReset(String page)
     livingArmorChestTrapOption = -1
     parasiteArmorChestTrapOption = -1
     dwemerArmorChestTrapOption = -1
+    moraArmorChestTrapOption = -1
     dwemerArmorOutsideRuinsOption = -1
+    moraArmorOutsideRegionOption = -1
     dwemerRuinArmorTrapChanceOption = -1
+    moraRegionArmorTrapChanceOption = -1
     chestArmorTrapChanceOption = -1
     chestArmorTrapCooldownOption = -1
     dungeonChestMilkMaidOption = -1
@@ -1896,14 +1903,15 @@ Event OnPageReset(String page)
     movementNPCOption = -1
     movementNPCVolumeOption = -1
     movementSlapVolumeOption = -1
-    movementSoundMenus = new Int[4]
-    movementSoundVolumes = new Int[4]
+    movementSoundMenus = new Int[6]
+    movementSoundVolumes = new Int[6]
     Int movementReset = 0
-    While movementReset < 4
+    While movementReset < 6
         movementSoundMenus[movementReset] = -1
         movementSoundVolumes[movementReset] = -1
         movementReset += 1
     EndWhile
+    movementFlopThresholdOption = -1
     movementSneakVolumeOption = -1
     movementSlapNotificationsOption = -1
     movementSlapNotificationCooldownOption = -1
@@ -2212,12 +2220,16 @@ EndEvent
 
 ; Gives every visible setting a short explanation for players and screen readers.
 Event OnOptionHighlight(Int option)
+    If option == movementFlopThresholdOption && option >= 0
+        SetInfoText(MMELocalization.Text("Use flops at or above this milk fullness; use slaps below it. Walking uses Slow, normal running Fast, and sprinting Faster by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps."))
+        Return
+    EndIf
     If (option == movementNPCOption || option == movementNPCVolumeOption) && option >= 0
         SetInfoText(MMELocalization.Text("Nearby Milk Maids share the movement sound routes, volumes and sneak settings. NPC volume is an extra multiplier; combined output caps at 200%."))
         Return
     EndIf
     If MovementOptionRoute(option, True) >= 0 || MovementOptionRoute(option, False) >= 0 || (option == movementSneakVolumeOption && option >= 0)
-        SetInfoText(MMELocalization.Text("Choose a loop or None for each fullness and movement route. Sneaking uses the walking selection. Volumes and the sneak multiplier use 5% steps, 0-200%; combined output caps at 200%. Also affected by the existing sound master volume."))
+        SetInfoText(MMELocalization.Text("Choose a loop or Off for each fullness and movement route. Sneaking uses the walking selection. Volumes and the sneak multiplier use 5% steps, 0-200%; combined output caps at 200%. Also affected by the existing sound master volume."))
         Return
     EndIf
 
@@ -2287,7 +2299,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Minimum in-game hours between movement slap notifications. Default 8, range 0-48. Zero removes the cooldown; messages still occur only on eligible playback starts. Saved across reloads."))
         Return
     ElseIf option == movementSlapOption
-        SetInfoText(MMELocalization.Text("Walking, normal running and sneaking use the slow route; stamina-consuming sprinting uses the fast route. Below 50% uses low-fullness selections; 50% or higher uses high-fullness selections. Respects sound masters and scene guards."))
+        SetInfoText(MMELocalization.Text("Walking and sneaking use Slow, normal running uses Fast, and sprinting uses Faster (25% faster than Fast). Below 50% uses low-fullness selections; 50% or higher uses high-fullness selections. Respects sound masters and scene guards."))
         Return
     ElseIf option == movementSlapVolumeOption
         SetInfoText(MMELocalization.Text("Movement slap only. 0% mutes, 100% is the original level, 200% doubles amplitude (+6 dB). Default 100%. Also scaled by Moaning Sound Volume."))
@@ -2399,14 +2411,23 @@ Event OnOptionHighlight(Int option)
     ElseIf option == dwemerArmorChestTrapOption
         SetInfoText(MMELocalization.Text("Allow configured Dwemer Armor pieces in Dwemer-ruin and permitted outside-ruin trap pools. Default on."))
         Return
+    ElseIf option == moraArmorChestTrapOption
+        SetInfoText(MMELocalization.Text("Allow the two Mora cuirasses as Living Armor traps. Requires the optional Mora FOMOD provider. Default on."))
+        Return
     ElseIf option == dwemerArmorOutsideRuinsOption
         SetInfoText(MMELocalization.Text("Allow configured Dwemer armor to join the general random armor pool outside Dwemer ruins. Default off."))
         Return
+    ElseIf option == moraArmorOutsideRegionOption
+        SetInfoText(MMELocalization.Text("Allow Mora cuirasses in the general pool outside Solstheim and Apocrypha. Default off."))
+        Return
     ElseIf option == dwemerRuinArmorTrapChanceOption
-        SetInfoText(MMELocalization.Text("Separate first roll in Dwemer ruins. A success selects only configured Dwemer armor. Default 25%, adjustable in 5% steps."))
+        SetInfoText(MMELocalization.Text("Dwemer roll after any eligible Mora roll. A success selects only configured Dwemer armor. Default 25%, adjustable in 5% steps."))
+        Return
+    ElseIf option == moraRegionArmorTrapChanceOption
+        SetInfoText(MMELocalization.Text("First armor roll in Solstheim and Apocrypha, including interiors. Mora takes priority over Dwemer. Default 25%."))
         Return
     ElseIf option == chestArmorTrapChanceOption
-        SetInfoText(MMELocalization.Text("General random Living or Parasite armor roll after the Dwemer-only roll misses. Default 5%, adjustable in 5% steps."))
+        SetInfoText(MMELocalization.Text("General armor roll after eligible regional rolls miss. Mora cannot be rolled again inside its home regions. Default 5%, adjustable in 5% steps."))
         Return
     ElseIf option == chestArmorTrapCooldownOption
         SetInfoText(MMELocalization.Text("Shared cooldown started only after armor is successfully equipped and locked. Default 4 game hours, range 0-24."))
@@ -3133,11 +3154,24 @@ Event OnOptionSelect(Int option)
         SetToggleOptionValue(option, dwemerTrapValue == 1)
         ForcePageReset()
         Return
+    ElseIf option == moraArmorChestTrapOption
+        Int moraTrapValue = 1 - JsonUtil.GetIntValue(SettingsFile, "enableMoraArmorChestTrap", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableMoraArmorChestTrap", moraTrapValue)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValue(option, moraTrapValue == 1)
+        ForcePageReset()
+        Return
     ElseIf option == dwemerArmorOutsideRuinsOption
         Int outsideValue = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDwemerArmorOutsideRuins", 0)
         JsonUtil.SetIntValue(SettingsFile, "enableDwemerArmorOutsideRuins", outsideValue)
         JsonUtil.Save(SettingsFile, False)
         SetToggleOptionValue(option, outsideValue == 1)
+        Return
+    ElseIf option == moraArmorOutsideRegionOption
+        Int moraOutsideValue = 1 - JsonUtil.GetIntValue(SettingsFile, "enableMoraArmorOutsideRegion", 0)
+        JsonUtil.SetIntValue(SettingsFile, "enableMoraArmorOutsideRegion", moraOutsideValue)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValue(option, moraOutsideValue == 1)
         Return
     ElseIf option == milkMaidCurseMasterOption
         Int curseValue = 1 - JsonUtil.GetIntValue(SettingsFile, "enableMilkMaidCurseTrap", 1)
@@ -4096,6 +4130,13 @@ EndFunction
 
 ; Configures the shared sound-volume and capacity-interval slider dialogs.
 Event OnOptionSliderOpen(Int option)
+    If option == movementFlopThresholdOption && option >= 0
+        SetSliderDialogStartValue(MMEMovementSounds.Threshold())
+        SetSliderDialogDefaultValue(50.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+        Return
+    EndIf
     If option == movementNPCVolumeOption && option >= 0
         SetSliderDialogStartValue(JsonUtil.GetFloatValue(SettingsFile, "movementSoundNPCVolume", 100.0))
         SetSliderDialogDefaultValue(100.0)
@@ -4218,6 +4259,12 @@ Event OnOptionSliderOpen(Int option)
         Return
     ElseIf option == dwemerRuinArmorTrapChanceOption
         SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "dwemerRuinArmorTrapChance", 25))
+        SetSliderDialogDefaultValue(25.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+        Return
+    ElseIf option == moraRegionArmorTrapChanceOption
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "moraRegionArmorTrapChance", 25))
         SetSliderDialogDefaultValue(25.0)
         SetSliderDialogRange(0.0, 100.0)
         SetSliderDialogInterval(5.0)
@@ -4688,6 +4735,21 @@ EndEvent
 
 ; Saves accepted slider values and reschedules polling when its interval changes.
 Event OnOptionSliderAccept(Int option, Float value)
+    If option == movementFlopThresholdOption && option >= 0
+        Int threshold = ((value / 5.0) + 0.5) as Int
+        threshold *= 5
+        If threshold < 0
+            threshold = 0
+        ElseIf threshold > 100
+            threshold = 100
+        EndIf
+        JsonUtil.SetIntValue(SettingsFile, "movementSoundFlopThreshold", threshold)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValue(option, threshold, "{0}%")
+        MMELog.MasterDiagnostic("[MME Movement] sound fullness threshold changed | percent=" + threshold)
+        RefreshMovementSlapSettings()
+        Return
+    EndIf
     If option == movementNPCVolumeOption && option >= 0
         If value < 0.0
             value = 0.0
@@ -4799,6 +4861,11 @@ Event OnOptionSliderAccept(Int option, Float value)
         Return
     ElseIf option == dwemerRuinArmorTrapChanceOption
         JsonUtil.SetIntValue(SettingsFile, "dwemerRuinArmorTrapChance", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValue(option, value, "{0}%")
+        Return
+    ElseIf option == moraRegionArmorTrapChanceOption
+        JsonUtil.SetIntValue(SettingsFile, "moraRegionArmorTrapChance", value as Int)
         JsonUtil.Save(SettingsFile, False)
         SetSliderOptionValue(option, value, "{0}%")
         Return
@@ -5484,15 +5551,18 @@ Function DrawBodyPage()
     If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
         movementSoundFlags = OPTION_FLAG_DISABLED
     EndIf
-    movementSoundMenus = new Int[4]
-    movementSoundVolumes = new Int[4]
+    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Flop Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
+    movementSoundMenus = new Int[6]
+    movementSoundVolumes = new Int[6]
     Int movementRoute = 0
-    While movementRoute < 4
+    Int movementRow = 0
+    While movementRow < 6
+        movementRoute = MovementDisplayRoute(movementRow)
         String routeLabel = MovementRouteLabel(movementRoute)
         movementSoundMenus[movementRoute] = AddMenuOption(routeLabel, MMEMovementSounds.Name(MMEMovementSounds.Selection(movementRoute)), movementSoundFlags)
         Float legacyVolume = JsonUtil.GetFloatValue(SettingsFile, "movementSlapVolume", 100.0)
         movementSoundVolumes[movementRoute] = AddSliderOption(routeLabel + MMELocalization.Text(" Volume"), JsonUtil.GetFloatValue(SettingsFile, MMEMovementSounds.Key(movementRoute, "Volume"), legacyVolume), "{0}%", movementSoundFlags)
-        movementRoute += 1
+        movementRow += 1
     EndWhile
     movementSneakVolumeOption = AddSliderOption(MMELocalization.Text("Sneak Volume Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "movementSoundSneakVolume", 50.0), "{0}%", movementSoundFlags)
     movementSlapNotificationsOption = AddToggleOption(MMELocalization.Text("Movement Slap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) == 1)
@@ -5550,7 +5620,20 @@ Function DrawBodyPage()
     maidLevelSpeedScalingOption = AddToggleOption(MMELocalization.Text("Milk Maid Level Speed Scaling"), JsonUtil.GetIntValue(SettingsFile, "enableMaidLevelSpeedScaling", 0) == 1, speedFlags)
 EndFunction
 
+Function EnsureMoraDefaults()
+    If !JsonUtil.HasIntValue(SettingsFile, "enableMoraArmorChestTrap")
+        JsonUtil.SetIntValue(SettingsFile, "enableMoraArmorChestTrap", 1)
+    EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "enableMoraArmorOutsideRegion")
+        JsonUtil.SetIntValue(SettingsFile, "enableMoraArmorOutsideRegion", 0)
+    EndIf
+    If !JsonUtil.HasIntValue(SettingsFile, "moraRegionArmorTrapChance")
+        JsonUtil.SetIntValue(SettingsFile, "moraRegionArmorTrapChance", 25)
+    EndIf
+EndFunction
+
 Function DrawTrapsPage()
+    EnsureMoraDefaults()
     AddHeaderOption(MMELocalization.Text("Trapped Armor Chests"))
     chestArmorTrapOption = AddToggleOption(MMELocalization.Text("Enable Trap Armor Chest"), JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap", 1) == 1)
     Int armorTrapFlags = OPTION_FLAG_NONE
@@ -5568,6 +5651,14 @@ Function DrawTrapsPage()
     EndIf
     dwemerArmorOutsideRuinsOption = AddToggleOption(MMELocalization.Text("Dwemer Armor Outside Ruins"), JsonUtil.GetIntValue(SettingsFile, "enableDwemerArmorOutsideRuins", 0) == 1, dwemerTrapFlags)
     dwemerRuinArmorTrapChanceOption = AddSliderOption(MMELocalization.Text("Dwemer Ruin Chance"), JsonUtil.GetIntValue(SettingsFile, "dwemerRuinArmorTrapChance", 25), "{0}%", dwemerTrapFlags)
+    AddHeaderOption(MMELocalization.Text("Hermaeus Mora Armor"))
+    moraArmorChestTrapOption = AddToggleOption(MMELocalization.Text("Mora Armor Traps"), JsonUtil.GetIntValue(SettingsFile, "enableMoraArmorChestTrap", 1) == 1, armorTrapFlags)
+    Int moraTrapFlags = armorTrapFlags
+    If JsonUtil.GetIntValue(SettingsFile, "enableMoraArmorChestTrap", 1) != 1
+        moraTrapFlags = OPTION_FLAG_DISABLED
+    EndIf
+    moraArmorOutsideRegionOption = AddToggleOption(MMELocalization.Text("Mora Armor Outside Region"), JsonUtil.GetIntValue(SettingsFile, "enableMoraArmorOutsideRegion", 0) == 1, moraTrapFlags)
+    moraRegionArmorTrapChanceOption = AddSliderOption(MMELocalization.Text("Solstheim / Apocrypha Chance"), JsonUtil.GetIntValue(SettingsFile, "moraRegionArmorTrapChance", 25), "{0}%", moraTrapFlags)
     chestArmorTrapChanceOption = AddSliderOption(MMELocalization.Text("General Trap Chance"), JsonUtil.GetIntValue(SettingsFile, "chestArmorTrapChance", 5), "{0}%", armorTrapFlags)
     chestArmorTrapCooldownOption = AddSliderOption(MMELocalization.Text("Armor Trap Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "chestArmorTrapCooldownHours", 4.0), MMELocalization.Text("{0} game hours"), armorTrapFlags)
     AddHeaderOption(MMELocalization.Text("Exotic Milk Chest Trap"))
@@ -6238,39 +6329,61 @@ Int Function MovementOptionRoute(Int option, Bool menu)
     Return -1
 EndFunction
 
+Int Function MovementDisplayRoute(Int row)
+    If row == 1
+        Return 4
+    ElseIf row == 2
+        Return 1
+    ElseIf row == 3
+        Return 2
+    ElseIf row == 4
+        Return 5
+    ElseIf row == 5
+        Return 3
+    EndIf
+    Return 0
+EndFunction
+
 String Function MovementRouteLabel(Int route)
     If route == 0
-        Return MMELocalization.Text("Below 50% - Walking")
+        Return MMELocalization.Text("Below Threshold - Walking")
     ElseIf route == 1
-        Return MMELocalization.Text("Below 50% - Sprinting")
+        Return MMELocalization.Text("Below Threshold - Sprinting")
     ElseIf route == 2
-        Return MMELocalization.Text("50%+ - Walking")
+        Return MMELocalization.Text("At/Above Threshold - Walking")
+    ElseIf route == 3
+        Return MMELocalization.Text("At/Above Threshold - Sprinting")
+    ElseIf route == 4
+        Return MMELocalization.Text("Below Threshold - Running")
     EndIf
-    Return MMELocalization.Text("50%+ - Sprinting")
+    Return MMELocalization.Text("At/Above Threshold - Running")
 EndFunction
 
 Event OnOptionMenuOpen(Int option)
     Int route = MovementOptionRoute(option, True)
+    MMELog.MasterDiagnostic("[MME Movement MCM] menu open | actor=N/A | option=" + option + " | route=" + route)
     If route < 0
         Return
     EndIf
-    String[] choices = new String[5]
+    String[] choices = new String[7]
     Int i = 0
-    While i < 5
+    While i < 7
         choices[i] = MMEMovementSounds.Name(i)
         i += 1
     EndWhile
     SetMenuDialogOptions(choices)
+    MMELog.MasterDiagnostic("[MME Movement MCM] choices supplied | actor=N/A | route=" + route + " | count=" + choices.Length)
     SetMenuDialogStartIndex(MMEMovementSounds.Selection(route))
-    SetMenuDialogDefaultIndex(route + 1)
+    SetMenuDialogDefaultIndex(MMEMovementSounds.DefaultSelection(route))
 EndEvent
 
 Event OnOptionMenuAccept(Int option, Int index)
     Int route = MovementOptionRoute(option, True)
-    If route < 0 || index < 0 || index > 4
+    If route < 0 || index < 0 || index > 6
         Return
     EndIf
     JsonUtil.SetIntValue(SettingsFile, MMEMovementSounds.Key(route, "Selection"), index)
+    MMELog.MasterDiagnostic("[MME Movement MCM] selection accepted | actor=N/A | route=" + route + " | choice=" + index)
     JsonUtil.Save(SettingsFile, False)
     SetMenuOptionValue(option, MMEMovementSounds.Name(index))
     RefreshMovementSlapSettings()
@@ -6289,7 +6402,6 @@ Function DrawShoutBreastfeeding()
         childFlags = OPTION_FLAG_DISABLED
     EndIf
     shoutLearningOption = AddToggleOption(MMELocalization.Text("Learn Shout by Drinking Milk"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingLearning", 1) == 1, childFlags)
-    shoutLeadInOption = AddToggleOption(MMELocalization.Text("Shout Arousal Lead-in"), JsonUtil.GetIntValue(SettingsFile, "enableShoutArousalLeadIn", 1) == 1, childFlags)
     shoutEffectsOption = AddToggleOption(MMELocalization.Text("Milk Maid Breastfeeding Effects"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingEffects", 1) == 1, childFlags)
     shoutNotificationsOption = AddToggleOption(MMELocalization.Text("Shout Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingNotifications", 1) == 1, childFlags)
     Int narrationFlags = childFlags

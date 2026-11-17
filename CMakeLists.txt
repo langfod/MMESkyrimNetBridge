@@ -44,7 +44,7 @@ add_commonlibsse_plugin(
     AUTHOR "MMEAlert contributors"
     VERSION ${PROJECT_VERSION}
     USE_ADDRESS_LIBRARY
-    SOURCES src/MilkFullnessState.cpp src/MilkIdleConditions.cpp src/OARConditionAPI.cpp src/MovementSoundPlayback.cpp src/Plugin.cpp src/NarrationStore.cpp src/LockProtection.cpp src/DwemerAttachmentRegistry.cpp
+    SOURCES src/ActorPreparation.cpp src/MilkFullnessState.cpp src/MilkIdleConditions.cpp src/OARConditionAPI.cpp src/MovementSoundPlayback.cpp src/Plugin.cpp src/NarrationStore.cpp src/LockProtection.cpp src/DwemerAttachmentRegistry.cpp
 )
 
 target_compile_features(MMEExtensions PRIVATE cxx_std_23)

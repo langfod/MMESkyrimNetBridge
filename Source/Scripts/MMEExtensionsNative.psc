@@ -40,6 +40,8 @@ Int Function GetArousalFrameworkKind(Quest frameworkQuest) Global Native
 
 ; Returns the player followed by loaded actors in the same cell and radius.
 Actor[] Function GetNearbyActors(Float radius) Global Native
+; Includes caster; other actors are a frozen forward-cone snapshot.
+Actor[] Function GetShoutActors(Float radius, Float halfAngle) Global Native
 
 ; Resolves a loaded form by its stable EditorID.
 Form Function GetFormByEditorID(String editorID) Global Native
@@ -106,3 +108,9 @@ Int Function GetMilkFullnessState(Actor target) Global Native
 Float Function GetMilkFullnessPercent(Actor target) Global Native
 Float Function GetMilkFullnessAgeSeconds(Actor target) Global Native
 String Function GetMilkFullnessSnapshot(Actor target) Global Native
+
+; Reusable actor preparation. Queued=0, interruption dispatched=1, unknown=-1,
+; blocked at execution=-2. Papyrus must separately verify readiness and safety.
+Int Function BeginActorPreparation(Actor target, Bool aggressive) Global Native
+Int Function GetActorPreparationState(Int requestID) Global Native
+Function ForgetActorPreparation(Int requestID) Global Native

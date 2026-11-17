@@ -1,9 +1,18 @@
 #include "../include/MovementPlaybackPolicy.h"
+#include "../include/ShoutTargeting.h"
 #include <cassert>
 #include <iostream>
 using namespace MME::MovementPlayback;
 int main()
 {
+    using MME::ShoutTargeting::InsideCone;
+    assert(InsideCone(0, 100, 0, 15));
+    assert(!InsideCone(0, -100, 0, 15));
+    assert(!InsideCone(100, 0, 0, 15));
+    assert(InsideCone(100, 0, 1.57079632679F, 15));
+    assert(InsideCone(25.8819F, 96.5926F, 0, 15));
+    assert(!InsideCone(30, 96, 0, 15));
+    assert(!InsideCone(NAN, 100, 0, 15));
     assert(!HasMotion(0, 0, .05));
     assert(!HasMotion(.001F, 0, .05));
     assert(HasMotion(.1F, 0, .05)); // slow sneak
@@ -21,5 +30,15 @@ int main()
     assert(!WantsSound(true, false, true, true, 10.86, 10, 11)); // missed stop expires
     assert(!WantsSound(true, false, true, true, 10, -1e20, 11)); // no step, no start
     assert(WantsSound(true, false, false, false, 10.9, 10.5, 11)); // renewed step
-    std::cout << "PASS: 17 native movement policy cases\n";
+    for (int base : {0, 2}) {
+        for (bool run : {false, true}) {
+            for (bool sprint : {false, true}) {
+                assert(Route(base, run, sprint, true) == base);
+                const int expected = sprint ? base + 1 : (run ? (base == 0 ? 4 : 5) : base);
+                assert(Route(base, run, sprint, false) == expected);
+                assert(expected >= 0 && expected < 6);
+            }
+        }
+    }
+    std::cout << "PASS: native movement lifecycle and all 16 pace/family combinations\n";
 }

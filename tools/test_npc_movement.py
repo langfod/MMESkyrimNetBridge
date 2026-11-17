@@ -2,11 +2,11 @@
 from pathlib import Path
 from types import SimpleNamespace as NS
 import re,sys,unittest
-from test_tentacle_tiers import translate
+from test_tentacle_tiers import translate, ActorSnapshot
 R=Path(__file__).resolve().parents[1]
 SOURCE=(R/'Source/Scripts/MMEMovementSoundPlayback.psc').read_text()
 class Store:
- def __init__(self):self.values={}
+ def __init__(self):self.values={};self.lists={}
  def get(self,a,k,d=0):return self.values.get((a,k),d)
  GetIntValue=GetFloatValue=GetStringValue=get
  def put(self,a,k,v):self.values[a,k]=v;return v
@@ -14,6 +14,11 @@ class Store:
  def unset(self,a,k):self.values.pop((a,k),None)
  UnsetIntValue=UnsetFloatValue=unset
  def HasFloatValue(self,a,k):return (a,k) in self.values
+ def FormListToArray(self,a,k):return ActorSnapshot(self.lists.get((a,k),[]))
+ def FormListClear(self,a,k):self.lists[a,k]=[]
+ def FormListAdd(self,a,k,v,duplicates):
+  items=self.lists.setdefault((a,k),[])
+  if duplicates or v not in items:items.append(v)
 class Actor:
  def __init__(self):self.moving=True;self.maid=True;self.scene=False;self.sneak=False;self.sprint=False;self.distance=100
  def IsSneaking(self):return self.sneak
@@ -31,11 +36,37 @@ class Playback(unittest.TestCase):
   self.ns['MMEExtensionsNative'].RemoveMovementAudio=self.removed.append
   self.ns['MMEExtensionsNative'].GetMovementAudioInstance=lambda a:self.native_instance
   self.ns['MMEMovementSounds'].Configure=lambda *args:self.configured.append(args)
-  source=SOURCE.replace('Sound selected =','Actor selected =').replace('+ target +','+ str(target) +')
-  for name,args in [('Stop','target,reason'),('Alarm','target,reason'),('BlockReason','target,milk'),('UpdateActor','target,milk')]:exec(translate(name,args,source),self.ns)
+  self.ns['MMEMovementSounds'].BaseRoute=lambda current,maximum:2 if maximum>0 and current>=maximum*.5 else 0
+  source=SOURCE.replace('Sound selected =','Actor selected =').replace('+ target +','+ str(target) +').replace('Form[] previous =','Actor[] previous =')
+  for name,args in [('ActorsKey',''),('Stop','target,reason'),('Alarm','target,reason'),('BlockReason','target,milk'),('UpdateActor','target,milk'),('Refresh','milk')]:exec(translate(name,args,source),self.ns)
+  self.nearby=ActorSnapshot([self.player]);self.now=100.
+  self.ns['Utility'].GetCurrentRealTime=lambda:self.now
+  self.ns['MMEExtensionsNative'].GetNearbyActors=lambda radius:self.nearby
  def actor(self):
   a=Actor();self.store.put(a,'MME.MilkMaid.MilkMaximum',10.);self.store.put(a,'MME.MilkMaid.MilkCount',8.);return a
  def update(self,a):self.ns['UpdateActor'](a,object())
+ def test_discovery_never_withdraws_player_audio(self):
+  maid=self.actor();ordinary=self.actor();ordinary.maid=False
+  self.nearby=ActorSnapshot([self.player,maid,ordinary])
+  self.ns['Refresh'](object())
+  self.assertNotIn(self.player,self.removed)
+  self.assertIn(ordinary,self.removed)
+  self.assertEqual(self.store.FormListToArray(None,self.ns['ActorsKey']()),[maid])
+  self.now+=3.;self.ns['Refresh'](object())
+  self.assertNotIn(self.player,self.removed)
+ def test_stale_player_tracking_is_discarded_without_stopping_audio(self):
+  self.store.FormListAdd(None,self.ns['ActorsKey'](),self.player,False)
+  self.ns['Refresh'](object())
+  self.assertNotIn(self.player,self.removed)
+  self.assertEqual(self.store.FormListToArray(None,self.ns['ActorsKey']()),[])
+ def test_player_stop_is_defended_and_alarm_is_deduplicated(self):
+  self.ns['Stop'](self.player,'stale list');self.ns['Stop'](self.player,'stale list')
+  self.assertEqual(self.removed,[]);self.assertEqual(self.stops,[])
+  self.assertEqual(len(self.alarms),1)
+ def test_discovery_still_stops_departed_npc(self):
+  departed=self.actor();self.store.FormListAdd(None,self.ns['ActorsKey'](),departed,False)
+  self.ns['Refresh'](object())
+  self.assertIn(departed,self.removed);self.assertNotIn(self.player,self.removed)
  def test_stationary_maid_stays_registered_for_native_triggers(self):
   a=self.actor();a.moving=False;self.update(a)
   self.assertEqual(self.configured,[(a,2,True)]);self.assertEqual(self.plays,[])

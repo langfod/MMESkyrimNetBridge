@@ -20,7 +20,8 @@ class Tests(unittest.TestCase):
     MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),
     MMEExtensionsAPI=NS(PublishBreastfeedingStage=lambda *a:self.events.append(a),PublishBreastfeedingAborted=lambda *a:self.events.append(a)),
     StopBFThread=lambda:self.stops.append(True),RequestWatchdog=lambda:self.ticks.append(True),TryShoutFeederReaction=lambda:None)
-  source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',D).replace('"bf:" + BFRequest','"bf:" + str(BFRequest)')
+  self.ns.update(Noop=lambda:None,BFTraceSexLabBoundary=lambda *a:None,ActiveSession=False,ActiveEndHandling=False)
+  source=re.sub(r'(?m)^([ \t]*)MMELog\.[^\n]+',r'\1Noop()',D).replace('"bf:" + BFRequest','"bf:" + str(BFRequest)')
   globals_=', '.join(k for k in self.ns if k.startswith('BF'))
   for name,args in [('BFIsBusy',''),('BFTerminal','completed, reason'),('GetBreastfeedingRequestState','requestID'),('GetBreastfeedingRequestBackend','requestID'),('GetBreastfeedingRequestFailure','requestID'),('CancelBreastfeedingRequest','requestID'),('BFWatchdog','')]:
    py=translate(name,args,source).splitlines();py.insert(1,'    global '+globals_);exec('\n'.join(py),self.ns)
@@ -111,14 +112,16 @@ class Tests(unittest.TestCase):
   played=[];player=object(); enabled=[True]
   sound=NS(Play=lambda actor:played.append(actor) or 7)
   settings=NS(GetIntValue=lambda p,k,d:1,GetFloatValue=lambda *a:100)
-  ns=dict(IsEnabled=lambda:enabled[0],Game=NS(GetPlayer=lambda:player),
+  wind=[]
+  ns=dict(IsEnabled=lambda:enabled[0],Game=NS(GetPlayer=lambda:player,GetFormFromFile=lambda *a:NS(Cast=lambda *a:wind.append(a))),
    JsonUtil=settings,MMEReactionSounds=NS(Resolve=lambda *a:sound),Sound=NS(SetInstanceVolume=lambda *a:None),Alarm=lambda *a:None)
-  body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Sound moan =','Actor moan =')
+  body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Sound reaction =','Actor reaction =').replace('Spell wind =','Actor wind =').replace(' as Spell','')
+  exec(translate('PlayTierMoan','tier',body),ns)
   exec(translate('PlayCastMoan','tier',body),ns)
   for tier in [1,2,3]:ns['PlayCastMoan'](tier)
   self.assertEqual([player]*3,played)
   ns['PlayCastMoan'](4);enabled[0]=False;ns['PlayCastMoan'](3)
-  self.assertEqual(3,len(played))
+  self.assertEqual(3,len(played));self.assertEqual(3,len(wind))
   self.assertLess(Q.index('PlayCastMoan(Tier)'),Q.index('Begin(selected)'))
 
  def test_ostim_duplicate_end_cannot_abort_or_award_twice(self):

@@ -28,3 +28,9 @@ EndFunction
 ; Verified against original SexLab 1.66d source.
 Function SetNoStripping(Actor ActorRef)
 EndFunction
+
+; Verified against standard SexLab 1.66d; pass the argument explicitly.
+Function DisableBedUse(Bool disabling = True)
+EndFunction
+Function DisableLeadIn(Bool disabling = True)
+EndFunction

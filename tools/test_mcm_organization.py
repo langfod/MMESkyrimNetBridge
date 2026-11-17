@@ -57,7 +57,9 @@ for page, text in builders.items():
         assignments[option] = page
 for option, page in homes.items():
     assert assignments.get(option) == page, (option, assignments.get(option), page)
-assert len(assignments) == 335
+assert len(assignments) == 339
+for option in ('moraArmorChestTrapOption', 'moraArmorOutsideRegionOption', 'moraRegionArmorTrapChanceOption'):
+    assert assignments[option] == 'DrawTrapsPage'
 assert assignments['flushSpecialArmorOption'] == 'DrawTroubleshootPage'
 assert assignments['milkFullnessIdlesOption'] == 'DrawBodyPage'
 assert assignments['movementPollingOption'] == 'DrawBodyPage'
@@ -74,6 +76,12 @@ def draw(text, cursor, occupied, variables=None):
     i = 0
     while i < len(lines):
         line = lines[i].strip()
+        if line.startswith('While movementRow < 6'):
+            end = next(n for n in range(i + 1, len(lines)) if lines[n].strip() == 'EndWhile')
+            for row in range(6):
+                cursor = draw('\n'.join(lines[i + 1:end]), cursor, occupied, dict(variables, movementRow=row))
+            i = end + 1
+            continue
         if line.startswith('While tierIndex < 4'):
             end = next(n for n in range(i + 1, len(lines)) if lines[n].strip() == 'EndWhile')
             for tier in range(4):
@@ -105,5 +113,5 @@ for page, text in builders.items():
     occupied = {}
     draw(text, 0, occupied)
     print(f'PASS: {page}: {len(occupied)} drawing slots; no overlap or buffer overflow')
-print('PASS: 11 pages, 340 unique controls including Milk Leaking and completion narration, feature ownership and retained Debug modes')
+print(f'PASS: 11 pages, {len(assignments)} named controls plus six movement-route bindings; ownership and retained Debug modes')
 

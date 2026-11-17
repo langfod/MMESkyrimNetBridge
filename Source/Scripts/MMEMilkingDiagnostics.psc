@@ -59,7 +59,7 @@ Function ArmorSnapshot(Actor target, Form wornArmor, Float milk, Float maximum, 
         armorName = wornArmor.GetName()
     EndIf
     Trace("armor gate | actor=" + target + " | slot32=" + wornArmor + " | name=" + armorName + " | milk=" + milk + " | max=" + maximum + " | rows=" + MME_Storage.getBreastRows(target) + " | equipment=" + equipment + " | baby=" + baby + " | basicIndex=" + controller.BasicLivingArmor.Find(armorName) + " | parasiteIndex=" + controller.ParasiteLivingArmor.Find(armorName))
-    Trace("living name gate | recognized=" + (StringUtil.Find(armorName, "Spriggan") >= 0 || StringUtil.Find(armorName, "Living Arm") >= 0 || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 || StringUtil.Find(armorName, "HM Priestess") >= 0 || StringUtil.Find(armorName, "Tentacle Armor") >= 0 || StringUtil.Find(armorName, "Tentacle Parasite") >= 0 || controller.BasicLivingArmor.Find(armorName) >= 0 || controller.ParasiteLivingArmor.Find(armorName) >= 0))
+    Trace("living name gate | recognized=" + (StringUtil.Find(armorName, "Spriggan") >= 0 || StringUtil.Find(armorName, "Living Arm") >= 0 || StringUtil.Find(armorName, "Hermaeus Mora") >= 0 || (StringUtil.Find(armorName, "HM Priestess") >= 0 || MMEArmorNames.IsMoraChestName(armorName)) || StringUtil.Find(armorName, "Tentacle Armor") >= 0 || StringUtil.Find(armorName, "Tentacle Parasite") >= 0 || controller.BasicLivingArmor.Find(armorName) >= 0 || controller.ParasiteLivingArmor.Find(armorName) >= 0))
 EndFunction
 
 ; Reuses the existing Extensions callback; no new polling registration.

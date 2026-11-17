@@ -39,6 +39,32 @@ EndFunction
 
 ; Returns a concise reason when a new free-arm animation must not take control.
 String Function GetStartBlockReason(Actor target, MilkQUEST milkController, Bool requireFreeArms = True) Global
+    ; Preserve the compiled three-argument API for installed callers and saves.
+    Return GetPreparationSafetyReason(target, milkController, requireFreeArms, False, False, "")
+EndFunction
+
+String Function GetShoutPreparationBlockReason(Actor target, MilkQUEST milkController) Global
+    Return GetPreparationBlockReason(target, milkController, True)
+EndFunction
+
+Bool Function IsBasicActivityOwner(String owner) Global
+    Return StringUtil.Find(owner, "DrinkAnimation.") == 0 || owner == "MinorAnimation.Drink" || owner == "MinorAnimation.Give"
+EndFunction
+
+String Function GetPreparationBlockReason(Actor target, MilkQUEST milkController, Bool aggressive = False) Global
+    Return GetPreparationSafetyReason(target, milkController, True, aggressive, aggressive, "")
+EndFunction
+
+String Function GetOwnedPreparationBlockReason(Actor target, MilkQUEST milkController, String owner) Global
+    Return GetPreparationSafetyReason(target, milkController, True, True, False, owner)
+EndFunction
+
+; Keep the four-argument helper from earlier test packages callable by saved stacks.
+String Function GetStartBlockReasonInternal(Actor target, MilkQUEST milkController, Bool requireFreeArms, Bool allowSitting) Global
+    Return GetPreparationSafetyReason(target, milkController, requireFreeArms, allowSitting, False, "")
+EndFunction
+
+String Function GetPreparationSafetyReason(Actor target, MilkQUEST milkController, Bool requireFreeArms, Bool allowSitting, Bool allowBasicOwner, String expectedOwner) Global
     ; Actor lifecycle and local ownership checks come first; these are cheap and
     ; prevent calls into optional frameworks for actors that cannot animate.
     If target == None
@@ -47,7 +73,8 @@ String Function GetStartBlockReason(Actor target, MilkQUEST milkController, Bool
     If target.IsDead() || target.IsDisabled() || target.IsUnconscious() || !target.Is3DLoaded()
         Return "actor unavailable"
     EndIf
-    If GetOwner(target) != ""
+    String owner = GetOwner(target)
+    If owner != "" && owner != expectedOwner && !(allowBasicOwner && IsBasicActivityOwner(owner))
         Return "another MME Extensions animation owns actor"
     EndIf
     If target.IsInCombat()
@@ -57,7 +84,9 @@ String Function GetStartBlockReason(Actor target, MilkQUEST milkController, Bool
         Return "mounted"
     EndIf
     Int sitState = target.GetSitState()
-    If sitState > 0 && sitState <= 3
+    ; Only shout preparation may defer the furniture check. All framework,
+    ; restraint and ownership checks below still run; ordinary callers unchanged.
+    If !allowSitting && sitState > 0 && sitState <= 3
         Return "sitting"
     EndIf
     ; External scene ownership always wins. MME, SexLab, OStim, DHLP, and DD

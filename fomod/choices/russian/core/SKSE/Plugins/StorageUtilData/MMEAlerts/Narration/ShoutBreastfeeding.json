@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "_authoring": {
     "purpose": "Brief player speech and concise offering-NPC scene context for the breastfeeding shout.",
-    "perspective": "The player is the speaker; {actor} is the NPC participant.",
+    "perspective": "Player routes use the player as speaker; source_reaction addresses {actor}, the offering NPC listener.",
     "boundary": "Do not assume who shouted or invent additional magical effects."
   },
   "routes": {
@@ -21,10 +21,10 @@
       }
     },
     "source_reaction": {
-      "template": "Магический крик заставляет игрока припасть к груди {actor}. Отреагируй в духе персонажа: с приятным удивлением и игривыми поддразниваниями.",
+      "template": "{actor} узнаёт в крике древний призыв к тамриэльской традиции делиться молоком. Реагируйте в характере персонажа: с шутливой торжественностью, забавным юмором и остроумными молочными намёками, без откровенных описаний.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
-        "intent": "Concise in-character context for the offering NPC during the active shout scene."
+        "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."
       }
     }
   }

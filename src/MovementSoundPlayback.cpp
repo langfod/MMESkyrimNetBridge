@@ -25,7 +25,7 @@ namespace MME::MovementPlayback
             RE::BSSoundHandle sound;
             RE::NiPoint3 position{};
             double sampled = 0, footstep = -1e20, lease = 0, nextPoll = 0;
-            int base = 0, choice = -1;
+            int base = 0, choice = -1, route = -1;
             bool polling = true, trace = false, playing = false, alarm = false, stepPending = false;
         };
         struct State
@@ -104,13 +104,17 @@ namespace MME::MovementPlayback
                 Stop(id, slot, "stop: stationary/step expired");
                 return;
             }
-            const int route = slot.base + (state->IsSprinting() && !state->IsSneaking() ? 1 : 0);
+            const int route = Route(slot.base, state->IsRunning(), state->IsSprinting(), state->IsSneaking());
             const int choice = slot.choices[route];
             const float gain = state->IsSneaking() ? slot.sneakGains[route] : slot.gains[route];
+            if (slot.route != route) {
+                slot.route = route;
+                Trace(id, slot, fmt::format("route={} | base={} | choice={} | gain={}", route, slot.base, choice, gain));
+            }
             if (choice == 0 || gain <= 0) { Stop(id, slot, "stop: muted"); return; }
             if (slot.playing && slot.choice != choice) Stop(id, slot, "stop: route changed");
             if (!slot.playing) {
-                constexpr RE::FormID forms[]{ 0, 0x8D4, 0x8D6, 0x8D8, 0x8C5 };
+                constexpr RE::FormID forms[]{ 0, 0x8D4, 0x8D6, 0x8D8, 0x8C5, 0x9E3, 0x9E5 };
                 auto* handler = RE::TESDataHandler::GetSingleton();
                 auto* sound = handler ? handler->LookupForm<RE::TESSound>(forms[choice], "MMEAlert.esp") : nullptr;
                 auto* audio = RE::BSAudioManager::GetSingleton();
@@ -222,9 +226,9 @@ namespace MME::MovementPlayback
     void Configure(RE::StaticFunctionTag*, RE::Actor* actor, std::vector<std::int32_t> choices,
         std::vector<float> gains, std::vector<float> sneakGains, std::int32_t base, bool polling, bool trace)
     {
-        if (!actor || choices.size() != 4 || gains.size() != 4 || sneakGains.size() != 4 || (base != 0 && base != 2)) return;
-        for (std::size_t i = 0; i < 4; ++i) {
-            if (choices[i] < 0 || choices[i] > 4 || !std::isfinite(gains[i]) || !std::isfinite(sneakGains[i])) return;
+        if (!actor || choices.size() != 6 || gains.size() != 6 || sneakGains.size() != 6 || (base != 0 && base != 2)) return;
+        for (std::size_t i = 0; i < 6; ++i) {
+            if (choices[i] < 0 || choices[i] > 6 || !std::isfinite(gains[i]) || !std::isfinite(sneakGains[i])) return;
             gains[i] = std::clamp(gains[i], 0.0F, 1.0F);
             sneakGains[i] = std::clamp(sneakGains[i], 0.0F, 1.0F);
         }

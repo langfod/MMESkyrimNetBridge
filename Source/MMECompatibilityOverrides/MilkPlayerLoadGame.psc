@@ -248,7 +248,7 @@ Function Orgasm(Actor akActor, String _args)
 					|| StringUtil.Find(maidArmorName, "Spriggan" ) >= 0\
 					|| StringUtil.Find(maidArmorName, "Living Arm" ) >= 0\
 					|| StringUtil.Find(maidArmorName, "Hermaeus Mora" ) >= 0\
-					|| StringUtil.Find(maidArmorName, "HM Priestess" ) >= 0\
+					|| (StringUtil.Find(maidArmorName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(maidArmorName))\
 					|| StringUtil.Find(maidArmorName, "Tentacle Armor" ) >= 0\
 					|| StringUtil.Find(maidArmorName, "Tentacle Parasite" ) >= 0
 						MME_Storage.changeMilkCurrent(akActor, -1, MilkQ.BreastScaleLimit)

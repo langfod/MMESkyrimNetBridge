@@ -42,21 +42,18 @@ Function OnPlayerCast(Form castForm) Global
 EndFunction
 
 Function PlayCastMoan(Int tier) Global
-    If !IsEnabled() || tier < 1 || tier > 3 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) != 1
+    ; Saved function name retained; presentation is vanilla wind, no moan.
+    If !IsEnabled() || tier < 1 || tier > 3
         Return
     EndIf
-    Sound moan = MMEReactionSounds.Resolve(Game.GetPlayer(), 0x000853 + tier)
-    If moan == None
-        Alarm(Game.GetPlayer(), "shout moan missing")
+    PlayTierMoan(tier)
+    Spell wind = Game.GetFormFromFile(0x000B19, "MMEAlert.esp") as Spell
+    If wind == None
+        Alarm(Game.GetPlayer(), "wind presentation spell missing")
         Return
     EndIf
-    Int instance = moan.Play(Game.GetPlayer())
-    If instance > 0
-        Sound.SetInstanceVolume(instance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
-    Else
-        Alarm(Game.GetPlayer(), "shout moan playback failed")
-    EndIf
-    MMELog.MasterDiagnostic("[MME Shout BF] release moan | tier=" + tier + " | instance=" + instance)
+    wind.Cast(Game.GetPlayer())
+    MMELog.MasterDiagnostic("[MME Shout BF] wind release | tier=" + tier + " | damage=0 | force=0")
 EndFunction
 
 ; Safety is independent of the reward master. Never remove then re-equip a lock.
@@ -167,12 +164,17 @@ Function Alarm(Actor subject, String reason) Global
 EndFunction
 
 Function Begin(Actor participant) Global
-    MMEGroupShoutController group = MMEGroupShoutController.Get()
-    If group != None
-        group.Cast(1, participant)
-    Else
-        Alarm(participant, "group controller missing")
+    ; Keep 1.6.0's hit target and standing/sneaking roles; prepare exactly one
+    ; pair so ordinary sitting/drinking can yield just like an area shout.
+    If !IsEnabled() || !Safe(participant) || participant == Game.GetPlayer()
+        Return
     EndIf
+    MMEGroupShoutController group = MMEGroupShoutController.Get()
+    If group == None
+        Alarm(participant, "single-target preparation controller missing")
+        Return
+    EndIf
+    group.Cast(1, participant)
 EndFunction
 
 Function MigrateLearnedShout() Global
@@ -209,4 +211,22 @@ Bool Function GrantShout() Global
         Game.GetPlayer().AddShout(voice)
     EndIf
     Return Game.GetPlayer().HasSpell(voice)
+EndFunction
+
+; Release sound follows charge tier; wind remains an independent presentation.
+Function PlayTierMoan(Int tier) Global
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) != 1
+        MMELog.MasterDiagnostic("[MME Shout BF] tier moan skipped | sound master disabled")
+        Return
+    EndIf
+    Sound reaction = MMEReactionSounds.Resolve(Game.GetPlayer(), 0x000853 + tier)
+    If reaction == None
+        Alarm(Game.GetPlayer(), "tier moan marker missing")
+        Return
+    EndIf
+    Int instance = reaction.Play(Game.GetPlayer())
+    If instance > 0
+        Sound.SetInstanceVolume(instance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
+    EndIf
+    MMELog.MasterDiagnostic("[MME Shout BF] tier moan | tier=" + tier + " | instance=" + instance)
 EndFunction

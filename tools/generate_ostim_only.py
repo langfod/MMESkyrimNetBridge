@@ -225,6 +225,7 @@ EndEvent
         s = skip(s, name, result, {'sslThreadController':'Form'})
     variants['MMESexLabBreastfeedingBackend'] = s
 
+    variants['MMEActorPreparation'] = read('MMEActorPreparation')
     variants['MMEBreastfeedingSession'] = read('MMEBreastfeedingSession')
     variants['MMEGroupShoutController'] = read('MMEGroupShoutController')
     for path in (ROOT / 'Source/OStimOnly').glob('*.psc'):

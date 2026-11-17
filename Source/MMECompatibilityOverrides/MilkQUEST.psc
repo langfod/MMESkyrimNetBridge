@@ -950,7 +950,7 @@ Function MilkCycle(Actor akActor, int t)
 		elseif StringUtil.Find(maidArmor.getname(), "Spriggan" ) >= 0\
 		|| StringUtil.Find(maidArmor.getname(), "Living Arm" ) >= 0\
 		|| StringUtil.Find(maidArmor.getname(), "Hermaeus Mora" ) >= 0\
-		|| StringUtil.Find(maidArmor.getname(), "HM Priestess" ) >= 0\
+		|| (StringUtil.Find(maidArmor.getname(), "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(maidArmor.getname()))\
 		|| StringUtil.Find(maidArmor.getname(), "Tentacle Armor" ) >= 0\
 		|| StringUtil.Find(maidArmor.getname(), "Tentacle Parasite" ) >= 0\
 		|| MMEItemAttachments.GetClassFast(akActor, maidArmor as Armor) == 2\
@@ -1603,7 +1603,7 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 				Mode = 2
 			ElseIf StringUtil.Find(CuirassName, "Spriggan" ) >= 0 \
 				|| StringUtil.Find(CuirassName, "Living Arm" ) >= 0 \
-				|| StringUtil.Find(CuirassName, "HM Priestess" ) >= 0 \
+				|| (StringUtil.Find(CuirassName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(CuirassName)) \
 				|| StringUtil.Find(CuirassName, "Hermaeus Mora" ) >= 0 \
 				|| MMEExtMilkingClass == 2 \
 				|| MMEExtMilkingClass == 3
@@ -1611,7 +1611,7 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 				int soundInstance02 = TakeHoldSound.Play(akActor)
 				Utility.Wait( 5.0 )													;wait for possession sound to play
 				If MilkStory && akActor == PlayerREF && (akActorGender != "Male" || (akActorGender == "Male" && MaleMaids))
-					if StringUtil.Find(CuirassName, "Hermaeus Mora" ) >= 0 || StringUtil.Find(CuirassName, "HM Priestess" ) >= 0
+					if StringUtil.Find(CuirassName, "Hermaeus Mora" ) >= 0 || (StringUtil.Find(CuirassName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(CuirassName))
 						StoryDisplay("start","hermaeusmora")
 					elseif StringUtil.Find(CuirassName, "Living Arm" ) >= 0
 						StoryDisplay("start","livingarmor")
@@ -2212,7 +2212,7 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 			;endif
 		elseif Mode == 3
 			If MilkStory && akActor == PlayerREF && (akActorGender != "Male" || (akActorGender == "Male" && MaleMaids))
-				if StringUtil.Find(CuirassName, "Hermaeus Mora" ) >= 0 || StringUtil.Find(CuirassName, "HM Priestess" ) >= 0
+				if StringUtil.Find(CuirassName, "Hermaeus Mora" ) >= 0 || (StringUtil.Find(CuirassName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(CuirassName))
 					StoryDisplay("end","hermaeusmora")
 				elseif StringUtil.Find(CuirassName, "Living Arm" ) >= 0
 					StoryDisplay("end","livingarmor")

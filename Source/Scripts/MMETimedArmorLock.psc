@@ -82,13 +82,17 @@ Bool Function CatalogContains(String configFile, Armor targetArmor) Global
 EndFunction
 
 Bool Function IsRegisteredArmor(Armor targetArmor) Global
-    Return CatalogContains("/MMEAlerts/TimedArmor_C5Kev", targetArmor) \
+    Return CatalogContains("/MMEAlerts/TimedArmor_Mora", targetArmor) \
+        || CatalogContains("/MMEAlerts/TimedArmor_C5Kev", targetArmor) \
         || CatalogContains("/MMEAlerts/TimedArmor_Dwemer", targetArmor) \
         || CatalogContains(GetRuntimeRegistryFile(), targetArmor)
 EndFunction
 
 Int Function GetRegisteredArmorClass(Armor targetArmor) Global
-    Int armorClass = GetCatalogArmorClass("/MMEAlerts/TimedArmor_C5Kev", targetArmor)
+    Int armorClass = GetCatalogArmorClass("/MMEAlerts/TimedArmor_Mora", targetArmor)
+    If armorClass == 0
+        armorClass = GetCatalogArmorClass("/MMEAlerts/TimedArmor_C5Kev", targetArmor)
+    EndIf
     If armorClass == 0
         armorClass = GetCatalogArmorClass("/MMEAlerts/TimedArmor_Dwemer", targetArmor)
     EndIf
@@ -504,6 +508,7 @@ Function AuditCatalog(String configFile) Global
 EndFunction
 
 Function AuditCatalogs() Global
+    AuditCatalog("/MMEAlerts/TimedArmor_Mora")
     AuditCatalog("/MMEAlerts/TimedArmor_C5Kev")
     AuditCatalog("/MMEAlerts/TimedArmor_Dwemer")
     AuditCatalog(GetRuntimeRegistryFile())

@@ -26,6 +26,15 @@ Function Stop(Actor target, String reason) Global
     If target == None
         Return
     EndIf
+    ; This owner may withdraw NPC permission only. Old tracked lists can contain
+    ; the player; never revoke the independent player controller's native audio.
+    If target == Game.GetPlayer()
+        If StorageUtil.GetIntValue(None, "MME.MovementNPC.PlayerStopReported", 0) == 0
+            StorageUtil.SetIntValue(None, "MME.MovementNPC.PlayerStopReported", 1)
+            MMELog.Alarm("[MME Movement NPC] cleanup blocked | actor=" + target + " | player belongs to player controller | reason=" + reason)
+        EndIf
+        Return
+    EndIf
     MMEExtensionsNative.RemoveMovementAudio(target)
     Int instance = StorageUtil.GetIntValue(target, "MME.MovementNPC.Instance", -1)
     Int session = StorageUtil.GetIntValue(target, "MME.MovementNPC.Session", -1)
@@ -62,11 +71,13 @@ Function Refresh(MilkQUEST milk) Global
     EndIf
     StorageUtil.SetFloatValue(None, "MME.MovementNPC.NextScan", now + 2.0)
     Actor[] nearby = MMEExtensionsNative.GetNearbyActors(2000.0)
+    Actor player = Game.GetPlayer()
     Form[] previous = StorageUtil.FormListToArray(None, ActorsKey())
     Int i = 0
     While i < previous.Length
         Actor old = previous[i] as Actor
-        If nearby.Find(old) < 0
+        ; Clear/rebuild below also drops any stale player entry without Stop.
+        If old != player && nearby.Find(old) < 0
             Stop(old, "left nearby set")
         EndIf
         i += 1
@@ -75,10 +86,12 @@ Function Refresh(MilkQUEST milk) Global
     i = 0
     While i < nearby.Length
         Actor candidate = nearby[i]
-        If candidate != None && candidate != Game.GetPlayer() && MMEArmorScript.IsValidMilkMaid(candidate, milk)
-            StorageUtil.FormListAdd(None, ActorsKey(), candidate, False)
-        ElseIf candidate != None
-            Stop(candidate, "not an eligible NPC Milk Maid")
+        If candidate != None && candidate != player
+            If MMEArmorScript.IsValidMilkMaid(candidate, milk)
+                StorageUtil.FormListAdd(None, ActorsKey(), candidate, False)
+            Else
+                Stop(candidate, "not an eligible NPC Milk Maid")
+            EndIf
         EndIf
         i += 1
     EndWhile
@@ -123,10 +136,7 @@ Function UpdateActor(Actor target, MilkQUEST milk) Global
         Stop(target, "milk capacity unavailable")
         Return
     EndIf
-    Int baseRoute = 0
-    If current >= maximum * 0.5
-        baseRoute = 2
-    EndIf
+    Int baseRoute = MMEMovementSounds.BaseRoute(current, maximum)
     MMEMovementSounds.Configure(target, baseRoute, True)
     Int instance = MMEExtensionsNative.GetMovementAudioInstance(target)
     Int previous = StorageUtil.GetIntValue(target, "MME.MovementNPC.Instance", -1)

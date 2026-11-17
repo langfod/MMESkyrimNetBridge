@@ -2693,10 +2693,7 @@ Function UpdateMovementSlap()
     EndIf
     Float currentMilk = StorageUtil.GetFloatValue(MovementSlapPlayer, "MME.MilkMaid.MilkCount", 0.0)
     Float maximumMilk = StorageUtil.GetFloatValue(MovementSlapPlayer, "MME.MilkMaid.MilkMaximum", 0.0)
-    Int baseRoute = 0
-    If currentMilk >= maximumMilk * 0.5
-        baseRoute = 2
-    EndIf
+    Int baseRoute = MMEMovementSounds.BaseRoute(currentMilk, maximumMilk)
     MMEMovementSounds.Configure(MovementSlapPlayer, baseRoute, False)
     Int instance = MMEExtensionsNative.GetMovementAudioInstance(MovementSlapPlayer)
     Bool started = instance >= 0 && instance != MovementSlapInstance
