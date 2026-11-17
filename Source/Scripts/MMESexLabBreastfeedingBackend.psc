@@ -28,7 +28,7 @@ Int Function StartBreastfeeding(MilkQUEST milkController, Actor milkSource, Acto
     EndIf
     String registrar = "zjBreastFeeding"
     ActorBase drinkerBase = drinker.GetLeveledActorBase()
-    If drinkerBase != None && drinkerBase.GetSex() == 0
+    If drinkerBase != None && drinkerBase.GetSex() == 0 || !MMEShoutBreastfeedingBridge.CanStrip(drinker)
         registrar = "zjBreastFeedingVar"
     EndIf
     sslBaseAnimation animation = milkController.SexLab.AnimSlots.GetbyRegistrar(registrar)
@@ -51,6 +51,21 @@ Int Function StartBreastfeeding(MilkQUEST milkController, Actor milkSource, Acto
     If model.AddActor(drinker, False, None, False) < 0
         model.Initialize()
         Return -1
+    EndIf
+    If hookName == "MMEExtensionsGroupBreastfeeding"
+        If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutFemaleStripping", 1) != 1
+            model.SetNoStripping(milkSource)
+            model.SetNoStripping(drinker)
+        Else
+            ; Keep user-configured SexLab stripping; never bypass its NoStrip checks.
+            ActorBase sourceBase = milkSource.GetLeveledActorBase()
+            If sourceBase != None && sourceBase.GetSex() == 0 || !MMEShoutBreastfeedingBridge.CanStrip(milkSource)
+                model.SetNoStripping(milkSource)
+            EndIf
+            If drinkerBase != None && drinkerBase.GetSex() == 0 || !MMEShoutBreastfeedingBridge.CanStrip(drinker)
+                model.SetNoStripping(drinker)
+            EndIf
+        EndIf
     EndIf
     model.SetAnimations(animations)
     model.SetHook(hookName)

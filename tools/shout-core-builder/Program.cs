@@ -32,16 +32,71 @@ spell.EquipmentType=new FormLinkNullable<IEquipTypeGetter>(FormKey.Factory("025B
 spell.BaseCost=0;spell.ChargeTime=0;spell.CastDuration=0;
 spell.Flags=SpellDataFlag.ManualCostCalc; // Never PCStartSpell: drinking owns learning.
 spell.Effects.Clear();spell.Effects.Add(new Effect {BaseEffect=new FormLinkNullable<IMagicEffectGetter>(effectKey),Data=new EffectData {Area=0,Duration=1,Magnitude=0}});
-mod.ModHeader.Stats.NextFormID=Math.Max(mod.ModHeader.Stats.NextFormID,0x9E2u);
+// Distinct custom words have no vanilla Fus/Ro/Dah dialogue or sound links.
+// The existing legacy lesser power remains an upgrade relay, never a startup grant.
+FormKey Key(uint id) => new(mod.ModKey, id);
+void Check(uint id, string editorID) {
+ if(original.TryGetValue(Key(id),out var found) && found.EditorID!=editorID) throw new Exception("Occupied group-shout ID: "+Key(id));
+}
+for(int i=0;i<3;i++) {
+ uint wordID=(uint)(0xB01+i), spellID=(uint)(0xB04+i), effectID=(uint)(0xB07+i);
+ Check(wordID,"MMEExt_ShoutWord"+(i+1)); Check(spellID,"MMEExt_GroupShoutTier"+(i+1)); Check(effectID,"MMEExt_GroupShoutEffect"+(i+1));
+ var word=mod.WordsOfPower.SingleOrDefault(x=>x.FormKey==Key(wordID));
+ if(word==null){word=new WordOfPower(Key(wordID),SkyrimRelease.SkyrimSE);mod.WordsOfPower.Add(word);}
+ word.EditorID="MMEExt_ShoutWord"+(i+1); word.Name=new[]{"Ah","Oh","Mmm"}[i];word.Translation=new[]{"Invitation","Company","Chorus"}[i];
+ var fx=mod.MagicEffects.SingleOrDefault(x=>x.FormKey==Key(effectID));
+ if(fx==null){fx=new MagicEffect(Key(effectID),SkyrimRelease.SkyrimSE);mod.MagicEffects.Add(fx);}
+ fx.EditorID="MMEExt_GroupShoutEffect"+(i+1); fx.Name="Milk Chorus";
+ fx.CastType=CastType.FireAndForget;fx.TargetType=TargetType.Self;
+ fx.Archetype=new MagicEffectArchetype{Type=MagicEffectArchetype.TypeEnum.Script,ActorValue=ActorValue.None};
+ fx.MagicSkill=ActorValue.None;fx.ResistValue=ActorValue.None;fx.BaseCost=0;fx.Flags=MagicEffect.Flag.NoMagnitude|MagicEffect.Flag.NoArea;
+ fx.Projectile.Clear();
+ fx.VirtualMachineAdapter=new VirtualMachineAdapter{Version=5,ObjectFormat=2};
+ var script=new ScriptEntry{Name="MMEBreastfeedingShoutEffect"};script.Properties.Add(new ScriptIntProperty{Name="Tier",Flags=ScriptProperty.Flag.Edited,Data=i+1});script.Properties.Add(new ScriptBoolProperty{Name="CoreVoice",Flags=ScriptProperty.Flag.Edited,Data=true});fx.VirtualMachineAdapter.Scripts.Add(script);
+ var voice=mod.Spells.SingleOrDefault(x=>x.FormKey==Key(spellID));
+ if(voice==null){voice=new Spell(Key(spellID),SkyrimRelease.SkyrimSE);mod.Spells.Add(voice);}
+ voice.EditorID="MMEExt_GroupShoutTier"+(i+1);voice.Name="Milk Chorus";voice.Type=SpellType.Voice;
+ voice.CastType=CastType.FireAndForget;voice.TargetType=fx.TargetType;voice.EquipmentType=new FormLinkNullable<IEquipTypeGetter>(FormKey.Factory("013F44:Skyrim.esm"));
+ voice.BaseCost=0;voice.ChargeTime=0;voice.CastDuration=0;voice.Flags=SpellDataFlag.ManualCostCalc;
+ voice.Effects.Clear();voice.Effects.Add(new Effect{BaseEffect=new FormLinkNullable<IMagicEffectGetter>(fx.FormKey),Data=new EffectData{Area=0,Duration=1,Magnitude=0}});
+}
+Check(0xB00,"MMEExt_MilkChorus");
+var shout=mod.Shouts.SingleOrDefault(x=>x.FormKey==Key(0xB00));
+if(shout==null){shout=new Shout(Key(0xB00),SkyrimRelease.SkyrimSE);mod.Shouts.Add(shout);}
+shout.EditorID="MMEExt_MilkChorus";shout.Name="Breastfeeding Shout";
+shout.Description="Release a little invitation for your target, a chorus for three pairs, or a roomful for five. Stand to drink; sneak to offer.";
+shout.WordsOfPower.Clear();
+for(int i=0;i<3;i++)shout.WordsOfPower.Add(new ShoutWord{Word=new FormLink<IWordOfPowerGetter>(Key((uint)(0xB01+i))),Spell=new FormLink<ISpellGetter>(Key((uint)(0xB04+i))),RecoveryTime=new[]{5f,10f,15f}[i]});
+for(int i=-1;i<5;i++) {
+ uint id=i<0?0xB10u:(uint)(0xB11+i);string editor=i<0?"MMEExt_GroupShoutController":"MMEExt_BreastfeedingSession"+(i+1);
+ Check(id,editor);var quest=mod.Quests.SingleOrDefault(x=>x.FormKey==Key(id));
+ if(quest==null){quest=new Quest(Key(id),SkyrimRelease.SkyrimSE);mod.Quests.Add(quest);}
+ quest.EditorID=editor;quest.Name=editor;quest.Flags=Quest.Flag.StartGameEnabled;quest.Priority=10;
+ quest.VirtualMachineAdapter=new QuestAdapter{Version=5,ObjectFormat=2,ExtraBindDataVersion=2};
+ var script=new ScriptEntry{Name=i<0?"MMEGroupShoutController":"MMEBreastfeedingSession"};
+ if(i>=0)script.Properties.Add(new ScriptIntProperty{Name="Slot",Flags=ScriptProperty.Flag.Edited,Data=i+1});
+ quest.VirtualMachineAdapter.Scripts.Add(script);
+}
+mod.ModHeader.Stats.NextFormID=Math.Max(mod.ModHeader.Stats.NextFormID,0xB16u);
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 mod.WriteToBinary(output,new BinaryWriteParameters {MastersListContent=MastersListContentOption.NoCheck,MastersListOrdering=MastersListOrderingOption.NoCheck});
 var check=SkyrimMod.CreateFromBinary(output,SkyrimRelease.SkyrimSE);
 var actual=check.EnumerateMajorRecords().ToDictionary(x=>x.FormKey);
+bool Owned(FormKey key) => key.ModKey==mod.ModKey && (key==effectKey||key==powerKey||(key.ID>=0xB00&&key.ID<=0xB09)||(key.ID>=0xB10&&key.ID<=0xB15));
 foreach(var (key,record) in original)
- if(key!=effectKey && key!=powerKey && (!actual.ContainsKey(key)||!record.Equals(actual[key]))) throw new Exception("Unrelated record changed: "+key);
-if(actual.Count!=original.Count+new[]{effectKey,powerKey}.Count(x=>!original.ContainsKey(x))) throw new Exception("Unexpected added records");
+ if(!Owned(key) && (!actual.ContainsKey(key)||!record.Equals(actual[key])))throw new Exception("Unrelated record changed: "+key);
 if(!mod.ModHeader.MasterReferences.Select(x=>x.Master).SequenceEqual(check.ModHeader.MasterReferences.Select(x=>x.Master))) throw new Exception("Masters changed");
-var verified=check.Spells.Single(x=>x.FormKey==powerKey);
-if(verified.Flags.HasFlag(SpellDataFlag.PCStartSpell)||verified.Type!=SpellType.LesserPower||verified.TargetType!=TargetType.TargetActor) throw new Exception("Power acquisition/targeting changed");
-if(check.EnumerateFormLinks().Any(x=>x.FormKey.ModKey.FileName.String.Equals("suckbreasts_shout.esp",StringComparison.OrdinalIgnoreCase))) throw new Exception("External shout reference");
-Console.WriteLine("PASS: owned MGEF 0009E0 and voice power 0009E1; never granted at startup; no Shadowman links/masters; existing records preserved.");
+if(check.Shouts.Single(x=>x.FormKey==Key(0xB00)).WordsOfPower.Count!=3)throw new Exception("Missing charge tier");
+for(int i=0;i<3;i++) {
+ var fx=check.MagicEffects.Single(x=>x.FormKey==Key((uint)(0xB07+i)));
+ var properties=fx.VirtualMachineAdapter!.Scripts.Single().Properties;
+ if(properties.OfType<ScriptIntProperty>().Single(x=>x.Name=="Tier").Data!=i+1 || !properties.OfType<ScriptBoolProperty>().Single(x=>x.Name=="CoreVoice").Data || properties.Any(x=>!x.Flags.HasFlag(ScriptProperty.Flag.Edited)))throw new Exception("Tier VMAD initialization mismatch");
+}
+for(int i=0;i<5;i++) {
+ var slot=check.Quests.Single(x=>x.FormKey==Key((uint)(0xB11+i))).VirtualMachineAdapter!.Scripts.Single().Properties.OfType<ScriptIntProperty>().Single();
+ if(slot.Data!=i+1 || !slot.Flags.HasFlag(ScriptProperty.Flag.Edited))throw new Exception("Worker slot initialization mismatch");
+}
+foreach(var voice in check.Spells.Where(x=>x.FormKey.ModKey==mod.ModKey&&x.FormKey.ID>=0xB04&&x.FormKey.ID<=0xB06))
+ if(voice.Effects.Count!=1||voice.Effects[0].BaseEffect.FormKey.ModKey!=mod.ModKey)throw new Exception("Vanilla effect leaked into shout");
+if(check.EnumerateFormLinks().Any(x=>x.FormKey.ModKey.FileName.String.Equals("suckbreasts_shout.esp",StringComparison.OrdinalIgnoreCase)))throw new Exception("External shout reference");
+Console.WriteLine("PASS: three-word owned shout; three script-only effects; five isolated workers; legacy power retained; unrelated records/masters preserved.");

@@ -326,5 +326,8 @@
   "Customize the offering NPC’s reaction during the shout scene.": "自定义龙吼场景中提供哺乳的NPC的反应。",
   "NPC source context. The player is drinking.": "提供哺乳的NPC的情境。玩家正在吮吸。",
   "Shout Reactions": "龙吼反应",
-  "Let the feeder react through Skyrim.Net during breastfeeding. The player can also comment after drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on.": "让哺乳者在哺乳时通过Skyrim.Net做出反应。玩家也可以在喝完后发表评论。需要全局启用Skyrim.Net。可在Magelight中编辑提示词。默认开启。"
+  "Let the feeder react through Skyrim.Net during breastfeeding. The player can also comment after drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on.": "让哺乳者在哺乳时通过Skyrim.Net做出反应。玩家也可以在喝完后发表评论。需要全局启用Skyrim.Net。可在Magelight中编辑提示词。默认开启。",
+  "Shout Arousal Lead-in": "龙吼兴奋前奏",
+  "Play a three-second arousal reaction before shout scenes. Off starts scenes directly; safety checks still apply.": "在龙吼场景前播放三秒兴奋反应。关闭后直接开始场景；安全检查仍然有效。",
+  "{actor} and {target} share a little milk break.": "{actor}和{target}一起享受片刻牛奶时光。"
 }

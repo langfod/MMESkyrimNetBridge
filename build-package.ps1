@@ -73,6 +73,7 @@ $scriptNames += "MMEMovementSoundPlayback"
 if ($LASTEXITCODE) { throw 'NPC movement playback regressions failed' }
 $scriptNames += "MMEShoutBreastfeedingBridge"
 $scriptNames += "MMEBreastfeedingShoutEffect"
+$scriptNames += @("MMEGroupShoutController", "MMEBreastfeedingSession")
 $scriptNames += "MMEOriginalSettings"
 $scriptNames += "MMELocalization"
 $scriptNames += "MMEMilkingSource"
@@ -331,7 +332,7 @@ catch {
 # Compile the optional Elsie compatibility replacements against minimal API
 # declarations. This avoids compiling or packaging Elsie's original sources.
 New-Item -ItemType Directory -Force -Path $elsieFixOutputDir | Out-Null
-$elsieImports = "$elsieFixSourceDir;$sourceDir;$elsieSdkSource;$mmeSdkSource;$skseSource;$vanillaSource"
+$elsieImports = "$elsieFixSourceDir;$sourceDir;$elsieSdkSource;$imports"
 if ($env:MME_PAPYRUS_EXTRA_IMPORTS) { $elsieImports += ";$env:MME_PAPYRUS_EXTRA_IMPORTS" }
 $elsieCompileDir = Join-Path $projectRoot ("build\diagnostics\elsie-compile-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $elsieCompileDir | Out-Null
@@ -402,6 +403,8 @@ $shoutCoreOutput = Join-Path $projectRoot 'build/diagnostics/built-in-shout/MMEA
 & dotnet run --project (Join-Path $projectRoot 'tools/shout-core-builder') -- $pluginPath $shoutCoreOutput
 if ($LASTEXITCODE) { throw 'Core shout record build failed' }
 Copy-Item -LiteralPath $shoutCoreOutput -Destination $pluginPath -Force
+& python -B (Join-Path $projectRoot 'tools/test_group_shout.py')
+if ($LASTEXITCODE) { throw 'Group shout regression checks failed' }
 & python -B (Join-Path $projectRoot 'tools/test_shout_breastfeeding.py')
 if ($LASTEXITCODE) { throw 'Shout addon regressions failed' }
 & python -B (Join-Path $projectRoot 'tools/test_legacy_armor_flush.py')

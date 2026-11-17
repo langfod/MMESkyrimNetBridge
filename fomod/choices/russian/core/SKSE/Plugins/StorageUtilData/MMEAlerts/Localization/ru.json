@@ -2584,6 +2584,9 @@
     "Customize the offering NPC’s reaction during the shout scene.": "Настройте реакцию НПС, предлагающего грудь во время сцены крика.",
     "NPC source context. The player is drinking.": "Контекст для НПС, предлагающего грудь. Игрок пьёт.",
     "Shout Reactions": "Реакции на крик",
-    "Let the feeder react through Skyrim.Net during breastfeeding. The player can also comment after drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on.": "Позволяет кормящему участнику реагировать через Skyrim.Net во время кормления грудью. Игрок также может высказаться после питья. Требуется включённый Skyrim.Net. Тексты редактируются в Magelight. По умолчанию включено."
+    "Let the feeder react through Skyrim.Net during breastfeeding. The player can also comment after drinking. Requires Skyrim.Net globally. Edit prompts in Magelight. Default on.": "Позволяет кормящему участнику реагировать через Skyrim.Net во время кормления грудью. Игрок также может высказаться после питья. Требуется включённый Skyrim.Net. Тексты редактируются в Magelight. По умолчанию включено.",
+    "Shout Arousal Lead-in": "Разогрев перед криком",
+    "Play a three-second arousal reaction before shout scenes. Off starts scenes directly; safety checks still apply.": "Трёхсекундная реакция возбуждения перед сценами крика. Если выключено, сцены начинаются сразу; проверки безопасности сохраняются.",
+    "{actor} and {target} share a little milk break.": "{actor} и {target} устроили небольшой молочный перерыв."
   }
 }

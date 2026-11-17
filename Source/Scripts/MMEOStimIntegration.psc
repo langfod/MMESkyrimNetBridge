@@ -49,6 +49,9 @@ Int Function StartManualScene(Actor[] actors, String sceneID, String metadata, B
     ; Configure a deliberately fixed, furniture-free thread. NoAutoMode is an
     ; ownership invariant used by MMEOStimBreastfeeding: if auto mode later
     ; becomes active, this integration treats the thread as externally adopted.
+    If StringUtil.Find(metadata, "GroupShout") >= 0
+        OThreadBuilder.NoUndressing(builderID)
+    EndIf
     OThreadBuilder.SetStartingAnimation(builderID, sceneID)
     OThreadBuilder.NoFurniture(builderID)
     OThreadBuilder.NoAutoMode(builderID)

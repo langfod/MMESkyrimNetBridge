@@ -433,7 +433,7 @@ String Function BreastfeedingPromptRole(Actor participant) Global
     If !IsExtensionsEnabled() || participant == None
         Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "Extensions disabled or missing actor")
     EndIf
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForActor(participant)
     If service != None
         String ostimRole = service.GetOStimBreastfeedingRole(participant)
         If ostimRole != ""
@@ -1916,7 +1916,7 @@ String Function BreastfeedingGuidanceText(Actor participant) Global
         Return PromptCallbackReturn("BreastfeedingGuidanceText", participant, "", "no source or drinker role")
     EndIf
     String guidance = MMENarrationText.Text("Breastfeeding", "guidance", "actor", ResolveActorName(participant, "The participant"), "role", role)
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForActor(participant)
     If role == "source" && service != None && service.IsShoutBreastfeedingSource(participant)
         guidance += "\n\n" + MMENarrationText.Text("ShoutBreastfeeding", "source_reaction", "actor", ResolveActorName(participant, "The participant"))
     EndIf
@@ -2010,7 +2010,7 @@ Int Function RequestShoutFeederReaction(Actor feeder, Actor drinker, Int request
         Return -1
     EndIf
     prompt = MMEDialogueKnowledge.Append(prompt, feeder)
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForActor(feeder)
     If service == None || service.GetBreastfeedingRequestState(requestID) != "started" || !service.IsShoutBreastfeedingSource(feeder)
         MMELog.MasterDiagnostic("[MME BF Feeder Voice] skipped before API | request=" + requestID + " | scene no longer current")
         Return -1

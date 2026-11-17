@@ -4,6 +4,8 @@
 
 ### Added
 
+- 📣 **Milk Chorus:** A little moan invites one pair, a bigger one gathers three, and the full chorus gathers five—with an optional warm-up and a five-second rosy glow! **Needs in-game testing.**
+
 - 👙 **Milk Fullness Idles:** Optional standing and sneaking poses help Milk Maids support their growing bounty, with shield-friendly versions and a Body MCM off switch. Heavy girls deserve a helping hand! **Needs in-game testing.**
 - 🥛 **Fullness Status API:** Other mods can read cached milk fullness without doing the dairy maths themselves. One ledger, fewer confused milkmaids!
 

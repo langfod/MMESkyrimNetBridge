@@ -829,7 +829,7 @@ separate task. Live generation wording and timing still need player/NPC testing.
 
 `Int RequestBreastfeeding(Actor milkSource, Actor drinker)` returns a positive accepted request ID, or 0 if rejected. The source must already be an MME Milk Maid with at least one milk; neither actor is converted. Acceptance does not guarantee startup. At most one generic request is active at a time.
 
-`String GetBreastfeedingRequestState(Int requestID)` returns `accepted`, `started`, `completed`, `aborted` or `unknown`. `GetBreastfeedingRequestBackend` reports the selected backend; `GetBreastfeedingRequestFailure` reports an abort reason. Only the latest accepted report is retained, and IDs expire when a save is loaded.
+`String GetBreastfeedingRequestState(Int requestID)` returns `accepted`, `started`, `completed`, `aborted` or `unknown`. `GetBreastfeedingRequestBackend` reports the selected backend; `GetBreastfeedingRequestFailure` reports an abort reason. The original service retains its latest accepted report; each group-shout worker retains its own. Request queries resolve the owning service. IDs expire when a save is loaded.
 
 `Bool CancelBreastfeedingRequest(Int requestID)` cancels only the matching owned request; startup cancellation is latched until a backend identity is available. It never ends an unrelated scene. Existing source/drinker/backend/request-ID lifecycle ModEvents publish accepted, started and one terminal result. The request ID is independent of framework thread IDs.
 

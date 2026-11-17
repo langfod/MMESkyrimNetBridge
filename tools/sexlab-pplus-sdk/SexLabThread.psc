@@ -8,3 +8,6 @@ EndFunction
 
 Function StopAnimation()
 EndFunction
+
+Function SetCustomStrip(Actor akActor, Int aiSlots, Bool abWeapon, Bool abApplyNow)
+EndFunction

@@ -2,6 +2,9 @@
 Scriptname MMEAlertsController extends Quest
 
 Function OnShoutPlayerLine(String response, Int success)
+    If MMEGroupShoutController.RoutePlayerReply(response, success)
+        Return
+    EndIf
     MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
     If service != None
         service.HandleShoutPlayerLine(response, success)
@@ -1603,6 +1606,11 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
     EndIf
     If reason == "load"
+        MMEGroupShoutController group = MMEGroupShoutController.Get()
+        If group != None
+            group.Recover()
+        EndIf
+        MMEShoutBreastfeedingBridge.MigrateLearnedShout()
         ; Confirm the master logging flag in each enabled save-load log.
         MMELog.MasterDiagnostic("[MME Extensions DEBUG] Master Papyrus Logging ON")
         ; Runtime callbacks are not restored from a save. This path is required

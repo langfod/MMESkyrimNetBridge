@@ -215,6 +215,10 @@ Function RecoverAfterLoad()
 EndFunction
 
 Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String caller = "Unknown")
+    If !GroupReservationAllows(milkSource, drinker)
+        MMELog.MasterDiagnostic("[MME Group Shout] request skipped | actor reserved by another session")
+        Return False
+    EndIf
     SexLabAttemptSequence += 1
     Int requestID = SexLabAttemptSequence
     Bool diagnostic = JsonUtil.GetIntValue(SettingsFile, "enableSexLabBreastfeedingDebug", 0) == 1
@@ -254,15 +258,37 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
     If !MMESexLabBreastfeedingBackend.IsAvailable(milkController)
         ReleaseSexLabPair(milkSource, drinker, requestID)
         SexLabTrace(requestID, diagnostic, "FAIL: compatible breastfeeding scenes unavailable | backend=" + backend + " | actors released")
-        MMELog.Alarm("[MME Extensions SexLab BF] ROUTE CLOG | start requested without compatible scenes | backend=" + backend)
+        If !IsGroupSession()
+            MMELog.Alarm("[MME Extensions SexLab BF] ROUTE CLOG | start requested without compatible scenes | backend=" + backend)
+        Else
+            MMELog.MasterDiagnostic("[MME Group Shout] backend declined startup | source=" + milkSource + " | drinker=" + drinker)
+        EndIf
         Return False
     EndIf
     SexLabTrace(requestID, diagnostic, "SEXLAB START REQUESTED | backend=" + backend)
-    Int threadID = MMESexLabBreastfeedingBackend.StartBreastfeeding(milkController, milkSource, drinker, "MMEExtensionsBreastfeeding")
+    String hook = "MMEExtensionsBreastfeeding"
+    If IsGroupSession()
+        hook = "MMEExtensionsGroupBreastfeeding"
+        Int sourceSkip = 0
+        Int drinkerSkip = 0
+        If !MMEShoutBreastfeedingBridge.CanStrip(milkSource)
+            sourceSkip = 1
+        EndIf
+        If !MMEShoutBreastfeedingBridge.CanStrip(drinker)
+            drinkerSkip = 1
+        EndIf
+        StorageUtil.SetIntValue(milkSource, "MMEExtensions.GroupShout.SkipStrip", sourceSkip)
+        StorageUtil.SetIntValue(drinker, "MMEExtensions.GroupShout.SkipStrip", drinkerSkip)
+    EndIf
+    Int threadID = MMESexLabBreastfeedingBackend.StartBreastfeeding(milkController, milkSource, drinker, hook)
     If threadID < 0
         ReleaseSexLabPair(milkSource, drinker, requestID)
         SexLabTrace(requestID, diagnostic, "FAIL: backend rejected breastfeeding scene | backend=" + backend + " | actors released")
-        MMELog.Alarm("[MME Extensions SexLab BF] FAILURE | scene start rejected | backend=" + backend)
+        If !IsGroupSession()
+            MMELog.Alarm("[MME Extensions SexLab BF] FAILURE | scene start rejected | backend=" + backend)
+        Else
+            MMELog.MasterDiagnostic("[MME Group Shout] backend declined startup | source=" + milkSource + " | drinker=" + drinker)
+        EndIf
         Return False
     EndIf
     If BFStarting && BFSource == milkSource && BFDrinker == drinker && BFBackend != "OStim"
@@ -753,6 +779,13 @@ EndEvent
 ; Claim only the exact MME-started scene at the final event before SexLab resets
 ; Positions. Nonmatching scenes cannot consume or cancel the armed request.
 Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float numArg, Form sender)
+    If !IsGroupSession()
+        MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForThread(threadIDText as Int)
+        If worker != None
+            worker.OnNewMilkMaidSexLabEnding(eventName, threadIDText, numArg, sender)
+            Return
+        EndIf
+    EndIf
     Int threadID = threadIDText as Int
     If threadID < 0
         Return
@@ -806,6 +839,9 @@ Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float num
     ; dialogue fragments, which launch SexLab without an Extensions marker.
     Actor completedSource = positions[0]
     Actor completedDrinker = positions[1]
+    If IsGroupSession() && BFThread == threadID && BFSource == completedSource && BFDrinker == completedDrinker
+        BFEnding = !BFCancelled
+    EndIf
     If elsieTaste && (!MMEElsieBreastfeeding.IsSafeParticipant(completedSource) || !MMEElsieBreastfeeding.IsSafeParticipant(completedDrinker) || completedSource == completedDrinker)
         MMELog.Alarm("[MME Extensions Elsie BF] ROUTE CLOG | ELV_Taste completed with invalid source/drinker actors | thread=" + threadID)
         Return
@@ -900,6 +936,13 @@ Function ObserveDialogueSexLabBreastfeeding(Actor milkSource, Actor drinker)
 EndFunction
 
 Event OnSexLabBreastfeedingEnd(String eventName, String threadIDText, Float numArg, Form sender)
+    If !IsGroupSession()
+        MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForThread(threadIDText as Int)
+        If worker != None
+            worker.OnSexLabBreastfeedingEnd(eventName, threadIDText, numArg, sender)
+            Return
+        EndIf
+    EndIf
     Int threadID = threadIDText as Int
     If threadID < 0
         Return
@@ -1237,6 +1280,12 @@ EndFunction
 ; cannot add the Extensions bonus early or trigger narration, animation, or a
 ; drink notification. The validated scene-end path below owns the two effects.
 Bool Function ShouldSuppressBreastfeedingDrink(Actor drinker)
+    If !IsGroupSession()
+        MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForActor(drinker)
+        If worker != None
+            Return worker.ShouldSuppressBreastfeedingDrink(drinker)
+        EndIf
+    EndIf
     If drinker == None
         Return False
     EndIf
@@ -1480,6 +1529,10 @@ Function SexLabTrace(Int requestID, Bool enabled, String traceText)
 EndFunction
 
 Bool Function StartBreastfeeding(Actor milkSource, Actor drinker, Bool callerDiagnostic = False, String caller = "Unknown", String semanticIntent = "")
+    If !GroupReservationAllows(milkSource, drinker)
+        MMELog.MasterDiagnostic("[MME Group Shout] request skipped | actor reserved by another session")
+        Return False
+    EndIf
     Bool diagnostic = callerDiagnostic || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableOStimDebug", 0) == 1
     AttemptSequence += 1
     Int attemptID = AttemptSequence
@@ -1557,9 +1610,17 @@ Bool Function StartBreastfeeding(Actor milkSource, Actor drinker, Bool callerDia
         passiveSpell = milkController.BeingMilkedPassive
     EndIf
     BeginSession(attemptID, caller, semanticIntent, milkSource, drinker, passiveSpell, sceneID, diagnostic)
-    Int threadID = MMEOStimIntegration.StartManualScene(actors, sceneID, "MMEExtensions,Breastfeeding", suppressPlayerControl, sceneDuration, diagnostic, traceContext)
+    String metadata = "MMEExtensions,Breastfeeding"
+    If IsGroupSession()
+        metadata += ",GroupShout"
+    EndIf
+    Int threadID = MMEOStimIntegration.StartManualScene(actors, sceneID, metadata, suppressPlayerControl, sceneDuration, diagnostic, traceContext)
     If threadID < 0
-        MMELog.Alarm("[MME Extensions OStim] FAILURE | BF #" + attemptID + " | builder accepted preflight but did not start a thread")
+        If !IsGroupSession()
+            MMELog.Alarm("[MME Extensions OStim] FAILURE | BF #" + attemptID + " | builder accepted preflight but did not start a thread")
+        Else
+            MMELog.MasterDiagnostic("[MME Group Shout] backend declined startup | source=" + milkSource + " | drinker=" + drinker)
+        EndIf
         EndSession("OStim builder start rejected")
         Return False
     EndIf
@@ -2023,6 +2084,10 @@ EndFunction
 ; ordinary retries, eligibility rejections, and user-driven scene changes stay
 ; in the opt-in diagnostic channel.
 Function AlarmActive(String failure)
+    If IsGroupSession()
+        MMEShoutBreastfeedingBridge.Alarm(ActiveMilkSource, "group session " + ActiveSessionID + " | operation=scene lifecycle | " + failure)
+        Return
+    EndIf
     MMELog.Alarm("[MME Extensions OStim] FAILURE | BF #" + ActiveSessionID + " | caller=" + ActiveCaller + " | intent=" + ActiveSemanticIntent + " | " + failure)
 EndFunction
 
@@ -2118,6 +2183,10 @@ EndFunction
 ; Generic asynchronous request API. Rejected calls return 0 without disturbing
 ; the current request. A request report is retained until the next accepted call.
 Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller = "API")
+    If !GroupReservationAllows(milkSource, drinker)
+        MMELog.MasterDiagnostic("[MME Group Shout] request skipped | actor reserved by another session")
+        Return 0
+    EndIf
     If BFIsBusy() && BFEpoch != MMEExtensionsNative.GetMovementSlapSession()
         BFTerminal(False, "load session changed")
         BFStarting = False
@@ -2167,6 +2236,10 @@ Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller
     BFMMEStarted = False
     BFEnding = False
     BFStopRequested = False
+    MMEBreastfeedingSession worker = Self as MMEBreastfeedingSession
+    If worker != None
+        worker.RequestID = BFRequest
+    EndIf
     RegisterForModEvent("MMEExtensionsBFLaunch", "OnBFLaunch")
     MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingRequestAccepted", BFSource, BFDrinker, BFBackend, BFRequest)
     Int handle = ModEvent.Create("MMEExtensionsBFLaunch")
@@ -2258,6 +2331,7 @@ Function BFStarted()
         Return
     EndIf
     BFState = "started"
+    OnRequestStarted()
     BFFeederReactionDeadline = Utility.GetCurrentRealTime() + 5.0
     If BFBackend != "OStim"
         ; SexLab's early event-owned snapshot precedes the final request state.
@@ -2540,4 +2614,48 @@ Function TryShoutFeederReaction()
             BFFeederReactionState = 2
         EndIf
     EndIf
+EndFunction
+
+Bool Function IsGroupSession()
+    Return False
+EndFunction
+
+Bool Function HasOwnedSession()
+    Return BFIsBusy() || ActiveSession || BFStarting
+EndFunction
+
+Int Function GetOwnedThread()
+    Return BFThread
+EndFunction
+
+Function ConfigureSessionSlot(Int slot)
+    If BFSequence == 1000000
+        BFSequence = 1000000 + slot * 1000000
+    EndIf
+EndFunction
+
+Bool Function OwnsParticipant(Actor target)
+    Return HasOwnedSession() && (BFSource == target || BFDrinker == target)
+EndFunction
+
+Function RecoverGroupAfterLoad()
+    BFPlayerReplyTag = ""
+    BFPlayerReplyState = 3
+    BFTerminal(False, "load session changed")
+    UnregisterSessionEvents()
+    ClearSessionState()
+EndFunction
+
+Bool Function MatchesShoutReply(String response)
+    Return BFPlayerReplyTag != "" && StringUtil.Find(response, BFPlayerReplyTag + "|") == 0
+EndFunction
+
+Bool Function GroupReservationAllows(Actor source, Actor drinker)
+    MMEBreastfeedingSession first = MMEGroupShoutController.WorkerForActor(source)
+    MMEBreastfeedingSession second = MMEGroupShoutController.WorkerForActor(drinker)
+    Return (first == None || first == Self) && (second == None || second == Self)
+EndFunction
+
+Function OnRequestStarted()
+    ; Optional worker presentation hook, before asynchronous narration work.
 EndFunction

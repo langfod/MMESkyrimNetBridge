@@ -187,7 +187,13 @@ EndEvent
         s = skip(s, name, value)
     s = replace_body(s, 'EnsureNewMilkMaidSexLabListeners', '    UnregisterForModEvent("AnimationEnding")\n    UnregisterForModEvent("AnimationEnd")\n    UnregisterForModEvent("MMEExtensionsNewMilkMaidSexLabTimeout")')
     s = replace_body(s, 'RecoverBreastfeedingAnimationAfterLoad', '    ClearPendingSexLabBreastfeedingAnimation()')
-    s = replace_body(s, 'ShouldSuppressBreastfeedingDrink', '    Return drinker != None && ActiveSession && ActiveDrinker == drinker')
+    s = replace_body(s, 'ShouldSuppressBreastfeedingDrink', '''    If !IsGroupSession()
+        MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForActor(drinker)
+        If worker != None
+            Return worker.ShouldSuppressBreastfeedingDrink(drinker)
+        EndIf
+    EndIf
+    Return drinker != None && ActiveSession && ActiveDrinker == drinker''')
     # No registration of dormant SexLab listeners in this variant.
     s = re.sub(r'(?im)^.*RegisterForModEvent\("(?:AnimationStart|AnimationEnd|StageStart|OrgasmStart|SexLabOrgasmSeparate)".*$', '', s)
     s = replace_body(s, 'TraceAttempt', '    MMELog.MasterDiagnostic("[MME Extensions Backend] BF #" + attemptID + " | backend=OStim-only | " + traceText)')
@@ -203,7 +209,7 @@ EndEvent
     If !IsExtensionsEnabled() || participant == None
         Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "Extensions disabled or missing actor")
     EndIf
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForActor(participant)
     If service == None
         Return PromptCallbackReturn("BreastfeedingPromptRole", participant, "", "OStim service unavailable")
     EndIf
@@ -219,6 +225,8 @@ EndEvent
         s = skip(s, name, result, {'sslThreadController':'Form'})
     variants['MMESexLabBreastfeedingBackend'] = s
 
+    variants['MMEBreastfeedingSession'] = read('MMEBreastfeedingSession')
+    variants['MMEGroupShoutController'] = read('MMEGroupShoutController')
     for path in (ROOT / 'Source/OStimOnly').glob('*.psc'):
         variants[path.stem] = path.read_text()
     for name, source in variants.items():

@@ -50,6 +50,32 @@ Int Function StartBreastfeeding(MilkQUEST milkController, Actor milkSource, Acto
         MMELog.Alarm("[MME Extensions SexLab P+] scene validation failed | milkSource=" + milkSource.GetDisplayName() + " | drinker=" + drinker.GetDisplayName() + " | scene=" + sceneID + " | hook=" + hookName)
         Return -1
     EndIf
+    If hookName == "MMEExtensionsGroupBreastfeeding"
+        sslThreadModel model = milkController.SexLab.NewThread(5.0)
+        If model == None
+            Return -1
+        EndIf
+        If model.AddActor(milkSource, False, None, False) < 0 || model.AddActor(drinker, False, None, False) < 0
+            model.Initialize()
+            Return -1
+        EndIf
+        model.SetScenes(scenes)
+        model.SetHook(hookName)
+        ActorBase sourceBase = milkSource.GetLeveledActorBase()
+        ActorBase drinkerBase = drinker.GetLeveledActorBase()
+        If sourceBase == None || sourceBase.GetSex() != 1 || StorageUtil.GetIntValue(milkSource, "MMEExtensions.GroupShout.SkipStrip", 1) == 1
+            model.SetCustomStrip(milkSource, 0, False, False)
+        EndIf
+        If drinkerBase == None || drinkerBase.GetSex() != 1 || StorageUtil.GetIntValue(drinker, "MMEExtensions.GroupShout.SkipStrip", 1) == 1
+            model.SetCustomStrip(drinker, 0, False, False)
+        EndIf
+        SexLabThread owned = model.StartThread()
+        If owned == None
+            model.Initialize()
+            Return -1
+        EndIf
+        Return owned.GetThreadID()
+    EndIf
     SexLabThread thread = milkController.SexLab.StartSceneEx(participants, scenes, milkSource, "MME Extensions Breastfeeding", None, 0, hookName)
     If thread == None
         MMELog.Alarm("[MME Extensions SexLab P+] scene startup failed | milkSource=" + milkSource.GetDisplayName() + " | drinker=" + drinker.GetDisplayName() + " | scene=" + sceneID + " | hook=" + hookName)

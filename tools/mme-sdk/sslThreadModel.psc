@@ -24,3 +24,7 @@ EndFunction
 Bool Function HasTag(String tag)
     Return False
 EndFunction
+
+; Verified against original SexLab 1.66d source.
+Function SetNoStripping(Actor ActorRef)
+EndFunction

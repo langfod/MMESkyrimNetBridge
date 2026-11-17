@@ -7,6 +7,8 @@ R=Path(__file__).resolve().parents[1]
 D=(R/'Source/Scripts/MMEDebug.psc').read_text(encoding='utf-8')
 S=(R/'Source/Scripts/MMEAlertsSkyrimNet.psc').read_text(encoding='utf-8')
 def load(name,args,source,ns):
+ if "Game" in ns and hasattr(ns["Game"], "GetFormFromFile"):
+  ns.setdefault("MMEGroupShoutController",NS(ServiceForActor=lambda actor:ns["Game"].GetFormFromFile(0,"MMEAlert.esp")))
  source=source.replace('; cleared',' cleared').replace(' as MMEDebug','').replace('MMEDebug service =','Actor service =').replace('sslThreadController thread =','Actor thread =')
  source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',source)
  exec(translate(name,args,source),ns)

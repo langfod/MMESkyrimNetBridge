@@ -5,3 +5,7 @@ EndFunction
 
 SexLabThread Function GetThread(Int aiThreadID)
 EndFunction
+
+sslThreadModel Function NewThread(Float TimeOut = 5.0)
+    Return None
+EndFunction

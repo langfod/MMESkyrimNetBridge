@@ -1,8 +1,28 @@
 Scriptname MMEBreastfeedingShoutEffect extends ActiveMagicEffect
+Int Property Tier = 1 Auto
+Bool Property CoreVoice = False Auto
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
-    MMELog.MasterDiagnostic("[MME Shout BF] target effect received | caster=" + akCaster + " | target=" + akTarget)
-    If akCaster == Game.GetPlayer()
+    MMELog.MasterDiagnostic("[MME Shout BF] target effect received | caster=" + akCaster + " | target=" + akTarget + " | tier=" + Tier)
+    If akCaster != Game.GetPlayer()
+        Return
+    EndIf
+    If CoreVoice
+        ; Self-delivered tier effects identify charge reliably, even on a miss.
+        MMEShoutBreastfeedingBridge.PlayCastMoan(Tier)
+        If Tier == 1
+            Actor selected = Game.GetCurrentCrosshairRef() as Actor
+            MMEShoutBreastfeedingBridge.Begin(selected)
+        Else
+            MMEGroupShoutController group = MMEGroupShoutController.Get()
+            If group != None
+                group.Cast(Tier)
+            Else
+                MMEShoutBreastfeedingBridge.Alarm(akCaster, "group controller missing")
+            EndIf
+        EndIf
+    Else
+        ; Upgrade-safe relay for an old lesser power or in-flight target effect.
         MMEShoutBreastfeedingBridge.Begin(akTarget)
     EndIf
 EndEvent

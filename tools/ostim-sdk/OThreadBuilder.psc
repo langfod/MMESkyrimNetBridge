@@ -9,3 +9,5 @@ Function NoPlayerControl(Int builderID) Global Native
 Function SetMetadataCSV(Int builderID, String metadata) Global Native
 Int Function Start(Int builderID) Global Native
 Function Cancel(Int builderID) Global Native
+
+Function NoUndressing(Int BuilderID) Global Native

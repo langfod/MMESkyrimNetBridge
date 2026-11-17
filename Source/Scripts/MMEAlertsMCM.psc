@@ -131,6 +131,7 @@ Int shoutMasterOption
 Int shoutEffectsOption
 Int shoutNotificationsOption
 Int shoutLearningOption
+Int shoutLeadInOption
 Int shoutNarrationOption
 Int elsieDetectedOption
 Int elsieBreastfeedingMilkEffectsOption
@@ -363,7 +364,7 @@ Int diagnosticMageBusFailureOption
 
 ; SkyUI uses this version to run settings migrations on existing saves.
 Int Function GetVersion()
-    Return 181
+    Return 184
 EndFunction
 
 Function SetPageNames()
@@ -1612,6 +1613,9 @@ Function EnsureDefaults()
         JsonUtil.Save(SettingsFile, False)
     EndIf
     ; Missing-only initialization preserves saved explicit Off preferences.
+    If !JsonUtil.HasIntValue(SettingsFile, "enableShoutArousalLeadIn")
+        JsonUtil.SetIntValue(SettingsFile, "enableShoutArousalLeadIn", 1)
+    EndIf
     If !JsonUtil.HasIntValue(SettingsFile, "enableShoutBreastfeedingLearning")
         JsonUtil.SetIntValue(SettingsFile, "enableShoutBreastfeedingLearning", 1)
     EndIf
@@ -1948,6 +1952,7 @@ Event OnPageReset(String page)
     shoutNotificationsOption = -1
     shoutLearningOption = -1
     shoutNarrationOption = -1
+    shoutLeadInOption = -1
     elsieDetectedOption = -1
     elsieBreastfeedingMilkEffectsOption = -1
     estrusTestTypeOption = -1
@@ -2645,6 +2650,8 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Apply the normal breastfeeding drink bonuses when a shout-triggered MME scene completes. Requires Breastfeeding Gives Milk. Source milk processing follows normal MME rules. Default on."))
     ElseIf option == shoutNotificationsOption
         SetInfoText(MMELocalization.Text("Show one directional shout notification at startup. Edit its text in Magelight. Default on."))
+    ElseIf option == shoutLeadInOption
+        SetInfoText(MMELocalization.Text("Play a three-second arousal reaction before shout scenes. Off starts scenes directly; safety checks still apply."))
     ElseIf option == shoutLearningOption
         SetInfoText(MMELocalization.Text("Learn the Breastfeeding Shout after drinking MME milk or Hearthfire milk. Works for male and female players, including non-Milk-Maids. Lactacid does not count. Default on."))
     ElseIf option == shoutNarrationOption
@@ -3587,12 +3594,14 @@ Event OnOptionSelect(Int option)
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableBreastfeedingMilkEffects", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableBreastfeedingMilkEffects", value)
         SetToggleOptionValue(option, value == 1)
-    ElseIf option == shoutMasterOption || option == shoutEffectsOption || option == shoutNotificationsOption || option == shoutNarrationOption || option == shoutLearningOption
+    ElseIf option == shoutMasterOption || option == shoutEffectsOption || option == shoutNotificationsOption || option == shoutNarrationOption || option == shoutLearningOption || option == shoutLeadInOption
         String setting = "enableShoutBreastfeeding"
         If option == shoutEffectsOption
             setting = "enableShoutBreastfeedingEffects"
         ElseIf option == shoutNotificationsOption
             setting = "enableShoutBreastfeedingNotifications"
+        ElseIf option == shoutLeadInOption
+            setting = "enableShoutArousalLeadIn"
         ElseIf option == shoutLearningOption
             setting = "enableShoutBreastfeedingLearning"
         ElseIf option == shoutNarrationOption
@@ -6280,6 +6289,7 @@ Function DrawShoutBreastfeeding()
         childFlags = OPTION_FLAG_DISABLED
     EndIf
     shoutLearningOption = AddToggleOption(MMELocalization.Text("Learn Shout by Drinking Milk"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingLearning", 1) == 1, childFlags)
+    shoutLeadInOption = AddToggleOption(MMELocalization.Text("Shout Arousal Lead-in"), JsonUtil.GetIntValue(SettingsFile, "enableShoutArousalLeadIn", 1) == 1, childFlags)
     shoutEffectsOption = AddToggleOption(MMELocalization.Text("Milk Maid Breastfeeding Effects"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingEffects", 1) == 1, childFlags)
     shoutNotificationsOption = AddToggleOption(MMELocalization.Text("Shout Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableShoutBreastfeedingNotifications", 1) == 1, childFlags)
     Int narrationFlags = childFlags

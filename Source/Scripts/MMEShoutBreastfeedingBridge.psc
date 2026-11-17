@@ -31,24 +31,80 @@ EndFunction
 
 ; Called by the player alias on actual casts, including casts that miss a target.
 Function OnPlayerCast(Form castForm) Global
-    If !IsEnabled() || castForm == None || castForm != Game.GetFormFromFile(0x0009E1, "MMEAlert.esp")
+    If !IsEnabled() || castForm == None
         Return
     EndIf
-    MMELog.MasterDiagnostic("[MME Shout BF] player cast observed | waiting for target effect")
-    MMEReactionSounds.PlayPresentationHighMoan(Game.GetPlayer(), "Shout Cast")
+    If castForm == Game.GetFormFromFile(0x0009E1, "MMEAlert.esp")
+        PlayCastMoan(1)
+    ElseIf castForm == Game.GetFormFromFile(0x000B00, "MMEAlert.esp")
+        MMELog.MasterDiagnostic("[MME Shout BF] player shout cast observed | waiting for tier effect")
+    EndIf
+EndFunction
+
+Function PlayCastMoan(Int tier) Global
+    If !IsEnabled() || tier < 1 || tier > 3 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) != 1
+        Return
+    EndIf
+    Sound moan = MMEReactionSounds.Resolve(Game.GetPlayer(), 0x000853 + tier)
+    If moan == None
+        Alarm(Game.GetPlayer(), "shout moan missing")
+        Return
+    EndIf
+    Int instance = moan.Play(Game.GetPlayer())
+    If instance > 0
+        Sound.SetInstanceVolume(instance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
+    Else
+        Alarm(Game.GetPlayer(), "shout moan playback failed")
+    EndIf
+    MMELog.MasterDiagnostic("[MME Shout BF] release moan | tier=" + tier + " | instance=" + instance)
 EndFunction
 
 ; Safety is independent of the reward master. Never remove then re-equip a lock.
 Bool Function CanStrip(Actor subject) Global
-    If MMETimedArmorLock.IsLocked(subject)
-        MMELog.MasterDiagnostic("[MME Shout BF] stripping skipped | actor=" + subject + " | timed armor lock active")
+    If subject == None || MMETimedArmorLock.IsLocked(subject)
         Return False
     EndIf
+    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If milkController == None
+        Return False
+    EndIf
+    ; Bounded, event-only check. One protected item leaves the actor clothed;
+    ; no temporary global keyword edits or unverified remove/re-equip cycle.
+    Armor[] checked = new Armor[32]
+    Int seen = 0
+    Int slot = 30
+    While slot <= 61
+        Armor item = subject.GetWornForm(Armor.GetMaskForSlot(slot)) as Armor
+        If item != None && checked.Find(item) < 0
+            checked[seen] = item
+            seen += 1
+            If MMEArmorScript.GetMMEArmorProtectionReason(milkController, item, "group shout", subject) != "" || !MMEArmorScript.IsStripSafeByFramework(milkController, item)
+                MMELog.MasterDiagnostic("[MME Group Shout] stripping skipped | actor=" + subject + " | protected equipment=" + item)
+                Return False
+            EndIf
+            If Game.GetModByName("OStim.esp") != 255
+                Keyword noStrip = Game.GetFormFromFile(0x000DB1, "OStim.esp") as Keyword
+                If noStrip == None || item.HasKeyword(noStrip)
+                    MMELog.MasterDiagnostic("[MME Group Shout] stripping skipped | actor=" + subject + " | OStim protected equipment=" + item)
+                    Return False
+                EndIf
+            EndIf
+        EndIf
+        slot += 1
+    EndWhile
     Return True
 EndFunction
 
 Function Feedback(Actor npc, Bool reversed) Global
     If !IsEnabled() || !Safe(npc)
+        Return
+    EndIf
+    MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForActor(npc)
+    If worker != None && worker.SourceActor != Game.GetPlayer() && worker.DrinkerActor != Game.GetPlayer()
+        If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNotifications", 1) == 1
+            String pairLine = MMELocalization.Text("{actor} and {target} share a little milk break.")
+            Debug.Notification(MMENarrationText.Render(pairLine, "actor", MMEThoughts.ResolveActorName(worker.SourceActor), "target", MMEThoughts.ResolveActorName(worker.DrinkerActor)))
+        EndIf
         Return
     EndIf
     String route = "player_suckles_npc"
@@ -88,7 +144,8 @@ Function LearnFromMilkDrink(Actor drinker, Int drinkKind) Global
         Alarm(drinker, "missing shout spell")
         Return
     EndIf
-    If !drinker.HasSpell(power) && drinker.AddSpell(power, False)
+    Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
+    If voice != None && !drinker.HasSpell(voice) && GrantShout()
         If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNotifications", 1) == 1
             String line = MMETextPool.Pick("MMEAlerts/ShoutBreastfeedingNotifications", "shout_learned", "", drinker, "shout learned")
             If line != ""
@@ -110,22 +167,46 @@ Function Alarm(Actor subject, String reason) Global
 EndFunction
 
 Function Begin(Actor participant) Global
+    MMEGroupShoutController group = MMEGroupShoutController.Get()
+    If group != None
+        group.Cast(1, participant)
+    Else
+        Alarm(participant, "group controller missing")
+    EndIf
+EndFunction
+
+Function MigrateLearnedShout() Global
     Actor playerActor = Game.GetPlayer()
-    If !IsEnabled() || !Safe(participant) || !Safe(playerActor) || participant == playerActor
-        MMELog.MasterDiagnostic("[MME Shout BF] target effect skipped | disabled, unavailable or self target | target=" + participant)
+    Spell legacy = Game.GetFormFromFile(0x0009E1, "MMEAlert.esp") as Spell
+    Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
+    If voice == None || (!playerActor.HasSpell(legacy) && !playerActor.HasSpell(voice))
         Return
     EndIf
-    Actor source = participant
-    Actor recipient = playerActor
-    If playerActor.IsSneaking()
-        source = playerActor
-        recipient = participant
+    GrantShout()
+    If playerActor.HasSpell(voice) && playerActor.HasSpell(legacy)
+        playerActor.RemoveSpell(legacy)
     EndIf
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
-    If service == None
-        Alarm(participant, "missing shared breastfeeding service")
-        Return
+EndFunction
+
+Bool Function GrantShout() Global
+    Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
+    If voice == None
+        Alarm(Game.GetPlayer(), "three-stage shout record missing")
+        Return False
     EndIf
-    Int requestID = service.RequestBreastfeeding(source, recipient, "Shout")
-    MMELog.MasterDiagnostic("[MME Shout BF] core power request=" + requestID + " | source=" + source + " | drinker=" + recipient)
+    Int i = 0
+    While i < 3
+        WordOfPower word = Game.GetFormFromFile(0x000B01 + i, "MMEAlert.esp") as WordOfPower
+        If word == None
+            Alarm(Game.GetPlayer(), "shout word missing")
+            Return False
+        EndIf
+        Game.TeachWord(word)
+        Game.UnlockWord(word)
+        i += 1
+    EndWhile
+    If !Game.GetPlayer().HasSpell(voice)
+        Game.GetPlayer().AddShout(voice)
+    EndIf
+    Return Game.GetPlayer().HasSpell(voice)
 EndFunction

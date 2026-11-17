@@ -434,7 +434,7 @@ Int Function RequestBreastfeeding(Actor milkSource, Actor drinker) Global
 EndFunction
 
 String Function GetBreastfeedingRequestState(Int requestID) Global
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForRequest(requestID)
     If service == None
         Return "unknown"
     EndIf
@@ -442,7 +442,7 @@ String Function GetBreastfeedingRequestState(Int requestID) Global
 EndFunction
 
 String Function GetBreastfeedingRequestBackend(Int requestID) Global
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForRequest(requestID)
     If service == None
         Return ""
     EndIf
@@ -450,7 +450,7 @@ String Function GetBreastfeedingRequestBackend(Int requestID) Global
 EndFunction
 
 String Function GetBreastfeedingRequestFailure(Int requestID) Global
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForRequest(requestID)
     If service == None
         Return "service unavailable"
     EndIf
@@ -458,7 +458,7 @@ String Function GetBreastfeedingRequestFailure(Int requestID) Global
 EndFunction
 
 Bool Function CancelBreastfeedingRequest(Int requestID) Global
-    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    MMEDebug service = MMEGroupShoutController.ServiceForRequest(requestID)
     Return service != None && service.CancelBreastfeedingRequest(requestID)
 EndFunction
 

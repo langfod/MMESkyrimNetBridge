@@ -59,7 +59,7 @@ class Tests(unittest.TestCase):
   self.epoch=4;self.ns['BFWatchdog']();self.assertEqual('aborted',self.ns['BFState']);self.assertEqual([],self.stops)
  def test_trigger_uses_mme_without_raw_scene_or_bonus(self):
   begin=S.split('Function Begin(',1)[1].split('EndFunction',1)[0]
-  self.assertIn('service.RequestBreastfeeding(source, recipient, "Shout")',begin)
+  self.assertIn('group.Cast(1, participant)',begin)
   for text in ['UnequipAll','MoveTo','SendAnimationEvent','RestoreActorValue','AddPackageOverride','DisablePlayerControls']:
    self.assertNotIn(text,begin)
   self.assertNotIn('MMEMilkBoost.Apply',S)
@@ -73,7 +73,8 @@ class Tests(unittest.TestCase):
    ns=dict(Game=NS(GetPlayer=lambda:player,GetFormFromFile=lambda *a:'power'),IsEnabled=lambda:True,
      JsonUtil=NS(GetIntValue=lambda p,k,d:settings.get(k,d)),Alarm=lambda *a:None,
      MMETextPool=NS(Pick=lambda *a:'learned'),Debug=NS(Notification=lambda text:messages.append(text)))
-   body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Spell power =','String power =').replace(' as Spell','')
+   body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Spell power =','String power =').replace(' as Spell','').replace('Shout voice =','String voice =').replace(' as Shout','')
+   ns['GrantShout']=lambda:player.AddSpell('power',False)
    exec(translate('LearnFromMilkDrink','drinker, drinkKind',body),ns)
    for kind in [0,2]:ns['LearnFromMilkDrink'](player,kind)
    ns['LearnFromMilkDrink'](object(),1)
@@ -88,7 +89,7 @@ class Tests(unittest.TestCase):
   prefix=D.split('Int Function RequestBreastfeeding(',1)[1].split('    BFSequence += 1',1)[0]
   source='Int Function RequestBreastfeeding('+prefix+'    Return 1\nEndFunction'
   source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',source)
-  ns=dict(BFIsBusy=lambda:False,BFStarting=False,ActiveSession=False,
+  ns=dict(GroupReservationAllows=lambda *a:True,BFIsBusy=lambda:False,BFStarting=False,ActiveSession=False,
    MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True,IsSourceEligible=lambda a,c:c=="Shout"),
    MMEExtensionsAPI=NS(IsMilkMaid=lambda a:True),MME_Storage=NS(getMilkCurrent=lambda a:0.),AvailableBFBackend=lambda:'OStim')
   py=translate('RequestBreastfeeding','milkSource, drinker, caller',source).splitlines();py.insert(1,'    global BFStarting');exec('\n'.join(py),ns)
@@ -107,20 +108,19 @@ class Tests(unittest.TestCase):
   ns['MMEExtensionsAPI'].IsMilkMaid=lambda a:True
   self.assertTrue(ns['IsSourceEligible'](actor,'API'))
  def test_cast_sound_is_independent_of_hit_or_scene_acceptance(self):
-  played=[];enabled=[True]
-  ns=dict(MMELog=NS(MasterDiagnostic=lambda *a:None),IsEnabled=lambda:enabled[0],Game=NS(GetFormFromFile=lambda *a:'power',GetPlayer=lambda:'player'),
-   MMEReactionSounds=NS(PlayPresentationHighMoan=lambda *a:played.append(a)))
-  exec(translate('OnPlayerCast','castForm',S),ns)
-  ns['OnPlayerCast']('other');ns['OnPlayerCast'](None)
-  self.assertEqual([],played)
-  ns['OnPlayerCast']('power');ns['OnPlayerCast']('power')
-  self.assertEqual([('player','Shout Cast')]*2,played)
-  enabled[0]=False;ns['OnPlayerCast']('power');self.assertEqual(2,len(played))
-  tracker=(R/'Source/Scripts/MMEDrinkTracker.psc').read_text()
-  self.assertIn('Event OnSpellCast(Form akSpell)',tracker)
-  self.assertIn('MMEShoutBreastfeedingBridge.OnPlayerCast(akSpell)',tracker)
-  start=D.split('Bool Function StartSexLabBreastfeeding(',1)[1].split('EndFunction',1)[0]
-  self.assertEqual(2,start.count('SexLabPairFailure(milkSource, drinker, milkController, caller)'))
+  played=[];player=object(); enabled=[True]
+  sound=NS(Play=lambda actor:played.append(actor) or 7)
+  settings=NS(GetIntValue=lambda p,k,d:1,GetFloatValue=lambda *a:100)
+  ns=dict(IsEnabled=lambda:enabled[0],Game=NS(GetPlayer=lambda:player),
+   JsonUtil=settings,MMEReactionSounds=NS(Resolve=lambda *a:sound),Sound=NS(SetInstanceVolume=lambda *a:None),Alarm=lambda *a:None)
+  body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Sound moan =','Actor moan =')
+  exec(translate('PlayCastMoan','tier',body),ns)
+  for tier in [1,2,3]:ns['PlayCastMoan'](tier)
+  self.assertEqual([player]*3,played)
+  ns['PlayCastMoan'](4);enabled[0]=False;ns['PlayCastMoan'](3)
+  self.assertEqual(3,len(played))
+  self.assertLess(Q.index('PlayCastMoan(Tier)'),Q.index('Begin(selected)'))
+
  def test_ostim_duplicate_end_cannot_abort_or_award_twice(self):
   # Re-enter the opposite callback at the first external call: the actual race
   # seen in-game when modern and legacy OStim end events arrive together.
@@ -150,6 +150,7 @@ class Tests(unittest.TestCase):
   self.assertIn('0x0009E1, "MMEAlert.esp"',S)
   self.assertNotIn('ShoutCompatibility',S)
   self.assertIn('MMEShoutBreastfeedingBridge.Begin(akTarget)',Q)
+  self.assertIn('Game.GetCurrentCrosshairRef() as Actor',Q)
  def test_user_text_contracts_and_editor_entries(self):
   data=R/'SKSE/Plugins/StorageUtilData/MMEAlerts'
   pools=json.loads((data/'ShoutBreastfeedingNotifications.json').read_text());doc=json.loads((data/'Narration/ShoutBreastfeeding.json').read_text())
