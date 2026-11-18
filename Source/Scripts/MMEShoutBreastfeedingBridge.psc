@@ -178,6 +178,10 @@ Function Begin(Actor participant) Global
 EndFunction
 
 Function MigrateLearnedShout() Global
+    If !IsEnabled()
+        MMELog.MasterDiagnostic("[MME Shout BF] migration skipped | shout disabled")
+        Return
+    EndIf
     Actor playerActor = Game.GetPlayer()
     Spell legacy = Game.GetFormFromFile(0x0009E1, "MMEAlert.esp") as Spell
     Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
@@ -191,11 +195,16 @@ Function MigrateLearnedShout() Global
 EndFunction
 
 Bool Function GrantShout() Global
+    If !IsEnabled()
+        Return False
+    EndIf
     Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
     If voice == None
         Alarm(Game.GetPlayer(), "three-stage shout record missing")
         Return False
     EndIf
+    Int repairedWords = 0
+    Bool alreadyOwned = Game.GetPlayer().HasSpell(voice)
     Int i = 0
     While i < 3
         WordOfPower word = Game.GetFormFromFile(0x000B01 + i, "MMEAlert.esp") as WordOfPower
@@ -203,13 +212,17 @@ Bool Function GrantShout() Global
             Alarm(Game.GetPlayer(), "shout word missing")
             Return False
         EndIf
-        Game.TeachWord(word)
-        Game.UnlockWord(word)
+        If !Game.IsWordUnlocked(word)
+            Game.TeachWord(word)
+            Game.UnlockWord(word)
+            repairedWords += 1
+        EndIf
         i += 1
     EndWhile
     If !Game.GetPlayer().HasSpell(voice)
         Game.GetPlayer().AddShout(voice)
     EndIf
+    MMELog.MasterDiagnostic("[MME Shout BF] grant checked | repaired words=" + repairedWords + " | already owned=" + alreadyOwned)
     Return Game.GetPlayer().HasSpell(voice)
 EndFunction
 

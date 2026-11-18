@@ -3,6 +3,8 @@ if ($LASTEXITCODE) { throw "Trap aftermath/audio regressions failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_sexlab_end_evidence.py")
 if ($LASTEXITCODE) { throw "SexLab ending evidence regressions failed" }
 $ErrorActionPreference = "Stop"
+& python -B (Join-Path $PSScriptRoot "tools/test_shout_learning_reload.py")
+if ($LASTEXITCODE) { throw "Shout reload-learning regressions failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_shout_startup_identity.py")
 if ($LASTEXITCODE) { throw "Shout startup lifecycle regressions failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_actor_preparation.py")

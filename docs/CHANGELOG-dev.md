@@ -8,6 +8,14 @@
 
 - 📦 **Chest Return Policy:** Mimics remember their roll, respect lockpicking and leave the original treasure waiting backstage; restore them from Traps when needed.
 
+- 📦 **Starter Chest Lottery:** Quick Start lets Alternate Perspective’s supply chest join the surprise raffle; Developer mode still reserves the mimic seat!
+
+- 🧰 **Developer Mimic:** Alternate Perspective’s starter chest moonlights as a mimic test—with its belongings still accounted for! Developer option only; optional mods stay optional.
+
+- 🪤 **Paired Dungeon Traps:** Mimics and worms now have a ten-second dinner reservation, optional escape button and MME milk effects. Please regenerate actor behaviors! **Needs in-game testing.**
+
+- 📦 **Dungeon Surprises:** Normal chests draw one event from a fair little hat; optional worms and mimics pop up without touching your pockets! Pinemoon has a separate test invitation. **Needs in-game testing.**
+
 - 📣 **Milk Chorus:** A little moan invites one pair, a bigger one gathers two, and the full chorus gathers four pairs in front of you, with a five-second rosy glow! **Needs in-game testing.**
 
 - 👏 **Three Movement Paces:** Walk slowly, jog briskly, sprint into Faster slaps or flops—and pick the fullness where the percussion changes teams!
@@ -24,6 +32,12 @@
 - 👏 **NPC Milk Maid Movement Sounds:** Nearby Milk Maids now slap and flop too, with their own toggle and volume control. Skyrim’s dairy section has formed a percussion ensemble!
 
 ### Fixed
+
+- 📣 **Once Is Enough:** Learned shout words stop reintroducing themselves on load, and the shout switch keeps migration quiet when disabled.
+
+- 🧭 **Mimic Compass:** Chests stop mistaking basement depth for a compass bearing; Pinemoon keeps its original facing! Visual retest pending.
+
+- 🧮 **Trap Maid Slots:** Fixed a capacity check that could leave a creature’s dairy plans on hold.
 
 - 🌐 **Missing Translations:** Russian and Chinese menus caught up with the latest sound pacing and milk-sharing call. No phrase left behind!
 
