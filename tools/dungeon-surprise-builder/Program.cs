@@ -42,13 +42,9 @@ if(check.EnumerateFormLinks().Any(x=>x.FormKey.ModKey.FileName.String.Equals("TN
 var test=new SkyrimMod(ModKey.FromNameAndExtension("MME Pinemoon Mimic Test.esp"),SkyrimRelease.SkyrimSE);
 var list=new FormList(tests.FormKey,SkyrimRelease.SkyrimSE) {EditorID=tests.EditorID};
 list.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(FormKey.Factory("02B000:Skyrim.esm")));
+list.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(FormKey.Factory("0C89C5:Skyrim.esm")));
 test.FormLists.Add(list);
-var cache=vanilla.ToImmutableLinkCache();
-var chestContext=vanilla.EnumerateMajorRecordContexts<IPlacedObject,IPlacedObjectGetter>(cache).Single(x=>x.Record.FormKey.ID==0x2B000);
-var replaced=chestContext.GetOrAddAsOverride(test);
-replaced.Base.SetTo(mimicChest.FormKey);
-// Preserve the original placed chest rotation; paired marker math uses its actual heading.
 var testPath=Path.Combine(output,test.ModKey.FileName.String);test.WriteToBinary(testPath);
 var testCheck=SkyrimMod.CreateFromBinary(testPath,SkyrimRelease.SkyrimSE);
-if(testCheck.FormLists.Single().Items.Single().FormKey!=FormKey.Factory("02B000:Skyrim.esm") || testCheck.EnumerateMajorRecords().OfType<IPlacedObjectGetter>().Count()!=1)throw new Exception("Test scope is not exactly one chest");
-Console.WriteLine("PASS: two paired trap resources and six isolated actor idles; no TNTR scripts/master; separate single-reference Pinemoon override; loot-bearing replacement retains original loot definitions.");
+if(testCheck.FormLists.Single().Items.Count!=2 || testCheck.EnumerateMajorRecords().OfType<IPlacedObjectGetter>().Any())throw new Exception("Developer list must contain two references without overriding chests");
+Console.WriteLine("PASS: paired resources, two Pinemoon developer references; original chests untouched by plugin.");

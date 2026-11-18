@@ -114,3 +114,6 @@ String Function GetMilkFullnessSnapshot(Actor target) Global Native
 Int Function BeginActorPreparation(Actor target, Bool aggressive) Global Native
 Int Function GetActorPreparationState(Int requestID) Global Native
 Function ForgetActorPreparation(Int requestID) Global Native
+
+; Audited static reference plus runtime alias, script, ownership and quest-item guards.
+Bool Function IsSafeMimicChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native

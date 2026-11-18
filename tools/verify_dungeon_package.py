@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,json,sys,zipfile
 ROOT=Path(__file__).resolve().parents[1]
 archive=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'dist/MME Extensions.zip'
-core=['MMEAlertsController','MMEAlertsMCM','MMEChestArmorTrap','MMEChestMilkTrap','MMEDungeonChestConversion','MMEChestEventPool','MMEDungeonSurprise','MMETrapMilking','MMEDungeonTrapText','MMEAlertsPlayerEffect','MMEAlertsSkyrimNet','MMEDevQuickStart']
+core=['MMEMimicPlacement','MMEAlertsController','MMEAlertsMCM','MMEChestArmorTrap','MMEChestMilkTrap','MMEDungeonChestConversion','MMEChestEventPool','MMEDungeonSurprise','MMETrapMilking','MMEDungeonTrapText','MMEAlertsPlayerEffect','MMEAlertsSkyrimNet','MMEDevQuickStart']
 with zipfile.ZipFile(archive) as z:
  assert z.testzip() is None
  for name in core:

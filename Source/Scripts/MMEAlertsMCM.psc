@@ -5740,6 +5740,8 @@ Function DrawTrapsPage()
     AddHeaderOption(MMELocalization.Text("Reverse Milk Maid Leveling"))
     reverseDurationOption = AddSliderOption(MMELocalization.Text("Reverse Leveling Duration"), MMEReverseLevel.GetDuration(), MMELocalization.Text("{0} game hours"))
     reversePlayerLevelOption = AddSliderOption(MMELocalization.Text("Minimum Milk Maid Level"), MMEReverseLevel.GetRequiredLevel(), "{0}")
+    AddHeaderOption("Troubleshooting")
+    AddTextOptionST("RestoreMimicChests", "Restore Mimic Chests", "Run")
 EndFunction
 
 Function DrawMilkDrinkingPage()
@@ -6629,3 +6631,15 @@ Event OnOptionDefault(Int option)
         SetKeyMapOptionValue(option, 17)
     EndIf
 EndEvent
+
+State RestoreMimicChests
+    Event OnSelectST()
+        If ShowMessage("Turn off new mimics and restore changed chests? Active encounters finish first. Loot stays in the original chests.", True)
+            MMEMimicPlacement.RestoreAll()
+            ForcePageReset()
+        EndIf
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText("Turns off new mimic replacements and restores tracked chests. Active encounters finish first. This does not reverse quest events.")
+    EndEvent
+EndState

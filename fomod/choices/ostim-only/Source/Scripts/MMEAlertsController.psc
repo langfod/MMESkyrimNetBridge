@@ -265,6 +265,10 @@ EndFunction
 ; boss-chest bases. The sender is the actor who activated the placed chest;
 ; chestIdentity uniquely keys the one-shot roll without a record override.
 Event OnDungeonBossChestActivated(String eventName, String chestIdentity, Float dwemerRuinFlag, Form sender)
+    If MMEMimicPlacement.IsClaimed(chestIdentity)
+        MMELog.MasterDiagnostic("[MME Mimic Placement] legacy boss route skipped | chest=" + chestIdentity)
+        Return
+    EndIf
     Actor targetActor = sender as Actor
     Bool inDwemerRuin = dwemerRuinFlag >= 0.5
     MMELog.MasterDiagnostic("[MME Extensions Dungeon Chest] native boss activation | chest=" + chestIdentity + " | Dwemer ruin=" + inDwemerRuin)
@@ -2779,7 +2783,14 @@ Event OnMovementAudioAlarm(String eventName, String detail, Float unused, Form s
     MMELog.Alarm("[MME Movement Native] " + detail)
 EndEvent
 
+Event OnMimicCellReady(String eventName, String unused, Float value, Form sender)
+    MMEMimicPlacement.Scan(sender as Cell)
+EndEvent
+
 Function RegisterDeveloperChestEvent()
+    UnregisterForModEvent("MMEExtensions_MimicCellReady")
+    RegisterForModEvent("MMEExtensions_MimicCellReady", "OnMimicCellReady")
+    MMEMimicPlacement.Scan(Game.GetPlayer().GetParentCell())
     UnregisterForModEvent("MMEExtensions_DevMimicChestOpened")
     RegisterForModEvent("MMEExtensions_DevMimicChestOpened", "OnDeveloperMimicChestOpened")
     MMEDevQuickStart.ReportMimicReadiness()

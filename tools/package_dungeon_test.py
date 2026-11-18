@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,json,shutil,uuid,zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-NAMES=['MMEAlertsController','MMEAlertsMCM','MMEChestArmorTrap','MMEChestMilkTrap','MMEDungeonChestConversion','MMEChestEventPool','MMEDungeonSurprise','MMETrapMilking','MMEDungeonTrapText','MMEAlertsPlayerEffect','MMEAlertsSkyrimNet','MMEDevQuickStart']
+NAMES=['MMEAlertsController','MMEAlertsMCM','MMEChestArmorTrap','MMEChestMilkTrap','MMEDungeonChestConversion','MMEChestEventPool','MMEMimicPlacement','MMEDungeonSurprise','MMETrapMilking','MMEDungeonTrapText','MMEAlertsPlayerEffect','MMEAlertsSkyrimNet','MMEDevQuickStart']
 
 def main():
  diag=ROOT/'build/diagnostics/dungeon-surprises'

@@ -1,3 +1,4 @@
+#include "../include/MimicSafety.h"
 #include "../include/ActorPreparation.h"
 #include "../include/ShoutTargeting.h"
 #include "../include/MilkFullnessNative.h"
@@ -967,6 +968,7 @@ namespace
         vm->RegisterFunction("RemoveMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Remove);
         vm->RegisterFunction("GetMovementAudioInstance", "MMEExtensionsNative", MME::MovementPlayback::Instance);
         MME::Fullness::Register(vm);
+        vm->RegisterFunction("IsSafeMimicChest", "MMEExtensionsNative", MME::MimicSafety::Eligible);
         vm->RegisterFunction("GetMovementSlapSession", "MMEExtensionsNative", GetMovementSlapSession);
         vm->RegisterFunction("GetArousalFrameworkKind", "MMEExtensionsNative", GetArousalFrameworkKind);
         vm->RegisterFunction("GetMaidBodyFailureReason", "MMEExtensionsNative", GetMaidBodyFailureReason);
@@ -1099,6 +1101,7 @@ namespace
             // One singleton observes all engine sources. The sink never performs
             // gameplay or calls Papyrus directly; it only emits ModCallbackEvents.
             auto* holder = RE::ScriptEventSourceHolder::GetSingleton();
+            holder->AddEventSink<RE::TESCellFullyLoadedEvent>(MME::MimicSafety::CellSink::Get());
             holder->AddEventSink<RE::TESWaitStopEvent>(this);
             holder->AddEventSink<RE::TESSleepStopEvent>(this);
             holder->AddEventSink<RE::TESActorLocationChangeEvent>(this);

@@ -133,7 +133,7 @@
                       </dependencies>
                       <type name="Optional" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>
@@ -199,7 +199,7 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>
@@ -219,7 +219,7 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>
@@ -250,7 +250,7 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>
@@ -273,7 +273,7 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>
@@ -293,7 +293,7 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>
@@ -318,7 +318,7 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+
     </patterns>
                 </dependencyType>
               </typeDescriptor>

@@ -4,6 +4,8 @@
 
 ### Added
 
+- 📦 **Chest Return Policy:** Mimics remember their roll, respect lockpicking and leave the original treasure waiting backstage; restore them from Traps when needed.
+
 - 📣 **Milk Chorus:** A little moan invites one pair, a bigger one gathers two, and the full chorus gathers four pairs in front of you, with a five-second rosy glow! **Needs in-game testing.**
 
 - 👏 **Three Movement Paces:** Walk slowly, jog briskly, sprint into Faster slaps or flops—and pick the fullness where the percussion changes teams!

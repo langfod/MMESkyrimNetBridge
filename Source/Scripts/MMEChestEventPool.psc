@@ -94,13 +94,8 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
     EndIf
     Bool success = False
     Int selected = -1
-    If testMimic && JsonUtil.GetIntValue(settings, "enableDungeonMimic", 1) == 1 && ResourcesAvailable()
-        success = StartCreature(chest, opener, 2)
-        selected = 4
-    ElseIf JsonUtil.GetIntValue(settings, "enableDungeonMimic", 1) == 1 && ResourcesAvailable() && IsCompatibleMimicChest(chest) && !bonus && Utility.RandomInt(1, 100) <= JsonUtil.GetIntValue(settings, "dungeonMimicChance", 10)
-        success = StartCreature(chest, opener, 2)
-        selected = 4
-    ElseIf count > 0
+    ; Mimics are prepared on cell load, never spawned from an opening roll.
+    If count > 0
         Int chance = JsonUtil.GetIntValue(settings, "chestEventPoolChance", 10)
         If chance < 0
             chance = 0

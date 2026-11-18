@@ -65,3 +65,13 @@
 - Removed the experimental180-degree Pinemoon rotation: placed chest keeps original coordinates/heading. Offset remains original0,-60,-10.
 - Master-gated snapshots at positioned/entry/loop/mid-hold include chest, marker, actor heading/position/scale, local actor offset, and pelvis/mouth nodes. Four bounded snapshots, no new polling.
 - Compiles, bytecode checks and regressions pass. Corrected heading has not yet been visually retested in-game. Prior candidate screenshots must not be treated as proof of this fix.
+
+## Mimic placement and recovery
+
+- Eligible audited large-chest references roll once when their cell loads; developer mode uses 100%.
+- Runtime aliases, attached scripts, ownership and quest inventory prevent placement. Keyed chests are excluded; lockpick-only chests retain their lock.
+- A temporary empty mimic hides the original chest. Its inventory stays untouched; release or recovery restores the original reference and propagates unlocking.
+- Restore Mimic Chests on the Traps page disables new placement and waits for an active encounter to finish before restoring tracked chests.
+- First-time bonus reserves one eligible mimic and is consumed only after accepted player entry. Results persist across dungeon resets until a future migration explicitly changes that policy.
+- Developer Pinemoon list includes both 02B000 and locked 0C89C5, without an ESP override of either chest. AP remains worm-only.
+- Narration, notifications, milking audio and worm rules are unchanged by this pass.

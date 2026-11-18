@@ -229,6 +229,7 @@ EndEvent
     variants['MMEBreastfeedingSession'] = read('MMEBreastfeedingSession')
     variants['MMEGroupShoutController'] = read('MMEGroupShoutController')
     variants['MMEChestEventPool'] = read('MMEChestEventPool')
+    variants['MMEMimicPlacement'] = read('MMEMimicPlacement')
     variants['MMEDungeonSurprise'] = read('MMEDungeonSurprise')
     variants['MMETrapMilking'] = read('MMETrapMilking')
     variants['MMEDungeonTrapText'] = read('MMEDungeonTrapText')

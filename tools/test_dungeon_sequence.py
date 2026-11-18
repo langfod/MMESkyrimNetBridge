@@ -78,10 +78,14 @@ class CleanupTests(unittest.TestCase):
    'Game':NS(GetPlayer=lambda:self.actor,SetPlayerAIDriven=lambda x:self.calls.append('controls')),
    'Debug':NS(SendAnimationEvent=lambda *a:self.calls.append('reset')),'MMETrapMilking':NS(Complete=lambda *a:self.calls.append('effects')),
    'MMEDungeonTrapText':NS(Notify=lambda *a:self.calls.append('notify'),Narrate=lambda *a:self.calls.append('narrate')),
-   'UnregisterForModEvent':lambda *a:None,'StorageUtil':NS(GetFormValue=lambda *a:None),'DisableNoWait':lambda:None,'Delete':lambda:self.calls.append('delete')}
+   'UnregisterForModEvent':lambda *a:None,'StorageUtil':NS(GetFormValue=lambda *a:None,GetIntValue=lambda *a:0),'DisableNoWait':lambda:None,'Delete':lambda:self.calls.append('delete')}
   code=translate('Finish','completed=False',SEQ).splitlines()
   code.insert(1,'    global Closing,Phase,EscapeKey,Subject,Owner,MilkController,OwnMovement,MilkState,Removed,Anchor,ExitAnchor,Self,Kind')
   exec('\n'.join(code),self.ns)
+ def test_pending_mimic_recovery_flushes_after_other_creature(self):
+  self.ns['StorageUtil'].GetIntValue=lambda *a:1
+  self.ns['MMEMimicPlacement']=NS(RestoreAll=lambda:self.calls.append('restore-all'))
+  self.ns['Finish'](True);self.assertIn('restore-all',self.calls)
  def test_completed_effects_once_and_input_removed(self):
   self.ns['Finish'](True);self.ns['Finish'](True)
   self.assertEqual(self.calls.count('effects'),1);self.assertEqual(self.calls.count('delete'),1)
@@ -108,7 +112,7 @@ class CleanupTests(unittest.TestCase):
 
 class LoadTests(unittest.TestCase):
  def run_load(self,active,epoch):
-  calls=[];instance=object();ns={'IsLootChest':lambda:False,'Epoch':epoch,'Self':instance,'StorageUtil':NS(GetFormValue=lambda *a:instance if active else None),'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:7),'Recover':lambda:calls.append('recover')}
+  calls=[];instance=object();ns={'BlockActivation':lambda _:None,'IsLootChest':lambda:False,'Epoch':epoch,'Self':instance,'StorageUtil':NS(GetFormValue=lambda *a:instance if active else None),'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:7),'Recover':lambda:calls.append('recover')}
   source=SEQ.replace('Event OnLoad()', 'Function OnLoad()').replace('EndEvent','EndFunction')
   exec(translate('OnLoad','',source),ns);ns['OnLoad']();return calls
  def test_fresh_spawn_load_does_not_delete_uninitialized_trap(self):self.assertEqual(self.run_load(False,0),[])

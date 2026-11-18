@@ -38,7 +38,7 @@ class Gates(unittest.TestCase):
   self.ns['HandleMimicTest']('player','chest');self.ns['HandleMimicTest']('player','chest');self.assertEqual(len(self.started),1)
   self.assertTrue(self.ns['ResetMimicTest']());self.ns['HandleMimicTest']('player','chest');self.assertEqual(len(self.started),2)
  def test_test_plugin_uses_actual_pinemoon_chest(self):
-  source=(ROOT/'tools/dungeon-surprise-builder/Program.cs').read_text();self.assertIn('02B000:Skyrim.esm',source);self.assertNotIn('0C89C5:Skyrim.esm',source)
+  source=(ROOT/'tools/dungeon-surprise-builder/Program.cs').read_text();self.assertIn('02B000:Skyrim.esm',source);self.assertIn('0C89C5:Skyrim.esm',source);self.assertNotIn('replaced.Base.SetTo',source)
  def test_developer_ap_selects_worm(self):
   self.ns['HandleMimicTest']('player','chest');self.assertEqual(self.started,[('chest','player',1)])
  def test_failed_entry_remains_retryable(self):

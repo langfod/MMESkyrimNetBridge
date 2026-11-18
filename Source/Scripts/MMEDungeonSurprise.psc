@@ -34,23 +34,52 @@ Event OnInit()
 EndEvent
 
 Event OnActivate(ObjectReference akActionRef)
-    If !IsLootChest() || Phase > 0
+    If !IsLootChest()
+        ; A legacy developer script may remain on the original reference in a save.
+        BlockActivation(False)
+        Return
+    EndIf
+    If Phase > 0
         Return
     EndIf
     Actor opener = akActionRef as Actor
     If opener == None
         Return
     EndIf
-    If !MMEDevQuickStart.Enabled() || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1 || StorageUtil.GetIntValue(Self, "MME.MimicChest.Used", 0) == 1
+    If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1 || StorageUtil.GetIntValue(Self, "MME.MimicChest.Used", 0) == 1
+        ObjectReference original = MMEMimicPlacement.Restore(Self)
+        If original != None
+            original.Activate(opener, True)
+        Else
+            Activate(opener, True)
+        EndIf
+        Return
+    EndIf
+    If IsLocked()
+        MMELog.MasterDiagnostic("[MME Mimic Placement] locked | chest=" + Self)
         Activate(opener, True)
         Return
     EndIf
+    If StorageUtil.GetFormValue(Self, "MME.Mimic.Original") != None
+        If !MMEMimicPlacement.CanStart(Self, opener)
+            ObjectReference original = MMEMimicPlacement.Restore(Self)
+            If original != None
+                original.Activate(opener, True)
+            EndIf
+            Return
+        EndIf
+    EndIf
+    ObjectReference sourceChest = StorageUtil.GetFormValue(Self, "MME.Mimic.Original") as ObjectReference
     Closing = False
     If Begin(opener, 2)
         StorageUtil.SetIntValue(Self, "MME.MimicChest.Used", 1)
         Trace("replacement chest accepted | original loot retained")
     Else
-        Activate(opener, True)
+        If sourceChest != None
+            sourceChest.Activate(opener, True)
+        Else
+            Activate(opener, True)
+        EndIf
     EndIf
 EndEvent
 
@@ -241,6 +270,9 @@ Function StartHold()
         Return
     EndIf
     TraceAlignment("loop start")
+    If IsLootChest() && StorageUtil.GetFormValue(Self, "MME.Mimic.Original") != None
+        MMEMimicPlacement.Accepted(Self, Subject)
+    EndIf
     MilkState = MMETrapMilking.Prepare(Subject)
     If !IsLive() || Phase != 2
         Finish(False)
@@ -356,9 +388,7 @@ Function ReleaseTrap(Bool completed)
 EndFunction
 
 Event OnLoad()
-    If IsLootChest()
-        BlockActivation(True)
-    EndIf
+    BlockActivation(IsLootChest())
     If StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self && Epoch != MMEExtensionsNative.GetMovementSlapSession()
         Recover()
     EndIf
@@ -452,8 +482,19 @@ Function Finish(Bool completed = False)
     If StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self
         StorageUtil.UnsetFormValue(None, "MMEExtensions.DungeonSurprise.Active")
     EndIf
+    If IsLootChest() && StorageUtil.GetFormValue(Self, "MME.Mimic.Original") != None
+        MMEMimicPlacement.Restore(Self)
+        If StorageUtil.GetIntValue(None, "MME.Mimic.RestorePending", 0) == 1
+            MMEMimicPlacement.RestoreAll()
+        EndIf
+        Return
+    EndIf
+    ; Recovery may have been requested while another creature owned the actor.
+    If StorageUtil.GetIntValue(None, "MME.Mimic.RestorePending", 0) == 1
+        MMEMimicPlacement.RestoreAll()
+    EndIf
     If IsLootChest()
-        ; The replacement remains the original loot-bearing placed reference.
+        ; Legacy developer replacement: keep cleanup compatible with old saves.
         PlayAnimation("Reset")
         Closing = False
         Trace("replacement chest ready for loot")
