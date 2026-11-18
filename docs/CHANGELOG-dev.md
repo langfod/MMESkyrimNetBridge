@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🪤 **Dungeon Dinner Service:** Repeated voices, a little recovery time and editable encounter stories; worms now mind the town limits! **Needs in-game testing.**
+
 - 📦 **Chest Return Policy:** Mimics remember their roll, respect lockpicking and leave the original treasure waiting backstage; restore them from Traps when needed.
 
 - 📣 **Milk Chorus:** A little moan invites one pair, a bigger one gathers two, and the full chorus gathers four pairs in front of you, with a five-second rosy glow! **Needs in-game testing.**

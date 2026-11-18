@@ -1,10 +1,12 @@
 #pragma once
 #include <RE/Skyrim.h>
+#include <unordered_set>
+#include "WormApprovedReferences.h"
 #include <SKSE/SKSE.h>
 #include <RE/E/ExtraAliasInstanceArray.h>
 #include <RE/T/TESCellFullyLoadedEvent.h>
 namespace MME::MimicSafety {
-inline bool Eligible(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool developer, bool tracing) {
+inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool developer, bool tracing, bool worm = false) {
     auto rejected = [&](const char* reason) {
         if (tracing && chest) SKSE::log::info("[MME Mimic Placement] safety skip | chest={:08X} | reason={}", chest->GetFormID(), reason);
         return false;
@@ -18,7 +20,7 @@ inline bool Eligible(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool deve
     if (!data) return rejected("data handler unavailable");
     const bool developerRef = developer && (chest == data->LookupForm<RE::TESObjectREFR>(0x0C89C5, "Skyrim.esm") || chest == data->LookupForm<RE::TESObjectREFR>(0x02B000, "Skyrim.esm"));
     const auto* model = container->GetModel();
-    if (!developerRef && (!model || _stricmp(model, "Clutter\\Ruins\\Ruins_LargeChest.nif") != 0)) return false;
+    if (!worm && !developerRef && (!model || _stricmp(model, "Clutter\\Ruins\\Ruins_LargeChest.nif") != 0)) return false;
     if (auto* aliases = chest->extraList.GetByType<RE::ExtraAliasInstanceArray>()) {
         RE::BSReadLockGuard guard(aliases->lock);
         if (!aliases->aliases.empty()) return rejected("runtime quest alias");
@@ -45,7 +47,7 @@ inline bool Eligible(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool deve
     for (auto& [item, entry] : chest->GetInventory([](RE::TESBoundObject&) { return true; }, true)) {
         if (item && entry.second && entry.second->IsQuestObject()) return rejected("quest inventory");
     }
-    if (developerRef) return true;
+    if (worm || developerRef) return true;
     struct Approved { RE::FormID id; const char* plugin; };
     static constexpr Approved approved[] = {
         {0x0B33A1, "Skyrim.esm"},
@@ -273,6 +275,36 @@ inline bool Eligible(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool deve
     }
     return false;
 }
+inline bool Eligible(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
+    return Check(tag, chest, developer, tracing, false);
+}
+inline bool WormEligible(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
+    if (!Check(tag, chest, false, tracing, true)) return false;
+    auto* data = RE::TESDataHandler::GetSingleton();
+    auto* ap = data ? data->LookupForm<RE::TESObjectREFR>(0x317E7D, "AlternatePerspective.esp") : nullptr;
+    // Only the exact optional starter chest bypasses ordinary location rules.
+    if (developer && ap && chest == ap) return true;
+    if (!ApprovedWormReference(chest)) return false;
+    auto* cell = chest->GetParentCell();
+    bool dungeon = false;
+    std::unordered_set<RE::FormID> visited;
+    auto* location = chest->GetCurrentLocation();
+    for (unsigned depth = 0; location && depth < 16; ++depth) {
+        if (!visited.insert(location->GetFormID()).second) return false;
+        for (auto id : {0x013168u, 0x013167u, 0x013166u, 0x01CB85u, 0x01CB87u, 0x0FC1A3u, 0x039793u, 0x0A6E84u, 0x0130DCu}) {
+            auto* keyword = data->LookupForm<RE::BGSKeyword>(id, "Skyrim.esm");
+            if (keyword && location->HasKeyword(keyword)) return false;
+        }
+        auto* keyword = data->LookupForm<RE::BGSKeyword>(0x0130DB, "Skyrim.esm");
+        dungeon = dungeon || (keyword && location->HasKeyword(keyword));
+        location = location->parentLoc;
+    }
+    if (location) return false; // Unknown/truncated ancestry: do not guess.
+    const bool allowed = cell && (!cell->IsInteriorCell() || dungeon);
+    if (!allowed && tracing) SKSE::log::info("[MME Worm Safety] location skip | chest={:08X}", chest->GetFormID());
+    return allowed;
+}
+
 class CellSink final : public RE::BSTEventSink<RE::TESCellFullyLoadedEvent> {
 public:
     static CellSink* Get() { static CellSink instance; return &instance; }

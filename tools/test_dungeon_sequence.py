@@ -39,7 +39,7 @@ class SequenceTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.now=5;self.live=True
   self.ns={'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
-   'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Drain=lambda a,f:self.calls.append(('drain',f)) or f),
+   'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Update=lambda a,f:self.calls.append(('drain',f)) or f),
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'Finish':lambda x:self.calls.append(('cleanup',x)),
    'Fail':lambda x:self.calls.append(('fail',x)),'ReleaseTrap':lambda x:self.calls.append(('release',x)),
    'RegisterForSingleUpdate':lambda x:self.calls.append(('update',x))}
@@ -72,11 +72,11 @@ class CleanupTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.owns=True;self.actor=NS(SetVehicle=lambda x:self.calls.append('vehicle'),Is3DLoaded=lambda:True)
   self.ns={'Closing':False,'Phase':3,'EscapeKey':17,'Subject':self.actor,'Owner':'ours','MilkController':object(),'OwnMovement':True,'MilkState':1,'Removed':12.,'Anchor':None,'ExitAnchor':None,'Self':object(),'Kind':1,
-   'StopMilkingAudio':lambda:None,'IsLootChest':lambda:False,'IsLive':lambda:self.owns,'UnregisterForUpdate':lambda:self.calls.append('timer'),'UnregisterForKey':lambda k:self.calls.append('key'),
+   'ReleaseConfirmed':False,'StopMilkingAudio':lambda:None,'IsLootChest':lambda:False,'IsLive':lambda:self.owns,'UnregisterForUpdate':lambda:self.calls.append('timer'),'UnregisterForKey':lambda k:self.calls.append('key'),
    'UnregisterForAnimationEvent':lambda *a:None,'EntryEvent':lambda:'entry','ExitEvent':lambda:'exit',
    'MMEAnimationSafety':NS(Owns=lambda *a:self.owns,GetResetBlockReason=lambda *a:'',Release=lambda *a:self.calls.append('owner')),
    'Game':NS(GetPlayer=lambda:self.actor,SetPlayerAIDriven=lambda x:self.calls.append('controls')),
-   'Debug':NS(SendAnimationEvent=lambda *a:self.calls.append('reset')),'MMETrapMilking':NS(Complete=lambda *a:self.calls.append('effects')),
+   'Debug':NS(SendAnimationEvent=lambda *a:self.calls.append('reset')),'MMETrapMilking':NS(Finish=lambda *a:self.calls.append('effects'),Stop=lambda *a:None),
    'MMEDungeonTrapText':NS(Notify=lambda *a:self.calls.append('notify'),Narrate=lambda *a:self.calls.append('narrate')),
    'UnregisterForModEvent':lambda *a:None,'StorageUtil':NS(GetFormValue=lambda *a:None,GetIntValue=lambda *a:0),'DisableNoWait':lambda:None,'Delete':lambda:self.calls.append('delete')}
   code=translate('Finish','completed=False',SEQ).splitlines()
@@ -127,7 +127,7 @@ class AssetContracts(unittest.TestCase):
  def test_namespaced_clips_have_exact_manifest(self):
   folder=ROOT/'fomod/choices/dungeon-surprises/meshes/actors/character/animations/MMETraps'
   lines=(folder/'FNIS_MMETraps_List.txt').read_text().splitlines()
-  self.assertEqual(len(lines),6)
+  self.assertEqual(len(lines),8)
   for line in lines:
    parts=line.split();self.assertTrue(parts[-2].startswith('MMETrap'));self.assertTrue((folder/parts[-1]).is_file())
  def test_text_stubs_have_distinct_timing_and_length(self):

@@ -41,12 +41,12 @@ Function Notify(Actor subject, Int kind, Bool newlyRegistered, Bool completed) G
     ElseIf newlyRegistered
         text = "Dungeon magic has awakened a new milk-producing talent in {actor}!"
     EndIf
-    If ValidFile()
-        String path = ".notifications." + route
-        Int count = JsonUtil.PathCount("/MMEAlerts/DungeonTraps", path)
-        If count > 0
-            text = JsonUtil.GetPathStringValue("/MMEAlerts/DungeonTraps", path + "[" + Utility.RandomInt(0, count - 1) + "]", text)
-        EndIf
+    String[] values = MMENarrationOverrides.PersonalPool("/MMEAlerts/DungeonTraps", "notifications." + route, subject)
+    If values.Length == 0 && ValidFile()
+        values = JsonUtil.PathStringElements("/MMEAlerts/DungeonTraps", ".notifications." + route)
+    EndIf
+    If values.Length > 0
+        text = values[Utility.RandomInt(0, values.Length - 1)]
     EndIf
     If !MMEFlavorText.ValidTemplate(text, "actor")
         text = "A peculiar dungeon encounter involves {actor}."
@@ -69,7 +69,10 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
     ElseIf newlyRegistered
         prompt = "Narrator: Dungeon magic has established {actor} as a new Milk Maid. Describe the confirmed surprise briefly."
     EndIf
-    If ValidFile()
+    String[] personal = MMENarrationOverrides.PersonalPool("/MMEAlerts/DungeonTraps", "narration." + route, subject)
+    If personal.Length > 0
+        prompt = personal[Utility.RandomInt(0, personal.Length - 1)]
+    ElseIf ValidFile()
         prompt = JsonUtil.GetPathStringValue("/MMEAlerts/DungeonTraps", ".narration." + route + ".template", prompt)
     EndIf
     If !MMEFlavorText.ValidTemplate(prompt, "actor")
@@ -77,4 +80,33 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
     EndIf
     prompt = MMENarrationText.Render(prompt, "actor", subject.GetDisplayName())
     MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt)
+EndFunction
+
+; Preserve the four-argument text API. Animation-only encounters must not
+; claim extraction or conversion when settings prevented the milk effects.
+Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool completed, Bool milkEffects) Global
+    If milkEffects
+        Publish(subject, kind, newlyRegistered, completed)
+        Return
+    EndIf
+    If subject == None
+        Return
+    EndIf
+    String creature = "dungeon worm"
+    If kind == 2
+        creature = "mimic"
+    EndIf
+    String text = subject.GetDisplayName() + " is caught by a " + creature + "!"
+    If completed
+        text = subject.GetDisplayName() + " is released by the " + creature + "."
+    EndIf
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNotifications", 1) == 1
+        If StringUtil.GetLength(text) > 90
+            text = StringUtil.Substring(text, 0, 87) + "..."
+        EndIf
+        Debug.Notification(text)
+    EndIf
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) == 1
+        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, "Narrator: " + text + " Describe only this confirmed dungeon mishap briefly. Do not add milk or venom effects.")
+    EndIf
 EndFunction

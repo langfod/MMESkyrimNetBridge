@@ -385,5 +385,7 @@
   "Ask Skyrim.Net for brief creature-encounter narration. Release never waits for generated text.": "请求 Skyrim.Net 生成简短的遭遇旁白。释放过程不会等待文本生成。",
   "Used only during your optional trap QTE. Tap five times to escape early. Default: W. VR controller support requires testing.": "仅在可选的陷阱小游戏中使用。按五次可提前逃脱。默认：W。VR 手柄支持尚待测试。",
   "Escape: tap your configured trap button five times.": "逃脱：按五次已设置的陷阱逃脱键。",
-  "Normal chests share one roll, one outcome, and the Armor Trap Cooldown. Creature encounters use paired animations and a ten-second hold; regenerate actor behaviors after installation. Boss chests keep their existing rules.": "普通宝箱共用一次判定、一个结果和护甲陷阱冷却。生物遭遇使用配对动画并持续十秒；安装后请重新生成角色行为。首领宝箱沿用原有规则。"
+  "Normal chests share one roll, one outcome, and the Armor Trap Cooldown. Creature encounters use paired animations and a ten-second hold; regenerate actor behaviors after installation. Boss chests keep their existing rules.": "普通宝箱共用一次判定、一个结果和护甲陷阱冷却。生物遭遇使用配对动画并持续十秒；安装后请重新生成角色行为。首领宝箱沿用原有规则。",
+  "Chance to prepare an eligible mimic when entering a cell. Quest-linked, owned, scripted and keyed chests are excluded. Developer mode uses 100% and includes both Pinemoon test chests. Loot stays in the original chest; Restore Mimic Chests reverses replacements.": "进入区域时，将符合条件的宝箱变为拟态怪的概率。排除任务相关、有主、带脚本和需要钥匙的宝箱。开发者模式为100%，包括松月洞穴的两个测试宝箱。战利品保留在原宝箱中；“还原拟态宝箱”可撤销替换。",
+  "Enable reversible mimic replacements in eligible chests when their cell loads. Loot and lockpicking are preserved. Restore Mimic Chests turns off new replacements and returns tracked originals.": "进入区域时，允许将符合条件的宝箱临时替换为拟态怪。保留战利品和开锁状态。“还原拟态宝箱”会关闭新替换，并还原已记录的原宝箱。"
 }

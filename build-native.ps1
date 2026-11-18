@@ -8,6 +8,8 @@ $ErrorActionPreference = "Stop"
 
 # Use the Visual Studio installation that provides MSVC, CMake, and Ninja.
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+& python (Join-Path $projectRoot 'tools/generate_worm_references.py')
+if ($LASTEXITCODE) { throw 'Worm reference generation failed' }
 & python (Join-Path $projectRoot 'tools/generate_lore_editor_defaults.py')
 if ($LASTEXITCODE) { throw 'Native lore fallback generation failed' }
 & python (Join-Path $projectRoot 'tools/generate_narration_catalog.py')

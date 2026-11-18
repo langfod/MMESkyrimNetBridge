@@ -1,3 +1,5 @@
+& python -B (Join-Path $PSScriptRoot "tools/test_trap_pending.py")
+if ($LASTEXITCODE) { throw "Trap aftermath/audio regressions failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_sexlab_end_evidence.py")
 if ($LASTEXITCODE) { throw "SexLab ending evidence regressions failed" }
 $ErrorActionPreference = "Stop"

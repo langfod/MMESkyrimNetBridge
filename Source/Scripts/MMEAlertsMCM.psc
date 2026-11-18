@@ -6488,7 +6488,7 @@ State PoolMimic
         SetToggleOptionValueST(True)
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Normal chests share one roll, one outcome, and the Armor Trap Cooldown. Creature encounters use paired animations and a ten-second hold; regenerate actor behaviors after installation. Boss chests keep their existing rules."))
+        SetInfoText(MMELocalization.Text("Enable reversible mimic replacements in eligible chests when their cell loads. Loot and lockpicking are preserved. Restore Mimic Chests turns off new replacements and returns tracked originals."))
     EndEvent
 EndState
 
@@ -6535,7 +6535,7 @@ State MimicChance
         SetSliderOptionValueST(value, "{0}%")
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Separate mimic ambush chance when opening a normal chest. Pinemoon's single test chest is guaranteed on its first eligible opening. Cooldown, one-shot state and the master toggle still apply. The original chest keeps its inventory; this version does not permanently replace it."))
+        SetInfoText(MMELocalization.Text("Chance to prepare an eligible mimic when entering a cell. Quest-linked, owned, scripted and keyed chests are excluded. Developer mode uses 100% and includes both Pinemoon test chests. Loot stays in the original chest; Restore Mimic Chests reverses replacements."))
     EndEvent
 EndState
 

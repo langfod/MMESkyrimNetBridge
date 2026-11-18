@@ -37,6 +37,12 @@ def main():
   dest=target/actor_dir/(event+'.hkx');dest.parent.mkdir(parents=True,exist_ok=True)
   shutil.copy2(actor_source/(original+'.hkx'),dest)
   lines.append('b '+flags+' '+event+' '+event+'.hkx')
+ pose_source=Path(r'E:/Vortex Mods/skyrimvr/SL Defeat SSE.5.3.6 Bane 06082024/meshes/actors/character/animations/Defeat')
+ for pose in ('Front','Back'):
+  filename='DefeatEstrusExhausted'+pose+'.hkx'
+  dest=target/actor_dir/filename
+  shutil.copy2(pose_source/filename,dest)
+  lines.append('b MMETrapExhausted'+pose+' '+filename)
  (target/actor_dir/'FNIS_MMETraps_List.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
  rows=[{'path':p.relative_to(target).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in (target/actor_dir).iterdir() if p.is_file()]
  for relative in sorted(assets,key=str):

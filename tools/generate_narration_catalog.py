@@ -62,6 +62,16 @@ def generate():
             group='FlavorNotifications',label=label(key),family='Stories, thoughts & notifications',
             required=contract['required'],allowed=contract['allowed'],aliases=False,poolOnly=True,default=value)
     assert len(entries)==192
+    traps=json.loads((DATA/'DungeonTraps.json').read_text(encoding='utf-8-sig'))
+    for category in ('narration','notifications'):
+        for route,value in traps[category].items():
+            ai=category=='narration'
+            entries[f'Pools.DungeonTraps.{category}.{route}']=dict(
+                file='DungeonTraps.json',path=[category,route]+(['template'] if ai else []),
+                group='Dungeon Surprises',label=label(route),
+                family='AI narration' if ai else 'Stories, thoughts & notifications',
+                required=['actor'],allowed=['actor'],aliases=ai,poolOnly=not ai,
+                default=value['template'] if ai else value)
     presentation=json.loads((ROOT/'tools/narration-presentation.json').read_text(encoding='utf-8'))
     assert set(presentation['entries'])==set(entries), 'Presentation metadata must cover every catalog ID exactly'
     for entry_id,meta in entries.items():

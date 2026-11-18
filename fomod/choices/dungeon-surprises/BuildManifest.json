@@ -4,8 +4,16 @@
   "scope": "paired actor/creature worm/mimic meshes, behavior and referenced textures; six namespaced FNIS actor idles; no TNTR runtime scripts/master; behavior generation required",
   "assets": [
     {
+      "path": "meshes/actors/character/animations/MMETraps/DefeatEstrusExhaustedBack.hkx",
+      "sha256": "6edd3474a27c13bda7e8193119abbee00b2d66a55f8341353f34238bd63e4cc1"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/DefeatEstrusExhaustedFront.hkx",
+      "sha256": "868852b42af58c27e9969afb149c76616ff3ea490f0bb742115325443bb58e47"
+    },
+    {
       "path": "meshes/actors/character/animations/MMETraps/FNIS_MMETraps_List.txt",
-      "sha256": "6fde7d253860e54a02dac7d4c037584e65c08ed5a5be48d78ebedbb4aa0b76e2"
+      "sha256": "bf2ac2dbb4c062db1ebb50d90ab59f312bd35d831d04a50937c7c9d9df54633f"
     },
     {
       "path": "meshes/actors/character/animations/MMETraps/MMETrapMimicLoop.hkx",

@@ -3,97 +3,145 @@
     "purpose": "Confirmed mimic and worm dungeon encounters. Metadata is for readers and Codex; it is not appended to runtime prompts.",
     "participation": "Adults knowingly seek these mischievous fantasy encounters. Keep this premise implicit in dialogue.",
     "format": "Notifications: maximum 90 characters including literal placeholders. Narration: brief AI-generated text.",
-    "mechanics": "Entry, ten-second base hold, release. QTE can shorten the hold. Milk effects and new registration depend on eligibility and settings.",
-    "tone": "Playful fantasy mishaps. No invented effects.",
+    "mechanics": "Ten-second base feeding hold; QTE can shorten it. Confirmed new registration starts lactation. Release effects depend on settings. Aphrodisiac venom is narrative flavor, not an additional gameplay effect.",
+    "tone": "Silly, cheeky fantasy humor. Playful innuendos and mischievous delight.",
     "entries": {
-      "mimic_begin": {
-        "format": "Notification. Maximum 90 characters including literal placeholders.",
-        "intent": "Describe only the confirmed begin event."
+      "narration.mimic_begin.template": {
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe mimic capture and the beginning of milk extraction."
       },
-      "mimic_begin_new": {
+      "notifications.mimic_begin": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
-        "intent": "Describe only the confirmed begin new event."
+        "intent": "Describe mimic capture and the beginning of milk extraction."
       },
-      "mimic_complete": {
-        "format": "Notification. Maximum 90 characters including literal placeholders.",
-        "intent": "Describe only the confirmed complete event."
+      "narration.mimic_begin_new.template": {
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe mimic capture and confirmed first lactation."
       },
-      "worm_begin": {
+      "notifications.mimic_begin_new": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
-        "intent": "Describe only the confirmed begin event."
+        "intent": "Describe mimic capture and confirmed first lactation."
       },
-      "worm_begin_new": {
-        "format": "Notification. Maximum 90 characters including literal placeholders.",
-        "intent": "Describe only the confirmed begin new event."
+      "narration.mimic_complete.template": {
+        "format": "Narration. Character dialogue.",
+        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
       },
-      "worm_complete": {
+      "notifications.mimic_complete": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
-        "intent": "Describe only the confirmed complete event."
+        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
+      },
+      "narration.worm_begin.template": {
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
+      },
+      "notifications.worm_begin": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
+      },
+      "narration.worm_begin_new.template": {
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe dungeon worm capture and confirmed first lactation."
+      },
+      "notifications.worm_begin_new": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe dungeon worm capture and confirmed first lactation."
+      },
+      "narration.worm_complete.template": {
+        "format": "Narration. Character dialogue.",
+        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
+      },
+      "notifications.worm_complete": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
       }
     }
   },
   "schemaVersion": 1,
   "notifications": {
     "mimic_begin": [
-      "A mimic catches {actor}. What a peculiar dungeon surprise!"
+      "A mimic snaps shut on {actor}, eagerly drawing milk from her bountiful girls!",
+      "{actor}'s treasure chest turns hungry, slowly sipping her sweetest bounty!",
+      "The chest gulps {actor} and starts collecting its very unusual milk tax!",
+      "A mimic catches {actor} and begins a scandalously slow nectar harvest!",
+      "{actor} finds a chest with an appetite. Her melons are now on the menu!"
     ],
     "mimic_begin_new": [
-      "A mimic catches {actor}; its strange magic awakens a new milk-producing talent!"
+      "A mimic swallows {actor} and injects sweet venom. Her girls just got hired!",
+      "{actor}'s treasure chest bites back! One milky sting, and her girls awaken!",
+      "A mimic doses {actor} with its secret recipe. Fresh nectar is now brewing!",
+      "The chest gulps {actor}, then sparks her girls' very first milky harvest!",
+      "A mimic injects {actor} with dairy magic. Her melons are suddenly ambitious!"
     ],
     "mimic_complete": [
-      "{actor} emerges from the mimic, ready to laugh about that peculiar adventure."
+      "The mimic spits out {actor}, its sweet venom leaving her giddy and rosy!",
+      "{actor} tumbles free, lighter in milk and dizzy from the chest's love venom!",
+      "The chest releases {actor}; its naughty poison leaves her giggling!",
+      "The mimic's feast ends. {actor} emerges blushing from its wicked love poison!",
+      "{actor} emerges from the mimic, blushing under its deliciously wicked venom!"
     ],
     "worm_begin": [
-      "A worm catches {actor}. What a peculiar dungeon surprise!"
+      "A dungeon worm half-swallows {actor} and begins sipping her milky bounty!",
+      "The worm coils around {actor}, starting a slow, scandalous nectar harvest!",
+      "{actor} lands in a worm's hungry embrace. Her girls are now the dessert!",
+      "A hungry worm starts draining {actor}'s melons. What a wriggly predicament!",
+      "The worm takes {actor} halfway in and begins its cheeky milk collection!"
     ],
     "worm_begin_new": [
-      "A worm catches {actor}; its strange magic awakens a new milk-producing talent!"
+      "A worm half-swallows {actor} and injects sweet venom. Her girls begin to stir!",
+      "The worm gives {actor} a milky sting. Her melons discover a new talent!",
+      "{actor} gets a wriggly dose of venom. Her first nectar is now brewing!",
+      "Halfway into a worm, {actor} feels her girls begin their very first harvest!",
+      "The worm injects {actor} with dairy magic. Her girls clock in unexpectedly!"
     ],
     "worm_complete": [
-      "{actor} emerges from the worm, ready to laugh about that peculiar adventure."
+      "The worm releases {actor}, its aphrodisiac venom leaving her all giggles!",
+      "{actor} wriggles free, her bounty lighter and her cheeks rosy from the venom!",
+      "A satisfied worm lets {actor} go. Its sweet poison leaves her swooning!",
+      "The worm's feast ends; {actor} stumbles free, dizzy with venomous delight!",
+      "{actor} escapes the worm, only to discover its venom has her grinning!"
     ]
   },
   "narration": {
     "mimic_begin": {
-      "template": "Narrator: A mimic catches {actor}. Describe the surprising dungeon mishap briefly. Do not invent further effects.",
+      "template": "Narrator: A hungry mimic swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
       "_authoring": {
-        "format": "Narration. AI-generated third-person narration.",
-        "intent": "Describe only the confirmed begin event."
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe mimic capture and the beginning of milk extraction."
       }
     },
     "mimic_begin_new": {
-      "template": "Narrator: A mimic catches {actor}. Its magic has established her as a new Milk Maid. Describe the surprising dungeon mishap briefly, without inventing further effects.",
+      "template": "Narrator: A mimic swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
       "_authoring": {
-        "format": "Narration. AI-generated third-person narration.",
-        "intent": "Describe only the confirmed begin new event."
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe mimic capture and confirmed first lactation."
       }
     },
     "mimic_complete": {
-      "template": "{actor} has been released by the mimic. Give one brief, playful in-character reaction. Do not invent further effects.",
+      "template": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy. React as {actor} in one short, playful, in-character line.",
       "_authoring": {
-        "format": "Narration. AI-generated character reaction.",
-        "intent": "Describe only the confirmed complete event."
+        "format": "Narration. Character dialogue.",
+        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
       }
     },
     "worm_begin": {
-      "template": "Narrator: A worm catches {actor}. Describe the surprising dungeon mishap briefly. Do not invent further effects.",
+      "template": "Narrator: A hungry dungeon worm partially swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
       "_authoring": {
-        "format": "Narration. AI-generated third-person narration.",
-        "intent": "Describe only the confirmed begin event."
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
       }
     },
     "worm_begin_new": {
-      "template": "Narrator: A worm catches {actor}. Its magic has established her as a new Milk Maid. Describe the surprising dungeon mishap briefly, without inventing further effects.",
+      "template": "Narrator: A dungeon worm partially swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
       "_authoring": {
-        "format": "Narration. AI-generated third-person narration.",
-        "intent": "Describe only the confirmed begin new event."
+        "format": "Narration. Third-person narrator.",
+        "intent": "Describe dungeon worm capture and confirmed first lactation."
       }
     },
     "worm_complete": {
-      "template": "{actor} has been released by the worm. Give one brief, playful in-character reaction. Do not invent further effects.",
+      "template": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy. React as {actor} in one short, playful, in-character line.",
       "_authoring": {
-        "format": "Narration. AI-generated character reaction.",
-        "intent": "Describe only the confirmed complete event."
+        "format": "Narration. Character dialogue.",
+        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
       }
     }
   }

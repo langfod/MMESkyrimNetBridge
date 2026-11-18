@@ -21,7 +21,7 @@ class Harness:
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'ResolveChest':lambda x:x,'Trace':lambda x:None,
    'Utility':NS(GetCurrentRealTime=lambda:self.now,GetCurrentGameTime=lambda:self.day,RandomInt=random),
    'Game':NS(GetPlayer=lambda:'player'),'MMEExtensionsAPI':NS(IsMilkMaid=lambda _:False),'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:1),
-   'IsTestChest':lambda _:False,'ResourcesAvailable':lambda:True,'ArmorAvailable':lambda *a:True,'HasCapacity':lambda _:True,
+   'WormChestAllowed':lambda _:True,'IsTestChest':lambda _:False,'ResourcesAvailable':lambda:True,'ArmorAvailable':lambda *a:True,'HasCapacity':lambda _:True,
    'MMEChestTrapTargets':NS(SelectTarget=lambda *a:'ally',IsEligible=lambda *a:True),
    'MMEChestArmorTrap':NS(HandlePoolActivation=lambda *a:outcome(0,*a)),
    'MMEDungeonChestConversion':NS(HandlePoolActivation=lambda *a:outcome(1,*a)),

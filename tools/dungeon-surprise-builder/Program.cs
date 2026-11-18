@@ -23,6 +23,12 @@ foreach(var (sourceId,id,eventName) in new[]{(0x841u,0x810u,"MMETrapWormStart"),
  if(idle.Conditions.Count!=0 || idle.RelatedIdles.Any(x=>!x.IsNull))throw new Exception("Unexpected idle dependencies");
  mod.IdleAnimations.Add(idle);
 }
+// Independent exhaustion records, no Defeat runtime dependency.
+foreach(var (id,eventName) in new[]{(0x816u,"MMETrapExhaustedFront"),(0x817u,"MMETrapExhaustedBack")}) {
+ var idle=mod.IdleAnimations.First().Duplicate(new FormKey(mod.ModKey,id));
+ idle.EditorID=eventName;idle.AnimationEvent=eventName;
+ mod.IdleAnimations.Add(idle);
+}
 // An actual container replacement keeps the original base loot and placed inventory.
 var vanilla=SkyrimMod.CreateFromBinary(args[2],SkyrimRelease.SkyrimSE);
 var original=vanilla.Containers.Single(x=>x.FormKey.ID==0x20664);
@@ -37,7 +43,7 @@ var tests=new FormList(new FormKey(mod.ModKey,0x802),SkyrimRelease.SkyrimSE) {Ed
 mod.FormLists.Add(tests);
 var path=Path.Combine(output,mod.ModKey.FileName.String);mod.WriteToBinary(path);
 var check=SkyrimMod.CreateFromBinary(path,SkyrimRelease.SkyrimSE);
-if(check.Containers.Count!=1 || check.Containers.Single().Items.Count!=original.Items.Count || check.IdleAnimations.Count!=6 || check.Activators.Count!=2 || check.Activators.Any(x=>x.VirtualMachineAdapter!.Scripts.Count!=1) || check.FormLists.Single().Items.Count!=0)throw new Exception("Resource roundtrip failed");
+if(check.Containers.Count!=1 || check.Containers.Single().Items.Count!=original.Items.Count || check.IdleAnimations.Count!=8 || check.Activators.Count!=2 || check.Activators.Any(x=>x.VirtualMachineAdapter!.Scripts.Count!=1) || check.FormLists.Single().Items.Count!=0)throw new Exception("Resource roundtrip failed");
 if(check.EnumerateFormLinks().Any(x=>x.FormKey.ModKey.FileName.String.Equals("TNTR.esp",StringComparison.OrdinalIgnoreCase)))throw new Exception("Unexpected TNTR runtime master");
 var test=new SkyrimMod(ModKey.FromNameAndExtension("MME Pinemoon Mimic Test.esp"),SkyrimRelease.SkyrimSE);
 var list=new FormList(tests.FormKey,SkyrimRelease.SkyrimSE) {EditorID=tests.EditorID};

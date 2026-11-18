@@ -719,5 +719,53 @@
   ],
   "Pools.FlavorNotifications.reverse_level_decrease": [
     "Ваша грудь становится легче. Уровень доярки снизился на {levels}."
+  ],
+  "Pools.DungeonTraps.narration.mimic_begin": "Narrator: A hungry mimic swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
+  "Pools.DungeonTraps.narration.mimic_begin_new": "Narrator: A mimic swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
+  "Pools.DungeonTraps.narration.mimic_complete": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy. React as {actor} in one short, playful, in-character line.",
+  "Pools.DungeonTraps.narration.worm_begin": "Narrator: A hungry dungeon worm partially swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
+  "Pools.DungeonTraps.narration.worm_begin_new": "Narrator: A dungeon worm partially swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
+  "Pools.DungeonTraps.narration.worm_complete": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy. React as {actor} in one short, playful, in-character line.",
+  "Pools.DungeonTraps.notifications.mimic_begin": [
+    "A mimic snaps shut on {actor}, eagerly drawing milk from her bountiful girls!",
+    "{actor}'s treasure chest turns hungry, slowly sipping her sweetest bounty!",
+    "The chest gulps {actor} and starts collecting its very unusual milk tax!",
+    "A mimic catches {actor} and begins a scandalously slow nectar harvest!",
+    "{actor} finds a chest with an appetite. Her melons are now on the menu!"
+  ],
+  "Pools.DungeonTraps.notifications.mimic_begin_new": [
+    "A mimic swallows {actor} and injects sweet venom. Her girls just got hired!",
+    "{actor}'s treasure chest bites back! One milky sting, and her girls awaken!",
+    "A mimic doses {actor} with its secret recipe. Fresh nectar is now brewing!",
+    "The chest gulps {actor}, then sparks her girls' very first milky harvest!",
+    "A mimic injects {actor} with dairy magic. Her melons are suddenly ambitious!"
+  ],
+  "Pools.DungeonTraps.notifications.mimic_complete": [
+    "The mimic spits out {actor}, its sweet venom leaving her giddy and rosy!",
+    "{actor} tumbles free, lighter in milk and dizzy from the chest's love venom!",
+    "The chest releases {actor}; its naughty poison leaves her giggling!",
+    "The mimic's feast ends. {actor} emerges blushing from its wicked love poison!",
+    "{actor} emerges from the mimic, blushing under its deliciously wicked venom!"
+  ],
+  "Pools.DungeonTraps.notifications.worm_begin": [
+    "A dungeon worm half-swallows {actor} and begins sipping her milky bounty!",
+    "The worm coils around {actor}, starting a slow, scandalous nectar harvest!",
+    "{actor} lands in a worm's hungry embrace. Her girls are now the dessert!",
+    "A hungry worm starts draining {actor}'s melons. What a wriggly predicament!",
+    "The worm takes {actor} halfway in and begins its cheeky milk collection!"
+  ],
+  "Pools.DungeonTraps.notifications.worm_begin_new": [
+    "A worm half-swallows {actor} and injects sweet venom. Her girls begin to stir!",
+    "The worm gives {actor} a milky sting. Her melons discover a new talent!",
+    "{actor} gets a wriggly dose of venom. Her first nectar is now brewing!",
+    "Halfway into a worm, {actor} feels her girls begin their very first harvest!",
+    "The worm injects {actor} with dairy magic. Her girls clock in unexpectedly!"
+  ],
+  "Pools.DungeonTraps.notifications.worm_complete": [
+    "The worm releases {actor}, its aphrodisiac venom leaving her all giggles!",
+    "{actor} wriggles free, her bounty lighter and her cheeks rosy from the venom!",
+    "A satisfied worm lets {actor} go. Its sweet poison leaves her swooning!",
+    "The worm's feast ends; {actor} stumbles free, dizzy with venomous delight!",
+    "{actor} escapes the worm, only to discover its venom has her grinning!"
   ]
 }

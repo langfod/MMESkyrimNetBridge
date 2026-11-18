@@ -62,6 +62,10 @@
     "Armor Locks": {
       "purpose": "Customize messages about armor locks and removal attempts.",
       "boundary": "Text does not change a lock or unlock requirement."
+    },
+    "Dungeon Surprises": {
+      "purpose": "Customize mimic and worm encounter messages and AI narration.",
+      "boundary": "Text does not enable traps, change milk effects or create additional venom mechanics."
     }
   },
   "featureOrder": [
@@ -76,7 +80,8 @@
     "Thoughts & Cravings",
     "Arousal & Movement",
     "Service Reminders",
-    "Armor Locks"
+    "Armor Locks",
+    "Dungeon Surprises"
   ],
   "entries": {
     "Armor.narrate_armor_equip_1": {
@@ -2921,6 +2926,186 @@
         "actor": "NPC participant’s name."
       },
       "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.narration.mimic_begin": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Dungeon Surprises",
+      "order": 0,
+      "title": "Mimic: Caught",
+      "description": "Guide the AI reaction when the creature catches a character and starts feeding.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.narration.mimic_begin_new": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Dungeon Surprises",
+      "order": 1,
+      "title": "Mimic: First Milk",
+      "description": "Guide the AI reaction when a character first becomes a Milk Maid during this encounter.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.narration.mimic_complete": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Dungeon Surprises",
+      "order": 2,
+      "title": "Mimic: Released",
+      "description": "Guide the AI reaction when the creature releases a character.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.narration.worm_begin": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Dungeon Surprises",
+      "order": 3,
+      "title": "Worm: Caught",
+      "description": "Guide the AI reaction when the creature catches a character and starts feeding.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.narration.worm_begin_new": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Dungeon Surprises",
+      "order": 4,
+      "title": "Worm: First Milk",
+      "description": "Guide the AI reaction when a character first becomes a Milk Maid during this encounter.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.narration.worm_complete": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Dungeon Surprises",
+      "order": 5,
+      "title": "Worm: Released",
+      "description": "Guide the AI reaction when the creature releases a character.",
+      "badge": "Reaction Prompt",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Narration"
+    },
+    "Pools.DungeonTraps.notifications.mimic_begin": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Dungeon Surprises",
+      "order": 0,
+      "title": "Mimic: Caught",
+      "description": "Change the short on-screen message when the creature catches a character and starts feeding.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "Pools.DungeonTraps.notifications.mimic_begin_new": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Dungeon Surprises",
+      "order": 1,
+      "title": "Mimic: First Milk",
+      "description": "Change the short on-screen message when a character first becomes a Milk Maid during this encounter.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "Pools.DungeonTraps.notifications.mimic_complete": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Dungeon Surprises",
+      "order": 2,
+      "title": "Mimic: Released",
+      "description": "Change the short on-screen message when the creature releases a character.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "Pools.DungeonTraps.notifications.worm_begin": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Dungeon Surprises",
+      "order": 3,
+      "title": "Worm: Caught",
+      "description": "Change the short on-screen message when the creature catches a character and starts feeding.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "Pools.DungeonTraps.notifications.worm_begin_new": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Dungeon Surprises",
+      "order": 4,
+      "title": "Worm: First Milk",
+      "description": "Change the short on-screen message when a character first becomes a Milk Maid during this encounter.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "Pools.DungeonTraps.notifications.worm_complete": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Dungeon Surprises",
+      "order": 5,
+      "title": "Worm: Released",
+      "description": "Change the short on-screen message when the creature releases a character.",
+      "badge": "Notification",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
     }
   }
 }

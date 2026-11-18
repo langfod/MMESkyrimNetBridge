@@ -117,3 +117,5 @@ Function ForgetActorPreparation(Int requestID) Global Native
 
 ; Audited static reference plus runtime alias, script, ownership and quest-item guards.
 Bool Function IsSafeMimicChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
+
+Bool Function IsSafeWormChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native

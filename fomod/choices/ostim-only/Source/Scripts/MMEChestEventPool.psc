@@ -89,7 +89,7 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
         categories[count] = 2
         count += 1
     EndIf
-    If targets[3] != None && JsonUtil.GetIntValue(settings, "enableDungeonWorm", 1) == 1 && ResourcesAvailable()
+    If targets[3] != None && JsonUtil.GetIntValue(settings, "enableDungeonWorm", 1) == 1 && ResourcesAvailable() && WormChestAllowed(chest)
         categories[count] = 3
         count += 1
     EndIf
@@ -207,6 +207,9 @@ Bool Function IsTestChest(ObjectReference chest) Global
 EndFunction
 
 Bool Function StartCreature(ObjectReference chest, Actor target, Int kind) Global
+    If kind == 1 && !WormChestAllowed(chest)
+        Return False
+    EndIf
     Int localID = 0x800
     If kind == 2
         localID = 0x801
@@ -271,4 +274,16 @@ Bool Function IsCompatibleMimicChest(ObjectReference chest) Global
     EndIf
     String model = chest.GetBaseObject().GetWorldModelPath()
     Return model == "Clutter\\Ruins\\Ruins_LargeChest.nif"
+EndFunction
+
+Bool Function WormChestAllowed(ObjectReference chest) Global
+    If chest == None || chest.GetKey() != None
+        Return False
+    EndIf
+    Bool quick = MMEDevQuickStart.Enabled() || JsonUtil.GetIntValue("/MMEAlerts/QuickStart", "enabled", 0) == 1
+    Bool allowed = MMEExtensionsNative.IsSafeWormChest(chest, quick, JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1)
+    If !allowed
+        Trace("worm skipped | unsafe chest or location | chest=" + chest)
+    EndIf
+    Return allowed
 EndFunction
