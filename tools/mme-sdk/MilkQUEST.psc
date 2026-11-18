@@ -83,3 +83,9 @@ EndFunction
 ; Original MME 20220522: resets the three legacy artisan name arrays only.
 Function Armor_Purge()
 EndFunction
+
+Function MaidLevelCheck(Actor akActor)
+EndFunction
+
+; Original MME property used by the bounded custom-animation audio adapter.
+Sound Property MilkSound Auto

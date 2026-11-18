@@ -1,4 +1,4 @@
-﻿param([string]$ArchivePath)
+param([string]$ArchivePath)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 
@@ -6,7 +6,9 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 # rewritten as UTF-16BE, but only double-quoted encoding declarations are removed.
 # A single-quoted UTF-8 declaration then produces Xml_InvalidCharacter at 1:39.
 if (!('MMEFomodEncodingRegression' -as [type])) {
-    Add-Type -ReferencedAssemblies System.Xml,System -TypeDefinition @"
+    $typeArguments = @{}
+    if ($PSVersionTable.PSVersion.Major -lt 6) { $typeArguments.ReferencedAssemblies = @('System.Xml', 'System') }
+    Add-Type @typeArguments -TypeDefinition @"
 using System;
 using System.IO;
 using System.Text;

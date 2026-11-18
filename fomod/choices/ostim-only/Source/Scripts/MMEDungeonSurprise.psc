@@ -1,0 +1,487 @@
+Scriptname MMEDungeonSurprise extends ObjectReference
+
+Actor Subject
+ObjectReference Anchor
+ObjectReference ExitAnchor
+MilkQUEST MilkController
+Int Kind
+Int Phase = 0
+Int Epoch
+Int EscapeKey = -1
+Int Presses
+Int MilkState
+Float Removed
+Float HoldStarted
+Float LastTick
+Float Deadline
+Bool OwnMovement = False
+Bool Outcome = False
+Bool Alarmed = False
+Bool Closing = False
+String Owner = "DungeonTrap"
+Int MilkSoundInstance = -1
+Int MoanSoundInstance = -1
+Bool AlignmentMidpoint = False
+
+Bool Function IsLootChest()
+    Return GetBaseObject() == Game.GetFormFromFile(0x803, "MME Dungeon Surprises.esp")
+EndFunction
+
+Event OnInit()
+    If IsLootChest()
+        BlockActivation(True)
+    EndIf
+EndEvent
+
+Event OnActivate(ObjectReference akActionRef)
+    If !IsLootChest() || Phase > 0
+        Return
+    EndIf
+    Actor opener = akActionRef as Actor
+    If opener == None
+        Return
+    EndIf
+    If !MMEDevQuickStart.Enabled() || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1 || StorageUtil.GetIntValue(Self, "MME.MimicChest.Used", 0) == 1
+        Activate(opener, True)
+        Return
+    EndIf
+    Closing = False
+    If Begin(opener, 2)
+        StorageUtil.SetIntValue(Self, "MME.MimicChest.Used", 1)
+        Trace("replacement chest accepted | original loot retained")
+    Else
+        Activate(opener, True)
+    EndIf
+EndEvent
+
+Function StartMilkingAudio()
+    If MilkState <= 0 || MilkController == None
+        Return
+    EndIf
+    If MilkController.MilkSound != None
+        MilkSoundInstance = MilkController.MilkSound.Play(Subject)
+    EndIf
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) == 1 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMilkingMoans", 1) == 1
+        Sound voice = MMEReactionSounds.Resolve(Subject, 0x856)
+        If voice != None
+            MoanSoundInstance = voice.Play(Subject)
+            If MoanSoundInstance > 0
+                Sound.SetInstanceVolume(MoanSoundInstance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
+            EndIf
+        EndIf
+    EndIf
+    Trace("milking audio | milk=" + MilkSoundInstance + " | moan=" + MoanSoundInstance)
+EndFunction
+
+Function StopMilkingAudio()
+    ; Saved sound instance IDs cannot be reused safely across game sessions.
+    If Epoch == MMEExtensionsNative.GetMovementSlapSession()
+        If MilkSoundInstance > 0
+            Sound.StopInstance(MilkSoundInstance)
+        EndIf
+        If MoanSoundInstance > 0
+            Sound.StopInstance(MoanSoundInstance)
+        EndIf
+    EndIf
+    MilkSoundInstance = -1
+    MoanSoundInstance = -1
+EndFunction
+
+Bool Function Begin(Actor target, Int creatureKind)
+    If Phase != 0 || StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") != None
+        Finish(False)
+        Return False
+    EndIf
+    AlignmentMidpoint = False
+    Owner = "DungeonTrap." + Self
+    Subject = target
+    Kind = creatureKind
+    If !MMEAlertsController.IsExtensionsEnabled() || (Kind == 1 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonWorm", 1) != 1) || (Kind == 2 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1)
+        Finish(False)
+        Return False
+    EndIf
+    Epoch = MMEExtensionsNative.GetMovementSlapSession()
+    MilkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If Subject == None || Subject.IsChild() || (Kind != 1 && Kind != 2)
+        Finish(False)
+        Return False
+    EndIf
+    ActorBase baseInfo = Subject.GetLeveledActorBase()
+    If !MMEForcedMilkDrink.IsEligibleActor(Subject) || baseInfo == None || baseInfo.GetSex() != 1
+        Trace("skip | actor is not a supported adult woman")
+        Finish(False)
+        Return False
+    EndIf
+    String blocked = MMEAnimationSafety.GetStartBlockReason(Subject, MilkController, False)
+    If blocked != "" || !MMEAnimationSafety.TryAcquire(Subject, Owner)
+        Trace("skip | reason=" + blocked)
+        Finish(False)
+        Return False
+    EndIf
+    StorageUtil.SetFormValue(None, "MMEExtensions.DungeonSurprise.Active", Self)
+    Int attempts = 0
+    While !Is3DLoaded() && attempts < 20
+        Utility.Wait(0.1)
+        attempts += 1
+    EndWhile
+    If !Is3DLoaded() || !MMEAnimationSafety.Owns(Subject, Owner) || StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") != Self
+        Fail("creature graph unavailable")
+        Return False
+    EndIf
+    Idle start = GetIdle(0)
+    If start == None || GetIdle(1) == None || GetIdle(2) == None
+        Fail("paired idle records missing; reinstall resource component")
+        Return False
+    EndIf
+    Form marker = Game.GetFormFromFile(0x34, "Skyrim.esm")
+    If marker != None
+        Anchor = PlaceAtMe(marker, 1, False, False)
+    EndIf
+    If Anchor == None
+        Fail("position marker creation failed")
+        Return False
+    EndIf
+    If IsLootChest()
+        ExitAnchor = Subject.PlaceAtMe(marker, 1, False, False)
+        If ExitAnchor == None
+            Fail("exit marker creation failed")
+            Return False
+        EndIf
+        ExitAnchor.MoveTo(Subject)
+        ExitAnchor.SetAngle(0.0, 0.0, Subject.GetAngleZ())
+    Else
+        SetAngle(0.0, 0.0, Subject.GetAngleZ())
+    EndIf
+    Anchor.MoveTo(Self)
+    Anchor.SetAngle(0.0, 0.0, GetAngleZ())
+    If Kind == 2
+        Float mimicHeadingDegrees = GetAngleZ()
+        Anchor.MoveTo(Self, Math.Sin(mimicHeadingDegrees) * -60.0, Math.Cos(mimicHeadingDegrees) * -60.0, -10.0)
+    EndIf
+    ; One feature owns one actor. Never clear someone else's package overrides.
+    OwnMovement = True
+    If Subject == Game.GetPlayer()
+        Game.SetPlayerAIDriven(True)
+    Else
+        Subject.SetRestrained(True)
+        Subject.SetDontMove(True)
+    EndIf
+    Subject.SetVehicle(Anchor)
+    Subject.MoveTo(Anchor)
+    Subject.SetAngle(0.0, 0.0, Anchor.GetAngleZ())
+    If !RegisterForAnimationEvent(Self, EntryEvent()) || !RegisterForAnimationEvent(Self, ExitEvent())
+        Fail("animation event registration failed")
+        Return False
+    EndIf
+    TraceAlignment("positioned")
+    Phase = 1
+    Deadline = Utility.GetCurrentRealTime() + 20.0
+    RegisterForSingleUpdate(1.0)
+    If !PlayAnimation(EntryTrigger()) || !Subject.PlayIdle(start)
+        Fail("paired entry rejected; verify generated actor behaviors")
+        Return False
+    EndIf
+    Trace("entry accepted | kind=" + Kind)
+    Return True
+EndFunction
+
+Idle Function GetIdle(Int offset)
+    Int id = 0x810 + offset
+    If Kind == 2
+        id = 0x813 + offset
+    EndIf
+    Return Game.GetFormFromFile(id, "MME Dungeon Surprises.esp") as Idle
+EndFunction
+
+String Function EntryEvent()
+    If Kind == 2
+        Return "TransVoreStart"
+    EndIf
+    Return "Trans02"
+EndFunction
+
+String Function ExitEvent()
+    If Kind == 2
+        Return "TransVoreEndFail"
+    EndIf
+    Return "Trans02Spit"
+EndFunction
+
+String Function EntryTrigger()
+    If Kind == 2
+        Return "TriggerVoreStart"
+    EndIf
+    Return "Trigger02"
+EndFunction
+
+Event OnAnimationEvent(ObjectReference source, String eventName)
+    If source != Self || !IsLive()
+        Return
+    EndIf
+    If Phase == 1 && eventName == EntryEvent()
+        TraceAlignment("entry event")
+        StartHold()
+    ElseIf Phase == 3 && eventName == ExitEvent()
+        Finish(Outcome)
+    EndIf
+EndEvent
+
+Function StartHold()
+    ; Claim the phase before any calls can yield. Duplicate graph events ignored.
+    Phase = 2
+    If !Subject.PlayIdle(GetIdle(1))
+        Fail("paired loop rejected")
+        Return
+    EndIf
+    HoldStarted = Utility.GetCurrentRealTime()
+    LastTick = HoldStarted
+    Deadline = HoldStarted + 10.0
+    If !IsLive() || Phase != 2
+        Finish(False)
+        Return
+    EndIf
+    TraceAlignment("loop start")
+    MilkState = MMETrapMilking.Prepare(Subject)
+    If !IsLive() || Phase != 2
+        Finish(False)
+        Return
+    EndIf
+    If Subject == Game.GetPlayer() && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapQTE", 0) == 1
+        EscapeKey = JsonUtil.GetIntValue("/MMEAlerts/Settings", "dungeonTrapEscapeKey", 17)
+        If EscapeKey > 0 && EscapeKey < 282
+            RegisterForKey(EscapeKey)
+            Debug.Notification(MMELocalization.Text("Escape: tap your configured trap button five times."))
+        Else
+            EscapeKey = -1
+            Alarm("invalid escape binding; timed release selected")
+        EndIf
+    EndIf
+    StartMilkingAudio()
+    Trace("hold | duration=10 | key=" + EscapeKey + " | milkState=" + MilkState)
+    ; Optional text is dispatched through an event; generation never blocks release.
+    RegisterForModEvent("MMEExtensions_DungeonTrapText", "OnTextRequest")
+    QueueText(False)
+    RegisterForSingleUpdate(1.0)
+EndFunction
+
+Function QueueText(Bool complete)
+    Int handle = ModEvent.Create("MMEExtensions_DungeonTrapText")
+    If handle
+        ModEvent.PushForm(handle, Self)
+        ModEvent.PushBool(handle, complete)
+        ModEvent.Send(handle)
+    EndIf
+EndFunction
+
+Event OnTextRequest(Form sequence, Bool complete)
+    If sequence != Self || Subject == None || Epoch != MMEExtensionsNative.GetMovementSlapSession()
+        Return
+    EndIf
+    If !complete && Phase != 2
+        Return
+    EndIf
+    MMEDungeonTrapText.Publish(Subject, Kind, MilkState == 2, complete)
+EndEvent
+
+Bool Function IsLive()
+    Return StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self && Subject != None && Epoch == MMEExtensionsNative.GetMovementSlapSession() && MMEAnimationSafety.Owns(Subject, Owner) && !Subject.IsDead() && !Subject.IsDisabled() && Subject.Is3DLoaded() && MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner) == ""
+EndFunction
+
+Event OnUpdate()
+    If Phase == 0
+        Return
+    EndIf
+    If !IsLive() || Subject.IsInCombat()
+        Trace("interrupted; restoring owned state")
+        Finish(False)
+        Return
+    EndIf
+    Float now = Utility.GetCurrentRealTime()
+    If Phase == 2
+        If !AlignmentMidpoint && now - HoldStarted >= 5.0
+            AlignmentMidpoint = True
+            TraceAlignment("mid hold")
+        EndIf
+        If MilkState > 0 && now > LastTick
+            Float remaining = Deadline - LastTick
+            If remaining < 0.01
+                remaining = 0.01
+            EndIf
+            Removed += MMETrapMilking.Drain(Subject, (now - LastTick) / remaining)
+            LastTick = now
+        EndIf
+        If now >= Deadline
+            ReleaseTrap(True)
+            Return
+        EndIf
+    ElseIf now >= Deadline
+        Fail("animation phase timeout | phase=" + Phase)
+        Return
+    EndIf
+    RegisterForSingleUpdate(1.0)
+EndEvent
+
+Event OnKeyDown(Int keyCode)
+    If Phase == 2 && EscapeKey > 0 && keyCode == EscapeKey && IsLive()
+        Presses += 1
+        Trace("escape progress=" + Presses + "/5")
+        If Presses >= 5
+            ReleaseTrap(True)
+        EndIf
+    EndIf
+EndEvent
+
+Function ReleaseTrap(Bool completed)
+    If Phase != 2
+        Return
+    EndIf
+    Phase = 3
+    StopMilkingAudio()
+    Outcome = completed
+    If EscapeKey > 0
+        UnregisterForKey(EscapeKey)
+        EscapeKey = -1
+    EndIf
+    Deadline = Utility.GetCurrentRealTime() + 20.0
+    RegisterForSingleUpdate(1.0)
+    String releaseTrigger = "Trigger02Spit"
+    If Kind == 2
+        releaseTrigger = "TransVoreLooptoFail"
+    EndIf
+    If !PlayAnimation(releaseTrigger) || !Subject.PlayIdle(GetIdle(2))
+        Fail("paired release rejected")
+    Else
+        Trace("release | removed=" + Removed)
+    EndIf
+EndFunction
+
+Event OnLoad()
+    If IsLootChest()
+        BlockActivation(True)
+    EndIf
+    If StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self && Epoch != MMEExtensionsNative.GetMovementSlapSession()
+        Recover()
+    EndIf
+EndEvent
+
+Event OnUnload()
+    If Phase > 0
+        Finish(False)
+    EndIf
+EndEvent
+
+; A save can capture the short cleanup guard. Explicit load recovery must clear
+; it rather than permanently skipping restoration on the next game session.
+Function Recover()
+    Closing = False
+    Finish(False)
+EndFunction
+
+Function Fail(String reason)
+    Alarm(reason)
+    Finish(False)
+EndFunction
+
+Function Alarm(String reason)
+    If !Alarmed
+        Alarmed = True
+        MMELog.Alarm("[MME Dungeon Trap] actor=" + Subject + " | kind=" + Kind + " | failure=" + reason)
+    EndIf
+EndFunction
+
+Function Trace(String detail)
+    MMELog.MasterDiagnostic("[MME Dungeon Trap] actor=" + Subject + " | " + detail)
+EndFunction
+
+Function Finish(Bool completed = False)
+    If Closing
+        Return
+    EndIf
+    Closing = True
+    StopMilkingAudio()
+    completed = completed && IsLive()
+    ; Close the phase first: graph, input, timer and unload callbacks can race.
+    Phase = 0
+    UnregisterForUpdate()
+    If EscapeKey > 0
+        UnregisterForKey(EscapeKey)
+    EndIf
+    UnregisterForAnimationEvent(Self, EntryEvent())
+    UnregisterForAnimationEvent(Self, ExitEvent())
+    If Subject != None && MMEAnimationSafety.Owns(Subject, Owner)
+        If OwnMovement
+            Subject.SetVehicle(None)
+            If ExitAnchor != None && Subject.Is3DLoaded()
+                Subject.MoveTo(ExitAnchor)
+                Subject.SetAngle(0.0, 0.0, ExitAnchor.GetAngleZ())
+            EndIf
+            If Subject == Game.GetPlayer()
+                Game.SetPlayerAIDriven(False)
+            Else
+                Subject.SetRestrained(False)
+                Subject.SetDontMove(False)
+            EndIf
+            If MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner) == ""
+                Debug.SendAnimationEvent(Subject, "IdleForceDefaultState")
+            EndIf
+        EndIf
+        If completed && IsLive() && MilkState > 0
+            MMETrapMilking.Complete(Subject, Removed)
+        EndIf
+        MMEAnimationSafety.Release(Subject, Owner)
+    EndIf
+    ; Completion feedback comes only from confirmed exit, never watchdog/unload.
+    If completed
+        MMEDungeonTrapText.Notify(Subject, Kind, MilkState == 2, True)
+        MMEDungeonTrapText.Narrate(Subject, Kind, MilkState == 2, True)
+    EndIf
+    UnregisterForModEvent("MMEExtensions_DungeonTrapText")
+    Trace("cleanup | completed=" + completed)
+    Subject = None
+    MilkController = None
+    If Anchor != None
+        Anchor.DisableNoWait()
+        Anchor.Delete()
+        Anchor = None
+    EndIf
+    If ExitAnchor != None
+        ExitAnchor.DisableNoWait()
+        ExitAnchor.Delete()
+        ExitAnchor = None
+    EndIf
+    If StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self
+        StorageUtil.UnsetFormValue(None, "MMEExtensions.DungeonSurprise.Active")
+    EndIf
+    If IsLootChest()
+        ; The replacement remains the original loot-bearing placed reference.
+        PlayAnimation("Reset")
+        Closing = False
+        Trace("replacement chest ready for loot")
+        Return
+    EndIf
+    DisableNoWait()
+    Delete()
+EndFunction
+
+; Preserve the original zero-argument cleanup ABI for existing compiled callers.
+Function CleanUp()
+    Finish(False)
+EndFunction
+
+; Four bounded snapshots, no new polling. Distinguish reference displacement
+; from skeletal/root-motion drift without guessing another alignment offset.
+Function TraceAlignment(String point)
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) != 1 || Subject == None || Anchor == None
+        Return
+    EndIf
+    Float mimicHeadingDegrees = GetAngleZ()
+    Float dx = Subject.GetPositionX() - GetPositionX()
+    Float dy = Subject.GetPositionY() - GetPositionY()
+    Float localX = dx * Math.Cos(mimicHeadingDegrees) - dy * Math.Sin(mimicHeadingDegrees)
+    Float localY = dx * Math.Sin(mimicHeadingDegrees) + dy * Math.Cos(mimicHeadingDegrees)
+    Trace("alignment " + point + " | phase=" + Phase + " | chestXYZ=" + GetPositionX() + "," + GetPositionY() + "," + GetPositionZ() + " | chestAZ=" + mimicHeadingDegrees + " | chestScale=" + GetScale())
+    Trace("alignment " + point + " | anchorXYZ=" + Anchor.GetPositionX() + "," + Anchor.GetPositionY() + "," + Anchor.GetPositionZ() + " | anchorAZ=" + Anchor.GetAngleZ() + " | actorXYZ=" + Subject.GetPositionX() + "," + Subject.GetPositionY() + "," + Subject.GetPositionZ() + " | actorAZ=" + Subject.GetAngleZ() + " | actorScale=" + Subject.GetScale() + " | actorLocalXY=" + localX + "," + localY)
+    If NetImmerse.HasNode(Subject, "NPC Pelvis [Pelv]", False) && NetImmerse.HasNode(Self, "Mimic_Mouth", False)
+        Trace("alignment " + point + " | pelvisXYZ=" + NetImmerse.GetNodeWorldPositionX(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionY(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionZ(Subject, "NPC Pelvis [Pelv]", False) + " | mouthXYZ=" + NetImmerse.GetNodeWorldPositionX(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionY(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionZ(Self, "Mimic_Mouth", False))
+    EndIf
+EndFunction

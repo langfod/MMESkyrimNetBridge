@@ -1,0 +1,301 @@
+{
+  "resource": "TNTR 0.74 by Bakafactory",
+  "source": "https://www.nexusmods.com/skyrimspecialedition/mods/107836",
+  "scope": "paired actor/creature worm/mimic meshes, behavior and referenced textures; six namespaced FNIS actor idles; no TNTR runtime scripts/master; behavior generation required",
+  "assets": [
+    {
+      "path": "meshes/actors/character/animations/MMETraps/FNIS_MMETraps_List.txt",
+      "sha256": "6fde7d253860e54a02dac7d4c037584e65c08ed5a5be48d78ebedbb4aa0b76e2"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/MMETrapMimicLoop.hkx",
+      "sha256": "27ebe145cbae271647815161794fb725cf64ec6d52a63d94afdc1ee74afba1e7"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/MMETrapMimicRelease.hkx",
+      "sha256": "630ffe1ada237f8382254330fb345c8d32bbf7582241191e253e232ef2b51c76"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/MMETrapMimicStart.hkx",
+      "sha256": "eb9fd1086effea0b4323510c2199f85ee78f191c325029b6b00f69e66d534902"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/MMETrapWormLoop.hkx",
+      "sha256": "72828eefb0a89d0388e29b96f16b1947fcdfae174e342445121730b027a2053d"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/MMETrapWormRelease.hkx",
+      "sha256": "489317de4aa51e629c0185a55a1ff083943616afdae150710fc5b31e508a63fd"
+    },
+    {
+      "path": "meshes/actors/character/animations/MMETraps/MMETrapWormStart.hkx",
+      "sha256": "0b4fc5a141c5175963a1bd5f4281d125f52ea3fb6bd17f6cb35ae00abc20cdb6"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/DeathWormTrap.nif",
+      "sha256": "86a594ef7f9614aeee4c686225631fe9d7047a4a93dceda2d76f3f1fd0d118ff"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/DeathWormTrap01.hkx",
+      "sha256": "1aaa423b5e9939620b2ac746982582fe6d6fbb910785e6f4d47c64072233b949"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/DeathWormVoreTrap.nif",
+      "sha256": "d4b1560364bbdb9bb09347d10477600d176a013d4921eeda1039b9f727f6e3bc"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/DeathWormVoreTrapNormal.nif",
+      "sha256": "1a78489e43dbe458cb910ff8066478599ce36c94d18b1227cb125d4e4ea0cc77"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreAfter.hkx",
+      "sha256": "40f3a69ec43188cac7e84c6c3d86144a2cefbe23d668e7519a3869ab81c012b7"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreEndFail.hkx",
+      "sha256": "35462353979e1d4b31a0bf246cd9ccc9966fcfeaf157a0758ec525613f68fd79"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreEndSuccess.hkx",
+      "sha256": "6c97fbfba34abe33a549f6a5110642f48a7c4491f18afdb4de2d34b880fb0e5b"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreInstant.hkx",
+      "sha256": "bfdc70f03236903dc72971f3cc3792176a90f469994b18b4f1d7b98d389c525c"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreLoop.hkx",
+      "sha256": "5ceaaf6ac53948f6d0a01997c3d8be2175f43832bd5bf62e80b34b6b8cad55a6"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreStart.hkx",
+      "sha256": "fbe338e1ac5f97b53ad6181e69f4d6bfdad3f258f645367bb9ecc9540aed7e81"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/VoreSuccessLoop.hkx",
+      "sha256": "017ef5612da7d707c9dd39e6d925df53b469bf2126c7b803504df03b5bdabdc4"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/animations/play01.hkx",
+      "sha256": "560e50fef16d3487550b3afb28669f2300f6b3dacee2246f885ad48c02ddef5d"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/behaviors/behavior00.hkx",
+      "sha256": "51d6894fee110508993c84f4d4d41af58d2b4b56651c4dfc18d7922f6c42af73"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/characterassets/skeleton.hkx",
+      "sha256": "1c2a96ce18109a0783935ac810fbb22d361a79b17a6407c875531fb10f90d814"
+    },
+    {
+      "path": "meshes/traps/DeathWorm/characters/character01.hkx",
+      "sha256": "ba7061421e83ebd97f56559a85513395a505019aace2206ec280db39745ae6c8"
+    },
+    {
+      "path": "meshes/traps/Mimic/Mimic Skeleton.nif",
+      "sha256": "5d722c6df8998ed9da09f88e5d089da43c9b7eb3e4dc6228b9a570becc5eed91"
+    },
+    {
+      "path": "meshes/traps/Mimic/MimicTrap01.hkx",
+      "sha256": "1aaa423b5e9939620b2ac746982582fe6d6fbb910785e6f4d47c64072233b949"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Attack01.hkx",
+      "sha256": "02757b25cc808bd38070ba5cab2f5b5bd727c7cc53b0ac6d7e5d83c13381fdde"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Burp.hkx",
+      "sha256": "d2ce479fce38b30aa9ca505a1d1752308e0f4525968fe5b0fc680c3b79ba3cbc"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Close.hkx",
+      "sha256": "8fc0a5db34fa4e1f9a9f829e5277913dac9c2020a705286069f183d930fc4e01"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Die01.hkx",
+      "sha256": "06c403cbfc432b2d188d2952597c35d3833a4f6e499310cef55136f1c8386fae"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Hit01.hkx",
+      "sha256": "9b9df700cf34ca572f5f28cfd770d74700ae4f7457cda032ce54a89ec0a3c2b1"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/MimicVoreSexEnd.hkx",
+      "sha256": "9ecb9803a610c33718adc1c3f277201485491a453c221d378ba4c222e93056e7"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/MimicVoreSexLoop.hkx",
+      "sha256": "93e384ffb955d0a40689c06971626a1ba1b5d298438968b8ed699f867243b92c"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/MimicVoreSexStart.hkx",
+      "sha256": "c51a314a2f85c1ff50d7ddccb22da3f7c983bf17862b9b74a90b34599e926292"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Open.hkx",
+      "sha256": "b65357e1ca448d4f110ce21cbdaa0763246dd32b411afb02487506f24d4c7c4e"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/OpenIdle.hkx",
+      "sha256": "7f7e896f0b42a879ec09387e154ebb4fc3865e2744f56e2bb7275e892308e7ea"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Play01.hkx",
+      "sha256": "64ee484dd80277b9a3fe670d08af80810e27443cc4a737cfb0378a247c4c7acb"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Shake01.hkx",
+      "sha256": "12a2229dfbd43a4bfcbbb04d0f5cf8fe447f9831a22e46998b218dffa80b47c9"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/Throwup.hkx",
+      "sha256": "b124bb77909d1454c510f14f96533bffb00c6d759d19baa8db3682cd2d7f2ea3"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreEndFail.hkx",
+      "sha256": "9dbe7273213a521b0a420111c881da02989a27392c03cec1d31ee2102904a3d8"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreEndSuccess.hkx",
+      "sha256": "5c376e5318d0306154eba9e451ad3172541d4044e28011f27e46e2ea1eb5b17b"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreEndSuccessDefault.hkx",
+      "sha256": "4d56f91c05b910a6b35beac3d69b398fd112f76d6bef9281aacf06e28563690a"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreEndSuccessLoop.hkx",
+      "sha256": "7bcec95faaac10a02b75e666cf8230ee2c727ee07c725c02c3e4b380dfa4f337"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreInstant.hkx",
+      "sha256": "ddea106202b2e22a0d2f23ae6bce72f7cb5f679b2d0cbbda6ec052fb39837963"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreLoop.hkx",
+      "sha256": "addd4d2e21b5f989131fa76b8cca166269cbead7311c97d0268c115b83d8eb96"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreSpit.hkx",
+      "sha256": "b02715a95af9b5d5e8097b73528a67428bde5844706bfbc6559893e692f87a90"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02EndPreface.hkx",
+      "sha256": "d24f60733727af2803e24890a6a2eec68c6a4515473d97e26e1d9198c9c228d3"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02Fail.hkx",
+      "sha256": "da5bb49dd1b66688a984c272190f531972a613c652fc3f77da315b7eee3da95d"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02Finale.hkx",
+      "sha256": "9042c1f0fbab7a7fb0ff2d572944f7be1440eefb61f6a8d603c02c58a346ad09"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02Loop.hkx",
+      "sha256": "39bf4f93463be77f2fd6983e76f81839f477567851ada0badc2ada101c66ae32"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02Preface.hkx",
+      "sha256": "84d1d403260a74fb7dd7869c0c85d667ca9c78cbf390fa12fd4383d014264bee"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02Start.hkx",
+      "sha256": "9fef8f684497137e722785fcb6f548db2c6ac83c82fe12a1d8914c0353ee5652"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02Success.hkx",
+      "sha256": "1c694ac34c41b32ac034aa102554bdf4a0d766f7f856416e8bd3b4e78838de8a"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStage02SuccessLoop.hkx",
+      "sha256": "4108f1e729aeab8cf5513c8f70b314cd17a85243010ce4ae4ae7631d6a3596cc"
+    },
+    {
+      "path": "meshes/traps/Mimic/animations/VoreStart.hkx",
+      "sha256": "a9e502da6943984aa09a8b35c9f9a2f9a25ee6b410becad1d7437f31984b6721"
+    },
+    {
+      "path": "meshes/traps/Mimic/behaviors/behavior00.hkx",
+      "sha256": "120a314d50982cbb203b44f9f13d655efb7d73dadd2886c089742d7750358f90"
+    },
+    {
+      "path": "meshes/traps/Mimic/characterassets/skeleton.hkx",
+      "sha256": "0436b5707b35e698609a7be10f21693f0555909e070494a7264b84f15a7535a4"
+    },
+    {
+      "path": "meshes/traps/Mimic/characters/character01.hkx",
+      "sha256": "089b3964ed2178d844a9936d29c4c5677c1ad539bb6434a06a763ecd222f5392"
+    },
+    {
+      "path": "textures/BakaActors/Deathworm/worm_Base_color.dds",
+      "sha256": "3281bcb30d9b582398dac4b01dc5cfe92e50c2d58b07fa7490f9f889be1c47d6"
+    },
+    {
+      "path": "textures/BakaActors/Deathworm/worm_Normal_OpenGL.dds",
+      "sha256": "d7f754a0f056d62855c18d9cd9bc2d6978455fdd2c9f5a1a17de6577c28e722d"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_T.dds",
+      "sha256": "479b027eaab7e52be5d36009941ed8915c0b8f872de014c839d8698ef147d237"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleHole/Tentacle1_D.dds",
+      "sha256": "375207f1eb487366a6cbf2ce7978a382e9f22a3ee3d6313b2d6438c81cab5c1d"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleHole/Tentacle1_N.dds",
+      "sha256": "12e3567daee870f9b57f2fca88466694116b5d774f104f9d73b373a5fa67de0c"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleHole/Tentacle1_T.dds",
+      "sha256": "cca83b9f700ce0bb990498c7f2715e94c72d659f60813db77ed3d06216b610f8"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleHole/Tentacle_Base1_D.dds",
+      "sha256": "de518ba1b1c136c454c1fd24c91983abef9f137cb5d835575f209bd62de8cf7b"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleHole/Tentacle_Base1_N.dds",
+      "sha256": "7e5171677f865d238cf3a34298e338cad160402275034765e25b9c460e9897ea"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleHole/Tentacle_Base1_T.dds",
+      "sha256": "df7f5d88797b3d09059e7fe1da25bf7cdfa6a2120993cc71db7ebc77c9bb70b7"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleMouth/Tentacle2-Mouth_T.dds",
+      "sha256": "ad86931813abf7affe4cb53e4b91bd7ccc05bd6f107d5832c5e7f888077fbc0a"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleSucker/Tentacle2_Sucker.dds",
+      "sha256": "facbba352f3e4543f50e44b10120f0765fc5de4383eb9bcf6c1819bb87fd27bd"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleSucker/Tentacle2_Sucker_n.dds",
+      "sha256": "01a6e6c9e69847177f45e23c17e99c9012b95e13d760fd93ba9f3e70cf938ad2"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/TentacleMouth/Tentacle2-Mouth_T_n.dds",
+      "source": "textures/BakaActors/Tentacle/TentacleMouth/Tentacle2-Mouth_N.dds",
+      "sha256": "cf920e00d48fcb69c32e714030ff39571e45f6b43469c190e24f3021935660d7"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_T_n.dds",
+      "source": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_N.dds",
+      "sha256": "e4e9f4ef4539e734744768523548e46dee438b1ea83270f808ba767676f14730"
+    },
+    {
+      "path": "meshes/MMETraps/Mimic/Mimic Skeleton.nif",
+      "sha256": "d4cfe7a25fd48a0daf6a9432ba7f7afd6823da14024eddd8e7e52ff100da2e12"
+    },
+    {
+      "path": "meshes/MMETraps/DeathWorm/DeathWormVoreTrapNormal.nif",
+      "sha256": "148cb7e9cfb01b73e576d344cad0f557b0c4e002ee1117512628195a8c1e14ca"
+    }
+  ],
+  "externalTexturePaths": [
+    "textures\\clutter\\ruins\\RuinsChest.dds",
+    "textures\\clutter\\ruins\\RuinsChest_n.dds"
+  ]
+}

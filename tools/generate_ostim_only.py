@@ -71,7 +71,7 @@ def main():
     variants = {}
     def read(name):
         path = ROOT / 'Source/Scripts' / (name + '.psc')
-        return path.read_text()
+        return path.read_text(encoding='utf-8-sig')
 
     s = (ROOT / 'Source/MMECompatibilityOverrides/MilkQUEST.psc').read_text()
     s = re.sub(r'(?im)^SexLabFramework property SexLab auto\s*$', '', s)
@@ -228,6 +228,14 @@ EndEvent
     variants['MMEActorPreparation'] = read('MMEActorPreparation')
     variants['MMEBreastfeedingSession'] = read('MMEBreastfeedingSession')
     variants['MMEGroupShoutController'] = read('MMEGroupShoutController')
+    variants['MMEChestEventPool'] = read('MMEChestEventPool')
+    variants['MMEDungeonSurprise'] = read('MMEDungeonSurprise')
+    variants['MMETrapMilking'] = read('MMETrapMilking')
+    variants['MMEDungeonTrapText'] = read('MMEDungeonTrapText')
+
+    variants['MMEChestArmorTrap'] = read('MMEChestArmorTrap')
+    variants['MMEChestMilkTrap'] = read('MMEChestMilkTrap')
+    variants['MMEDungeonChestConversion'] = read('MMEDungeonChestConversion')
     for path in (ROOT / 'Source/OStimOnly').glob('*.psc'):
         variants[path.stem] = path.read_text()
     for name, source in variants.items():

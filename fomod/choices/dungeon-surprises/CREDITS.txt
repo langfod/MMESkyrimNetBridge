@@ -1,0 +1,4 @@
+Dungeon Surprises uses local TNTR 0.74 creature meshes, object behaviors and textures by Bakafactory and credited original creators.
+https://www.nexusmods.com/skyrimspecialedition/mods/107836
+Reference placement research: Dang Its Mimic and O Skyrim Has Insane Traps by kuroishitam. Their scripts, plugins and OIF configurations are not included.
+Six actor clips are namespaced as MMETraps; regenerate actor behaviors before use. No TNTR runtime scripts or worldspace edits included.

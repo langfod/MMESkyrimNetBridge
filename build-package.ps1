@@ -39,6 +39,16 @@ if ($LASTEXITCODE) { throw "Leak cleanup or milking voice safety contracts faile
 
 # Resolve every path from this script so it works when launched by double-click.
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+& python -B (Join-Path $projectRoot "tools/build_dungeon_surprises.py")
+if ($LASTEXITCODE) { throw "Dungeon surprise asset/module build failed" }
+& python -B (Join-Path $projectRoot "tools/test_dev_mimic.py")
+if ($LASTEXITCODE) { throw "Developer mimic gate regression failed" }
+& python -B (Join-Path $projectRoot 'tools/test_mimic_heading.py')
+if ($LASTEXITCODE) { throw 'Mimic heading regressions failed' }
+& python -B (Join-Path $projectRoot "tools/test_dungeon_sequence.py")
+if ($LASTEXITCODE) { throw "Dungeon sequence regressions failed" }
+& python -B (Join-Path $projectRoot "tools/test_chest_event_pool.py")
+if ($LASTEXITCODE) { throw "Chest event pool regression failed" }
 & python -B (Join-Path $projectRoot 'tools/test_lactacid_presentation.py')
 if ($LASTEXITCODE) { throw 'Lactacid presentation regressions failed' }
 & python -B (Join-Path $projectRoot 'tools/test_json_escape.py')
@@ -75,6 +85,11 @@ $pluginPath = Join-Path $projectRoot "MMEAlert.esp"
 $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
+$scriptNames += "MMEChestEventPool"
+$scriptNames += "MMEDungeonSurprise"
+$scriptNames += "MMETrapMilking"
+$scriptNames += "MMEDungeonTrapText"
+
 $scriptNames += "MMEItemAttachments"
 $scriptNames += "MMEDevQuickStart"
 $scriptNames += "MMEArmorNames"
@@ -475,6 +490,7 @@ If (Test-Path -LiteralPath $fomodSource) {
 }
 $packageDocs = Join-Path $stageDir "docs"
 New-Item -ItemType Directory -Force -Path $packageDocs | Out-Null
+Copy-Item -LiteralPath (Join-Path $projectRoot "docs/Dungeon-Surprises.md") -Destination $packageDocs
 Copy-Item -LiteralPath $elsieFixChangelog -Destination $packageDocs
 Copy-Item -LiteralPath $jugsChangelog -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\MME-Compatibility-Override.md") -Destination $packageDocs
@@ -537,7 +553,7 @@ $packageConfig = Join-Path $stageDir "SKSE\Plugins\StorageUtilData\MMEAlerts"
 New-Item -ItemType Directory -Force -Path $packageConfig | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\Narration") -Destination $packageConfig -Recurse -Force
 
-foreach ($configName in @("SkyrimNet.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
+foreach ($configName in @("SkyrimNet.json", "DungeonTraps.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
     $configPath = Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\$configName"
     if (!(Test-Path -LiteralPath $configPath)) {
         throw "Required JSON configuration is missing: $configPath"
@@ -888,6 +904,8 @@ Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath $zipPath -Comp
 if ($LASTEXITCODE) { throw 'Archive startup-script semantic validation failed' }
 & python -B (Join-Path $projectRoot 'tools\verify_fomod_sources.py') $zipPath
 if ($LASTEXITCODE) { throw 'FOMOD archive contains missing installer sources' }
+& python -B (Join-Path $projectRoot 'tools/verify_dungeon_package.py') $zipPath
+if ($LASTEXITCODE) { throw 'Dungeon trap archive payload is stale or incomplete' }
 & (Join-Path $projectRoot "tools\Test-FomodXmlEncoding.ps1") -ArchivePath $zipPath
 
 Write-Host ""

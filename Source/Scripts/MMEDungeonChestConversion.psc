@@ -4,6 +4,14 @@ Scriptname MMEDungeonChestConversion Hidden
 ; DLL identifies curated boss and ordinary treasure families; this script owns
 ; category settings, chance, per-reference one-shot state, and conversion.
 Int Function HandleActivation(Actor targetActor, String chestIdentity, Bool bossChest) Global
+    Return HandleActivationInternal(targetActor, chestIdentity, bossChest, False, None)
+EndFunction
+
+Int Function HandlePoolActivation(Actor targetActor, String chestIdentity, Actor target) Global
+    Return HandleActivationInternal(targetActor, chestIdentity, False, True, target)
+EndFunction
+
+Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, Bool bossChest, Bool poolSelected, Actor poolTarget) Global
     String settingsFile = "/MMEAlerts/Settings"
     If !MMEAlertsController.IsExtensionsEnabled()
         Return 0
@@ -45,8 +53,11 @@ Int Function HandleActivation(Actor targetActor, String chestIdentity, Bool boss
     ; Eligibility is established before rolling. Existing Milk Maids are
     ; excluded individually, allowing the curse to leap to another nearby
     ; allied woman without consuming this chest's one-shot conversion roll.
-    Actor conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 2, 1500.0)
-    Bool surge = False
+    Actor conversionTarget = poolTarget
+    If conversionTarget == None
+        conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 2, 1500.0)
+    EndIf
+    Bool surge = conversionTarget != None && MMEExtensionsAPI.IsMilkMaid(conversionTarget)
     If conversionTarget == None && JsonUtil.GetIntValue(settingsFile, "milkMaidCurseSurgePercent", 50) > 0
         conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 4, 1500.0)
         surge = conversionTarget != None
@@ -62,7 +73,7 @@ Int Function HandleActivation(Actor targetActor, String chestIdentity, Bool boss
     ElseIf chance > 100
         chance = 100
     EndIf
-    If chance == 0 || Utility.RandomInt(1, 100) > chance
+    If !poolSelected && (chance == 0 || Utility.RandomInt(1, 100) > chance)
         ; Resolve a failed roll permanently so repeatedly opening one chest
         ; cannot be used to reroll the configured probability.
         StorageUtil.SetIntValue(None, resolvedKey, 1)

@@ -225,6 +225,18 @@ namespace
             return;
         }
         auto* baseObject = chest->GetBaseObject();
+        // Optional developer-room reference only. No AP master or broad custom
+        // container classification; Papyrus gates the dedicated event by the
+        // existing Dev Quick Start installer flag before doing any gameplay.
+        auto* data = RE::TESDataHandler::GetSingleton();
+        auto* developerChest = data ? data->LookupForm<RE::TESObjectREFR>(
+            0x317E7D, "AlternatePerspective.esp") : nullptr;
+        if (developerChest && chest == developerChest) {
+            if (!IsChestActivationDebounced(chest)) {
+                SendDungeonChestEvent("MMEExtensions_DevMimicChestOpened", "regular", chest, activator, baseObject);
+            }
+            return;
+        }
         if (IsCuratedDungeonBossChest(baseObject)) {
             if (!IsChestActivationDebounced(chest)) {
                 SendDungeonChestEvent(kDungeonBossChestEvent, "boss", chest, activator, baseObject);

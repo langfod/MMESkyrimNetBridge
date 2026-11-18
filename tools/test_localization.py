@@ -23,7 +23,7 @@ class Localization(unittest.TestCase):
   for folder in ['Source','fomod/choices/ostim-only/Source','fomod/choices/estrus-unified']:
    for p in (ROOT/folder).rglob('*.psc'):
     for value in re.findall(r'MMELocalization.Text\(("(?:\\.|[^"\\])*")\)',p.read_text(encoding='utf-8-sig')):
-     self.assertIn(decode(value),self.tr,str(p))
+     self.assertTrue(decode(value) in self.tr, f"Missing localized display key in {p}: {decode(value)}")
  def test_plugin_changes_are_text_only(self):
   for original,group in [('MMEAlert.esp','core'),('fomod/choices/maid-roster-ui/MME Extensions - Maid Roster.esp','roster'),('fomod/choices/milk-leaks/MME Extensions - Milk Leaks.esp','leaks'),('fomod/choices/elsie-compatibility/MME Extensions - Elsie LaVache Fix.esp','elsie')]:
    p=ROOT/original;a=list(records(p.read_bytes()));b=list(records((RU/group/p.name).read_bytes()));self.assertEqual(len(a),len(b))

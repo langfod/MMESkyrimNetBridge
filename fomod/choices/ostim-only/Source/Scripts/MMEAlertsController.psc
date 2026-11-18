@@ -130,6 +130,7 @@ EndEvent
 ; Internal MCM refreshes remain silent; true launch/load entry points request
 ; one compact engine-on status after initialization is complete.
 Function InitializeController(Bool reportStatus = False)
+    RegisterDeveloperChestEvent()
     If IsExtensionsEnabled()
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
     EndIf
@@ -277,16 +278,7 @@ Event OnDungeonBossChestActivated(String eventName, String chestIdentity, Float 
 EndEvent
 
 Event OnDungeonRegularChestActivated(String eventName, String chestIdentity, Float dwemerRuinFlag, Form sender)
-    Actor targetActor = sender as Actor
-    Bool inDwemerRuin = dwemerRuinFlag >= 0.5
-    MMELog.MasterDiagnostic("[MME Extensions Dungeon Chest] native regular activation | chest=" + chestIdentity + " | Dwemer ruin=" + inDwemerRuin)
-    Int armorCompleted = MMEChestArmorTrap.HandleActivation(targetActor, chestIdentity, inDwemerRuin)
-    If armorCompleted != 1
-        Int conversionCompleted = MMEDungeonChestConversion.HandleActivation(targetActor, chestIdentity, False)
-        If conversionCompleted != 1
-            MMEChestMilkTrap.HandleActivation(targetActor, chestIdentity, False)
-        EndIf
-    EndIf
+    MMEChestEventPool.HandleActivation(sender as Actor, chestIdentity, dwemerRuinFlag >= 0.5)
 EndEvent
 
 Event OnInnPalaceEntered(String eventName, String unusedText, Float venueKindValue, Form sender)
@@ -1606,6 +1598,11 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
     EndIf
     If reason == "load"
+        RegisterDeveloperChestEvent()
+        MMEDungeonSurprise activeTrap = StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") as MMEDungeonSurprise
+        If activeTrap != None
+            activeTrap.Recover()
+        EndIf
         MMEGroupShoutController group = MMEGroupShoutController.Get()
         If group != None
             group.Recover()
@@ -2780,4 +2777,14 @@ EndEvent
 
 Event OnMovementAudioAlarm(String eventName, String detail, Float unused, Form sender)
     MMELog.Alarm("[MME Movement Native] " + detail)
+EndEvent
+
+Function RegisterDeveloperChestEvent()
+    UnregisterForModEvent("MMEExtensions_DevMimicChestOpened")
+    RegisterForModEvent("MMEExtensions_DevMimicChestOpened", "OnDeveloperMimicChestOpened")
+    MMEDevQuickStart.ReportMimicReadiness()
+EndFunction
+
+Event OnDeveloperMimicChestOpened(String eventName, String identity, Float unused, Form sender)
+    MMEDevQuickStart.HandleMimicTest(sender as Actor, identity)
 EndEvent

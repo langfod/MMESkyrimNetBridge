@@ -61,3 +61,126 @@ Function GrantItem(Actor target, String pluginName, Int localID) Global
     EndIf
     MMELog.MasterDiagnostic("[MME Extensions Dev QuickStart] granted | actor=" + target + " | item=" + item)
 EndFunction
+
+; Legacy function/event names remain stable; AP developer test now selects the worm.
+; Optional single-reference troubleshooting hook. Never changes the chest base,
+; inventory, AP quests, normal chest history, or a user's regular trap cooldown.
+ObjectReference Function GetMimicTestChest() Global
+    If !Enabled() || Game.GetModByName("AlternatePerspective.esp") == 255
+        Return None
+    EndIf
+    Return Game.GetFormFromFile(0x317E7D, "AlternatePerspective.esp") as ObjectReference
+EndFunction
+
+Function ReportMimicReadiness() Global
+    If !Enabled()
+        If GetQuickStartChest() != None
+            MMELog.MasterDiagnostic("[MME Quick Start Chest] ready | AP starter chest uses normal trap pool")
+        EndIf
+        Return
+    EndIf
+    ObjectReference chest = GetMimicTestChest()
+    If chest == None
+        MMELog.MasterDiagnostic("[MME Dev Worm] skip | optional Alternate Perspective chest unavailable")
+        Return
+    EndIf
+    MMELog.MasterDiagnostic("[MME Dev Worm] ready | chest=" + chest + " | resource module=" + MMEChestEventPool.ResourcesAvailable())
+EndFunction
+
+; The native exact-reference event is shared by both optional startup choices.
+; Developer wins when both choices are installed; normal Quick Start keeps all
+; production probability, eligibility, one-shot and cooldown rules.
+Function HandleMimicTest(Actor opener, String identity) Global
+    If !Enabled()
+        HandleQuickStartChest(opener, identity)
+        Return
+    EndIf
+    ObjectReference chest = GetMimicTestChest()
+    If chest == None
+        Return
+    EndIf
+    If chest != MMEChestEventPool.ResolveChest(identity) || opener == None
+        MMELog.MasterDiagnostic("[MME Dev Worm] skip | unrelated or invalid activation")
+        Return
+    EndIf
+    If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonWorm", 1) != 1
+        MMELog.MasterDiagnostic("[MME Dev Worm] skip | main or worm toggle disabled | actor=" + opener)
+        Return
+    EndIf
+    If !MMEChestEventPool.ResourcesAvailable()
+        If StorageUtil.GetIntValue(chest, "MME.Dev.AP.MissingResource", 0) == 0
+            StorageUtil.SetIntValue(chest, "MME.Dev.AP.MissingResource", 1)
+            MMELog.Alarm("[MME Dev Worm] start failed | actor=" + opener + " | optional Dungeon Surprises component not installed")
+        EndIf
+        Return
+    EndIf
+    If StorageUtil.GetIntValue(chest, "MME.Dev.AP.Worm.Done", 0) == 1
+        MMELog.MasterDiagnostic("[MME Dev Worm] skip | test already started; ResetMimicTest permits another opening")
+        Return
+    EndIf
+    If StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") != None
+        MMELog.MasterDiagnostic("[MME Dev Worm] skip | another encounter owns the scene")
+        Return
+    EndIf
+    Float now = Utility.GetCurrentRealTime()
+    Float pending = StorageUtil.GetFloatValue(chest, "MME.Dev.AP.Worm.Pending", -1.0)
+    If pending >= 0.0 && now >= pending && now - pending < 30.0
+        Return
+    EndIf
+    StorageUtil.SetFloatValue(chest, "MME.Dev.AP.Worm.Pending", now)
+    ; Standard Wait pauses in menus: begin after the loot window closes rather
+    ; than spending the entry watchdog while the character cannot animate.
+    Int session = MMEExtensionsNative.GetMovementSlapSession()
+    Utility.Wait(0.1)
+    If session != MMEExtensionsNative.GetMovementSlapSession()
+        Return
+    EndIf
+    If !Enabled() || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonWorm", 1) != 1
+        StorageUtil.UnsetFloatValue(chest, "MME.Dev.AP.Worm.Pending")
+        Return
+    EndIf
+    Bool accepted = MMEChestEventPool.StartCreature(chest, opener, 1)
+    StorageUtil.UnsetFloatValue(chest, "MME.Dev.AP.Worm.Pending")
+    If accepted
+        StorageUtil.SetIntValue(chest, "MME.Dev.AP.Worm.Done", 1)
+    EndIf
+    MMELog.MasterDiagnostic("[MME Dev Worm] entry result=" + accepted + " | actor=" + opener + " | chest=" + chest + " | fixed contents preserved")
+EndFunction
+
+Bool Function ResetMimicTest() Global
+    ObjectReference chest = GetMimicTestChest()
+    If chest == None || StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") != None
+        Return False
+    EndIf
+    StorageUtil.UnsetIntValue(chest, "MME.Dev.AP.Worm.Done")
+    StorageUtil.UnsetFloatValue(chest, "MME.Dev.AP.Worm.Pending")
+    MMELog.MasterDiagnostic("[MME Dev Worm] reset | next eligible opening guaranteed; native 30-second debounce still applies")
+    Return True
+EndFunction
+
+ObjectReference Function GetQuickStartChest() Global
+    If JsonUtil.GetIntValue("/MMEAlerts/QuickStart", "enabled", 0) != 1 || Game.GetModByName("AlternatePerspective.esp") == 255
+        Return None
+    EndIf
+    Return Game.GetFormFromFile(0x317E7D, "AlternatePerspective.esp") as ObjectReference
+EndFunction
+
+Function HandleQuickStartChest(Actor opener, String identity) Global
+    ObjectReference chest = GetQuickStartChest()
+    If chest == None || opener == None
+        Return
+    EndIf
+    If chest != MMEChestEventPool.ResolveChest(identity)
+        Return
+    EndIf
+    Int session = MMEExtensionsNative.GetMovementSlapSession()
+    Utility.Wait(0.1)
+    If session != MMEExtensionsNative.GetMovementSlapSession()
+        Return
+    EndIf
+    If Enabled() || GetQuickStartChest() != chest
+        Return
+    EndIf
+    MMELog.MasterDiagnostic("[MME Quick Start Chest] normal pool | actor=" + opener + " | chest=" + chest)
+    MMEChestEventPool.HandleActivation(opener, identity, False)
+EndFunction

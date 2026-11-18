@@ -1,4 +1,4 @@
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+﻿<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
   <moduleName>MME Extensions</moduleName>
   <requiredInstallFiles>
     <folder source="Scripts" destination="Scripts" priority="0" />
@@ -19,7 +19,7 @@
         <group name="MAKE SURE MME EXTENSIONS LOADS AFTER THE ORIGINAL MILK MOD ECONOMY&#10;Choose a startup profile" type="SelectExactlyOne">
           <plugins order="Explicit">
             <plugin name="(Quick Start) Convenience MCM Defaults + Free milk on start">
-              <description>Applies the Convenience MCM defaults once, then leaves your MME settings alone. Grants starter milk and the original MME Milk Cuirass. Extra armor belongs to the separate Dev Quick Start option.</description>
+              <description>Applies the Convenience MCM defaults once, then leaves your MME settings alone. Grants starter milk and the original MME Milk Cuirass. Extra armor belongs to the separate Dev Quick Start option. If Alternate Perspective is installed, its starting-room chest also qualifies for normal trap rolls; missing optional mods are safely skipped.</description>
               <files>
                 <file source="fomod\choices\recommended\Installer.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\Installer.json" priority="0" />
                 <file source="fomod\choices\recommended-quickstart\QuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\QuickStart.json" priority="1" />
@@ -133,7 +133,8 @@
                       </dependencies>
                       <type name="Optional" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -155,8 +156,8 @@
         <group name="Development Testing" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Dev Quick Start">
-              <description>Optional test inventory: Mashed Meat Living and Tentacle sets, plus all 12 Hermaeus Mora wearables when their mods are installed. No test spells. Independent of normal Quick Start; grants once per item, including on an existing save.</description>
-              <files><file source="fomod\choices\dev-quickstart\DevQuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\DevQuickStart.json" priority="1" /></files>
+              <description>Optional test inventory: Mashed Meat Living and Tentacle sets, plus all 12 Hermaeus Mora wearables when their mods are installed. No test spells. Independent of normal Quick Start; grants once per item, including on an existing save. With Alternate Perspective and Dungeon Surprises installed, the starting-room chest also guarantees one worm test when opened. Its fixed items remain intact; missing optional mods are safely skipped. With Dungeon Surprises selected, Pinemoon’s starting boss chest is replaced by a guaranteed loot-bearing mimic.</description>
+              <files><file source="fomod\choices\dev-quickstart\DevQuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\DevQuickStart.json" priority="1" /></files><conditionFlags><flag name="mmeDeveloperTests">true</flag></conditionFlags>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
           </plugins>
@@ -198,7 +199,8 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -217,7 +219,8 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -247,7 +250,8 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -269,7 +273,8 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -288,7 +293,8 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -312,7 +318,8 @@
                       </dependencies>
                       <type name="Recommended" />
                     </pattern>
-                  </patterns>
+              <pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
+    </patterns>
                 </dependencyType>
               </typeDescriptor>
             </plugin>
@@ -328,6 +335,7 @@
       </plugins></group></optionalFileGroups>
     </installStep>
     <installStep name="Milk Fullness Idles"><optionalFileGroups order="Explicit"><group name="Optional idle animations" type="SelectAny"><plugins><plugin name="Milk Fullness Idles (requires OAR)"><description>Optional standing and sneaking chest-support poses for adult female Milk Maids. Above 50%: 50% chance; full: always eligible. Modesty wins over these poses; these win over ordinary arousal idles. Includes shield-compatible poses. OAR 3.2.1 or newer is required; Modesty and its ESP are not required. Disable safely in Body MCM. Status API works without this option.</description><files><folder source="fomod/choices/milk-fullness-idles" destination="" priority="70" /></files><typeDescriptor><type name="Optional" /></typeDescriptor></plugin></plugins></group></optionalFileGroups></installStep>
+    <installStep name="Dungeon Surprises"><optionalFileGroups order="Explicit"><group name="Optional paired creature encounters" type="SelectAny"><plugins><plugin name="Dungeon Surprises"><description>Optional paired worm and mimic encounters for normal chest events. Ten-second base hold, automatic release, optional configurable escape QTE (off by default), MME milk effects and optional narration. Regenerate actor behaviors with a compatible FNIS-list generator after installation. No TNTR, BOS or OIF runtime plugin required; original chest loot stays intact. Pinemoon’s guaranteed replacement is installed only when Dev Quick Start is also selected.</description><files><folder source="fomod/choices/dungeon-surprises" destination="" priority="70" /></files><conditionFlags><flag name="mmeDungeonResources">true</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin></plugins></group></optionalFileGroups></installStep>
   </installSteps>
   <conditionalFileInstalls>
     <patterns>
@@ -358,6 +366,7 @@
           <file source="fomod/choices/estrus-unified/ostim-only/Source/Scripts/MilkQUEST.psc" destination="Source/Scripts/MilkQUEST.psc" priority="60" />
         </files>
       </pattern>
+<pattern><dependencies operator="And"><flagDependency flag="mmeDeveloperTests" value="true"/><flagDependency flag="mmeDungeonResources" value="true"/></dependencies><files><file source="fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp" destination="MME Pinemoon Mimic Test.esp" priority="80"/></files></pattern>
     </patterns>
   </conditionalFileInstalls>
 </config>

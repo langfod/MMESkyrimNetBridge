@@ -32,7 +32,7 @@ class NarrationContracts(unittest.TestCase):
             text=self.data[row['file']]['routes'][row['key']]['template']
             self.assertEqual(hashlib.sha256(text.encode()).hexdigest(),row['sha256'],row['key'])
         baseline_source=re.sub(r'(?s)Function NarrateMilkMaidCurse\(.*?\nEndFunction','',self.source)
-        for name in ['NarrateShoutBreastfeeding','QueueShoutPlayerLine','PlayShoutPlayerLine','RequestShoutFeederReaction']:
+        for name in ['NarrateShoutBreastfeeding','QueueShoutPlayerLine','PlayShoutPlayerLine','RequestShoutFeederReaction','NarrateDungeonTrap']:
             baseline_source=re.sub(r'(?s)(?:(?:Bool|Int) )?Function '+name+r'\(.*?\nEndFunction','',baseline_source)
         for name,calls in fixture['nativeCalls'].items():
             if name == 'RegisterShortLivedEvent':

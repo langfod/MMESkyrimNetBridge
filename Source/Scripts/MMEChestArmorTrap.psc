@@ -75,6 +75,14 @@ EndFunction
 ; Return 1 only after an armor is equipped and synchronously locked. A zero
 ; lets the controller continue to conversion and milk-drink outcomes.
 Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerRuin) Global
+    Return HandleActivationInternal(opener, chestIdentity, inDwemerRuin, False, None)
+EndFunction
+
+Int Function HandlePoolActivation(Actor opener, String chestIdentity, Bool inDwemerRuin, Actor target) Global
+    Return HandleActivationInternal(opener, chestIdentity, inDwemerRuin, True, target)
+EndFunction
+
+Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool inDwemerRuin, Bool poolSelected, Actor poolTarget) Global
     String settings = "/MMEAlerts/Settings"
     If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) != 1
         Return 0
@@ -85,11 +93,14 @@ Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerR
     EndIf
     Float nowGame = Utility.GetCurrentGameTime()
     Float nextAllowed = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestArmor.NextAllowedGameDay", -1.0)
-    If nextAllowed > nowGame
+    If !poolSelected && nextAllowed > nowGame
         Trace("cooldown active | chest=" + chestIdentity + " | remaining hours=" + ((nextAllowed - nowGame) * 24.0))
         Return 0
     EndIf
-    Actor target = MMEChestTrapTargets.SelectTarget(opener, 1, 1500.0)
+    Actor target = poolTarget
+    If target == None
+        target = MMEChestTrapTargets.SelectTarget(opener, 1, 1500.0)
+    EndIf
     If target == None
         Trace("no eligible nearby allied female | chest=" + chestIdentity)
         Return 0
@@ -102,7 +113,7 @@ Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerR
         Int moraChance = ClampChance(JsonUtil.GetIntValue(settings, "moraRegionArmorTrapChance", 25))
         Int moraRoll = Utility.RandomInt(1, 100)
         Trace("Mora regional roll | chance=" + moraChance + " | roll=" + moraRoll)
-        If moraChance > 0 && moraRoll <= moraChance
+        If poolSelected || (moraChance > 0 && moraRoll <= moraChance)
             Int available = CountCandidates(GetMoraCatalog(), False)
             If available > 0
                 selected = GetCandidate(GetMoraCatalog(), Utility.RandomInt(0, available - 1), False)
@@ -113,7 +124,7 @@ Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerR
         Int ruinChance = ClampChance(JsonUtil.GetIntValue(settings, "dwemerRuinArmorTrapChance", 25))
         Int ruinRoll = Utility.RandomInt(1, 100)
         Trace("Dwemer ruin roll | chance=" + ruinChance + " | roll=" + ruinRoll)
-        If ruinChance > 0 && ruinRoll <= ruinChance
+        If poolSelected || (ruinChance > 0 && ruinRoll <= ruinChance)
             selected = SelectCandidate(True, False)
         EndIf
     EndIf
@@ -121,7 +132,7 @@ Int Function HandleActivation(Actor opener, String chestIdentity, Bool inDwemerR
         Int generalChance = ClampChance(JsonUtil.GetIntValue(settings, "chestArmorTrapChance", 5))
         Int generalRoll = Utility.RandomInt(1, 100)
         Trace("general roll | chance=" + generalChance + " | roll=" + generalRoll)
-        If generalChance <= 0 || generalRoll > generalChance
+        If !poolSelected && (generalChance <= 0 || generalRoll > generalChance)
             Return 0
         EndIf
         Bool allowDwemer = inDwemerRuin || JsonUtil.GetIntValue(settings, "enableDwemerArmorOutsideRuins", 0) == 1

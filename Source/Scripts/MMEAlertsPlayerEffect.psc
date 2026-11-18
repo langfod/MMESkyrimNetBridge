@@ -24,6 +24,10 @@ EndEvent
 
 ; Reinitializes registrations and development helpers after loading a save.
 Event OnPlayerLoadGame()
+    MMEDungeonSurprise trap = StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") as MMEDungeonSurprise
+    If trap != None
+        trap.Recover()
+    EndIf
     ; Ordering is intentional: apply one-time MME defaults first, rebuild runtime
     ; registrations/schedules second, then arm the optional delayed QuickStart.
     MMEAlertsFlatRateDefaults flatDefaults = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEAlertsFlatRateDefaults

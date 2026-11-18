@@ -83,13 +83,13 @@ class Contracts(unittest.TestCase):
     self.assertIn('Int result = SkyrimNetApi.DirectNarration(prompt, feeder, drinker)',body)
     self.assertLess(body.index('MMEDialogueKnowledge.Append'),body.index('service.GetBreastfeedingRequestState'))
     calls.append(('prompt','prompt','feeder','prompt','feeder','drinker'))
-   expected=17 if filename=='MMEAlertsSkyrimNet' else 1
+   expected=18 if filename=='MMEAlertsSkyrimNet' else 1
    self.assertEqual(len(calls),expected)
    self.assertEqual(source.count('SkyrimNetApi.DirectNarration('),expected)
    for assigned,content,known,submitted,origin,target in calls:
     self.assertEqual(assigned,content);self.assertEqual(content,submitted);self.assertEqual(known,origin)
    count+=len(calls)
-  self.assertEqual(count,18)
+  self.assertEqual(count,19)
  def test_all_private_contexts_escape_and_render_knowledge(self):
   count=0
   for filename in ['MMEAlertsSkyrimNet','MMEChestCurseNarration']:

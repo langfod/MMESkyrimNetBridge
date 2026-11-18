@@ -1,0 +1,100 @@
+{
+  "_authoring": {
+    "purpose": "Confirmed mimic and worm dungeon encounters. Metadata is for readers and Codex; it is not appended to runtime prompts.",
+    "participation": "Adults knowingly seek these mischievous fantasy encounters. Keep this premise implicit in dialogue.",
+    "format": "Notifications: maximum 90 characters including literal placeholders. Narration: brief AI-generated text.",
+    "mechanics": "Entry, ten-second base hold, release. QTE can shorten the hold. Milk effects and new registration depend on eligibility and settings.",
+    "tone": "Playful fantasy mishaps. No invented effects.",
+    "entries": {
+      "mimic_begin": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe only the confirmed begin event."
+      },
+      "mimic_begin_new": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe only the confirmed begin new event."
+      },
+      "mimic_complete": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe only the confirmed complete event."
+      },
+      "worm_begin": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe only the confirmed begin event."
+      },
+      "worm_begin_new": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe only the confirmed begin new event."
+      },
+      "worm_complete": {
+        "format": "Notification. Maximum 90 characters including literal placeholders.",
+        "intent": "Describe only the confirmed complete event."
+      }
+    }
+  },
+  "schemaVersion": 1,
+  "notifications": {
+    "mimic_begin": [
+      "A mimic catches {actor}. What a peculiar dungeon surprise!"
+    ],
+    "mimic_begin_new": [
+      "A mimic catches {actor}; its strange magic awakens a new milk-producing talent!"
+    ],
+    "mimic_complete": [
+      "{actor} emerges from the mimic, ready to laugh about that peculiar adventure."
+    ],
+    "worm_begin": [
+      "A worm catches {actor}. What a peculiar dungeon surprise!"
+    ],
+    "worm_begin_new": [
+      "A worm catches {actor}; its strange magic awakens a new milk-producing talent!"
+    ],
+    "worm_complete": [
+      "{actor} emerges from the worm, ready to laugh about that peculiar adventure."
+    ]
+  },
+  "narration": {
+    "mimic_begin": {
+      "template": "Narrator: A mimic catches {actor}. Describe the surprising dungeon mishap briefly. Do not invent further effects.",
+      "_authoring": {
+        "format": "Narration. AI-generated third-person narration.",
+        "intent": "Describe only the confirmed begin event."
+      }
+    },
+    "mimic_begin_new": {
+      "template": "Narrator: A mimic catches {actor}. Its magic has established her as a new Milk Maid. Describe the surprising dungeon mishap briefly, without inventing further effects.",
+      "_authoring": {
+        "format": "Narration. AI-generated third-person narration.",
+        "intent": "Describe only the confirmed begin new event."
+      }
+    },
+    "mimic_complete": {
+      "template": "{actor} has been released by the mimic. Give one brief, playful in-character reaction. Do not invent further effects.",
+      "_authoring": {
+        "format": "Narration. AI-generated character reaction.",
+        "intent": "Describe only the confirmed complete event."
+      }
+    },
+    "worm_begin": {
+      "template": "Narrator: A worm catches {actor}. Describe the surprising dungeon mishap briefly. Do not invent further effects.",
+      "_authoring": {
+        "format": "Narration. AI-generated third-person narration.",
+        "intent": "Describe only the confirmed begin event."
+      }
+    },
+    "worm_begin_new": {
+      "template": "Narrator: A worm catches {actor}. Its magic has established her as a new Milk Maid. Describe the surprising dungeon mishap briefly, without inventing further effects.",
+      "_authoring": {
+        "format": "Narration. AI-generated third-person narration.",
+        "intent": "Describe only the confirmed begin new event."
+      }
+    },
+    "worm_complete": {
+      "template": "{actor} has been released by the worm. Give one brief, playful in-character reaction. Do not invent further effects.",
+      "_authoring": {
+        "format": "Narration. AI-generated character reaction.",
+        "intent": "Describe only the confirmed complete event."
+      }
+    }
+  }
+}

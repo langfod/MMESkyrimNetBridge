@@ -29,7 +29,7 @@ class MoraTests(unittest.TestCase):
         block=TRAP.split('    Armor selected = None',1)[1].split('    If selected == None\n        Trace("roll succeeded',1)[0]
         source='Int Function Pick()\n    selected = None'+block+'\n    Return selected\nEndFunction'
         draws=iter(rolls);calls=[]
-        ns={'opener':'player','settings':'settings','inDwemerRuin':dwemer,
+        ns={'poolSelected':False,'opener':'player','settings':'settings','inDwemerRuin':dwemer,
             'IsMoraRegion':lambda _:region,'ClampChance':lambda v:v,
             'GetMoraCatalog':lambda:'mora','GetC5Catalog':lambda:'c5','GetDwemerCatalog':lambda:'dwemer',
             'JsonUtil':NS(GetIntValue=lambda _,k,d: int(enabled) if k=='enableMoraArmorChestTrap' else d),

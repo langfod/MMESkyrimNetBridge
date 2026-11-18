@@ -4,6 +4,14 @@ Scriptname MMEChestMilkTrap Hidden
 ; Failed chance rolls and unavailable candidates do not consume the shared
 ; cooldown; only a verified potion consumption starts it.
 Bool Function HandleActivation(Actor sourceActor, String chestIdentity, Bool bossChest) Global
+    Return HandleActivationInternal(sourceActor, chestIdentity, bossChest, False, None)
+EndFunction
+
+Bool Function HandlePoolActivation(Actor sourceActor, String chestIdentity, Actor target) Global
+    Return HandleActivationInternal(sourceActor, chestIdentity, False, True, target)
+EndFunction
+
+Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, Bool bossChest, Bool poolSelected, Actor poolTarget) Global
     If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableChestMilkTrap", 1) != 1
         Return False
     EndIf
@@ -14,7 +22,7 @@ Bool Function HandleActivation(Actor sourceActor, String chestIdentity, Bool bos
 
     Float nowGame = Utility.GetCurrentGameTime()
     Float nextAllowed = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestDrink.NextAllowedGameDay", -1.0)
-    If nextAllowed > nowGame
+    If !poolSelected && nextAllowed > nowGame
         Report("cooldown active | remaining game hours=" + ((nextAllowed - nowGame) * 24.0))
         Return False
     EndIf
@@ -25,12 +33,15 @@ Bool Function HandleActivation(Actor sourceActor, String chestIdentity, Bool bos
     ElseIf chance > 100
         chance = 100
     EndIf
-    If chance == 0 || Utility.RandomInt(1, 100) > chance
+    If !poolSelected && (chance == 0 || Utility.RandomInt(1, 100) > chance)
         Report("chance missed | chest=" + chestIdentity + " | chance=" + chance)
         Return False
     EndIf
 
-    Actor drinker = MMEChestTrapTargets.SelectTarget(sourceActor, 3, 1500.0)
+    Actor drinker = poolTarget
+    If drinker == None
+        drinker = MMEChestTrapTargets.SelectTarget(sourceActor, 3, 1500.0)
+    EndIf
     If drinker == None
         Report("no eligible nearby adult humanoid | chest=" + chestIdentity)
         Return False
@@ -84,7 +95,9 @@ Bool Function HandleActivation(Actor sourceActor, String chestIdentity, Bool bos
     If rolledHours < 0.0
         rolledHours = 0.0
     EndIf
+    If !poolSelected
     StorageUtil.SetFloatValue(None, "MMEExtensions.ChestDrink.NextAllowedGameDay", nowGame + (rolledHours / 24.0))
+    EndIf
     Report("complete | chest=" + chestIdentity + " | actor=" + GetActorName(drinker) + " | milk=" + GetMilkName(milkItem) + " | cooldown hours=" + rolledHours)
     Return True
 EndFunction
