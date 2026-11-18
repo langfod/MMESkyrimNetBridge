@@ -964,6 +964,11 @@ namespace
         vm->RegisterFunction("GetParentTopic", "MMEExtensionsNative", GetParentTopic);
         vm->RegisterFunction("IsPlayerMovingOnFoot", "MMEExtensionsNative", IsPlayerMovingOnFoot);
         vm->RegisterFunction("IsActorMovingOnFoot", "MMEExtensionsNative", IsActorMovingOnFoot);
+        vm->RegisterFunction("GetMovementAudioAPIVersion", "MMEExtensionsNative", MME::MovementPlayback::APIVersion);
+        vm->RegisterFunction("GetMovementSoundIDs", "MMEExtensionsNative", MME::MovementPlayback::SoundIDs);
+        vm->RegisterFunction("GetMovementSoundNames", "MMEExtensionsNative", MME::MovementPlayback::SoundNames);
+        vm->RegisterFunction("GetMovementSoundName", "MMEExtensionsNative", MME::MovementPlayback::SoundName);
+        vm->RegisterFunction("GetMovementSoundForm", "MMEExtensionsNative", MME::MovementPlayback::SoundForm);
         vm->RegisterFunction("ConfigureMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Configure);
         vm->RegisterFunction("RemoveMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Remove);
         vm->RegisterFunction("GetMovementAudioInstance", "MMEExtensionsNative", MME::MovementPlayback::Instance);

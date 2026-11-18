@@ -5,7 +5,8 @@ from pathlib import Path
 import struct
 from prepare_movement_slap import records,subrecords,sub
 ROOT=Path(__file__).resolve().parents[1]
-ROUTES=[(0x8D3,0x8D4,"SlowSlaps","slow slaps loop.wav"),(0x8D5,0x8D6,"FastSlaps","fast slaps loop.wav"),(0x8D7,0x8D8,"SlowFlops","slow flops loop.wav"),(0x8C4,0x8C5,"MovementSlap","fast flops loop.wav"),(0x9E2,0x9E3,"FasterSlaps","faster slaps loop.wav"),(0x9E4,0x9E5,"FasterFlops","faster flops loop.wav")]
+from movement_sound_catalog import load,reserve,routes,ROOT as CATALOG_ROOT
+ROUTES=routes(reserve(load(),(ROOT/'MMEAlert.esp').read_bytes()))
 def build(data):
  allrecords=list(records(data));local={struct.unpack_from("<I",r,12)[0]&0xffffff:r for r in allrecords};templates={b"SNDR":local[0x8C4],b"SOUN":local[0x8C5]};prefix=struct.unpack_from("<I",templates[b"SOUN"],12)[0]&0xff000000;new={};added=0
  for desc,mark,label,filename in ROUTES:
@@ -45,4 +46,4 @@ def build(data):
    result.append(record);pos+=24+size
  return b"".join(result)
 if __name__=="__main__":
- plugin=ROOT/"MMEAlert.esp";result=build(plugin.read_bytes());assert build(result)==result;plugin.write_bytes(result);print("Prepared six movement sound pairs")
+ plugin=ROOT/"MMEAlert.esp";result=build(plugin.read_bytes());assert build(result)==result;plugin.write_bytes(result);print("Prepared catalog movement sound pairs")

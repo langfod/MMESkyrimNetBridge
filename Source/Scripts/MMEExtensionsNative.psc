@@ -119,3 +119,10 @@ Function ForgetActorPreparation(Int requestID) Global Native
 Bool Function IsSafeMimicChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
 
 Bool Function IsSafeWormChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
+
+; Movement catalog API v2. IDs remain stable even when menu order changes.
+Int Function GetMovementAudioAPIVersion() Global Native
+Int[] Function GetMovementSoundIDs() Global Native
+String[] Function GetMovementSoundNames() Global Native
+String Function GetMovementSoundName(Int soundID) Global Native
+Sound Function GetMovementSoundForm(Int soundID) Global Native

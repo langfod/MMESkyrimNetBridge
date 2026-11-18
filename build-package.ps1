@@ -1,3 +1,11 @@
+$ErrorActionPreference = "Stop"
+& python -B (Join-Path $PSScriptRoot "tools/movement_sound_catalog.py")
+if ($LASTEXITCODE) { throw "Movement catalog generation failed" }
+& python -B (Join-Path $PSScriptRoot "tools/prepare_movement_routes.py")
+if ($LASTEXITCODE) { throw "Movement sound record generation failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_movement_catalog.py")
+if ($LASTEXITCODE) { throw "Movement catalog regression failed" }
+& (Join-Path $PSScriptRoot "tools/Test-MovementCatalog.ps1")
 & python -B (Join-Path $PSScriptRoot "tools/test_trap_pending.py")
 if ($LASTEXITCODE) { throw "Trap aftermath/audio regressions failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_sexlab_end_evidence.py")
@@ -543,6 +551,11 @@ if (!(Test-Path -LiteralPath $nativeDll)) {
     throw "Native lifecycle DLL missing. Run build-native.ps1 first: $nativeDll"
 }
 Copy-Item -LiteralPath $nativeDll -Destination $packageSKSEPlugins
+$movementCatalogOutput = Join-Path $packageSKSEPlugins "MMEExtensions"
+New-Item -ItemType Directory -Force -Path $movementCatalogOutput | Out-Null
+Copy-Item -LiteralPath (Join-Path $projectRoot 'SKSE/Plugins/MMEExtensions/MovementSounds.json') -Destination $movementCatalogOutput
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Movement-Sound-Catalog.md') -Destination $packageDocs
+
 
 # OStim Standalone currently ships nipple-sucking only as an MF scene. This
 # additive descriptor reuses that exact animation for FF actors while keeping
@@ -904,6 +917,8 @@ if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }
 Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
+& python -B (Join-Path $projectRoot 'tools/verify_movement_catalog_archive.py') $zipPath
+if ($LASTEXITCODE) { throw 'Movement catalog archive verification failed' }
 & python -B (Join-Path $projectRoot 'tools/check_mme_startup.py') $zipPath
 if ($LASTEXITCODE) { throw 'Archive startup-script semantic validation failed' }
 & python -B (Join-Path $projectRoot 'tools\verify_fomod_sources.py') $zipPath

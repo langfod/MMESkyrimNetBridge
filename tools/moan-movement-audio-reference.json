@@ -1,0 +1,32 @@
+{
+  "slow moan slaps loop.wav": {
+    "source": "slow moan slap.wav",
+    "sourceSha256": "41bc41dfa606be96c5adb0c630f5e53f4ad2528ac735b746a6cbe9211317a2f3",
+    "startSeconds": 0.25,
+    "loopSeconds": 4,
+    "crossfadeSeconds": 0.03,
+    "gain": 0.6037029865086658,
+    "sha256": "26ba5ccd3fb4ac7ef57d0fc549de6e30c36fc7f25c0750963f80be482714947a",
+    "peak": 0.07474707067012787
+  },
+  "moan slaps loop.wav": {
+    "source": "moan slaps.wav",
+    "sourceSha256": "f9bfa29b6f3418c4d8ee952460dd448dc2957537f2af68cf135272710116a1b4",
+    "startSeconds": 0.25,
+    "loopSeconds": 4,
+    "crossfadeSeconds": 0.03,
+    "gain": 0.6037029865086658,
+    "sha256": "00fedcbec3afa62783fe7923e61cfde42312eb2b9dfb56032283dd0d19595cc3",
+    "peak": 0.126961350440979
+  },
+  "faster moan slaps loop.wav": {
+    "source": "faster moan slaps.wav",
+    "sourceSha256": "f4adae4a2a827c17ee8d0608b5e1e4a863691d898a6f54d171f7577acfca5713",
+    "startSeconds": 0.25,
+    "loopSeconds": 4,
+    "crossfadeSeconds": 0.03,
+    "gain": 0.6037029865086658,
+    "sha256": "4b069bd06932328b0e58976f06f3dd60a1ff9112c6ee7b3f92ebf8a02e68a520",
+    "peak": 0.08195265382528305
+  }
+}

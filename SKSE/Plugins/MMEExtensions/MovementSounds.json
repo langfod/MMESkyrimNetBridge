@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "sounds": [
+    {
+      "id": 1,
+      "key": "slow_slaps",
+      "label": "Slow slaps",
+      "plugin": "MMEAlert.esp",
+      "form": "0008D4"
+    },
+    {
+      "id": 2,
+      "key": "fast_slaps",
+      "label": "Fast slaps",
+      "plugin": "MMEAlert.esp",
+      "form": "0008D6"
+    },
+    {
+      "id": 3,
+      "key": "slow_flops",
+      "label": "Slow flops",
+      "plugin": "MMEAlert.esp",
+      "form": "0008D8"
+    },
+    {
+      "id": 4,
+      "key": "fast_flops",
+      "label": "Fast flops",
+      "plugin": "MMEAlert.esp",
+      "form": "0008C5"
+    },
+    {
+      "id": 5,
+      "key": "faster_slaps",
+      "label": "Faster slaps",
+      "plugin": "MMEAlert.esp",
+      "form": "0009E3"
+    },
+    {
+      "id": 6,
+      "key": "faster_flops",
+      "label": "Faster flops",
+      "plugin": "MMEAlert.esp",
+      "form": "0009E5"
+    },
+    {
+      "id": 7,
+      "key": "slow_moan_slaps",
+      "label": "Slow moan slaps",
+      "plugin": "MMEAlert.esp",
+      "form": "000B1B"
+    },
+    {
+      "id": 8,
+      "key": "fast_moan_slaps",
+      "label": "Moan slaps",
+      "plugin": "MMEAlert.esp",
+      "form": "000B1D"
+    },
+    {
+      "id": 9,
+      "key": "faster_moan_slaps",
+      "label": "Faster moan slaps",
+      "plugin": "MMEAlert.esp",
+      "form": "000B1F"
+    }
+  ]
+}

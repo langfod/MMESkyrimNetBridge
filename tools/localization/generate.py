@@ -13,6 +13,12 @@ def generate(language,folder):
  OUT=ROOT/'fomod/choices'/folder
  tr=json.loads((ROOT/f'tools/localization/strings/{language}.json').read_text(encoding='utf-8'))
  tr.update(json.loads((ROOT/f'tools/localization/manual_{language}.json').read_text(encoding='utf-8')))
+ # Explicit fallback preserves the existing English behavior without replacing translations.
+ for english in json.loads((ROOT/'tools/localization/english-fallbacks.json').read_text(encoding='utf-8'))['strings']:
+  tr.setdefault(english,english)
+ # Future catalog packs may supply English labels until a translation is authored.
+ for entry in json.loads((ROOT/'assets/sounds/Movement Loops/catalog.json').read_text(encoding='utf-8'))['sounds']:
+  tr.setdefault(entry['label'],entry['label'])
  loc='SKSE/Plugins/StorageUtilData/MMEAlerts/Localization'
  write(ROOT/loc/'Active.json',dict(schemaVersion=1,language='en'))
  write(OUT/'core'/loc/'Active.json',dict(schemaVersion=1,language=language))

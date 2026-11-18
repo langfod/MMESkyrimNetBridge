@@ -16,6 +16,8 @@ class HTMLText(HTMLParser):
   if not self.skip and text.strip():self.text.append(text.strip())
 def main():
  strings=set();sources={}
+ strings.update(e['label'] for e in json.loads((ROOT/'assets/sounds/Movement Loops/catalog.json').read_text(encoding='utf-8'))['sounds'])
+ strings.add('Unavailable sound')
  for p in (ROOT/'Source').rglob('*.psc'):
   if p.name=='MMELocalization.psc':continue
   s=p.read_text(encoding='utf-8-sig');values={decode(s[a:b]) for a,b in display_spans(s)}

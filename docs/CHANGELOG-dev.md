@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🎵 **Dairy Sound Library:** Flops below half, slaps on the way up, and moan slaps when full—with nine pick-your-own movement sound slots!
+
 - 🪤 **Dungeon Dinner Service:** Repeated voices, a little recovery time and editable encounter stories; worms now mind the town limits! **Needs in-game testing.**
 
 - 📦 **Chest Return Policy:** Mimics remember their roll, respect lockpicking and leave the original treasure waiting backstage; restore them from Traps when needed.

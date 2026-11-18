@@ -40,5 +40,9 @@ int main()
             }
         }
     }
+    assert(Route(6, false, false, false) == 6);
+    assert(Route(6, true, false, false) == 7);
+    assert(Route(6, true, true, false) == 8);
+    assert(Route(6, true, true, true) == 6);
     std::cout << "PASS: native movement lifecycle and all 16 pace/family combinations\n";
 }

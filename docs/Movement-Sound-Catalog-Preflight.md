@@ -1,6 +1,6 @@
 # Movement sound catalog preflight
 
-Status: approved direction; implementation not started. 2026-11-18.
+Status: baseline implemented; saved-setting migration bug remains (see Fixes-Preflight-2026-11-18.md); native build, Papyrus/optional variants, focused regressions and complete package validation passed. Not installed or game-tested. 2026-11-18.
 
 ## Behavior
 

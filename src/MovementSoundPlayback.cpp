@@ -1,5 +1,7 @@
 #include "../include/MovementSoundPlayback.h"
 #include "../include/MovementPlaybackPolicy.h"
+#include "../include/MovementSoundCatalog.h"
+#include <fstream>
 #include <SKSE/SKSE.h>
 #include <algorithm>
 #include <chrono>
@@ -7,6 +9,7 @@
 #include <mutex>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 
 #undef min
 #undef max
@@ -17,6 +20,34 @@ namespace MME::MovementPlayback
     {
         using Clock = std::chrono::steady_clock;
         double Now() { return std::chrono::duration<double>(Clock::now().time_since_epoch()).count(); }
+        struct RegisteredSound { CatalogEntry entry; RE::TESSound* sound = nullptr; };
+        // Built once after DataLoaded, immutable while audio and VM readers are active.
+        std::vector<RegisteredSound>& Registry() { static std::vector<RegisteredSound> value; return value; }
+        RE::TESSound* LookupSound(std::int32_t id) {
+            for (const auto& value : Registry()) if (value.entry.id == id) return value.sound;
+            return nullptr;
+        }
+        void LoadCatalog() {
+            std::vector<CatalogEntry> entries;
+            try {
+                std::ifstream input("Data/SKSE/Plugins/MMEExtensions/MovementSounds.json");
+                if (!input) throw std::runtime_error("MovementSounds.json missing");
+                entries = ParseCatalog(nlohmann::json::parse(input));
+            } catch (const std::exception& error) {
+                SKSE::log::error("[MME Movement Catalog] FAILURE: {}; using six legacy sounds", error.what());
+                entries = {{1,"slow_slaps","Slow slaps","MMEAlert.esp",0x8D4}, {2,"fast_slaps","Fast slaps","MMEAlert.esp",0x8D6},
+                    {3,"slow_flops","Slow flops","MMEAlert.esp",0x8D8}, {4,"fast_flops","Fast flops","MMEAlert.esp",0x8C5},
+                    {5,"faster_slaps","Faster slaps","MMEAlert.esp",0x9E3}, {6,"faster_flops","Faster flops","MMEAlert.esp",0x9E5}};
+            }
+            auto* handler = RE::TESDataHandler::GetSingleton();
+            auto& values = Registry(); values.clear();
+            for (auto& entry : entries) {
+                auto* sound = handler ? handler->LookupForm<RE::TESSound>(entry.form, entry.plugin) : nullptr;
+                if (!sound || !sound->descriptor)
+                    SKSE::log::error("[MME Movement Catalog] missing sound | id={} | {}:{:06X}", entry.id, entry.plugin, entry.form);
+                values.push_back({std::move(entry), sound});
+            }
+        }
         struct Slot
         {
             RE::ActorHandle actor;
@@ -33,8 +64,9 @@ namespace MME::MovementPlayback
             std::mutex mutex;
             std::condition_variable wake;
             std::unordered_map<RE::FormID, Slot> actors;
+            std::unordered_set<RE::FormID> configAlarms;
             std::uint64_t generation = 0;
-            bool pending = false;
+            bool pending = false, catalogReported = false;
         };
         State& Data() { static auto* value = new State; return *value; }
         void Trace(RE::FormID id, const Slot& slot, std::string_view action)
@@ -55,6 +87,11 @@ namespace MME::MovementPlayback
                     std::string(reason) + " | actor=" + std::to_string(id), 0.0F, nullptr };
                 source->SendEvent(&event);
             }
+        }
+        void ConfigurationFailure(RE::Actor* actor, std::string_view reason) {
+            if (!actor) return;
+            auto& data = Data(); std::scoped_lock guard(data.mutex);
+            if (data.configAlarms.insert(actor->GetFormID()).second) Alarm(actor->GetFormID(), reason);
         }
         void Stop(RE::FormID id, Slot& slot, std::string_view reason)
         {
@@ -105,6 +142,10 @@ namespace MME::MovementPlayback
                 return;
             }
             const int route = Route(slot.base, state->IsRunning(), state->IsSprinting(), state->IsSneaking());
+            if (route < 0 || static_cast<std::size_t>(route) >= slot.choices.size()) {
+                if (!slot.alarm) { slot.alarm = true; Alarm(id, "invalid movement route/configuration"); }
+                Stop(id, slot, "stop: invalid route"); return;
+            }
             const int choice = slot.choices[route];
             const float gain = state->IsSneaking() ? slot.sneakGains[route] : slot.gains[route];
             if (slot.route != route) {
@@ -114,9 +155,7 @@ namespace MME::MovementPlayback
             if (choice == 0 || gain <= 0) { Stop(id, slot, "stop: muted"); return; }
             if (slot.playing && slot.choice != choice) Stop(id, slot, "stop: route changed");
             if (!slot.playing) {
-                constexpr RE::FormID forms[]{ 0, 0x8D4, 0x8D6, 0x8D8, 0x8C5, 0x9E3, 0x9E5 };
-                auto* handler = RE::TESDataHandler::GetSingleton();
-                auto* sound = handler ? handler->LookupForm<RE::TESSound>(forms[choice], "MMEAlert.esp") : nullptr;
+                auto* sound = LookupSound(choice);
                 auto* audio = RE::BSAudioManager::GetSingleton();
                 bool ok = audio && sound && sound->descriptor &&
                     audio->GetSoundHandle(slot.sound, sound->descriptor);
@@ -213,11 +252,25 @@ namespace MME::MovementPlayback
             }
         };
     }
+    std::int32_t APIVersion(RE::StaticFunctionTag*) { return 2; }
+    std::vector<std::int32_t> SoundIDs(RE::StaticFunctionTag*) {
+        std::vector<std::int32_t> ids{0}; for (const auto& row : Registry()) ids.push_back(row.entry.id); return ids;
+    }
+    std::vector<std::string> SoundNames(RE::StaticFunctionTag*) {
+        std::vector<std::string> names{"Off"}; for (const auto& row : Registry()) names.push_back(row.entry.label); return names;
+    }
+    std::string SoundName(RE::StaticFunctionTag*, std::int32_t id) {
+        if (id == 0) return "Off";
+        for (const auto& row : Registry()) if (row.entry.id == id) return row.entry.label;
+        return "Unavailable sound";
+    }
+    RE::TESSound* SoundForm(RE::StaticFunctionTag*, std::int32_t id) { return LookupSound(id); }
     void Initialize()
     {
         static bool initialized = false;
         if (initialized) return;
         initialized = true;
+        LoadCatalog();
         static auto* sink = new Footsteps;
         if (auto* source = RE::BGSFootstepManager::GetSingleton()) source->AddEventSink(sink);
         else SKSE::log::error("[MME Movement Native] footstep event source unavailable");
@@ -226,9 +279,15 @@ namespace MME::MovementPlayback
     void Configure(RE::StaticFunctionTag*, RE::Actor* actor, std::vector<std::int32_t> choices,
         std::vector<float> gains, std::vector<float> sneakGains, std::int32_t base, bool polling, bool trace)
     {
-        if (!actor || choices.size() != 6 || gains.size() != 6 || sneakGains.size() != 6 || (base != 0 && base != 2)) return;
-        for (std::size_t i = 0; i < 6; ++i) {
-            if (choices[i] < 0 || choices[i] > 6 || !std::isfinite(gains[i]) || !std::isfinite(sneakGains[i])) return;
+        const auto count = choices.size();
+        if (!actor || (count != 6 && count != 9) || gains.size() != count || sneakGains.size() != count ||
+            (base != 0 && base != 2 && !(base == 6 && count == 9))) {
+            ConfigurationFailure(actor, "invalid catalog configuration dimensions/base; update scripts and DLL together"); return;
+        }
+        for (std::size_t i = 0; i < count; ++i) {
+            if (choices[i] < 0 || !std::isfinite(gains[i]) || !std::isfinite(sneakGains[i])) {
+                ConfigurationFailure(actor, "invalid catalog sound ID/gain"); return;
+            }
             gains[i] = std::clamp(gains[i], 0.0F, 1.0F);
             sneakGains[i] = std::clamp(sneakGains[i], 0.0F, 1.0F);
         }
@@ -247,6 +306,11 @@ namespace MME::MovementPlayback
                 Stop(id, slot, "stop: polling mode changed");
                 slot.sampled = 0;
                 slot.footstep = -1e20;
+            }
+            if (trace && !state.catalogReported) {
+                state.catalogReported = true;
+                Slot report; report.trace = true;
+                Trace(id, report, fmt::format("catalog ready | sounds={} | API=2", Registry().size()));
             }
             slot.actor = handle; slot.choices = choices; slot.gains = gains;
             slot.sneakGains = sneakGains; slot.base = base; slot.polling = polling; slot.trace = trace;
@@ -289,6 +353,6 @@ namespace MME::MovementPlayback
     {
         Pause();
         auto& data = Data(); std::scoped_lock lock(data.mutex);
-        ++data.generation; data.actors.clear(); data.pending = false; data.wake.notify_one();
+        ++data.generation; data.configAlarms.clear(); data.actors.clear(); data.pending = false; data.wake.notify_one();
     }
 }

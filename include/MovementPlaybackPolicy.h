@@ -9,6 +9,7 @@ namespace MME::MovementPlayback
     // Saved keys 0-3 retain their meanings; jogging appends routes 4/5.
     inline int Route(int base, bool running, bool sprinting, bool sneaking)
     {
+        if (base == 6) return sneaking ? 6 : sprinting ? 8 : running ? 7 : 6;
         if (sneaking) return base;
         if (sprinting) return base + 1;
         if (running) return base == 0 ? 4 : 5;

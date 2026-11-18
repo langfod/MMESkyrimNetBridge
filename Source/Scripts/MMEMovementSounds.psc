@@ -2,7 +2,7 @@ Scriptname MMEMovementSounds Hidden
 
 ; Stable saved routes: 0 low walk, 1 low sprint, 2 high walk, 3 high sprint.
 ; New jogging routes append: 4 low jog, 5 high jog. Never reinterpret old keys.
-; Sound IDs 0-4 remain unchanged; 5 faster slaps, 6 faster flops.
+; Sound IDs remain stable in the catalog. Full-capacity routes append 6/7/8.
 String Function Key(Int route, String suffix) Global
     Return "movementSound" + route + suffix
 EndFunction
@@ -18,6 +18,9 @@ Int Function Threshold() Global
 EndFunction
 
 Int Function BaseRoute(Float current, Float maximum) Global
+    If maximum > 0.0 && current >= maximum
+        Return 6
+    EndIf
     If maximum > 0.0 && current >= maximum * Threshold() / 100.0
         Return 2
     EndIf
@@ -26,6 +29,16 @@ EndFunction
 
 Int Function Route(Actor player, Float current, Float maximum) Global
     Int result = BaseRoute(current, maximum)
+    If result == 6
+        If player.IsSneaking()
+            Return 6
+        ElseIf player.IsSprinting()
+            Return 8
+        ElseIf player.IsRunning()
+            Return 7
+        EndIf
+        Return 6
+    EndIf
     If player.IsSneaking()
         Return result
     ElseIf player.IsSprinting()
@@ -41,64 +54,41 @@ EndFunction
 
 Int Function DefaultSelection(Int route) Global
     If route == 1
-        Return 5
-    ElseIf route == 3
         Return 6
-    ElseIf route == 4
-        Return 2
-    ElseIf route == 5
-        Return 4
     ElseIf route == 2
-        Return 3
+        Return 1
+    ElseIf route == 3
+        Return 5
+    ElseIf route == 4
+        Return 4
+    ElseIf route == 5
+        Return 2
+    ElseIf route == 6
+        Return 7
+    ElseIf route == 7
+        Return 8
+    ElseIf route == 8
+        Return 9
     EndIf
-    Return 1
+    Return 3
 EndFunction
 
 Int Function Selection(Int route) Global
     Int choice = JsonUtil.GetIntValue("/MMEAlerts/Settings", Key(route, "Selection"), DefaultSelection(route))
-    If choice < 0 || choice > 6
+    If choice < 0
         Return DefaultSelection(route)
     EndIf
+    ; Do not overwrite missing/retired saved IDs. Native playback safely mutes
+    ; unresolved IDs and reports a deduplicated alarm; reinstall restores choice.
     Return choice
 EndFunction
 
 String Function Name(Int choice) Global
-    If choice == 1
-        Return MMELocalization.Text("Slow slaps")
-    ElseIf choice == 2
-        Return MMELocalization.Text("Fast slaps")
-    ElseIf choice == 3
-        Return MMELocalization.Text("Slow flops")
-    ElseIf choice == 4
-        Return MMELocalization.Text("Fast flops")
-    ElseIf choice == 5
-        Return MMELocalization.Text("Faster slaps")
-    ElseIf choice == 6
-        Return MMELocalization.Text("Faster flops")
-    EndIf
-    ; SkyUI stops reading a menu at "None" (case-insensitive). Choice 0 still
-    ; means silence; only its display caption changes, never the saved ID.
-    Return MMELocalization.Text("Off")
+    Return MMELocalization.Text(MMEExtensionsNative.GetMovementSoundName(choice))
 EndFunction
 
 Sound Function Resolve(Int choice) Global
-    Int formID = 0
-    If choice == 1
-        formID = 0x0008D4
-    ElseIf choice == 2
-        formID = 0x0008D6
-    ElseIf choice == 3
-        formID = 0x0008D8
-    ElseIf choice == 4
-        formID = 0x0008C5
-    ElseIf choice == 5
-        formID = 0x0009E3
-    ElseIf choice == 6
-        formID = 0x0009E5
-    Else
-        Return None
-    EndIf
-    Return Game.GetFormFromFile(formID, "MMEAlert.esp") as Sound
+    Return MMEExtensionsNative.GetMovementSoundForm(choice)
 EndFunction
 
 Float Function Gain(Int route, Bool sneaking) Global
@@ -133,6 +123,13 @@ EndFunction
 
 ; Eligibility is handled by callers; stationary maids stay registered for triggers.
 Function Configure(Actor target, Int baseRoute, Bool npc) Global
+    If MMEExtensionsNative.GetMovementAudioAPIVersion() < 2
+        If StorageUtil.GetIntValue(None, "MME.Movement.Catalog.APIAlarm", 0) == 0
+            StorageUtil.SetIntValue(None, "MME.Movement.Catalog.APIAlarm", 1)
+            MMELog.Alarm("[MME Movement Catalog] failure | native API v2 required; update the winning DLL and scripts together")
+        EndIf
+        Return
+    EndIf
     String cache = "MME.Movement.Config.Player"
     If npc
         cache = "MME.Movement.Config.NPC"
@@ -141,12 +138,12 @@ Function Configure(Actor target, Int baseRoute, Bool npc) Global
     Int[] choices = StorageUtil.IntListToArray(None, cache + ".Choices")
     Float[] gains = StorageUtil.FloatListToArray(None, cache + ".Gains")
     Float[] sneakGains = StorageUtil.FloatListToArray(None, cache + ".Sneak")
-    If StorageUtil.GetIntValue(None, cache + ".Session", -1) != session || choices.Length != 6 || gains.Length != 6 || sneakGains.Length != 6
-        choices = new Int[6]
-        gains = new Float[6]
-        sneakGains = new Float[6]
+    If StorageUtil.GetIntValue(None, cache + ".Session", -1) != session || choices.Length != 9 || gains.Length != 9 || sneakGains.Length != 9
+        choices = new Int[9]
+        gains = new Float[9]
+        sneakGains = new Float[9]
         Int i = 0
-        While i < 6
+        While i < 9
             choices[i] = Selection(i)
             gains[i] = GainForActor(i, False, npc)
             sneakGains[i] = GainForActor(i, True, npc)
@@ -165,4 +162,14 @@ EndFunction
 Function Invalidate() Global
     StorageUtil.UnsetIntValue(None, "MME.Movement.Config.Player.Session")
     StorageUtil.UnsetIntValue(None, "MME.Movement.Config.NPC.Session")
+EndFunction
+
+; Menu indexes are presentation only; JSON stores the stable catalog sound ID.
+Int Function MenuIndex(Int soundID) Global
+    Int[] soundIDs = MMEExtensionsNative.GetMovementSoundIDs()
+    Int index = soundIDs.Find(soundID)
+    If index < 0
+        Return 0
+    EndIf
+    Return index
 EndFunction

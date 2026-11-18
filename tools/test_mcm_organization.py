@@ -77,9 +77,9 @@ def draw(text, cursor, occupied, variables=None):
     i = 0
     while i < len(lines):
         line = lines[i].strip()
-        if line.startswith('While movementRow < 6'):
+        if line.startswith('While movementRow < '):
             end = next(n for n in range(i + 1, len(lines)) if lines[n].strip() == 'EndWhile')
-            for row in range(6):
+            for row in range(int(re.search(r'< (\d+)',line)[1])):
                 cursor = draw('\n'.join(lines[i + 1:end]), cursor, occupied, dict(variables, movementRow=row))
             i = end + 1
             continue
@@ -114,5 +114,5 @@ for page, text in builders.items():
     occupied = {}
     draw(text, 0, occupied)
     print(f'PASS: {page}: {len(occupied)} drawing slots; no overlap or buffer overflow')
-print(f'PASS: 11 pages, {len(assignments)} named controls plus six movement-route bindings; ownership and retained Debug modes')
+print(f'PASS: 11 pages, {len(assignments)} named controls plus nine movement-route bindings; ownership and retained Debug modes')
 

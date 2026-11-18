@@ -1905,10 +1905,10 @@ Event OnPageReset(String page)
     movementNPCOption = -1
     movementNPCVolumeOption = -1
     movementSlapVolumeOption = -1
-    movementSoundMenus = new Int[6]
-    movementSoundVolumes = new Int[6]
+    movementSoundMenus = new Int[9]
+    movementSoundVolumes = new Int[9]
     Int movementReset = 0
-    While movementReset < 6
+    While movementReset < 9
         movementSoundMenus[movementReset] = -1
         movementSoundVolumes[movementReset] = -1
         movementReset += 1
@@ -2227,7 +2227,7 @@ Event OnOptionHighlight(Int option)
         Return
     EndIf
     If option == movementFlopThresholdOption && option >= 0
-        SetInfoText(MMELocalization.Text("Use flops at or above this milk fullness; use slaps below it. Walking uses Slow, normal running Fast, and sprinting Faster by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps."))
+        SetInfoText(MMELocalization.Text("Below this boundary defaults to flops; at the boundary defaults to slaps. Full capacity always uses moan slaps by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps."))
         Return
     EndIf
     If (option == movementNPCOption || option == movementNPCVolumeOption) && option >= 0
@@ -2305,7 +2305,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Minimum in-game hours between movement slap notifications. Default 8, range 0-48. Zero removes the cooldown; messages still occur only on eligible playback starts. Saved across reloads."))
         Return
     ElseIf option == movementSlapOption
-        SetInfoText(MMELocalization.Text("Walking and sneaking use Slow, normal running uses Fast, and sprinting uses Faster (25% faster than Fast). Below 50% uses low-fullness selections; 50% or higher uses high-fullness selections. Respects sound masters and scene guards."))
+        SetInfoText(MMELocalization.Text("Walking and sneaking use Slow, running uses Fast, and sprinting uses Faster. Defaults: flops below the threshold, slaps below full, and moan slaps at full capacity. Saved custom choices, sound masters and scene guards are respected."))
         Return
     ElseIf option == movementSlapVolumeOption
         SetInfoText(MMELocalization.Text("Movement slap only. 0% mutes, 100% is the original level, 200% doubles amplitude (+6 dB). Default 100%. Also scaled by Moaning Sound Volume."))
@@ -5570,12 +5570,12 @@ Function DrawBodyPage()
     If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
         movementSoundFlags = OPTION_FLAG_DISABLED
     EndIf
-    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Flop Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
-    movementSoundMenus = new Int[6]
-    movementSoundVolumes = new Int[6]
+    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Slap Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
+    movementSoundMenus = new Int[9]
+    movementSoundVolumes = new Int[9]
     Int movementRoute = 0
     Int movementRow = 0
-    While movementRow < 6
+    While movementRow < 9
         movementRoute = MovementDisplayRoute(movementRow)
         String routeLabel = MovementRouteLabel(movementRoute)
         movementSoundMenus[movementRoute] = AddMenuOption(routeLabel, MMEMovementSounds.Name(MMEMovementSounds.Selection(movementRoute)), movementSoundFlags)
@@ -6376,6 +6376,8 @@ Int Function MovementDisplayRoute(Int row)
         Return 5
     ElseIf row == 5
         Return 3
+    ElseIf row >= 6 && row <= 8
+        Return row
     EndIf
     Return 0
 EndFunction
@@ -6386,13 +6388,19 @@ String Function MovementRouteLabel(Int route)
     ElseIf route == 1
         Return MMELocalization.Text("Below Threshold - Sprinting")
     ElseIf route == 2
-        Return MMELocalization.Text("At/Above Threshold - Walking")
+        Return MMELocalization.Text("Threshold to Full - Walking")
     ElseIf route == 3
-        Return MMELocalization.Text("At/Above Threshold - Sprinting")
+        Return MMELocalization.Text("Threshold to Full - Sprinting")
     ElseIf route == 4
         Return MMELocalization.Text("Below Threshold - Running")
+    ElseIf route == 6
+        Return MMELocalization.Text("Full - Walking")
+    ElseIf route == 7
+        Return MMELocalization.Text("Full - Running")
+    ElseIf route == 8
+        Return MMELocalization.Text("Full - Sprinting")
     EndIf
-    Return MMELocalization.Text("At/Above Threshold - Running")
+    Return MMELocalization.Text("Threshold to Full - Running")
 EndFunction
 
 Event OnOptionMenuOpen(Int option)
@@ -6401,27 +6409,29 @@ Event OnOptionMenuOpen(Int option)
     If route < 0
         Return
     EndIf
-    String[] choices = new String[7]
+    String[] choices = MMEExtensionsNative.GetMovementSoundNames()
     Int i = 0
-    While i < 7
-        choices[i] = MMEMovementSounds.Name(i)
+    While i < choices.Length
+        choices[i] = MMELocalization.Text(choices[i])
         i += 1
     EndWhile
     SetMenuDialogOptions(choices)
     MMELog.MasterDiagnostic("[MME Movement MCM] choices supplied | actor=N/A | route=" + route + " | count=" + choices.Length)
-    SetMenuDialogStartIndex(MMEMovementSounds.Selection(route))
-    SetMenuDialogDefaultIndex(MMEMovementSounds.DefaultSelection(route))
+    SetMenuDialogStartIndex(MMEMovementSounds.MenuIndex(MMEMovementSounds.Selection(route)))
+    SetMenuDialogDefaultIndex(MMEMovementSounds.MenuIndex(MMEMovementSounds.DefaultSelection(route)))
 EndEvent
 
 Event OnOptionMenuAccept(Int option, Int index)
     Int route = MovementOptionRoute(option, True)
-    If route < 0 || index < 0 || index > 6
+    Int[] soundIDs = MMEExtensionsNative.GetMovementSoundIDs()
+    If route < 0 || index < 0 || index >= soundIDs.Length
         Return
     EndIf
-    JsonUtil.SetIntValue(SettingsFile, MMEMovementSounds.Key(route, "Selection"), index)
-    MMELog.MasterDiagnostic("[MME Movement MCM] selection accepted | actor=N/A | route=" + route + " | choice=" + index)
+    Int soundID = soundIDs[index]
+    JsonUtil.SetIntValue(SettingsFile, MMEMovementSounds.Key(route, "Selection"), soundID)
+    MMELog.MasterDiagnostic("[MME Movement MCM] selection accepted | actor=N/A | route=" + route + " | choice=" + soundID)
     JsonUtil.Save(SettingsFile, False)
-    SetMenuOptionValue(option, MMEMovementSounds.Name(index))
+    SetMenuOptionValue(option, MMEMovementSounds.Name(soundID))
     RefreshMovementSlapSettings()
 EndEvent
 

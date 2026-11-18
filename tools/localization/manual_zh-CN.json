@@ -387,5 +387,18 @@
   "Escape: tap your configured trap button five times.": "逃脱：按五次已设置的陷阱逃脱键。",
   "Normal chests share one roll, one outcome, and the Armor Trap Cooldown. Creature encounters use paired animations and a ten-second hold; regenerate actor behaviors after installation. Boss chests keep their existing rules.": "普通宝箱共用一次判定、一个结果和护甲陷阱冷却。生物遭遇使用配对动画并持续十秒；安装后请重新生成角色行为。首领宝箱沿用原有规则。",
   "Chance to prepare an eligible mimic when entering a cell. Quest-linked, owned, scripted and keyed chests are excluded. Developer mode uses 100% and includes both Pinemoon test chests. Loot stays in the original chest; Restore Mimic Chests reverses replacements.": "进入区域时，将符合条件的宝箱变为拟态怪的概率。排除任务相关、有主、带脚本和需要钥匙的宝箱。开发者模式为100%，包括松月洞穴的两个测试宝箱。战利品保留在原宝箱中；“还原拟态宝箱”可撤销替换。",
-  "Enable reversible mimic replacements in eligible chests when their cell loads. Loot and lockpicking are preserved. Restore Mimic Chests turns off new replacements and returns tracked originals.": "进入区域时，允许将符合条件的宝箱临时替换为拟态怪。保留战利品和开锁状态。“还原拟态宝箱”会关闭新替换，并还原已记录的原宝箱。"
+  "Enable reversible mimic replacements in eligible chests when their cell loads. Loot and lockpicking are preserved. Restore Mimic Chests turns off new replacements and returns tracked originals.": "进入区域时，允许将符合条件的宝箱临时替换为拟态怪。保留战利品和开锁状态。“还原拟态宝箱”会关闭新替换，并还原已记录的原宝箱。",
+  "Slow moan slaps": "慢速呻吟拍打声",
+  "Moan slaps": "呻吟拍打声",
+  "Faster moan slaps": "更快呻吟拍打声",
+  "Unavailable sound": "音效不可用",
+  "Slap Fullness Threshold": "拍打声充盈度阈值",
+  "Threshold to Full - Walking": "达到阈值但未满 — 行走",
+  "Threshold to Full - Running": "达到阈值但未满 — 奔跑",
+  "Threshold to Full - Sprinting": "达到阈值但未满 — 冲刺",
+  "Full - Walking": "满容量 — 行走",
+  "Full - Running": "满容量 — 奔跑",
+  "Full - Sprinting": "满容量 — 冲刺",
+  "Walking and sneaking use Slow, running uses Fast, and sprinting uses Faster. Defaults: flops below the threshold, slaps below full, and moan slaps at full capacity. Saved custom choices, sound masters and scene guards are respected.": "行走和潜行使用慢速，奔跑使用快速，冲刺使用更快。默认：低于阈值使用扑落声，达到阈值但未满使用拍打声，满容量使用呻吟拍打声。遵循已保存的自定义选择、音效总开关和场景保护规则。",
+  "Below this boundary defaults to flops; at the boundary defaults to slaps. Full capacity always uses moan slaps by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps.": "低于此界限默认使用扑落声，达到界限默认使用拍打声。满容量时默认使用呻吟拍打声。仅影响音效，不改变通知。默认50%，步长5%。"
 }

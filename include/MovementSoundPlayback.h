@@ -3,6 +3,11 @@
 namespace MME::MovementPlayback
 {
     void Initialize();
+    std::int32_t APIVersion(RE::StaticFunctionTag*);
+    std::vector<std::int32_t> SoundIDs(RE::StaticFunctionTag*);
+    std::vector<std::string> SoundNames(RE::StaticFunctionTag*);
+    std::string SoundName(RE::StaticFunctionTag*, std::int32_t);
+    RE::TESSound* SoundForm(RE::StaticFunctionTag*, std::int32_t);
     void Reset();
     void Pause();
     void Configure(RE::StaticFunctionTag*, RE::Actor*, std::vector<std::int32_t>,
