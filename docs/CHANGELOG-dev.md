@@ -39,6 +39,10 @@
 - 🧹 **Special Armor Cleanup:** Added a troubleshooting button to clear old artisan armor modifications while keeping current item upgrades. Give yesterday’s naughty tailoring a clean break!
 - 👏 **NPC Milk Maid Movement Sounds:** Nearby Milk Maids now slap and flop too, with their own toggle and volume control. Skyrim’s dairy section has formed a percussion ensemble!
 
+### Improved
+
+- 📦 **Optional Addons:** One tidy installer page for ripe melons and hungry mimics. Less paperwork, more mischief!
+
 ### Fixed
 
 - 💬 **Milk Maid Reactions:** Shorter prompts keep each girl's experience in her own voice, with writing instructions kept out of event text. The dairy script stays backstage! **Needs in-game testing.**

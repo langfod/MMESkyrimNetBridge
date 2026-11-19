@@ -1,4 +1,4 @@
-﻿<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
   <moduleName>MME Extensions</moduleName>
   <requiredInstallFiles>
     <folder source="Scripts" destination="Scripts" priority="0" />
@@ -334,8 +334,18 @@
         <plugin name="Chinese (Simplified)"><description>Simplified Chinese MCM, messages, stories, Extensions dialogue and Magelight dashboard. Requires Skyrim fonts with Chinese character support. Personal text and presets remain unchanged. Original MME and other mods need their own translations.</description><files><folder source="fomod/choices/chinese/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">zh-CN</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
       </plugins></group></optionalFileGroups>
     </installStep>
-    <installStep name="Milk Fullness Idles"><optionalFileGroups order="Explicit"><group name="Optional idle animations" type="SelectAny"><plugins><plugin name="Milk Fullness Idles (requires OAR)"><description>Optional standing and sneaking chest-support poses for adult female Milk Maids. Above 50%: 50% chance; full: always eligible. Modesty wins over these poses; these win over ordinary arousal idles. Includes shield-compatible poses. OAR 3.2.1 or newer is required; Modesty and its ESP are not required. Disable safely in Body MCM. Status API works without this option.</description><files><folder source="fomod/choices/milk-fullness-idles" destination="" priority="70" /></files><typeDescriptor><type name="Optional" /></typeDescriptor></plugin></plugins></group></optionalFileGroups></installStep>
-    <installStep name="Dungeon Surprises"><optionalFileGroups order="Explicit"><group name="Optional paired creature encounters" type="SelectAny"><plugins><plugin name="Dungeon Surprises"><description>Optional paired worm and mimic encounters for normal chest events. Ten-second base hold, automatic release, optional configurable escape QTE (off by default), MME milk effects and optional narration. Regenerate actor behaviors with a compatible FNIS-list generator after installation. No TNTR, BOS or OIF runtime plugin required; original chest loot stays intact. Pinemoon’s guaranteed replacement is installed only when Dev Quick Start is also selected.</description><files><folder source="fomod/choices/dungeon-surprises" destination="" priority="70" /></files><conditionFlags><flag name="mmeDungeonResources">true</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin></plugins></group></optionalFileGroups></installStep>
+
+
+    <installStep name="Optional Addons">
+      <optionalFileGroups order="Explicit">
+        <group name="Optional Addons" type="SelectAny">
+          <plugins>
+            <plugin name="Milk Fullness Idles (OAR 3.2.1+)"><description>Adds naughty idles when your melons are extra ripe.</description><files><folder source="fomod/choices/milk-fullness-idles" destination="" priority="70" /></files><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+            <plugin name="Dungeon Surprises"><description>Adds hungry mimics and grabby worms. Some treasure bites back!</description><files><folder source="fomod/choices/dungeon-surprises" destination="" priority="70" /></files><conditionFlags><flag name="mmeDungeonResources">true</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
   </installSteps>
   <conditionalFileInstalls>
     <patterns>
