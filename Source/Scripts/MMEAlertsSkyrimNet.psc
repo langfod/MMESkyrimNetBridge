@@ -1241,6 +1241,13 @@ Function NarrateMilkmaidCreated(Actor milkMaid) Global
     EndIf
 
     String content = MMENarrationText.Text("MilkMaidCreation", "narrate_milkmaid_created_1", "actor", actorName)
+    String previousLine = StorageUtil.GetStringValue(milkMaid, "MME.NewMaid.LastLine", "")
+    String variation = "Use fresh wording."
+    If previousLine != ""
+        variation += " Avoid repeating this previous line: " + previousLine
+    EndIf
+    content += " " + variation
+
     If milkMaid == Game.GetPlayer()
         ; DirectNarration records a player originator but still asks the NPC
         ; dialogue manager for an eligible speaker. Generate a private line and
@@ -1410,6 +1417,9 @@ Function PlayMilkMaidPlayerLine(String response, Int success, Bool forcedRoute) 
         Return
     EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
+    If result == 0
+        StorageUtil.SetStringValue(playerActor, "MME.NewMaid.LastLine", response)
+    EndIf
     MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] " + routeName + " Milk Maid player TTS result " + result + " (0=accepted)")
     If diagnostic
         Debug.Notification(MMELocalization.Text("New Milk Maid Player Voice: result [") + result + "]")
@@ -2100,4 +2110,12 @@ Function NarrateDungeonTrap(Actor subject, String prompt) Global
     prompt = MMEDialogueKnowledge.Append(prompt, subject)
     Int result = SkyrimNetApi.DirectNarration(prompt, subject, Game.GetPlayer())
     MMELog.MasterDiagnostic("[MME Dungeon Trap Narration] actor=" + subject + " | queued=" + result)
+EndFunction
+
+Function PublishHiddenArmorTrap(Actor subject, String description) Global
+    If subject == None || description == "" || !IsExtensionsEnabled() || !IsAvailable() || JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1
+        Return
+    EndIf
+    Int result = SkyrimNetApi.RegisterShortLivedEvent("mme_hidden_armor_" + subject.GetFormID(), "mme_hidden_armor", description, "{}", 120000, subject, None)
+    MMELog.MasterDiagnostic("[MME Attachment Trap] SkyrimNet event | actor=" + subject + " | result=" + result)
 EndFunction

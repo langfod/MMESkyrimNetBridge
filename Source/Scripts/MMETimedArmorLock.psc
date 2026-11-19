@@ -209,6 +209,43 @@ Function RefreshPlayerIndicator(Actor target) Global
     EndIf
 EndFunction
 
+String Function GetItemTag(Actor target) Global
+    Return MMELockProtection.ResolveItemTag(target, GetLockedArmor(target))
+EndFunction
+
+Bool Function TryLockItem(Actor target, Armor item, Float durationDays = -1.0) Global
+    If target == None || item == None || IsLocked(target) || !MMEAlertsController.IsExtensionsEnabled()
+        Return False
+    EndIf
+    String serial = MMEItemAttachments.Tag(target, item)
+    If serial == ""
+        Return False
+    EndIf
+    If durationDays < 0.0
+        durationDays = JsonUtil.GetFloatValue(GetSettingsFile(), "timedArmorLockDays", 3.0)
+    EndIf
+    If durationDays < 0.0
+        durationDays = 0.0
+    ElseIf durationDays > 30.0
+        durationDays = 30.0
+    EndIf
+    StorageUtil.SetIntValue(target, "MMEExtensions.TimedArmor.ItemLock", 1)
+    StorageUtil.SetStringValue(target, "MMEExtensions.TimedArmor.ItemTag", serial)
+    StorageUtil.SetIntValue(target, GetLockedKey(), 1)
+    StorageUtil.SetFormValue(target, GetArmorKey(), item)
+    StorageUtil.SetFloatValue(target, GetDeadlineKey(), Utility.GetCurrentGameTime() + durationDays)
+    StorageUtil.FormListAdd(None, GetActorListKey(), target, False)
+    If MMELockProtection.Apply(target, item) != 1
+        ClearState(target)
+        Return False
+    EndIf
+    RefreshPlayerIndicator(target)
+    RefreshScheduling()
+    Trace("item lock complete | actor=" + target + " | serial=" + serial + " | days=" + durationDays)
+    Publish("MMEExtensions_TimedArmorLocked", target, item, durationDays, "Hidden Attachment Trap")
+    Return True
+EndFunction
+
 Bool Function TryLock(Actor target, Armor targetArmor, Float durationDays = -1.0, String source = "API") Global
     If !MMEAlertsController.IsExtensionsEnabled()
         Trace("lock skipped | Extensions disabled | source=" + source)
@@ -313,6 +350,16 @@ Bool Function HandleUnequip(Actor target, Armor targetArmor) Global
         Release(target, "Timer Expired")
         Return False
     EndIf
+    If GetItemTag(target) != ""
+        String restored = MMEItemAttachments.Request(target, targetArmor, 7, GetItemTag(target))
+        If StringUtil.Find(restored, "ok|") != 0
+            Alarm("exact locked item unavailable; clearing lock | actor=" + target)
+            ClearState(target)
+            Return False
+        EndIf
+        Trace("exact item restored | actor=" + target)
+        Return True
+    EndIf
     StorageUtil.SetIntValue(target, GetGuardKey(), 1)
     If target.GetItemCount(targetArmor) <= 0
         target.AddItem(targetArmor, 1, True)
@@ -369,9 +416,13 @@ Bool Function ReleaseInternal(Actor target, String source, Bool showNotification
         Return False
     EndIf
     Armor targetArmor = GetLockedArmor(target)
+    Bool individualPiece = GetItemTag(target) != ""
     ClearState(target)
+    If IsLocked(target)
+        Return False
+    EndIf
     RefreshPlayerIndicator(target)
-    If targetArmor != None && target.IsEquipped(targetArmor)
+    If !individualPiece && targetArmor != None && target.IsEquipped(targetArmor)
         target.UnequipItem(targetArmor, False, True)
     EndIf
     ; UnequipItem is asynchronous. The native event can arrive several seconds
@@ -390,6 +441,24 @@ Function ClearState(Actor target) Global
     If target == None
         Return
     EndIf
+    String itemSerial = GetItemTag(target)
+    If itemSerial == "" && StorageUtil.GetIntValue(target, "MMEExtensions.TimedArmor.ItemLock", 0) == 1
+        Int epoch = MMEExtensionsNative.GetMovementSlapSession()
+        If StorageUtil.GetIntValue(target, "MMEExtensions.TimedArmor.IdentityAlarm", -1) != epoch
+            StorageUtil.SetIntValue(target, "MMEExtensions.TimedArmor.IdentityAlarm", epoch)
+            Alarm("exact item unlock deferred: saved identity unavailable | actor=" + target)
+        EndIf
+        Return
+    EndIf
+    If itemSerial != ""
+        String result = MMEItemAttachments.Request(target, GetLockedArmor(target), 6, itemSerial)
+        If StringUtil.Find(result, "error|") == 0
+            Alarm("exact item unlock failed | actor=" + target + " | " + result)
+            Return
+        EndIf
+    EndIf
+    StorageUtil.UnsetStringValue(target, "MMEExtensions.TimedArmor.ItemTag")
+    StorageUtil.UnsetIntValue(target, "MMEExtensions.TimedArmor.ItemLock")
     StorageUtil.UnsetIntValue(target, GetLockedKey())
     StorageUtil.UnsetFormValue(target, GetArmorKey())
     StorageUtil.UnsetFloatValue(target, GetDeadlineKey())
@@ -436,6 +505,10 @@ Function Expire(Actor target) Global
         Return
     EndIf
     Armor targetArmor = GetLockedArmor(target)
+    If GetItemTag(target) != ""
+        Release(target, "Timer Expired")
+        Return
+    EndIf
     Int armorClass = GetRegisteredArmorClass(targetArmor)
     ; Parasite armor becomes removable at its deadline but remains on its
     ; wearer. Explicit API, vendor and MCM releases still use Release() and
@@ -469,8 +542,13 @@ Function RecoverAfterLoad() Global
                 ; Reapplying with abPreventRemoval=False also converts locks
                 ; created by the previous hard-lock release to the soft path.
                 If protected
-                    target.EquipItem(targetArmor, False, True)
-                    Trace("load recovery refreshed soft lock | actor=" + GetActorName(target) + " | armor=" + targetArmor.GetName())
+                    If GetItemTag(target) == ""
+                        target.EquipItem(targetArmor, False, True)
+                    EndIf
+                    Trace("load recovery refreshed lock | actor=" + GetActorName(target) + " | armor=" + targetArmor.GetName() + " | item=" + GetItemTag(target))
+                ElseIf GetItemTag(target) != ""
+                    Alarm("load recovery cleared unavailable exact item | actor=" + GetActorName(target))
+                    ClearState(target)
                 Else
                     Trace("load recovery equip skipped | actor=" + GetActorName(target) + " | active lock protection not ready")
                 EndIf

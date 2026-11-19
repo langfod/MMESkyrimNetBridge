@@ -44,6 +44,18 @@
       "stringList.dwemer_repeat_equip": {
         "format": "Story. An on-screen paragraph.",
         "intent": "Describe the player's erotic experience of putting Dwemer armor back on."
+      },
+      "stringList.living_attachment": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe a chest installing a hidden living attachment beneath the affected character's current armor. Do not claim conversion or milk extraction."
+      },
+      "stringList.parasite_attachment": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe a chest installing a hidden parasite attachment beneath the affected character's current armor. Do not claim conversion or milk extraction."
+      },
+      "stringList.dwemer_attachment": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe a chest installing a hidden dwemer attachment beneath the affected character's current armor. Do not claim conversion or milk extraction."
       }
     }
   },
@@ -96,6 +108,18 @@
       "The Dwemer device snaps around {ActorName}'s chest and waist. Cold metal cups {ActorName}'s breasts, teasing {ActorName}'s nipples, while a warm hum vibrates against {ActorName}'s clit. Thin needles slide into {ActorName}'s thighs, pumping aphrodisiac straight into {ActorName}'s blood; {ActorName} moans and grinds helplessly as the mechanism milks {ActorName}'s cunt with slow, expert strokes.",
       "Brass bands clamp around {ActorName}'s ribs and hips, and articulated cups knead {ActorName}'s breasts. Tiny pistons tease {ActorName}'s nipples, a vibrating plate settles against {ActorName}'s clit, and microneedles pierce {ActorName}'s thighs with spreading aphrodisiac heat. An inner sleeve begins a measured, rolling suction, milking {ActorName} with mechanical patience.",
       "A Dwemer harness locks around {ActorName}'s torso, metal petals cupping {ActorName}'s breasts and suctioning {ActorName}'s nipples. A low hum throbs against {ActorName}'s clit while needles sink into {ActorName}'s thighs and pump aphrodisiac into {ActorName}'s blood. The lower mechanism pistons into {ActorName}'s cunt in an expert rhythm, tightening and releasing until {ActorName}'s legs shake."
+    ],
+    "living_attachment": [
+      "{ActorName}'s cuirass acquires a warm, clingy lining. The chest has supplied a wardrobe companion with terrible boundaries.",
+      "Soft tendrils settle beneath {ActorName}'s armor, fitting themselves with suspicious enthusiasm. Her outfit has developed opinions about personal space."
+    ],
+    "parasite_attachment": [
+      "A hungry little stowaway settles beneath {ActorName}'s armor. Apparently, the treasure chest thought her outfit needed company.",
+      "{ActorName} discovers that her latest treasure has moved into her cuirass. The clingy tenant seems delighted; rent negotiations will have to wait."
+    ],
+    "dwemer_attachment": [
+      "Concealed Dwemer fittings click into place beneath {ActorName}'s cuirass. Impressive engineering; questionable manners.",
+      "A neat series of clicks announces a hidden upgrade to {ActorName}'s armor. Ancient craftsmanship, a snug fit, and absolutely no instruction manual."
     ]
   }
 }

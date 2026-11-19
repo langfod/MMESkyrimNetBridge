@@ -1,5 +1,17 @@
 # 🥛 MME Extensions — Development Changelog
 
+## 1.6.3 beta — In development
+
+### Added
+- 👗 Hidden armor traps: your own cuirass can acquire a clingy tenant or a Dwemer upgrade. Treasure now comes with wardrobe consequences!
+
+### Improved
+- 🎲 Available armor addons and hidden attachments get equal turns in the treasure lottery. Extra colors no longer buy extra tickets!
+- 🎭 Full Maid roster? Dungeon surprises keep their theatrics and leave the milk bookkeeping alone.
+- 💗 Exhausted Maids now catch their breath with little moans. Quiet recovery was apparently too much to ask.
+- 🗣️ New-Maid player reactions remember their previous line. A new dairy career deserves more than one catchphrase!
+
+
 ## Unreleased
 
 ### Added

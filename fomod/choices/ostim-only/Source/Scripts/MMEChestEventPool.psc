@@ -77,7 +77,7 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
     EndIf
     Int[] categories = new Int[4]
     Int count = 0
-    If targets[0] != None && JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) == 1 && ArmorAvailable(opener, dwemer)
+    If JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) == 1 && MMEArmorTrapPool.Available(opener, dwemer)
         categories[count] = 0
         count += 1
     EndIf
@@ -117,11 +117,11 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
                     mode = 4
                 EndIf
             EndIf
-            If !MMEChestTrapTargets.IsEligible(targets[selected], opener, mode, 1500.0)
+            If selected != 0 && !MMEChestTrapTargets.IsEligible(targets[selected], opener, mode, 1500.0)
                 Trace("skip | eligibility changed before handoff")
                 success = False
             ElseIf selected == 0
-                success = MMEChestArmorTrap.HandlePoolActivation(opener, identity, dwemer, targets[0]) == 1
+                success = MMEArmorTrapPool.Dispatch(opener, identity, dwemer, bonus)
             ElseIf selected == 1
                 success = MMEDungeonChestConversion.HandlePoolActivation(opener, identity, targets[1]) == 1
             ElseIf selected == 2

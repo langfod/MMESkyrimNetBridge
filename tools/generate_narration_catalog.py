@@ -35,7 +35,7 @@ def generate():
                 group=name,label=label(key),family='Stories, thoughts & notifications',
                 required=sorted(set.intersection(*observed)),allowed=sorted(set.union(*observed)),
                 aliases=False,poolOnly=True,default=value)
-    assert len(entries)==152 and len([x for x in entries if x.startswith('Pools.')])==61
+    assert len(entries)==155 and len([x for x in entries if x.startswith('Pools.')])==64
     for tier in ('low','medium','high','extreme'):
         for outcome in ('lines','milk','arousal','milkAndArousal'):
             notification=outcome=='lines'
@@ -48,7 +48,7 @@ def generate():
                 label=tier.title()+' '+('notification' if notification else outcome+' narration'),
                 family='Stories, thoughts & notifications',required=['actor'],allowed=['actor'],
                 aliases=not notification,poolOnly=True,default=default,optionalTier=True,fallbackEntry=fallback)
-    assert len(entries)==168
+    assert len(entries)==171
     flavor=json.loads((DATA/'FlavorNotifications.json').read_text(encoding='utf-8-sig'))
     flavor={key:value for key,value in flavor.items() if not key.startswith('_')}
     flavor_schema=json.loads((ROOT/'tools/flavor-notification-schema.json').read_text(encoding='utf-8'))
@@ -61,7 +61,7 @@ def generate():
         entries['Pools.FlavorNotifications.'+key]=dict(file='FlavorNotifications.json',path=[key],
             group='FlavorNotifications',label=label(key),family='Stories, thoughts & notifications',
             required=contract['required'],allowed=contract['allowed'],aliases=False,poolOnly=True,default=value)
-    assert len(entries)==194
+    assert len(entries)==197
     traps=json.loads((DATA/'DungeonTraps.json').read_text(encoding='utf-8-sig'))
     for category in ('narration','notifications'):
         for route,value in traps[category].items():

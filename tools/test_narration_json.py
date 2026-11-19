@@ -39,7 +39,11 @@ class NarrationContracts(unittest.TestCase):
                 # Retire only milestone and polled milk/armor state, retaining drink/milking events.
                 self.assertEqual(len(calls),5)
                 calls=calls[3:]
-            self.assertEqual(re.findall(r'SkyrimNetApi\.'+name+r'\([^\n]*',baseline_source),calls,name)
+            expected=re.findall(r'SkyrimNetApi\.'+name+r'\([^\n]*',baseline_source)
+            if name=='RegisterShortLivedEvent':
+                expected=[call for call in expected if '"mme_hidden_armor_"' not in call]
+                calls=[call for call in calls if '"mme_hidden_armor_"' not in call]
+            self.assertEqual(expected,calls,name)
     def test_legacy_mappings_and_defaults(self):
         for row in json.loads((ROOT/'tools/narration-legacy-map.json').read_text(encoding='utf-8-sig')):
             old=json.loads((DATA.parent/(row['legacyFile']+'.json')).read_text(encoding='utf-8-sig'))

@@ -78,11 +78,14 @@ class Audio(unittest.TestCase):
 class FinishOnce(unittest.TestCase):
  def test_completion_is_once_per_current_session(self):
   store=Memory();calls=[]
-  store.SetIntValue('a','MME.TrapMilk.Active',1);store.SetIntValue('a','MME.TrapMilk.Epoch',7)
+  store.SetIntValue('a','MME.TrapMilk.Active',1);store.SetIntValue('a','MME.TrapMilk.Epoch',7);store.SetIntValue('a','MME.TrapMilk.MilkEffects',1)
   ns={'StorageUtil':store,'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:7),
    'Stop':lambda a:store.SetIntValue(a,'MME.TrapMilk.Active',0),'Complete':lambda *a:calls.append(a)}
   exec(translate('Finish','target,removed,completed=False',MILK),ns)
   ns['Finish']('a',5,True);ns['Finish']('a',5,True);self.assertEqual(len(calls),1)
+  store.SetIntValue('a','MME.TrapMilk.Active',1);store.SetIntValue('a','MME.TrapMilk.MilkEffects',0)
+  ns['Finish']('a',5,True);self.assertEqual(len(calls),1)
+  store.SetIntValue('a','MME.TrapMilk.MilkEffects',1)
   store.SetIntValue('a','MME.TrapMilk.Active',1);store.SetIntValue('a','MME.TrapMilk.Epoch',6)
   ns['Finish']('a',5,True);self.assertEqual(len(calls),1)
 class Text(unittest.TestCase):

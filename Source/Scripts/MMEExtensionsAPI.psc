@@ -1,7 +1,7 @@
 Scriptname MMEExtensionsAPI Hidden
 
 ; =============================================================================
-; MME Extensions public Papyrus API (version 23)
+; MME Extensions public Papyrus API (version 24)
 ; =============================================================================
 ; This is the stable entry point for other mods. Call these wrappers instead
 ; of MMEDebug, MMENewMilkMaid, MMEOStimBreastfeeding, or other internal scripts.
@@ -15,7 +15,7 @@ Scriptname MMEExtensionsAPI Hidden
 ; transaction finishes. Listen for the documented ModEvents to observe results.
 
 Int Function GetAPIVersion() Global
-    Return 23
+    Return 24
 EndFunction
 
 ; Version 23: presentation-only exhaustion; no milk, effects, text or conversion.
@@ -142,6 +142,14 @@ EndFunction
 
 ; Clears MME Extensions' protection, unequips the armor, and publishes
 ; MMEExtensions_TimedArmorReleased when successful.
+Bool Function TryLockWornAttachment(Actor target, Float durationDays = -1.0) Global
+    If target == None
+        Return False
+    EndIf
+    Return MMETimedArmorLock.TryLockItem(target, target.GetWornForm(Armor.GetMaskForSlot(32)) as Armor, durationDays)
+EndFunction
+
+; Releases protection. Prebuilt suits unequip; individual-piece traps stay worn.
 Bool Function ReleaseTimedArmor(Actor target) Global
     Return MMETimedArmorLock.Release(target, "Public API")
 EndFunction

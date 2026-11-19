@@ -49,7 +49,7 @@ struct LabelState {
   s.previous.length=static_cast<std::uint16_t>(length);return s;
  }
 };
-struct Attachment {std::uint64_t serial=0;int fitted=0;LabelState label;int category=4;};
+struct Attachment {std::uint64_t serial=0;int fitted=0;LabelState label;int category=4;bool ownsRemovalFlag=false;bool trapInstalled=false;};
 struct State {
  std::map<Key,Attachment> records;
  std::uint64_t nextSerial=0;
@@ -73,7 +73,7 @@ struct State {
  }
  std::string Encode() const {
   nlohmann::json rows=nlohmann::json::array();
-  for(const auto& [k,r]:records) rows.push_back({k.context,k.armor,k.uid,r.serial,r.fitted,r.label.Encode(),r.category});
+  for(const auto& [k,r]:records) rows.push_back({k.context,k.armor,k.uid,r.serial,r.fitted,r.label.Encode(),r.category,r.ownsRemovalFlag,r.trapInstalled});
   return nlohmann::json{{"valid",usable},{"next",nextSerial},{"items",rows}}.dump();
  }
  template<class Resolve> int Decode(const std::string& text,Resolve resolve) {
@@ -85,14 +85,16 @@ struct State {
    if(!rows.is_array() || rows.size()>10000)throw std::runtime_error("invalid record count");
    std::set<std::uint64_t> serials;
    for(const auto& row:rows) {
-    if(!row.is_array() || (row.size()!=5 && row.size()!=6 && row.size()!=7))throw std::runtime_error("invalid identity");
+    if(!row.is_array() || (row.size()!=5 && row.size()!=6 && row.size()!=7 && row.size()!=8 && row.size()!=9))throw std::runtime_error("invalid identity");
     Key k;auto context=row[0].get<std::uint32_t>(),armor=row[1].get<std::uint32_t>();const auto uid=row[2].get<std::uint32_t>();
     const auto serial=row[3].get<std::uint64_t>();const auto fitted=row[4].get<int>();
     if(!uid || uid>65535 || !serial || serial>candidate.nextSerial || fitted<0 || !serials.insert(serial).second)throw std::runtime_error("invalid metadata");
     if(!resolve(context,k.context) || !resolve(armor,k.armor)){++missing;continue;}
     k.uid=static_cast<std::uint16_t>(uid);
     Attachment attachment{serial,fitted};
-    if(row.size()==7)attachment.category=row[6].get<int>();
+    if(row.size()>=7)attachment.category=row[6].get<int>();
+    if(row.size()>=8)attachment.ownsRemovalFlag=row[7].get<bool>();
+    if(row.size()>=9)attachment.trapInstalled=row[8].get<bool>();
     if(attachment.category<1 || attachment.category>4)throw std::runtime_error("invalid attachment class");
     if(row.size()>=6)attachment.label=LabelState::Decode(row[5],attachment.category); // version-one rows start unlabelled
     if(!k.Valid() || !candidate.records.emplace(k,std::move(attachment)).second)throw std::runtime_error("duplicate identity");

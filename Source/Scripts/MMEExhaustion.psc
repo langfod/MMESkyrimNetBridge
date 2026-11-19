@@ -84,6 +84,7 @@ Bool Function Cancel(Actor target, Int request, String reason = "caller cancelle
     String owner = StorageUtil.GetStringValue(target, Root() + "Owner", "")
     Bool owned = StorageUtil.GetIntValue(target, Root() + "Owned", 0) == 1
     ; Close request first; stale callbacks cannot cancel a subsequent hold.
+    StopVoice(target)
     StorageUtil.UnsetIntValue(target, Root() + "Request")
     StorageUtil.UnsetIntValue(target, Root() + "Epoch")
     StorageUtil.UnsetIntValue(target, Root() + "Owned")
@@ -131,6 +132,8 @@ Function Tick() Global
             EndIf
             If reason != ""
                 Cancel(target, request, reason)
+            Else
+                UpdateVoice(target)
             EndIf
         EndIf
         index -= 1
@@ -155,4 +158,39 @@ Function Alarm(Actor target, String reason) Global
         StorageUtil.SetIntValue(target, Root() + "AlarmEpoch", MMEExtensionsNative.GetMovementSlapSession())
         MMELog.Alarm("[MME Exhaustion] failure | actor=" + target + " | " + reason)
     EndIf
+EndFunction
+
+Function StopVoice(Actor target) Global
+    If StorageUtil.GetIntValue(target, Root() + "VoiceEpoch", -1) == MMEExtensionsNative.GetMovementSlapSession()
+        Int instance = StorageUtil.GetIntValue(target, Root() + "Voice", -1)
+        If instance > 0
+            Sound.StopInstance(instance)
+        EndIf
+    EndIf
+    StorageUtil.UnsetIntValue(target, Root() + "Voice")
+    StorageUtil.UnsetIntValue(target, Root() + "VoiceEpoch")
+    StorageUtil.UnsetFloatValue(target, Root() + "NextVoice")
+EndFunction
+
+Function UpdateVoice(Actor target) Global
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMilkingMoans", 1) != 1
+        StopVoice(target)
+        Return
+    EndIf
+    Float now = Utility.GetCurrentRealTime()
+    If now < StorageUtil.GetFloatValue(target, Root() + "NextVoice", 0.0)
+        Return
+    EndIf
+    StopVoice(target)
+    Sound voice = MMEReactionSounds.Resolve(target, 0x856)
+    If voice != None
+        Int instance = voice.Play(target)
+        If instance > 0
+            Sound.SetInstanceVolume(instance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
+        EndIf
+        StorageUtil.SetIntValue(target, Root() + "Voice", instance)
+        StorageUtil.SetIntValue(target, Root() + "VoiceEpoch", MMEExtensionsNative.GetMovementSlapSession())
+        MMELog.MasterDiagnostic("[MME Exhaustion] voice | actor=" + target + " | instance=" + instance)
+    EndIf
+    StorageUtil.SetFloatValue(target, Root() + "NextVoice", now + Utility.RandomFloat(3.0, 5.0))
 EndFunction

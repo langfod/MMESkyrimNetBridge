@@ -26,6 +26,7 @@ class Harness:
    'MMEChestArmorTrap':NS(HandlePoolActivation=lambda *a:outcome(0,*a)),
    'MMEDungeonChestConversion':NS(HandlePoolActivation=lambda *a:outcome(1,*a)),
    'MMEChestMilkTrap':NS(SelectExoticMilk=lambda:object(),HandlePoolActivation=lambda *a:outcome(2,*a)),
+   'MMEArmorTrapPool':NS(Available=lambda *a:True,Dispatch=lambda *a:outcome(0,*a)),
    'StartCreature':lambda *a:outcome(3,*a),'MMELog':NS(Alarm=lambda _:None)}
   source=SOURCE.replace('ObjectReference chest','Actor chest').replace('new Actor[4]','new Int[4]')
   exec(translate('HandleActivation','opener,identity,dwemer',source),self.ns)
@@ -60,13 +61,13 @@ class PoolBehavior(unittest.TestCase):
  def test_legacy_resolved_preserved(self):
   h=Harness();h.store.SetIntValue(None,'MMEExtensions.DungeonChest.Resolved.chest',1);h.run();self.assertEqual(h.rolls,0);self.assertEqual(h.store.GetIntValue('chest','MMEExtensions.ChestPool.Resolved'),1)
  def test_eligibility_changed_before_handoff(self):
-  h=Harness();h.ns['MMEChestTrapTargets'].IsEligible=lambda *a:False;h.run();self.assertEqual(h.selected,[])
+  h=Harness(mask=2);h.ns['MMEChestTrapTargets'].IsEligible=lambda *a:False;h.run();self.assertEqual(h.selected,[])
  def test_stale_owner_cannot_commit_or_clear_new_reservation(self):
   h=Harness()
   def replace_owner(*args):
    h.store.AdjustIntValue(None,'MMEExtensions.ChestPool.Token',1)
    return 1
-  h.ns['MMEChestArmorTrap'].HandlePoolActivation=replace_owner
+  h.ns['MMEArmorTrapPool'].Dispatch=replace_owner
   h.run();self.assertEqual(h.store.GetIntValue('chest','MMEExtensions.ChestPool.Resolved'),0);self.assertEqual(h.store.GetFloatValue(None,'MMEExtensions.ChestPool.Pending'),h.now)
  def test_boss_entry_does_not_call_pool(self):
   s=(ROOT/'Source/Scripts/MMEAlertsController.psc').read_text(encoding='utf-8-sig');boss=s.split('Event OnDungeonBossChestActivated(',1)[1].split('EndEvent',1)[0]

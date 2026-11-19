@@ -48,7 +48,7 @@ EndFunction
 
 Bool Function AreNearbyAlliesEnabled(Int mode) Global
     String settings = "/MMEAlerts/Settings"
-    If mode == 1
+    If mode == 1 || mode >= 14
         Return JsonUtil.GetIntValue(settings, "enableArmorTrapNearbyAllies", 1) == 1
     ElseIf mode == 2 || mode == 4
         Return JsonUtil.GetIntValue(settings, "enableMilkMaidTrapNearbyAllies", 1) == 1
@@ -75,7 +75,9 @@ Bool Function IsEligible(Actor candidate, Actor center, Int mode, Float radius) 
     If candidate.IsHostileToActor(playerActor)
         Return False
     EndIf
-    If mode == 1
+    If mode >= 14
+        Return MMEChestAttachmentTrap.IsEligible(candidate)
+    ElseIf mode == 1
         Return !MMETimedArmorLock.IsLocked(candidate)
     ElseIf mode == 2
         Return !MMEExtensionsAPI.IsMilkMaid(candidate)

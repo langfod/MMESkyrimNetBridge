@@ -269,6 +269,10 @@ Function HandleCustomArmorEquipped(Actor wearer, Armor equippedArmor) Global
         Return
     EndIf
     If !MMEArmorScript.IsMMEMilkMaid(wearer, milkController)
+        If MMETimedArmorLock.GetItemTag(wearer) != "" || MMEExtensionsNative.IsWornAttachmentFromTrap(wearer, equippedArmor)
+            Trace("trap presentation only | explicit trap conversion owns registration")
+            Return
+        EndIf
         ; A registered armor is a base form, not a unique inventory instance.
         ; Never convert NPCs merely because they equip one: deliberate NPC
         ; conversion belongs to the public forced-conversion routes.

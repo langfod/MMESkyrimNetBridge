@@ -369,7 +369,7 @@ Int diagnosticMageBusFailureOption
 
 ; SkyUI uses this version to run settings migrations on existing saves.
 Int Function GetVersion()
-    Return 184
+    Return 185
 EndFunction
 
 Function SetPageNames()
@@ -5668,6 +5668,11 @@ Function DrawTrapsPage()
     AddSliderOptionST("PoolChance", MMELocalization.Text("Overall Normal Chest Chance"), JsonUtil.GetIntValue(SettingsFile, "chestEventPoolChance", 10), "{0}%")
 
     EnsureMoraDefaults()
+    AddHeaderOption(MMELocalization.Text("Hidden Armor Traps"))
+    AddToggleOptionST("HiddenArmor", MMELocalization.Text("Hidden Armor Traps"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTraps", 1) == 1)
+    AddToggleOptionST("HiddenLiving", MMELocalization.Text("Living Attachments"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap4", 1) == 1)
+    AddToggleOptionST("HiddenParasite", MMELocalization.Text("Parasite Attachments"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap5", 1) == 1)
+    AddToggleOptionST("HiddenDwemer", MMELocalization.Text("Dwemer Attachments"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap6", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Trapped Armor Chests"))
     chestArmorTrapOption = AddToggleOption(MMELocalization.Text("Enable Trap Armor Chest"), JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap", 1) == 1)
     Int armorTrapFlags = OPTION_FLAG_NONE
@@ -6651,5 +6656,69 @@ State RestoreMimicChests
     EndEvent
     Event OnHighlightST()
         SetInfoText("Turns off new mimic replacements and restores tracked chests. Active encounters finish first. This does not reverse quest events.")
+    EndEvent
+EndState
+
+State HiddenArmor
+    Event OnSelectST()
+        Int enabled = 1 - JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTraps", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTraps", enabled)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(enabled == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTraps", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics."))
+    EndEvent
+EndState
+
+State HiddenLiving
+    Event OnSelectST()
+        Int enabled = 1 - JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap4", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTrap4", enabled)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(enabled == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTrap4", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics."))
+    EndEvent
+EndState
+
+State HiddenParasite
+    Event OnSelectST()
+        Int enabled = 1 - JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap5", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTrap5", enabled)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(enabled == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTrap5", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics."))
+    EndEvent
+EndState
+
+State HiddenDwemer
+    Event OnSelectST()
+        Int enabled = 1 - JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap6", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTrap6", enabled)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(enabled == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableHiddenArmorTrap6", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics."))
     EndEvent
 EndState

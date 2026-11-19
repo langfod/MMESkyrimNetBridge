@@ -10,6 +10,10 @@ int main(){
  assert(s.Refit(moved,9));assert(s.records.at(moved).fitted==9);assert(!s.Refit(b,9));
  State loaded;assert(loaded.Decode(s.Encode(),[](auto x,auto& y){y=x;return true;})==0);
  assert(loaded.records.at(moved).serial==serial && loaded.records.at(moved).fitted==9);
+ s.records.at(moved).ownsRemovalFlag=true;s.records.at(moved).trapInstalled=true;
+ State trapSave;trapSave.Decode(s.Encode(),[](auto x,auto& y){y=x;return true;});
+ assert(trapSave.records.at(moved).ownsRemovalFlag && trapSave.records.at(moved).trapInstalled);
+ assert(!trapSave.records.contains(b));
  State changed;assert(changed.Decode(s.Encode(),[](auto x,auto& y){y=x+1000;return true;})==0);
  assert(changed.records.contains(Key{1002,1100,7}));
  State absent;assert(absent.Decode(s.Encode(),[](auto,auto&){return false;})==1);assert(absent.records.empty());

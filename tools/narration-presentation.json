@@ -3134,6 +3134,51 @@
       "tokenHelp": {},
       "formatBadge": "Narration",
       "featureOrder": 0
+    },
+    "Pools.ArmorIntroductionStories.living_attachment": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Armor Reactions",
+      "order": 89,
+      "title": "Hidden living attachment",
+      "description": "Story shown when a chest installs this attachment beneath the affected character's current armor.",
+      "badge": "Story Popup",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "ActorName": "Value supplied by this route; preserve the exact placeholder."
+      },
+      "formatBadge": "Story"
+    },
+    "Pools.ArmorIntroductionStories.parasite_attachment": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Armor Reactions",
+      "order": 89,
+      "title": "Hidden parasite attachment",
+      "description": "Story shown when a chest installs this attachment beneath the affected character's current armor.",
+      "badge": "Story Popup",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "ActorName": "Value supplied by this route; preserve the exact placeholder."
+      },
+      "formatBadge": "Story"
+    },
+    "Pools.ArmorIntroductionStories.dwemer_attachment": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Armor Reactions",
+      "order": 89,
+      "title": "Hidden Dwemer attachment",
+      "description": "Story shown when a chest installs this attachment beneath the affected character's current armor.",
+      "badge": "Story Popup",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "ActorName": "Value supplied by this route; preserve the exact placeholder."
+      },
+      "formatBadge": "Story"
     }
   }
 }

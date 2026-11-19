@@ -312,7 +312,7 @@ Event OnUpdate()
             AlignmentMidpoint = True
             TraceAlignment("mid hold")
         EndIf
-        If MilkState > 0 && now > LastTick
+        If now > LastTick
             Float remaining = Deadline - LastTick
             If remaining < 0.01
                 remaining = 0.01
@@ -382,7 +382,7 @@ Function BeginAftermath()
             animation = "ZaZAPCHorFd"
             MMEReactionSounds.PlayNewMilkMaidMoan(Subject)
         EndIf
-    ElseIf MilkState == 1
+    ElseIf MilkState == 1 || MilkState == 0
         ExhaustionRequest = MMEExhaustion.Start(Subject, 10.0, -1, Owner)
         If ExhaustionRequest <= 0
             Trace("exhaustion not accepted; restoring owned state")
@@ -509,8 +509,7 @@ Function Finish(Bool completed = False)
     EndIf
     ; Completion feedback comes only from confirmed exit, never watchdog/unload.
     If completed
-        MMEDungeonTrapText.Notify(Subject, Kind, MilkState == 2, True)
-        MMEDungeonTrapText.Narrate(Subject, Kind, MilkState == 2, True)
+        MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
     EndIf
     UnregisterForModEvent("MMEExtensions_DungeonTrapText")
     Trace("cleanup | completed=" + completed + " | confirmed release=" + ReleaseConfirmed)

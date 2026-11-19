@@ -1,9 +1,9 @@
 Scriptname MMEItemAttachments Hidden
 
 ; Exact inventory item facade. Built-in Dwemer suits remain base-form compatibility.
-; Operations: -1 read/resolve, 0 capture, 1 install, 2 remove, 3 refit, 4 label.
+; Operations: -1 resolve, 0 capture, 1 install, 2 remove, 3 refit, 4 label; 5-7 exact lock, 8 validated trap install, 9 owned-lock recovery.
 String Function Request(Actor wearer, Armor item, Int operation, String expected = "", Int fittedLevel = 0, Int armorClass = 4) Global
-    If wearer == None || item == None || !MMEAlertsController.IsExtensionsEnabled()
+    If wearer == None || item == None || (!MMEAlertsController.IsExtensionsEnabled() && operation != 2 && operation != 6)
         Return "skip|feature disabled or target missing"
     EndIf
     Bool diagnostic = JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1

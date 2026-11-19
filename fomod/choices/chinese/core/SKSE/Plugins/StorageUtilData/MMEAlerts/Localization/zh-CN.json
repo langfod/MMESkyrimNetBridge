@@ -2807,6 +2807,11 @@
     "{actor}'s {armorName} came off because of her milk-swollen breasts.": "{actor}'s {armorName} came off because of her milk-swollen breasts.",
     "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
     "{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.": "{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.",
-    "{reaction} This describes the player's drink experience. Milk is familiar.": "{reaction} This describes the player's drink experience. Milk is familiar."
+    "{reaction} This describes the player's drink experience. Milk is familiar.": "{reaction} This describes the player's drink experience. Milk is familiar.",
+    "Hidden Armor Traps": "Hidden Armor Traps",
+    "Living Attachments": "Living Attachments",
+    "Parasite Attachments": "Parasite Attachments",
+    "Dwemer Attachments": "Dwemer Attachments",
+    "A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics.": "A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics."
   }
 }

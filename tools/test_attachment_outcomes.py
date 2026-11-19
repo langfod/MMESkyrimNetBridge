@@ -1,0 +1,50 @@
+"""Execute production armor arbitration; do not approximate its weights."""
+from pathlib import Path
+from types import SimpleNamespace as NS
+import sys,re,unittest
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from test_tentacle_tiers import translate
+SOURCE=(ROOT/'Source/Scripts/MMEArmorTrapPool.psc').read_text()
+class Tests(unittest.TestCase):
+ def dispatch(self,mask,pick,variants=1,player=False,eligible=True):
+  calls=[];bounds=[]
+  def random(a,b):
+   bounds.append((a,b));return pick if len(bounds)==1 else b
+  class Item:pass
+  source=re.sub(r'\bArmor(\[\])? ',lambda m:'Actor'+(m[1] or '')+' ',SOURCE)
+  source=source.replace('new Actor[7]','new Int[7]')
+  source='\n'.join(x for x in source.splitlines() if 'MMELog.' not in x)
+  ns={'Enabled':lambda i,*_:bool(mask&(1<<i)), 'Pieces':lambda _: [Item() for _ in range(variants)]+[None],
+   'Target':lambda _,i:'actor'+str(i) if eligible else None,
+   'Game':NS(GetPlayer=lambda:'player'),'Utility':NS(RandomInt=random),
+   'MMEChestTrapTargets':NS(IsEligible=lambda *_:eligible),
+   'MMEChestAttachmentTrap':NS(Apply=lambda a,c,ch:calls.append(('attachment',c,a)) or True),
+   'MMEChestArmorTrap':NS(EnsureCustomClassification=lambda *_:None,GetCatalogClass=lambda _:2,MarkTrapEquip=lambda *_:None),
+   'MMETimedArmorLock':NS(TryLock=lambda *a:calls.append(('addon',a[0])) or True)}
+  class Actor(str):
+   def GetItemCount(self,_):return 1
+  ns['Target']=lambda _,i:Actor('actor'+str(i)) if eligible else None
+  ns['Game'].GetPlayer=lambda:Actor('player')
+  exec(translate('Dispatch','center,identity,dwemer,playerOnly=False',source),ns)
+  return ns['Dispatch']('center','chest',False,player),calls,bounds
+ def test_every_enabled_subset_has_one_equal_ticket_per_outcome(self):
+  for mask in range(1,128):
+   enabled=[i for i in range(7) if mask&(1<<i)]
+   for pick,winner in enumerate(enabled):
+    ok,calls,bounds=self.dispatch(mask,pick)
+    self.assertTrue(ok);self.assertEqual(bounds[0],(0,len(enabled)-1))
+    self.assertEqual(len(calls),1)
+    self.assertEqual(calls[0][0],'attachment' if winner>=4 else 'addon')
+    if winner>=4:self.assertEqual(calls[0][1],winner-2)
+ def test_cosmetic_count_does_not_change_outcome_weight(self):
+  for count in (1,3,20):
+   _,_,bounds=self.dispatch(127,0,count)
+   self.assertEqual(bounds,[(0,6),(0,count-1)])
+ def test_no_valid_target_never_rolls(self):
+  ok,calls,bounds=self.dispatch(127,0,eligible=False)
+  self.assertFalse(ok);self.assertEqual(calls,[]);self.assertEqual(bounds,[])
+ def test_first_bonus_keeps_player_target(self):
+  _,calls,_=self.dispatch(1<<4,0,player=True)
+  self.assertEqual(calls,[('attachment',2,'player')])
+if __name__=='__main__':unittest.main()

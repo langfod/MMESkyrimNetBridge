@@ -253,6 +253,18 @@
     "铜管乐队夹住 {ActorName} 的肋骨和臀部，铰接式罩杯则揉捏 {ActorName} 的乳房。微小的活塞挑逗 {ActorName} 的乳头，振动板抵住 {ActorName} 的阴蒂，微针刺穿 {ActorName} 的大腿，散发出春药般的热量。内套筒开始以机械耐心进行测量、滚动吸力、挤奶 {ActorName}。",
     "锻莫安全带锁住 {ActorName} 的躯干，金属花瓣托住 {ActorName} 的乳房并吸吮 {ActorName} 的乳头。当针刺入 {ActorName} 的大腿并将春药泵入 {ActorName} 的血液时，低沉的嗡嗡声在 {ActorName} 的阴蒂上颤动。下部机构以专业的节奏活塞进入 {ActorName} 的阴户，收紧和释放，直到 {ActorName} 的双腿颤抖。"
   ],
+  "Pools.ArmorIntroductionStories.living_attachment": [
+    "{ActorName}'s cuirass acquires a warm, clingy lining. The chest has supplied a wardrobe companion with terrible boundaries.",
+    "Soft tendrils settle beneath {ActorName}'s armor, fitting themselves with suspicious enthusiasm. Her outfit has developed opinions about personal space."
+  ],
+  "Pools.ArmorIntroductionStories.parasite_attachment": [
+    "A hungry little stowaway settles beneath {ActorName}'s armor. Apparently, the treasure chest thought her outfit needed company.",
+    "{ActorName} discovers that her latest treasure has moved into her cuirass. The clingy tenant seems delighted; rent negotiations will have to wait."
+  ],
+  "Pools.ArmorIntroductionStories.dwemer_attachment": [
+    "Concealed Dwemer fittings click into place beneath {ActorName}'s cuirass. Impressive engineering; questionable manners.",
+    "A neat series of clicks announces a hidden upgrade to {ActorName}'s armor. Ancient craftsmanship, a snug fit, and absolutely no instruction manual."
+  ],
   "Pools.DwemerArmorStories.dwemerarmorstart": [
     "Dwemer 装置突然启动。冰冷的古老机械夹住了它捕获的战利品，以无情的效率挤压、抚摸和绞拧。快乐立刻涌入你的全身——炽热、无助、压倒——你急切地向机器投降，在它得到它想要的东西时呻吟着。"
   ],

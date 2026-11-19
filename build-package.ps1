@@ -1,5 +1,11 @@
 & python -B (Join-Path $PSScriptRoot "tools/test_fix_migration.py")
 if ($LASTEXITCODE) { throw "Saved movement settings migration failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_attachment_lock_recovery.py")
+if ($LASTEXITCODE) { throw "Attachment lock recovery regression failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_attachment_commit.py")
+if ($LASTEXITCODE) { throw "Attachment commit regression failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_attachment_outcomes.py")
+if ($LASTEXITCODE) { throw "Armor outcome balancing regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_exhaustion.py")
 if ($LASTEXITCODE) { throw "Exhaustion lifecycle regression failed" }
 $ErrorActionPreference = "Stop"
@@ -106,7 +112,7 @@ $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEDungeonTrapText"
 
-$scriptNames += "MMEItemAttachments"
+$scriptNames += "MMEItemAttachments", "MMEArmorTrapPool", "MMEChestAttachmentTrap"
 $scriptNames += "MMEDevQuickStart"
 $scriptNames += "MMEArmorNames"
 $scriptNames += "MMEFullnessState"

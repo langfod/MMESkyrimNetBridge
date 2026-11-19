@@ -24,7 +24,8 @@ class Exhaustion(unittest.TestCase):
    'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:self.epoch),
    'MMEAnimationSafety':NS(GetStartBlockReason=lambda *_:self.reason,GetResetBlockReason=lambda a,q,o:self.reason if self.owner==o else 'ownership changed',TryAcquire=acquire,Owns=lambda a,o:self.owner==o),
    'MMEReactionAnimation':NS(LockMovement=lambda *a:self.calls.append('lock'),Reset=reset),
-   'MMELog':NS(MasterDiagnostic=lambda _:None,Alarm=lambda _:self.calls.append('alarm'))}
+   'MMELog':NS(MasterDiagnostic=lambda _:None,Alarm=lambda _:self.calls.append('alarm')),
+   'StopVoice':lambda *_:None,'UpdateVoice':lambda *_:None}
   source='\n'.join(x for x in SOURCE.splitlines() if 'MMELog.' not in x)
   source=source.replace('MMEAlertsController controller =','Actor controller =').replace('Idle selected =','Actor selected =').replace(' as MMEAlertsController','').replace(' as Idle','')
   for name,args in [('IsActive','target'),('Start','target,duration=10.,pose=-1,callerOwner=""'),('Cancel','target,request,reason="cancelled"'),('NextDeadline',''),('Tick',''),('Recover',''),('Alarm','target,reason')]:

@@ -1675,6 +1675,7 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         RegisterForModEvent("MMEExtensions_MaidBodyComplete", "OnMaidBodyComplete")
         MMEMaidBodyScaling.ReconcileAll("save loaded", True)
         MMEMovementSounds.MigrateFullRoutes()
+        MMETimedArmorLock.RecoverAfterLoad()
         MMEExhaustion.Recover()
         ResetMovementSlapAfterLoad()
         MMEArmorIntroduction.RestorePlayerMovementIfNeeded(Game.GetPlayer(), "native load event")
@@ -1685,7 +1686,7 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
     EndIf
     If reason == "load"
         MMEDwemerAttachment.ReportLegacy()
-    MMEItemAttachments.ReportMigration()
+        MMEItemAttachments.ReportMigration()
         ; Loading inside a venue establishes a baseline rather than pretending
         ; the player just entered. Any pre-save real-time deadline is discarded.
         CancelInnPalaceDrink("save loaded")

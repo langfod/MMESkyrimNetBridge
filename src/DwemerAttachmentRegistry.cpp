@@ -13,7 +13,7 @@
 namespace MME::DwemerAttachments {
 namespace {
 using ID=RE::FormID;
-struct View { ID armor=0; Key key; bool labelPending=false; };
+struct View { ID armor=0; Key key; bool labelPending=false; bool unenchanted=false; };
 struct Request { ID actor,armor; int op,level; std::string expected,result; std::uint64_t generation; bool trace; int category; };
 std::recursive_mutex mutex;
 State state;
@@ -91,9 +91,10 @@ View Inspect(RE::Actor* actor,bool assign,RE::ExtraDataList** selectedOut=nullpt
  if(!armor) return {};
  auto* inv=actor->GetInventoryChanges();
  if(!inv || !inv->entryList) return {};
- RE::ExtraDataList* selected=nullptr;
+ RE::ExtraDataList* selected=nullptr;bool questItem=false;
  for(auto* entry:*inv->entryList) {
   if(!entry || entry->object!=armor || !entry->extraLists) continue;
+  questItem=questItem || entry->IsQuestObject();
   for(auto* list:*entry->extraLists) if(list && list->HasType<RE::ExtraWorn>()) {
    if(selected) return {}; selected=list;
   }
@@ -113,6 +114,7 @@ View Inspect(RE::Actor* actor,bool assign,RE::ExtraDataList** selectedOut=nullpt
   }
  }
  View view; view.armor=armor->GetFormID();
+ view.unenchanted=!questItem && !armor->formEnchanting && !selected->HasType<RE::ExtraEnchantment>() && !selected->HasType<RE::ExtraCannotWear>() && !ProtectedName(selected);
  if(unique) view.key={unique->baseID,armor->GetFormID(),unique->uniqueID};
  if(const auto r=records.find(view.key);r!=records.end()) {
   const auto& label=r->second.label;
@@ -169,8 +171,36 @@ int ItemClass(RE::StaticFunctionTag*,RE::Actor* actor,RE::TESObjectARMO* armor) 
  auto found=records.find(view->second.key);
  return usable && found!=records.end()?found->second.category:0;
 }
+// Reads only cached inventory views; refreshes execute on the game thread.
+bool IsTrap(RE::StaticFunctionTag*,RE::Actor* actor,RE::TESObjectARMO* armor) {
+ if(!actor || !armor)return false;
+ std::scoped_lock lock(mutex);const auto view=views.find(actor->GetFormID());
+ if(view==views.end() || view->second.armor!=armor->GetFormID()){Refresh(actor->GetFormID());return false;}
+ const auto found=records.find(view->second.key);return found!=records.end() && found->second.trapInstalled;
+}
+bool TrapEligible(RE::StaticFunctionTag*,RE::Actor* actor,RE::TESObjectARMO* armor) {
+ if(!actor || !armor)return false;
+ std::scoped_lock lock(mutex);const auto id=actor->GetFormID();auto v=views.find(id);
+ if(v==views.end() || v->second.armor!=armor->GetFormID()){Refresh(id);return false;}
+ return usable && v->second.unenchanted && !records.contains(v->second.key);
+}
+RE::ExtraDataList* FindSerial(RE::Actor* actor,RE::TESObjectARMO* armor,const std::string& serial,Attachment** record) {
+ if(record)*record=nullptr;
+ auto* inventory=actor?actor->GetInventoryChanges():nullptr;
+ if(!inventory || !inventory->entryList)return nullptr;
+ RE::ExtraDataList* selected=nullptr;
+ for(auto* entry:*inventory->entryList)if(entry && entry->object==armor && entry->extraLists)
+  for(auto* list:*entry->extraLists)if(list && list->GetCount()==1) {
+   auto* uid=list->GetByType<RE::ExtraUniqueID>();if(!uid)continue;
+   auto found=records.find(Key{uid->baseID,armor->GetFormID(),uid->uniqueID});
+   if(found!=records.end() && std::to_string(found->second.serial)==serial) {
+    if(selected)return nullptr;selected=list;if(record)*record=&found->second;
+   }
+  }
+ return selected;
+}
 int QueueClass(RE::StaticFunctionTag*,RE::Actor* actor,RE::TESObjectARMO* armor,int op,std::string expected,bool trace,int level,int category) {
- if(!actor || !armor || op < -1 || op > 4 || category<1 || category>4) return -1;
+ if(!actor || !armor || op < -1 || op > 9 || category<1 || category>4) return -1;
  std::scoped_lock lock(mutex);
  if(requests.size()>=128 || nextRequest==INT_MAX) {Alarm("request capacity exhausted");return -1;}
  const int token=++nextRequest;
@@ -185,17 +215,52 @@ int QueueClass(RE::StaticFunctionTag*,RE::Actor* actor,RE::TESObjectARMO* armor,
   auto view=Inspect(wearer,r.op==0,&selected);
   auto* item=RE::TESForm::LookupByID<RE::TESObjectARMO>(r.armor);
   views[r.actor]=view;
-  if(!usable) r.result="error|registry unavailable";
+  if(r.op==9) {
+   // Recover only our uniquely owned exact-item lock; never adopt a base-form twin.
+   std::string serial;bool ambiguous=false;
+   auto* inventory=wearer?wearer->GetInventoryChanges():nullptr;
+   if(usable && item && inventory && inventory->entryList)
+    for(auto* entry:*inventory->entryList)if(entry && entry->object==item && entry->extraLists)
+     for(auto* list:*entry->extraLists)if(list && list->GetCount()==1) {
+      auto* uid=list->GetByType<RE::ExtraUniqueID>();if(!uid)continue;
+      const auto found=records.find(Key{uid->baseID,r.armor,uid->uniqueID});
+      if(found!=records.end() && found->second.ownsRemovalFlag) {
+       if(!serial.empty())ambiguous=true;serial=std::to_string(found->second.serial);
+      }
+     }
+   r.result=ambiguous?"error|ambiguous owned item locks":serial.empty()?"skip|no owned item lock":"ok|"+serial;
+  }
+  else if(r.op>=5 && r.op<=7) {
+   Attachment* record=nullptr;
+   auto* exact=usable && item?FindSerial(wearer,item,r.expected,&record):nullptr;
+   if(!exact || !record)r.result="skip|exact locked item unavailable";
+   else if(r.op==6) {
+    if(record->ownsRemovalFlag) {
+     if(exact->HasType<RE::ExtraCannotWear>())exact->RemoveByType(RE::ExtraDataType::kCannotWear);
+     if(exact->HasType<RE::ExtraCannotWear>())r.result="error|removal flag release failed";
+     else {record->ownsRemovalFlag=false;r.result="ok|released";}
+    } else r.result="ok|no owned removal flag";
+   } else {
+    if(!exact->HasType<RE::ExtraCannotWear>()) {exact->Add(new RE::ExtraCannotWear());record->ownsRemovalFlag=true;}
+    if(r.op==7 && !exact->HasType<RE::ExtraWorn>())
+     RE::ActorEquipManager::GetSingleton()->EquipObject(wearer,item,exact,1,nullptr,false,true,false,true);
+    r.result=exact->HasType<RE::ExtraCannotWear>()?"ok|exact item protected":"error|removal flag apply failed";
+   }
+   if(wearer) {if(auto* inv=wearer->GetInventoryChanges())inv->changed=true;wearer->AddChange(RE::TESObjectREFR::ChangeFlags::kInventory | RE::TESObjectREFR::ChangeFlags::kItemExtraData);}
+  }
+  else if(!usable) r.result="error|registry unavailable";
   else if(!wearer || wearer->IsDead() || view.armor!=r.armor) r.result="skip|worn item changed or unavailable";
   else if(r.op==-1) r.result="ok|"+(view.key.Valid()?std::to_string(generation)+"/"+view.key.Text():std::string("ordinary"));
   else if(!view.key.Valid()) r.result="error|individual worn item could not be identified";
   else if(r.op==0) r.result="ok|"+std::to_string(generation)+"/"+view.key.Text();
   else if(r.expected!=std::to_string(generation)+"/"+view.key.Text()) r.result="skip|individual item changed before commit";
-  else if(r.op==1) {
-   if(records.contains(view.key)) r.result="skip|attachment already installed";
+  else if(r.op==1 || r.op==8) {
+   if(r.op==8 && !view.unenchanted) r.result="skip|trap item enchanted or protected";
+   else if(records.contains(view.key)) r.result="skip|attachment already installed";
    else if(nextSerial==UINT64_MAX || r.level<0) r.result="error|invalid installation metadata";
    else if(!state.Install(view.key,r.level,r.category)) r.result="error|registry insertion failed or limit reached";
    else {
+    records.at(view.key).trapInstalled=r.op==8;
     Label(wearer,item,selected,records.at(view.key),r.trace);
     r.result="ok|"+std::to_string(generation)+"/"+view.key.Text();
    }
@@ -204,6 +269,7 @@ int QueueClass(RE::StaticFunctionTag*,RE::Actor* actor,RE::TESObjectARMO* armor,
   } else if(r.op==2) {
    auto found=records.find(view.key);
    if(found==records.end())r.result="skip|attachment not installed on this item";
+   else if(found->second.ownsRemovalFlag)r.result="skip|attachment is locked";
    else if(!RestoreName(wearer,item,selected,found->second,r.trace))r.result="error|label restoration failed; attachment retained";
    else {state.Remove(view.key);r.result="ok|"+std::to_string(generation)+"/"+view.key.Text();}
   } else if(r.op==4) {
@@ -237,14 +303,14 @@ void Clear() {
 void Save(SKSE::SerializationInterface* io) {
  std::scoped_lock lock(mutex);
  const auto text=state.Encode();
- if(text.size()>4*1024*1024 || !io->WriteRecord(signature,3,text.data(),static_cast<std::uint32_t>(text.size()))) Alarm("save failed for attachment registry");
+ if(text.size()>4*1024*1024 || !io->WriteRecord(signature,4,text.data(),static_cast<std::uint32_t>(text.size()))) Alarm("save failed for attachment registry");
 }
 void Load(SKSE::SerializationInterface* io) {
  Clear();std::scoped_lock lock(mutex);
  std::uint32_t type=0,version=0,size=0;
  while(io->GetNextRecordInfo(type,version,size)) {
   if(type!=signature) continue;
-  if((version!=1 && version!=2 && version!=3) || size>4*1024*1024) {usable=false;Alarm("unsupported or oversized attachment save record");continue;}
+  if((version!=1 && version!=2 && version!=3 && version!=4) || size>4*1024*1024) {usable=false;Alarm("unsupported or oversized attachment save record");continue;}
   std::string text(size,'\0');
   if(io->ReadRecordData(text.data(),size)!=size) {usable=false;Alarm("truncated attachment save record");continue;}
   try {
@@ -291,6 +357,8 @@ Events sink;
 }
 void Cancel(RE::StaticFunctionTag*) {Invalidate();}
 void Register(RE::BSScript::IVirtualMachine* vm) {
+ vm->RegisterFunction("IsWornAttachmentFromTrap","MMEExtensionsNative",IsTrap);
+ vm->RegisterFunction("IsWornAttachmentTrapEligible","MMEExtensionsNative",TrapEligible);
  vm->RegisterFunction("GetWornItemAttachmentClass","MMEExtensionsNative",ItemClass);
  vm->RegisterFunction("QueueItemAttachment","MMEExtensionsNative",QueueClass);
  vm->RegisterFunction("CancelDwemerRequests","MMEExtensionsNative",Cancel);

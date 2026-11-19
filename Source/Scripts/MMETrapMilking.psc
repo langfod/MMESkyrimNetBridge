@@ -72,13 +72,15 @@ EndFunction
 ; One actor-local session owns resource ticks and sound handles together.
 ; Caller owns its bounded timer and must Stop on release, abort or load recovery.
 Int Function Start(Actor target) Global
+    If target == None || target.IsChild() || !MMEAlertsController.IsExtensionsEnabled()
+        Return 0
+    EndIf
     Stop(target)
     Int milkStatus = Prepare(target)
-    If milkStatus <= 0
-        Return milkStatus
-    EndIf
+    ; Audio is presentation; only positive milkStatus authorizes resource effects.
     StorageUtil.SetIntValue(target, "MME.TrapMilk.Epoch", MMEExtensionsNative.GetMovementSlapSession())
     StorageUtil.SetIntValue(target, "MME.TrapMilk.Active", 1)
+    StorageUtil.SetIntValue(target, "MME.TrapMilk.MilkEffects", milkStatus)
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     If milk != None && milk.MilkSound != None
         StorageUtil.SetIntValue(target, "MME.TrapMilk.Sound", milk.MilkSound.Play(target))
@@ -98,7 +100,10 @@ Float Function Update(Actor target, Float fraction) Global
         Return 0.0
     EndIf
     UpdateVoice(target)
-    Return Drain(target, fraction)
+    If StorageUtil.GetIntValue(target, "MME.TrapMilk.MilkEffects", 0) > 0
+        Return Drain(target, fraction)
+    EndIf
+    Return 0.0
 EndFunction
 
 Function UpdateVoice(Actor target) Global
@@ -153,6 +158,7 @@ Function Stop(Actor target) Global
     EndIf
     Silence(target)
     StorageUtil.UnsetIntValue(target, "MME.TrapMilk.Active")
+    StorageUtil.UnsetIntValue(target, "MME.TrapMilk.MilkEffects")
     StorageUtil.UnsetIntValue(target, "MME.TrapMilk.Sound")
     StorageUtil.UnsetIntValue(target, "MME.TrapMilk.Voice")
     StorageUtil.UnsetIntValue(target, "MME.TrapMilk.Epoch")
@@ -160,7 +166,7 @@ Function Stop(Actor target) Global
 EndFunction
 
 Function Finish(Actor target, Float removed, Bool completed = False) Global
-    Bool active = target != None && StorageUtil.GetIntValue(target, "MME.TrapMilk.Active", 0) == 1 && StorageUtil.GetIntValue(target, "MME.TrapMilk.Epoch", -1) == MMEExtensionsNative.GetMovementSlapSession()
+    Bool active = target != None && StorageUtil.GetIntValue(target, "MME.TrapMilk.Active", 0) == 1 && StorageUtil.GetIntValue(target, "MME.TrapMilk.MilkEffects", 0) > 0 && StorageUtil.GetIntValue(target, "MME.TrapMilk.Epoch", -1) == MMEExtensionsNative.GetMovementSlapSession()
     Stop(target)
     If completed && active
         Complete(target, removed)
