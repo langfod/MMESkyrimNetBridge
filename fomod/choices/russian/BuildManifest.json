@@ -15,9 +15,10 @@
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/ForcedMilkMaidConversion.json": "0bb1a7d8490ec181738649963ca815ea23d970cf85623bf2b752853a3417126d",
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Injection.json": "23bce4654d10efc46aae35e8846099857255616c9af64283806c4526fc60121c",
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Localization/Active.json": "9d055f8583f68a9d8817c1fc7ddfeb3975b68eea3dfc4cfee0807476919b0aad",
-    "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Localization/ru.catalog.json": "d0cfe82ef7405aef963027e23f26b138c82c0f5901653ae716ba3249143867fb",
-    "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Localization/ru.json": "9e817e03900883faa554ce4334ad9d9254257b72a64a17b43db04b1308f9afb3",
+    "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Localization/ru.catalog.json": "725ba7bef243092c0882ac69ea4f5e1b15a76a1b20593d8cc904de6601c6dfb5",
+    "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Localization/ru.json": "a966c9791bcfd0bf8e3ae209f08e4bc9f5e7a93581bb2dd0ab10b3c02995de56",
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/MilkCravings.json": "c2a281ddb7bc90ce00b1921b8ed39abb05d6f819c8f2dc324606c35b6594ff2c",
+    "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Narration/ActorStatus.json": "134a09a0ce231a0a3389b5b7a65a9a7065cfa4b4c2193719d39ebd9a60c83ca2",
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Narration/Armor.json": "434719eefe4c79473eae8456ec8159bfcc9f8ad8db5e54886356b8a07fad7e62",
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Narration/Breastfeeding.json": "914cec97eacf510051733c7169588643402cad345ade427ee2795c9530ff14cf",
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/Narration/Common.json": "dcc9b16f02c750f3f0a80407929465cabed57e3f5edd9337769750029e28f6f6",
@@ -38,7 +39,7 @@
     "core/SKSE/Plugins/StorageUtilData/MMEAlerts/TimedArmorNotifications.json": "79ad172cb7f0d2183a9ac204a4dc8fdfaf8c67d1a4fdb4d748b10da1066241bd",
     "elsie/MME Extensions - Elsie LaVache Fix.esp": "11e6b1880d6a70644c121ef25f2065d801c62c171cdfb11e8e2fe5c14e76e679",
     "leaks/MME Extensions - Milk Leaks.esp": "a1ed0f896a5fd5d27e2eedb5b163b7226dd3a21b7a9df1cde303c4c8355aa12a",
-    "roster/Magelight/mmeextensions/views/roster/locale.js": "d930811fd2b610b94539d2972f6fd6b2d5e4db361b1fe0037485931e4f0910d5",
+    "roster/Magelight/mmeextensions/views/roster/locale.js": "db7ad533fefbc3de1a3c49e2574620fd6ca67f6ab8b80076a8523d8de36c3167",
     "roster/MME Extensions - Maid Roster.esp": "278d47914d5a7938c5ee8f529810cbd6d69fbeb6153f9333952632ee453c1f88"
   }
 }

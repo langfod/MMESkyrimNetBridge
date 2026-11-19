@@ -126,8 +126,18 @@ int main(int argc, char** argv)
         Write(root / "MMEAlerts/TentacleEffectNarration.json",R"({"arousal":["{actor} feels old magic."]})");
         auto legacy = Call(store,{{"operation","legacy"}});
         Check(legacy["changes"].contains("TentacleArmor.effects_arousal"), "explicit legacy capture preview");
+        auto flavorStart=Call(store,{{"operation","load"}});
+        for(const auto* tier:{"empty","below_half","half_to_full","full"}) {
+            const auto id=std::string("ActorStatus.")+tier;
+            auto blank=Call(store,{{"operation","saveBatch"},{"revision",flavorStart["revision"]},{"changes",{{id,""}}}});
+            Check(blank["ok"]==true,"optional status flavor accepts blank");
+            auto values=store.Values(id);Check(values.size()==2 && values[1].empty(),"blank override retained as value, not reset");
+            Call(store,{{"operation","load"}});values=store.Values(id);Check(values.size()==2 && values[1].empty(),"blank flavor survives reload");
+            flavorStart=Call(store,{{"operation","saveBatch"},{"revision",Call(store,{{"operation","load"}})["revision"]},{"changes",{{id,nullptr}}}});
+            Check(flavorStart["ok"]==true && store.Values(id).empty(),"reset restores base flavor");
+        }
         auto catalog = Call(store,{{"operation","catalog"}});
-        Check(catalog["entries"].size() == 209, "complete catalog via bounded downloads");
+        Check(catalog["entries"].size() == 213, "complete catalog via bounded downloads");
         std::size_t aiEntries = 0, messageEntries = 0, internalEntries = 0;
         for (const auto& meta : catalog["entries"]) {
             const auto& display = meta["presentation"];
@@ -136,7 +146,7 @@ int main(int argc, char** argv)
             else if (display["section"] == "skyrimnet") ++aiEntries;
             else if (display["section"] == "messages") ++messageEntries;
         }
-        Check(aiEntries == 73 && messageEntries == 99 && internalEntries == 37, "presentation metadata survives actual catalog transport");
+        Check(aiEntries == 77 && messageEntries == 99 && internalEntries == 37, "presentation metadata survives actual catalog transport");
         Json changes = Json::object();
         for (const auto& meta : catalog["entries"]) {
             const auto entry = Call(store,{{"operation","entry"},{"entryId",meta["id"]}});
@@ -144,7 +154,7 @@ int main(int argc, char** argv)
             changes[meta["id"].get<std::string>()] = entry["value"];
         }
         auto all = Upload(store,{{"operation","saveBatch"},{"revision",catalog["revision"]},{"changes",changes}});
-        Check(all["ok"] == true, "all 209 defaults pass validators and one transaction");
+        Check(all["ok"] == true, "all 213 defaults pass validators and one transaction");
         Check(store.HasPools("Thoughts"), "pool overlay published");
         auto beforeInvalid = Read(root / "profile/overrides.json");
         auto invalidBatch = Call(store,{{"operation","saveBatch"},{"revision",all["revision"]},
@@ -160,7 +170,7 @@ int main(int argc, char** argv)
         auto exported = Call(store,{{"operation","export"},{"revision",longSave["revision"]},{"name",presetName}});
         Check(exported["ok"] == true, "export committed preset");
         auto preview = Call(store,{{"operation","importPreview"},{"name",presetName}});
-        Check(preview["ok"] == true && preview["entries"].get<std::size_t>() >= 209, "preview import including unknown retained entry");
+        Check(preview["ok"] == true && preview["entries"].get<std::size_t>() >= 213, "preview import including unknown retained entry");
         auto replaced = Call(store,{{"operation","importApply"},{"name",presetName},{"mode","replace"},{"revision",longSave["revision"]},{"presetRevision",preview["presetRevision"]}});
         Check(replaced["ok"] == true && store.Override().size() == 8000, "verified preset replacement");
         auto modified = Call(store,{{"operation","save"},{"entryId","Lore.milk_lore"},{"revision",replaced["revision"]},{"text","Existing personal text"}});

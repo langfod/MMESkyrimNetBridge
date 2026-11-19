@@ -11,11 +11,14 @@ int main(int argc,char** argv){
   env.add_callback("isValidActor",1,[](inja::Arguments& a){if(a[0]->is_null())throw std::runtime_error("null actor validation");return true;});
   bool globalEnabled=true,ready=true;int globalEpoch=2,actorEpoch=2;
   std::string role="source",guidance="Guidance.";bool recent=false;
+  json flavors={{"empty","Empty flavor."},{"below_half","Low flavor."},{"half_to_full","Half flavor."},{"full","Full flavor."}};
   env.add_callback("papyrus_util",4,[&](inja::Arguments& a)->json{
    auto fn=a[0]->get<std::string>(),key=a[2]->get<std::string>();
    if(a[1]->is_string() && a[1]->get<std::string>()=="none"){
     if(key=="MME.Prompt.Enabled")return globalEnabled?1:0;
     if(key=="MME.Prompt.Epoch")return globalEpoch;
+    const std::string prefix="MME.Prompt.FullnessFlavor.";
+    if(key.starts_with(prefix))return flavors.at(key.substr(prefix.size()));
     throw std::runtime_error("unexpected global key");
    }
    if(a[1]->get<int>()!=actor["id"].get<int>())throw std::runtime_error("wrong actor storage read");
@@ -65,10 +68,13 @@ int main(int argc,char** argv){
   actorEpoch=1;lacks(render(),"## Milk Maid Status");actorEpoch=2;
   globalEnabled=false;lacks(render(),"## Milk Maid Status");globalEnabled=true;
   maid=false;recent=true;has(render(),"Milk Maid lore.");lacks(render(),"## Milk Maid Status");recent=false;lacks(render(),"Milk Maid lore.");maid=true;
-  has(render(),"NPC 1's breasts feel pleasantly light");lacks(render(),"0.0/8.0");lacks(render(),"Decorator metadata");
-  for(double value:{0.0,0.25,3.99}){actor["milk"]=value;has(render(),"craves their delicious");}
-  for(double value:{4.0,7.99}){actor["milk"]=value;has(render(),"room for a lovelier bounty");}
-  for(double value:{8.0,10.0}){actor["milk"]=value;has(render(),"breasts brim with milk");lacks(render(),"%");}
+  has(render(),"NPC 1's breasts are empty. Empty flavor.");lacks(render(),"0.0/8.0");lacks(render(),"Decorator metadata");
+  for(double value:{0.0001,0.25,3.99}){actor["milk"]=value;has(render(),"are under half full. Low flavor.");lacks(render(),"Empty flavor.");}
+  for(double value:{4.0,7.99}){actor["milk"]=value;has(render(),"are at least half full. Half flavor.");}
+  for(double value:{8.0,10.0}){actor["milk"]=value;has(render(),"are full. Full flavor.");lacks(render(),"%");lacks(render(),"leaking");}
+  flavors["full"]="Edited full flavor.";has(render(),"are full. Edited full flavor.");
+  flavors["full"]="";has(render(),"breasts are full.");lacks(render(),"Edited full flavor.");
+  actor["milk"]=0.0;has(render(),"are empty. Empty flavor.");lacks(render(),"are full.");
   actor.erase("milk");lacks(render(),"breasts");
   actor["milk"]=0.0;actor["max"]=0.0;lacks(render(),"breasts");
   actor["max"]=8.0;actor["milk"]=-1.0;lacks(render(),"breasts");

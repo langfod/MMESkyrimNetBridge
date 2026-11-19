@@ -1,5 +1,7 @@
 & python -B (Join-Path $PSScriptRoot "tools/test_fix_migration.py")
 if ($LASTEXITCODE) { throw "Saved movement settings migration failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_fullness_status_flavors.py")
+if ($LASTEXITCODE) { throw "Fullness status flavor regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_attachment_lock_recovery.py")
 if ($LASTEXITCODE) { throw "Attachment lock recovery regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_attachment_commit.py")

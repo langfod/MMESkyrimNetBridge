@@ -76,7 +76,7 @@ async function open(id){const card=elements['editor-list'].children.find(c=>c.at
  window.requestEditorClose();assert(window.closed,'close works before first roster payload');window.closed=false;
  let escapePrevented=false;handlers.keydown({key:'Escape',preventDefault:()=>escapePrevented=true});assert(escapePrevented&&window.closed);window.closed=false;
  window.editorSessionChanged('4');elements['lore-tab'].listeners.click();await settle();
- assert.equal(elements['editor-list'].children.length,73);assert(downloadChunks>1,'catalog downloads in chunks');assert(elements['roster-panel'].hidden);
+ assert.equal(elements['editor-list'].children.length,77);assert(downloadChunks>1,'catalog downloads in chunks');assert(elements['roster-panel'].hidden);
  assert.equal(elements['editor-list'].children[0].attributes['data-entry-id'],'Lore.milk_lore','Shared lore leads');
  assert.equal(elements['editor-list'].children[1].attributes['data-entry-id'],'Lore.shared_guidance');
  assert(!elements['editor-list'].children.some(c=>c.attributes['data-entry-id']==='Fullness.nearby_status_summary'),'internal assembly is hidden');
@@ -115,6 +115,8 @@ async function open(id){const card=elements['editor-list'].children.find(c=>c.at
  window.editorSessionChanged('5');assert(elements['editor-save'].disabled);assert(elements['editor-changes'].textContent.includes('1 unsaved'));
  await settle();assert(!elements['editor-save'].disabled,'visible editor reconciles session without requiring a tab click and preserves drafts');
  const v=window.mmeDashboard.validation;
+ for(const row of meta.filter(m=>m.id.startsWith('ActorStatus.'))){assert(row.allowEmpty);assert.equal(v(row,''),'');assert.equal(v(row,'   '),'');assert.equal(v(row,'A modest bounty.'),'');assert(v(row,'{actor} invents a placeholder.'));}
+ assert(v(meta.find(m=>m.id==='Lore.shared_guidance'),''),'ordinary instructions still reject blank');
  for(const row of meta.filter(m=>m.presentation.visible))assert.equal(v(row,row.default),'','visible defaults validate: '+row.id);
  assert.equal(v({family:'AI narration',poolOnly:false,required:['actor'],allowed:['actor']},'{ActorName} speaks.'),'');
  assert(v({family:'AI narration',poolOnly:false,required:['actor'],allowed:['actor']},'{actor} {unknown}').includes('Unsupported'));
@@ -201,6 +203,15 @@ async function open(id){const card=elements['editor-list'].children.find(c=>c.at
  const oldLore=descendants(loreCard.children[1],'textarea');
  assert.equal(oldLore.length,1);assert.equal(oldLore[0].value,'My previous custom lore');assert(oldLore[0].readOnly);
  assert(!descendants(loreCard.children[1],'button').some(b=>b.textContent==='Reset this entry'));
+ // Real editor controls save a blank flavor, reload it unchanged, then reset it.
+ for(const id of ['ActorStatus.empty','ActorStatus.below_half','ActorStatus.half_to_full','ActorStatus.full']){
+  elements['editor-search'].value=id;elements['editor-search'].listeners.input();
+  let flavor=await open(id),input=descendants(flavor,'textarea')[0];input.value='';input.listeners.input();
+  assert(!elements['editor-save'].disabled);elements['editor-save'].listeners.click();await settle();assert.strictEqual(saved[id],'');
+  elements['editor-reload'].listeners.click();elements['confirm-accept'].listeners.click();await settle();
+  flavor=await open(id);assert.strictEqual(descendants(flavor,'textarea')[0].value,'');
+  descendants(flavor,'button').find(b=>b.textContent==='Reset this entry').listeners.click();elements['editor-save'].listeners.click();await settle();assert(!Object.hasOwn(saved,id));
+ }
  console.log('PASS: pencil rename/cancel, staged saves, literal Unicode title, translation exclusion, search and reset');
- console.log('PASS: actual dashboard JS: 73 AI/82 normal/99 expanded message entries, minor filtering/drafts/reset, lore-first order, shared badges, persistence, atomic save and session recovery.');
+ console.log('PASS: actual dashboard JS: 77 AI/82 normal/99 expanded message entries, minor filtering/drafts/reset, lore-first order, shared badges, persistence, atomic save and session recovery.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

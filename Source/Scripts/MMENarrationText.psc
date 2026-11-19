@@ -75,7 +75,7 @@ EndFunction
 
 Bool Function ValidTemplate(String fileKey, String routeKey, String value) Global
     String allowed = MMENarrationDefaults.Tokens(fileKey, routeKey)
-    If IsBlank(value) || allowed == ""
+    If allowed == "" || (IsBlank(value) && !MMENarrationDefaults.AllowsEmpty(fileKey, routeKey))
         Return False
     EndIf
     String seen = "|"
@@ -376,4 +376,3 @@ String Function ImportLegacy() Global
     EndWhile
     Return "Imported " + imported + " routes. Kept " + conflicts + " customized routes. Skipped " + invalid + " invalid/unavailable entries. Old files were preserved."
 EndFunction
-

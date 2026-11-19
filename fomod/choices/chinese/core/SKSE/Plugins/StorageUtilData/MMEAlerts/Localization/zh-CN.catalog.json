@@ -119,6 +119,10 @@
   "ShoutBreastfeeding.player_suckles_npc": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
   "ShoutBreastfeeding.npc_suckles_player": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
   "ShoutBreastfeeding.source_reaction": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
+  "ActorStatus.empty": "Their lighter weight feels manageable, though she misses her generous bounty.",
+  "ActorStatus.below_half": "A modest little bounty, with room for more.",
+  "ActorStatus.half_to_full": "Her growing bounty carries a delicious, comforting weight.",
+  "ActorStatus.full": "A delightfully heavy bounty, ready for sweet relief.",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} 开始注意到她胸部的额外重量。",
     "{actor}可以感觉到她的乳房又变重了。",

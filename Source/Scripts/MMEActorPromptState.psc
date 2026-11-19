@@ -170,11 +170,25 @@ Function RefreshConfig() Global
     StorageUtil.SetIntValue(None, "MME.Prompt.Enabled", enabled as Int)
 EndFunction
 
+; Editor/load/reload boundary only. Store all tiers so live fullness selects matching flavor.
+Function RefreshFullnessFlavors() Global
+    String empty = MMENarrationText.GetRaw("ActorStatus", "empty")
+    StorageUtil.SetStringValue(None, "MME.Prompt.FullnessFlavor.empty", empty)
+    String below_half = MMENarrationText.GetRaw("ActorStatus", "below_half")
+    StorageUtil.SetStringValue(None, "MME.Prompt.FullnessFlavor.below_half", below_half)
+    String half_to_full = MMENarrationText.GetRaw("ActorStatus", "half_to_full")
+    StorageUtil.SetStringValue(None, "MME.Prompt.FullnessFlavor.half_to_full", half_to_full)
+    String full = MMENarrationText.GetRaw("ActorStatus", "full")
+    StorageUtil.SetStringValue(None, "MME.Prompt.FullnessFlavor.full", full)
+    MMELog.MasterDiagnostic("[MME Actor Prompt] fullness flavor refreshed | four tiers | blank means facts only")
+EndFunction
+
 Function Initialize() Global
     StorageUtil.AdjustIntValue(None, "MME.Prompt.Epoch", 1)
     StorageUtil.FormListClear(None, "MME.Prompt.Expiring")
     StorageUtil.SetFloatValue(None, "MME.Prompt.NextExpiry", 0.0)
     RefreshConfig()
+    RefreshFullnessFlavors()
     MMELog.MasterDiagnostic("[MME Actor Prompt] direct transport initialized | old snapshots invalidated; no Papyrus decorators")
     If StorageUtil.GetIntValue(None, "MME.Prompt.Enabled", 0) == 1
         Observe(MMEExtensionsNative.GetNearbyActors(2000.0))

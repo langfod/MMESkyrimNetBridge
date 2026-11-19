@@ -66,10 +66,15 @@
     "Dungeon Surprises": {
       "purpose": "Customize mimic and worm encounter messages and AI narration.",
       "boundary": "Text does not enable traps, change milk effects or create additional venom mechanics."
+    },
+    "Milk Maid Status": {
+      "purpose": "Optional flavor after fixed current-fullness facts.",
+      "boundary": "Actor status, not spoken dialogue or an instruction to act. Blank flavor leaves facts only."
     }
   },
   "featureOrder": [
     "Lore & Background",
+    "Milk Maid Status",
     "Your Character’s Speaking Style",
     "Becoming a Milk Maid",
     "Drinking Milk & Breastfeeding",
@@ -3179,6 +3184,58 @@
         "ActorName": "Value supplied by this route; preserve the exact placeholder."
       },
       "formatBadge": "Story"
+    },
+    "ActorStatus.empty": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 0,
+      "title": "Empty — Flavor",
+      "description": "Flavor after the fixed fullness sentence. Leave blank for facts only.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Third person about the affected character. Keep it brief and consistent with fullness; do not invent leaking, milking, growth, or a need for immediate attention.",
+      "tokenHelp": {},
+      "formatBadge": "Actor status"
+    },
+    "ActorStatus.below_half": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 1,
+      "title": "Below Half — Flavor",
+      "description": "Flavor after the fixed fullness sentence. Leave blank for facts only.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Third person about the affected character. Keep it brief and consistent with fullness; do not invent leaking, milking, growth, or a need for immediate attention.",
+      "tokenHelp": {},
+      "formatBadge": "Actor status"
+    },
+    "ActorStatus.half_to_full": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 2,
+      "title": "Half to Full — Flavor",
+      "description": "Flavor after the fixed fullness sentence. Leave blank for facts only.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Third person about the affected character. Keep it brief and consistent with fullness; do not invent leaking, milking, growth, or a need for immediate attention.",
+      "tokenHelp": {},
+      "formatBadge": "Actor status"
+    },
+    "ActorStatus.full": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 3,
+      "title": "Full — Flavor",
+      "description": "Flavor after the fixed fullness sentence. Leave blank for facts only.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Third person about the affected character. Keep it brief and consistent with fullness; do not invent leaking, milking, growth, or a need for immediate attention.",
+      "tokenHelp": {},
+      "formatBadge": "Actor status"
     }
   }
 }

@@ -1,0 +1,39 @@
+{
+  "_authoring": {
+    "purpose": "Optional flavor after fixed, current fullness facts. Never spoken dialogue or action instructions.",
+    "perspective": "Third person, describing the affected actor named by the fixed sentence.",
+    "boundary": "Do not invent leaking, milking, growth, or an immediate need for attention. Notes are never sent to the AI."
+  },
+  "schemaVersion": 1,
+  "_help": "Edit flavor only. Leave blank for facts only. The mod supplies the actor name and factual fullness sentence.",
+  "routes": {
+    "empty": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for empty breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "Their lighter weight feels manageable, though she misses her generous bounty."
+    },
+    "below_half": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for below half breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "A modest little bounty, with room for more."
+    },
+    "half_to_full": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for half to full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "Her growing bounty carries a delicious, comforting weight."
+    },
+    "full": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "A delightfully heavy bounty, ready for sweet relief."
+    }
+  }
+}

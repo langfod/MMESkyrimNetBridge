@@ -117,3 +117,9 @@ ShoutBreastfeeding.json
   npc_suckles_player: {actor}
   source_reaction: {actor}
 
+ActorStatus.json
+  empty: (no placeholders)
+  below_half: (no placeholders)
+  half_to_full: (no placeholders)
+  full: (no placeholders)
+

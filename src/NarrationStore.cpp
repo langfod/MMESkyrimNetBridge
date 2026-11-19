@@ -78,7 +78,7 @@ namespace MME::Narration
         {
             if (!text.is_string()) throw ValidationError("Template must be a string.");
             const auto& value = text.get_ref<const std::string&>();
-            if (value.size() > kMaxTextBytes || value.find_first_not_of(" \t\r\n") == std::string::npos)
+            if (value.size() > kMaxTextBytes || (!meta.value("allowEmpty", false) && value.find_first_not_of(" \t\r\n") == std::string::npos))
                 throw ValidationError("Enter nonblank text of at most 8192 UTF-8 bytes per variant.");
             for (unsigned char ch : value)
                 if (ch < 32 && ch != '\t' && ch != '\r' && ch != '\n')

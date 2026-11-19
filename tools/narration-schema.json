@@ -456,5 +456,23 @@
         "actor"
       ]
     }
+  },
+  "ActorStatus": {
+    "empty": {
+      "tokens": [],
+      "allowEmpty": true
+    },
+    "below_half": {
+      "tokens": [],
+      "allowEmpty": true
+    },
+    "half_to_full": {
+      "tokens": [],
+      "allowEmpty": true
+    },
+    "full": {
+      "tokens": [],
+      "allowEmpty": true
+    }
   }
 }

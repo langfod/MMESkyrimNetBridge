@@ -105,7 +105,7 @@ function validation(meta,value){
  if(meta.poolOnly&&!Array.isArray(value))return 'This entry requires variants.';
  if(values.length<1||values.length>64)return 'Use 1 to 64 variants.';
  for(const text of values){
-  if(typeof text!=='string'||!text.trim())return 'Every variant needs nonblank text.';
+  if(typeof text!=='string'||(!meta.allowEmpty&&!text.trim()))return 'Every variant needs nonblank text.';
   try{if(encode(text).length/2>8192)return 'Each version can use up to 8192 bytes of text.';}catch(error){return 'Invalid Unicode character.';}
   if(/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text))return 'Remove unsupported control characters.';
   const found=[];let rest=text.replace(/\{([^{}]+)\}/g,(_,token)=>{
@@ -183,7 +183,7 @@ function showEditor(meta,container){
    return;
   }
   if(display.shared&&display.section==='messages')container.appendChild(node('p','Skyrim.Net can also use this message when creating character reactions.','editor-hint'));
-  const hint=node('p','Keep these placeholders: '+(meta.required.length?meta.required.map(t=>'{'+t+'}').join(' '):'none required')+' · Up to 8192 bytes per version · up to 64 versions','editor-hint');container.appendChild(hint);
+  const hint=node('p',(meta.allowEmpty?'Leave blank for facts only. ':'')+'Keep these placeholders: '+(meta.required.length?meta.required.map(t=>'{'+t+'}').join(' '):'none required')+' · Up to 8192 bytes per version · up to 64 versions','editor-hint');container.appendChild(hint);
   for(const token of meta.allowed)container.appendChild(node('p','{'+token+'}: '+(display.tokenHelp[token]||'The game fills this in. Keep the placeholder exactly as shown.'),'editor-hint'));
   const badge=node('span',state.drafts.has(meta.id)?(current===null?'Reset on Save':'Unsaved'):(saved.customized?'Personal':saved.inherited?'Using shared text':'Default'),'badge');container.appendChild(badge);
   const error=node('p','','error');error.setAttribute('role','status');

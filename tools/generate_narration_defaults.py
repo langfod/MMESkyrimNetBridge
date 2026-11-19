@@ -26,7 +26,7 @@ def validate_document(obj,routes,file):
         value=obj['routes'][key]['template'];pool=value if isinstance(value,list) else [value]
         if not pool:raise ValueError('Empty pool: '+key)
         for text in pool:
-            if not isinstance(text,str) or not text.strip():raise ValueError('Empty/non-string template: '+key)
+            if not isinstance(text,str) or (not text.strip() and not meta.get('allowEmpty',False)):raise ValueError('Empty/non-string template: '+key)
             if tokens(text)!=set(meta['tokens']):raise ValueError('Unexpected/missing tokens: '+key)
             if re.search(r'[{}]',re.sub(r'\{[^{}]+\}', '', text)):raise ValueError('Invalid braces: '+key)
 
@@ -52,6 +52,8 @@ def generate():
         [x for (file,key),value in values.items() if isinstance(value,list) for x in [f'    If fileKey == "{file}" && routeKey == "{key}"',f'        Return {len(value)}','    EndIf']]+['    Return 0'])
     function('String Function Tokens(String fileKey, String routeKey) Global',
         [x for file,routes in schema.items() for key,meta in routes.items() for x in [f'    If fileKey == "{file}" && routeKey == "{key}"',f'        Return "|'+ '|'.join(meta['tokens'])+'|"','    EndIf']]+['    Return ""'])
+    function('Bool Function AllowsEmpty(String fileKey, String routeKey) Global',
+        [x for file,routes in schema.items() for key,meta in routes.items() if meta.get('allowEmpty',False) for x in [f'    If fileKey == "{file}" && routeKey == "{key}"', '        Return True','    EndIf']]+['    Return False'])
     legacy=json.loads((ROOT/'tools/narration-legacy-map.json').read_text(encoding='utf-8-sig'))
     function('Int Function LegacyCount() Global',[f'    Return {len(legacy)}'])
     for field,name in [('file','TargetFile'),('key','TargetRoute'),('legacyFile','LegacyFile'),('legacyPath','LegacyPath'),('legacyKey','LegacyKey')]:

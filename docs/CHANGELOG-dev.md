@@ -3,6 +3,8 @@
 ## 1.6.3 beta — In development
 
 ### Added
+
+- 🍈 **Facts Before Fluff:** Milk Maid status states the fullness first. Four editable flavor lines let you season the melons—or serve them plain.
 - 👗 Hidden armor traps: your own cuirass can acquire a clingy tenant or a Dwemer upgrade. Treasure now comes with wardrobe consequences!
 
 ### Improved

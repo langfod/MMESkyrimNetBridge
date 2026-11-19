@@ -2,7 +2,7 @@
 Scriptname MMENarrationDefaults Hidden
 
 Int Function FileCount() Global
-    Return 13
+    Return 14
 EndFunction
 
 String Function FileName(Int index) Global
@@ -44,6 +44,9 @@ String Function FileName(Int index) Global
     EndIf
     If index == 12
         Return "ShoutBreastfeeding"
+    EndIf
+    If index == 13
+        Return "ActorStatus"
     EndIf
     Return ""
 EndFunction
@@ -87,6 +90,9 @@ Int Function RouteCount(String fileKey) Global
     EndIf
     If fileKey == "ShoutBreastfeeding"
         Return 3
+    EndIf
+    If fileKey == "ActorStatus"
+        Return 4
     EndIf
     Return 0
 EndFunction
@@ -364,6 +370,18 @@ String Function RouteKey(String fileKey, Int index) Global
     EndIf
     If fileKey == "ShoutBreastfeeding" && index == 2
         Return "source_reaction"
+    EndIf
+    If fileKey == "ActorStatus" && index == 0
+        Return "empty"
+    EndIf
+    If fileKey == "ActorStatus" && index == 1
+        Return "below_half"
+    EndIf
+    If fileKey == "ActorStatus" && index == 2
+        Return "half_to_full"
+    EndIf
+    If fileKey == "ActorStatus" && index == 3
+        Return "full"
     EndIf
     Return ""
 EndFunction
@@ -705,6 +723,18 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
     If fileKey == "ShoutBreastfeeding" && routeKey == "source_reaction"
         Return MMELocalization.Text("{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.")
     EndIf
+    If fileKey == "ActorStatus" && routeKey == "empty"
+        Return MMELocalization.Text("Their lighter weight feels manageable, though she misses her generous bounty.")
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "below_half"
+        Return MMELocalization.Text("A modest little bounty, with room for more.")
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "half_to_full"
+        Return MMELocalization.Text("Her growing bounty carries a delicious, comforting weight.")
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "full"
+        Return MMELocalization.Text("A delightfully heavy bounty, ready for sweet relief.")
+    EndIf
     Return ""
 EndFunction
 
@@ -1004,7 +1034,35 @@ String Function Tokens(String fileKey, String routeKey) Global
     If fileKey == "ShoutBreastfeeding" && routeKey == "source_reaction"
         Return "|actor|"
     EndIf
+    If fileKey == "ActorStatus" && routeKey == "empty"
+        Return "||"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "below_half"
+        Return "||"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "half_to_full"
+        Return "||"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "full"
+        Return "||"
+    EndIf
     Return ""
+EndFunction
+
+Bool Function AllowsEmpty(String fileKey, String routeKey) Global
+    If fileKey == "ActorStatus" && routeKey == "empty"
+        Return True
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "below_half"
+        Return True
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "half_to_full"
+        Return True
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "full"
+        Return True
+    EndIf
+    Return False
 EndFunction
 
 Int Function LegacyCount() Global
