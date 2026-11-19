@@ -7,21 +7,21 @@
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "魔法龙吼后，玩家刚刚结束吸吮 {actor} 的胸部。双方都欢迎这份亲密。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
+      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "魔法龙吼让 {actor} 开始吸吮玩家的胸部。双方都欢迎这份亲密。玩家的嘴是空闲的，{actor} 的嘴正忙着。以玩家第一人称写一句简短俏皮的口头感受，用乳汁相关的双关语，避免露骨描写。不要替 {actor} 写台词，也不要编造后续行动。",
+      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "source_reaction": {
-      "template": "{actor}认出这声龙吼是泰姆瑞尔古老分享乳汁传统的召唤。请以符合角色的方式回应，带着故作庄严的俏皮感、诙谐幽默和巧妙的乳汁双关，不使用露骨描写。",
+      "template": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."

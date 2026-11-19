@@ -32,7 +32,7 @@
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide tone, style and response length across mod narration requests that include the global instructions."
       },
-      "template": "俏皮、性感、爱逗弄。多用暗示、俏皮比喻和多样的委婉说法，避免露骨的性词汇。反应简短、自然，不作直白描写。"
+      "template": "(Style) Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary."
     }
   }
 }

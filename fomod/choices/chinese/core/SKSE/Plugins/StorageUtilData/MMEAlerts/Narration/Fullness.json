@@ -30,28 +30,28 @@
       }
     },
     "narrate_milk_full_1": {
-      "template": "{actor} 已达到满奶容量并且正在泄漏。反应饱满、漏气。",
+      "template": "{actor} has reached full milk capacity and is leaking.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the named Milk Maid reaching full milk capacity."
       }
     },
     "narrate_milk_half_full_1": {
-      "template": "{actor} 已达到满奶量的一半。对日益增长的饱腹感做出反应。",
+      "template": "{actor} is halfway to full milk capacity.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the named Milk Maid reaching half milk capacity."
       }
     },
     "build_restrained_capacity_content_1": {
-      "template": "{actor}乳汁满溢，双臂被束缚。应对困境。",
+      "template": "{actor} is full of milk and leaking, with her arms restrained.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Guide a reaction to the affected Milk Maid becoming full while her arms are restrained."
       }
     },
     "build_restrained_capacity_content_2": {
-      "template": "{actor} 已达到满奶量的一半，她的手臂受到限制。对日益增长的饱腹感做出反应。",
+      "template": "{actor} is halfway to full milk capacity, with her arms restrained.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Guide a reaction to the affected Milk Maid becoming half full while her arms are restrained."

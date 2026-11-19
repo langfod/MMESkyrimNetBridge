@@ -13,7 +13,7 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_milk_craving_1": {
-      "template": "{actor} 渴望牛奶。 {craving} 用自己的声音表达诱惑；她还没喝呢。",
+      "template": "{actor} craves milk. {craving} She has not drunk it yet.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the craving character express her temptation to drink milk; she has not drunk it yet."

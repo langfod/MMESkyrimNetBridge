@@ -41,6 +41,9 @@
 
 ### Fixed
 
+- 💬 **Milk Maid Reactions:** Shorter prompts keep each girl's experience in her own voice, with writing instructions kept out of event text. The dairy script stays backstage! **Needs in-game testing.**
+- 🎵 **Sound Menu:** Grouped Slow, Fast and Faster choices together and clarified Fast names. The slap section has learned to queue politely!
+
 - 📣 **Once Is Enough:** Learned shout words stop reintroducing themselves on load, and the shout switch keeps migration quiet when disabled.
 
 - 🧭 **Mimic Compass:** Chests stop mistaking basement depth for a compass bearing; Pinemoon keeps its original facing! Visual retest pending.

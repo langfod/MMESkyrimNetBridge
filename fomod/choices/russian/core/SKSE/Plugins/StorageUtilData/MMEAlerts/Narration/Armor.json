@@ -15,35 +15,35 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_armor_equip_1": {
-      "template": "{actor} оснащен доильной броней; его присоски прикрепляются к ее груди. Реагируйте на вложение.",
+      "template": "{actor} equipped milking armor; its suction cups attached to her breasts.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add erotic flavor to a reaction when a character equips milking armor."
       }
     },
     "narrate_armor_equip_2": {
-      "template": "Живая броня окутывает {actor}. Реагируйте на его движения и прикосновения.",
+      "template": "Living armor wraps around {actor}, moving against her.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add playful erotic flavor when a character equips living armor."
       }
     },
     "narrate_armor_equip_3": {
-      "template": "Броня Живого Паразита прикрепляется к {actor}. Реагируйте на его движения и прикосновения.",
+      "template": "Living Parasite armor attaches to {actor}, moving against her.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add erotic flavor when a character equips parasite armor."
       }
     },
     "narrate_armor_equip_4": {
-      "template": " Эта броня выскочила из сундука с сокровищами и обернулась вокруг {actor}. Признайте сюрприз.",
+      "template": " This armor sprang from a trapped treasure chest and unexpectedly wrapped around {actor}.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Describe the surprise of armor being forced onto the affected character by a trap."
       }
     },
     "narrate_armor_strip_1": {
-      "template": "{armorName} {actor} оторвалась из-за ее набухшей от молока груди. Реагируйте на неудачу с гардеробом.",
+      "template": "{actor}'s {armorName} came off because of her milk-swollen breasts.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a character react to armor coming off as milk-heavy breasts outgrow it."

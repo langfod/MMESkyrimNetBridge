@@ -19,7 +19,21 @@
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Keep the affected player's private reaction to one first-person spoken line, without other speakers."
       },
-      "template": "Write a brief, non-graphic spoken self-comment for {actor}.\nThe speaker is the person experiencing the supplied situation, not an observer.\nReturn only one plain-text first-person line. No speaker labels, stage directions,\ndialogue partners, markup, or replies from other people. Do not invent effects."
+      "template": "Affected character: {actor}. Return one brief, first-person spoken line as the affected character."
+    },
+    "self_instructions": {
+      "template": "Return one brief, first-person spoken line as the affected character.",
+      "_authoring": {
+        "format": "Narration. Shared output instructions, separate from event facts.",
+        "intent": "Select the perspective of the already-routed reaction speaker."
+      }
+    },
+    "observer_instructions": {
+      "template": "Return one brief, first-person spoken line reacting to the described character.",
+      "_authoring": {
+        "format": "Narration. Shared output instructions, separate from event facts.",
+        "intent": "Select the perspective of the already-routed reaction speaker."
+      }
     }
   }
 }

@@ -5,10 +5,15 @@
   "tagline": "Adds Milk Mod Economy context and consensual milk-sharing actions to SkyrimNet.",
   "description": "Adds actor-specific Milk Maid lore, breastfeeding and milk-sharing actions, a validated Milk Maid conversion action, and the custom wearer self-comment prompt.",
   "author": "s709gaming",
-  "tags": ["actions", "dialogue", "roleplay", "milk-mod-economy"],
+  "tags": [
+    "actions",
+    "dialogue",
+    "roleplay",
+    "milk-mod-economy"
+  ],
   "nsfw": true,
   "icon": "droplets",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "min_skyrimnet_version": "0.25.0",
   "mods": [
     {

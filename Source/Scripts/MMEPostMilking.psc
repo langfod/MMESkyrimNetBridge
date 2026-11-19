@@ -218,7 +218,6 @@ Function NarrateLast(Actor target) Global
         Return
     EndIf
     String actorName = MMEAlertsSkyrimNet.ResolveActorName(target, "The Milk Maid")
-    content += " " + MMENarrationText.Text("Milking", "completion_instruction", "actor", actorName)
     Int result = -1
     If target == Game.GetPlayer()
         Float pendingAt = StorageUtil.GetFloatValue(target, "MME.After.PendingAt", -1.0)
@@ -283,6 +282,9 @@ Function PlayPlayerLine(String response, Int success) Global
     Float age = Utility.GetCurrentRealTime() - StorageUtil.GetFloatValue(target, "MME.After.PendingAt", -1.0)
     If pending <= 0 || pending != StorageUtil.GetIntValue(target, "MME.Source.LastSession", 0) || reason != "" || MMENarrationText.IsBlank(response) || age < 0.0 || age > 120.0 || StorageUtil.GetIntValue(target, "MME.After.PendingGeneration", -1) != MMEExtensionsNative.GetMovementSlapSession()
         Trace("player cleanup | session=" + pending + " | reason=" + reason + " | result=" + success + " | stale/blank response suppressed; no NPC fallback")
+        Return
+    EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
         Return
     EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)

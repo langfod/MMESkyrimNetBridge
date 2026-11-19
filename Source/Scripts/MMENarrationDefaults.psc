@@ -56,7 +56,7 @@ Int Function RouteCount(String fileKey) Global
         Return 1
     EndIf
     If fileKey == "Common"
-        Return 1
+        Return 3
     EndIf
     If fileKey == "DwemerArmor"
         Return 23
@@ -121,6 +121,12 @@ String Function RouteKey(String fileKey, Int index) Global
     EndIf
     If fileKey == "Common" && index == 0
         Return "player_instructions"
+    EndIf
+    If fileKey == "Common" && index == 1
+        Return "self_instructions"
+    EndIf
+    If fileKey == "Common" && index == 2
+        Return "observer_instructions"
     EndIf
     If fileKey == "DwemerArmor" && index == 0
         Return "narrate_dwemer_effect_1"
@@ -364,19 +370,19 @@ EndFunction
 
 String Function Template(String fileKey, String routeKey, Int index = 0) Global
     If fileKey == "Armor" && routeKey == "narrate_armor_equip_1"
-        Return MMELocalization.Text("{actor} equipped milking armor; its suction cups attach to her breasts. React to the attachment.")
+        Return MMELocalization.Text("{actor} equipped milking armor; its suction cups attached to her breasts.")
     EndIf
     If fileKey == "Armor" && routeKey == "narrate_armor_equip_2"
-        Return MMELocalization.Text("Living armor wraps around {actor}. React to its movements and touch.")
+        Return MMELocalization.Text("Living armor wraps around {actor}, moving against her.")
     EndIf
     If fileKey == "Armor" && routeKey == "narrate_armor_equip_3"
-        Return MMELocalization.Text("Living Parasite armor attaches to {actor}. React to its movements and touch.")
+        Return MMELocalization.Text("Living Parasite armor attaches to {actor}, moving against her.")
     EndIf
     If fileKey == "Armor" && routeKey == "narrate_armor_equip_4"
-        Return MMELocalization.Text(" This armor sprang from a trapped treasure chest and wrapped around {actor}. Acknowledge the surprise.")
+        Return MMELocalization.Text(" This armor sprang from a trapped treasure chest and unexpectedly wrapped around {actor}.")
     EndIf
     If fileKey == "Armor" && routeKey == "narrate_armor_strip_1"
-        Return MMELocalization.Text("{actor}'s {armorName} came off because of her milk-swollen breasts. React to the wardrobe mishap.")
+        Return MMELocalization.Text("{actor}'s {armorName} came off because of her milk-swollen breasts.")
     EndIf
     If fileKey == "Armor" && routeKey == "build_nearby_armor_status_1"
         Return MMELocalization.Text("[Milking Armor] {actor} is wearing Milking Armor. Suction cups are attached to her nipples for milking.")
@@ -391,13 +397,19 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("## MME Breastfeeding\n\n{actor} is participating in consensual adult breastfeeding. Role: {role}. The source offers milk; the drinker suckles. Keep these roles distinct.\n\nWhile drinking, the drinker's mouth is occupied: do not generate spoken dialogue or voiced pleasure lines for that participant until the interaction ends. The source may give a brief natural reaction when their mouth is free. Role-aware guidance takes precedence over generic scene rules requesting frequent vocalizations. Never invent extra actions or change the participants' roles.")
     EndIf
     If fileKey == "Common" && routeKey == "player_instructions"
-        Return MMELocalization.Text("Write a brief, non-graphic spoken self-comment for {actor}.\nThe speaker is the person experiencing the supplied situation, not an observer.\nReturn only one plain-text first-person line. No speaker labels, stage directions,\ndialogue partners, markup, or replies from other people. Do not invent effects.")
+        Return MMELocalization.Text("Affected character: {actor}. Return one brief, first-person spoken line as the affected character.")
+    EndIf
+    If fileKey == "Common" && routeKey == "self_instructions"
+        Return MMELocalization.Text("Return one brief, first-person spoken line as the affected character.")
+    EndIf
+    If fileKey == "Common" && routeKey == "observer_instructions"
+        Return MMELocalization.Text("Return one brief, first-person spoken line reacting to the described character.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "narrate_dwemer_effect_1"
         Return MMELocalization.Text(" React from your own perspective as the affected Dwemer armor wearer.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "build_dwemer_suit_prompt_1"
-        Return MMELocalization.Text("Affected wearer: {actor}. Presentation profile: {profile}. {core} Immediate event: {event} Write one fresh, short, coherent first-person reaction spoken by {actor}. Make it natural, speakable adult dialogue. Let alarm or anticipation surge rapidly into overwhelming pleasure and manic happiness. Add one light touch of playful absurdity or innuendo that may earn a chuckle, but keep the emotion stronger than the joke. Convey gasping, laughter, and failing composure through the words, not written sound effects. Do not use stuttering, repeated syllables, spelled-out laughter, or excessive punctuation. Do not quote a stock example, narrate in third person, or repeat these instructions.")
+        Return MMELocalization.Text("Affected wearer: {actor}. Armor: {profile}. {core} Current event: {event} Her alarm or anticipation gives way to overwhelming pleasure and giddy happiness.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "get_dwemer_profile_fallback_1"
         Return MMELocalization.Text("A Dwemer suit restrains an adult woman and floods her with aphrodisiacs, stimulation, and mechanical milking. Her reaction rockets from 0 to 10: shock becomes ecstatic overload, breathless laughter, failing thoughts, and manic glee. She knows the situation is absurd and humiliating but feels far too wonderful to care.")
@@ -421,7 +433,7 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("The Dwemer mechanism activates and drives her rapidly into overwhelming, breathless, manic glee.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "build_dwemer_effect_narration_1"
-        Return MMELocalization.Text("Immediate situation involving {actor}: {content} Your next response must be specifically about this event. Treat the Dwemer machinery's mechanical teasing as pleasurable, silly, playful, positive, and suggestive, never frightening, painful, or threatening. Respond in character with one short fresh reaction. Stay focused on the Dwemer armor, its gears and mechanisms, and the effects stated here; do not change subjects, merely repeat the situation, or invent additional effects.")
+        Return MMELocalization.Text("{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "effects_arousal"
         If index == 0
@@ -454,34 +466,34 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         EndIf
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "suit_core"
-        Return MMELocalization.Text("A Dwemer Devious Suit traps an adult woman with her arms behind her, legs folded back, body exposed, and movement replaced by controllable mechanical limbs. It floods her with aphrodisiacs, relentless stimulation, and mechanical milking. Reactions rocket from 0 to 10: shock collapses into overwhelming pleasure, breathless laughter, babbling, manic glee, and addictive anticipation. She knows it is restrictive, humiliating, and absurd but becomes far too ecstatic to care. Keep humor secondary and use suggestive, non-graphic language.")
+        Return MMELocalization.Text("A Dwemer Devious Suit restrains an adult woman with her arms behind her and legs folded back. Mechanical limbs provide movement. Aphrodisiacs, stimulation and mechanical milking turn shock into overwhelming pleasure, failing composure and manic delight.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "suit_firstEquip"
-        Return MMELocalization.Text("This is her first capture. Begin with extreme shock at the restraints and mechanical body, then let the drugged stimulation overwhelm her objections mid-sentence. Escalate rapidly from alarm to confused gasps to delirious laughter and manic glee. End with embarrassed disbelief that the absurd machine feels this wonderful.")
+        Return MMELocalization.Text("This is her first capture. Shock at the restraints and mechanical body gives way to delirious pleasure, laughter and embarrassed disbelief.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "suit_reequip"
-        Return MMELocalization.Text("The experienced wearer recognizes every click, latch, vibration, and restraint and knows exactly what is coming. Do not repeat first-time fear. Make her giddy, impatient, and embarrassingly eager before the suit has even finished locking. She may jokingly pretend to resist or mourn her dignity, but addictive anticipation and shameless joy dominate.")
+        Return MMELocalization.Text("The experienced wearer recognizes the suit and eagerly anticipates its pleasures, jokingly mourning her dignity.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "suit_milkingStart"
-        Return MMELocalization.Text("The gears change rhythm and begin milking while she is already restrained, drugged, stimulated, and dazed. Recognition sends her instantly from 0 to 10. Push her into ecstatic overload: breathless laughter, babbling, failing thoughts, manic glee, and absurd delight that harvest time has begun. Ecstasy leads; mechanical and dairy humor merely seasons it.")
+        Return MMELocalization.Text("The gears change rhythm and begin milking the already restrained, stimulated wearer. Recognition brings ecstatic overload, breathless laughter and manic delight.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "suit_milkingEnd"
-        Return MMELocalization.Text("The milking cycle has finished. The wearer descends from an absurdly intense euphoric high into blissful, dazed satisfaction. She is lightheaded, still grinning, embarrassed by how completely she lost composure, slightly disappointed that it stopped, and already anticipating the next cycle. Keep the afterglow and addictive eagerness stronger than the joke.")
+        Return MMELocalization.Text("The cycle has finished. The wearer is dazed, satisfied, grinning and embarrassed by her lost composure, already anticipating another cycle.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "attachment_core"
-        Return MMELocalization.Text("A Dwemer milking attachment hides intimate machinery inside an adult woman's ordinary armor. It does not bind her arms, replace her limbs, or transform the armor into a full restraint suit. Its gears deliver aphrodisiacs, relentless teasing, and mechanical milking while she remains mobile. Reactions surge from 0 to 10: breathless pleasure, collapsing composure, giddy laughter, manic delight, addictive anticipation, and embarrassment over enjoying the scandalous device so much. Keep humor secondary and use suggestive, non-graphic language.")
+        Return MMELocalization.Text("A Dwemer milking attachment hides machinery inside an adult woman's ordinary armor. She remains mobile, with no restraints or mechanical limbs. Its aphrodisiacs, teasing and milking bring overwhelming pleasure, giddy delight and embarrassed anticipation.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "attachment_firstEquip"
-        Return MMELocalization.Text("The intimate Dwemer attachment has just activated inside the wearer's armor for the first time. She is startled by the hidden gears, close-fitting mechanisms, aphrodisiac rush, and sudden stimulation. Let surprise rapidly collapse into breathless, giddy pleasure and embarrassed disbelief. Do not describe immobilized arms, folded legs, replacement limbs, or a full-body suit.")
+        Return MMELocalization.Text("The hidden attachment activates for the first time. Surprise at its gears and aphrodisiac rush gives way to breathless pleasure and embarrassed disbelief. Her limbs remain free.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "attachment_reequip"
-        Return MMELocalization.Text("The experienced wearer recognizes the hidden attachment's familiar clicks, vibration, and intimate fit. She becomes eagerly impatient for its aphrodisiacs and teasing to begin, while joking about how ordinary her armor looks from the outside. Do not describe restraints or mechanical limbs.")
+        Return MMELocalization.Text("The experienced wearer recognizes the hidden attachment and eagerly anticipates its teasing. Her armor still looks ordinary; her limbs remain free.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "attachment_milkingStart"
-        Return MMELocalization.Text("The attachment changes rhythm and its compact milking mechanism engages while the wearer is already stimulated. Recognition sends her into breathless, laughing excitement and rapidly failing composure. Emphasize the absurdity of discreet machinery inside normal armor beginning harvest time. Do not describe a full restraint suit.")
+        Return MMELocalization.Text("The hidden attachment changes rhythm and begins milking its already stimulated wearer, bringing breathless excitement. She remains mobile and unrestrained.")
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "attachment_milkingEnd"
-        Return MMELocalization.Text("The concealed milking attachment finishes its cycle. The wearer is dazed, satisfied, embarrassed by how much she enjoyed the machinery hidden in her armor, and already anticipating its next activation. Keep the blissful afterglow stronger than the joke and do not invent restraints.")
+        Return MMELocalization.Text("The hidden attachment has finished milking. The wearer is dazed, satisfied and embarrassed by her enjoyment, already anticipating another cycle. Her limbs remain free.")
     EndIf
     If fileKey == "Fullness" && routeKey == "send_capacity_milestone_1"
         Return MMELocalization.Text("{tag} {actor} is halfway full of milk, pleasantly heavy and getting excited.")
@@ -490,16 +502,16 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("{tag} {actor} is completely full of milk, deliciously swollen and savoring the ultimate pleasure.")
     EndIf
     If fileKey == "Fullness" && routeKey == "narrate_milk_full_1"
-        Return MMELocalization.Text("{actor} has reached full milk capacity and is leaking. React to the fullness and leaking.")
+        Return MMELocalization.Text("{actor} has reached full milk capacity and is leaking.")
     EndIf
     If fileKey == "Fullness" && routeKey == "narrate_milk_half_full_1"
-        Return MMELocalization.Text("{actor} is halfway to full milk capacity. React to the growing fullness.")
+        Return MMELocalization.Text("{actor} is halfway to full milk capacity.")
     EndIf
     If fileKey == "Fullness" && routeKey == "build_restrained_capacity_content_1"
-        Return MMELocalization.Text("{actor} is full of milk and leaking, with her arms restrained. React to the predicament.")
+        Return MMELocalization.Text("{actor} is full of milk and leaking, with her arms restrained.")
     EndIf
     If fileKey == "Fullness" && routeKey == "build_restrained_capacity_content_2"
-        Return MMELocalization.Text("{actor} is halfway to full milk capacity, with her arms restrained. React to the growing fullness.")
+        Return MMELocalization.Text("{actor} is halfway to full milk capacity, with her arms restrained.")
     EndIf
     If fileKey == "Fullness" && routeKey == "build_milk_status_1"
         Return MMELocalization.Text("{actor} is completely full, deliciously heavy and savoring the pleasure near a boobgasm. Her arms are restrained, leaving her unable to freely touch or relieve her milk-heavy breasts, turning the fullness into prolonged erotic teasing and edging that she enjoys.")
@@ -532,40 +544,40 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("- {actor} is a Milk Maid and loves being one.\n- {actor} loves being milked and behaves as though it brings sublime ecstasy.\n- {actor} finds lighter breasts more manageable, yet they feel somehow wrong.\n- {actor} delights in heavy, milk-filled breasts despite their mild inconvenience.\n- If asked, {actor} describes being a Milk Maid as the best thing ever: pure pleasure, few downsides, and no regrets.")
     EndIf
     If fileKey == "Lore" && routeKey == "shared_guidance"
-        Return MMELocalization.Text("Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary. Keep reactions brief, natural, and non-graphic.")
+        Return MMELocalization.Text("(Style) Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary.")
     EndIf
     If fileKey == "MilkCravings" && routeKey == "narrate_milk_craving_1"
-        Return MMELocalization.Text("{actor} craves milk. {craving} Express the temptation in her own voice; she has not drunk it yet.")
+        Return MMELocalization.Text("{actor} craves milk. {craving} She has not drunk it yet.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_chest_milk_drink_1"
         Return MMELocalization.Text("{actor} is magically forced to drink {milkName} from the {chestKind}.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_chest_milk_drink_2"
-        Return MMELocalization.Text("{situation} React as {actor} to the trapped chest's forced drink. Milk is familiar; do not invent its source or extra effects.")
+        Return MMELocalization.Text("Affected character: {actor}. {situation} Milk is familiar; its origin and any additional effects are unspecified.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_n_p_c_milk_drink_1"
-        Return MMELocalization.Text("{reaction} React as {actor} to the drink's reported taste and effects. Milk is familiar.")
+        Return MMELocalization.Text("Affected character: {actor}. {reaction} Milk is familiar.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_n_p_c_milk_drink_2"
-        Return MMELocalization.Text(" {actor}'s arms are also restrained. Account for the inconvenience without inventing restraints or effects.")
+        Return MMELocalization.Text(" {actor}'s arms are also restrained.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_n_p_c_milk_drink_3"
-        Return MMELocalization.Text(" Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation. Do not imply or invent any of those effects.")
+        Return MMELocalization.Text(" Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_n_p_c_milk_drink_4"
-        Return MMELocalization.Text(" {actor} is an established Milk Maid. Use only the reported effects.")
+        Return MMELocalization.Text(" {actor} is an established Milk Maid. Only the reported effects occurred.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_player_milk_drink_1"
-        Return MMELocalization.Text("The player drank {milkName}; their breasts are becoming heavier and more sensitive. Have one nearby character react. Milk is familiar.")
+        Return MMELocalization.Text("The player drank {milkName}; their breasts are becoming heavier and more sensitive. Milk is familiar.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_player_milk_drink_2"
-        Return MMELocalization.Text("{reaction} Have one nearby character react to the player's reported drink effects. Milk is familiar.")
+        Return MMELocalization.Text("{reaction} This describes the player's drink experience. Milk is familiar.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "narrate_player_milk_drink_3"
-        Return MMELocalization.Text(" The player's arms are also restrained. Account for the inconvenience without inventing restraints or effects.")
+        Return MMELocalization.Text(" The player's arms are also restrained.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "build_restrained_player_drink_content_1"
-        Return MMELocalization.Text("The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Have one nearby character react. Milk is familiar.")
+        Return MMELocalization.Text("The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Milk is familiar.")
     EndIf
     If fileKey == "MilkDrinking" && routeKey == "drinkMessage"
         Return MMELocalization.Text("{actor} just drank {item}.")
@@ -607,25 +619,25 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         Return MMELocalization.Text("React as {actor} to this source-specific milking experience and its aftermath. Describe the completed session, not a new or ongoing one.")
     EndIf
     If fileKey == "MilkMaidCreation" && routeKey == "narrate_milkmaid_created_1"
-        Return MMELocalization.Text("{actor} has become a Milk Maid and can now produce milk. React in her own voice to discovering this ability.")
+        Return MMELocalization.Text("{actor} has become a Milk Maid and can now produce milk.")
     EndIf
     If fileKey == "MilkMaidCreation" && routeKey == "narrate_forced_milk_maid_conversion_1"
-        Return MMELocalization.Text("{conversion} React as {actor} to the transformation. Its cause is unspecified; do not invent a drink.")
+        Return MMELocalization.Text("Affected character: {actor}. {conversion} The cause of this transformation is unspecified; no drink was reported.")
     EndIf
     If fileKey == "MilkMaidCreation" && routeKey == "milkmaidCreatedMessage"
         Return MMELocalization.Text("{actor} has become a Milk Maid! Her breasts now feel pleasantly heavy, full, and faintly thrilling.")
     EndIf
     If fileKey == "MilkMaidCreation" && routeKey == "narrate_milk_maid_curse_1"
-        Return MMELocalization.Text("{conversion} React as {actor}, an existing Milk Maid, to the added milk. This is not a new conversion or a drink.")
+        Return MMELocalization.Text("Affected character: {actor}, an existing Milk Maid. {conversion} Milk was added; no new conversion or drink occurred.")
     EndIf
     If fileKey == "MilkMaidCreation" && routeKey == "narrate_chest_milk_maid_curse_1"
-        Return MMELocalization.Text("A curse from a {chest_kind} affected {actor}. {outcome} React as {actor} to the chest's enchantment. Milk added: {milk_added}; do not recite numbers or invent a drink, loot, or another conversion.")
+        Return MMELocalization.Text("A curse from a {chest_kind} affected {actor}. {outcome} The chest's enchantment added milk ({milk_added}); no drink or loot was reported.")
     EndIf
     If fileKey == "TentacleArmor" && routeKey == "narrate_tentacle_effect_1"
         Return MMELocalization.Text(" React from your own perspective as the affected armor wearer.")
     EndIf
     If fileKey == "TentacleArmor" && routeKey == "build_tentacle_effect_narration_1"
-        Return MMELocalization.Text("Immediate situation involving {actor}: {content} Your next response must be specifically about this event. Treat the living or parasite armor's teasing as pleasurable, silly, playful, positive, and suggestive, never frightening or threatening. Respond in character with one short fresh reaction. Stay focused on the armor and the effects stated here; do not change subjects, merely repeat the situation, or invent additional effects.")
+        Return MMELocalization.Text("{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.")
     EndIf
     If fileKey == "TentacleArmor" && routeKey == "effects_arousal"
         If index == 0
@@ -679,19 +691,19 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
         EndIf
     EndIf
     If fileKey == "Thoughts" && routeKey == "narrate_milk_maid_thought_1"
-        Return MMELocalization.Text("{actor}'s situation: {thought} Express a brief thought about it.")
+        Return MMELocalization.Text("{actor}'s situation: {thought}")
     EndIf
     If fileKey == "Thoughts" && routeKey == "narrate_bound_milk_maid_thought_1"
-        Return MMELocalization.Text("{actor}'s situation: {thought} React to the described restraint and milk-related details.")
+        Return MMELocalization.Text("{actor}'s situation: {thought}")
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "player_suckles_npc"
-        Return MMELocalization.Text("The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.")
+        Return MMELocalization.Text("The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.")
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "npc_suckles_player"
-        Return MMELocalization.Text("A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.")
+        Return MMELocalization.Text("A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.")
     EndIf
     If fileKey == "ShoutBreastfeeding" && routeKey == "source_reaction"
-        Return MMELocalization.Text("{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition. React in character with playful mock solemnity, silly humor, and clever milk-themed innuendo, without graphic language.")
+        Return MMELocalization.Text("{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.")
     EndIf
     Return ""
 EndFunction
@@ -748,6 +760,12 @@ String Function Tokens(String fileKey, String routeKey) Global
     EndIf
     If fileKey == "Common" && routeKey == "player_instructions"
         Return "|actor|"
+    EndIf
+    If fileKey == "Common" && routeKey == "self_instructions"
+        Return "||"
+    EndIf
+    If fileKey == "Common" && routeKey == "observer_instructions"
+        Return "||"
     EndIf
     If fileKey == "DwemerArmor" && routeKey == "narrate_dwemer_effect_1"
         Return "||"

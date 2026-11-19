@@ -76,7 +76,7 @@ async function open(id){const card=elements['editor-list'].children.find(c=>c.at
  window.requestEditorClose();assert(window.closed,'close works before first roster payload');window.closed=false;
  let escapePrevented=false;handlers.keydown({key:'Escape',preventDefault:()=>escapePrevented=true});assert(escapePrevented&&window.closed);window.closed=false;
  window.editorSessionChanged('4');elements['lore-tab'].listeners.click();await settle();
- assert.equal(elements['editor-list'].children.length,72);assert(downloadChunks>1,'catalog downloads in chunks');assert(elements['roster-panel'].hidden);
+ assert.equal(elements['editor-list'].children.length,73);assert(downloadChunks>1,'catalog downloads in chunks');assert(elements['roster-panel'].hidden);
  assert.equal(elements['editor-list'].children[0].attributes['data-entry-id'],'Lore.milk_lore','Shared lore leads');
  assert.equal(elements['editor-list'].children[1].attributes['data-entry-id'],'Lore.shared_guidance');
  assert(!elements['editor-list'].children.some(c=>c.attributes['data-entry-id']==='Fullness.nearby_status_summary'),'internal assembly is hidden');
@@ -202,5 +202,5 @@ async function open(id){const card=elements['editor-list'].children.find(c=>c.at
  assert.equal(oldLore.length,1);assert.equal(oldLore[0].value,'My previous custom lore');assert(oldLore[0].readOnly);
  assert(!descendants(loreCard.children[1],'button').some(b=>b.textContent==='Reset this entry'));
  console.log('PASS: pencil rename/cancel, staged saves, literal Unicode title, translation exclusion, search and reset');
- console.log('PASS: actual dashboard JS: 72 AI/79 normal/96 expanded message entries, minor filtering/drafts/reset, lore-first order, shared badges, persistence, atomic save and session recovery.');
+ console.log('PASS: actual dashboard JS: 73 AI/79 normal/96 expanded message entries, minor filtering/drafts/reset, lore-first order, shared badges, persistence, atomic save and session recovery.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

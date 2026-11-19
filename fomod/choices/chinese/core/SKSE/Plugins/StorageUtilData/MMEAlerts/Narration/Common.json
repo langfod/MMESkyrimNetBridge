@@ -19,7 +19,21 @@
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Keep the affected player's private reaction to one first-person spoken line, without other speakers."
       },
-      "template": "为 {actor} 写一篇简短的、非图形的口头自我评论。\n说话者是经历所提供情况的人，而不是观察者。\n仅返回一个纯文本第一人称行。没有演讲者标签、舞台指示，\n对话伙伴、标记或其他人的回复。不要发明效果。"
+      "template": "Affected character: {actor}. Return one brief, first-person spoken line as the affected character."
+    },
+    "self_instructions": {
+      "template": "Return one brief, first-person spoken line as the affected character.",
+      "_authoring": {
+        "format": "Narration. Shared output instructions, separate from event facts.",
+        "intent": "Select the perspective of the already-routed reaction speaker."
+      }
+    },
+    "observer_instructions": {
+      "template": "Return one brief, first-person spoken line reacting to the described character.",
+      "_authoring": {
+        "format": "Narration. Shared output instructions, separate from event facts.",
+        "intent": "Select the perspective of the already-routed reaction speaker."
+      }
     }
   }
 }

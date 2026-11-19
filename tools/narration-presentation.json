@@ -245,7 +245,7 @@
       "description": "Dwemer Effects. Combined with other prompt pieces before being sent to Skyrim.Net; not a standalone spoken line.",
       "badge": "Internal",
       "shared": false,
-      "note": "",
+      "note": "Retained for saved-text compatibility; shared output instructions now control reactions.",
       "tokenHelp": {},
       "formatBadge": "Narration"
     },
@@ -1078,7 +1078,7 @@
       "description": "Living / Parasite Effects. Combined with other prompt pieces before being sent to Skyrim.Net; not a standalone spoken line.",
       "badge": "Internal",
       "shared": false,
-      "note": "",
+      "note": "Retained for saved-text compatibility; shared output instructions now control reactions.",
       "tokenHelp": {},
       "formatBadge": "Narration"
     },
@@ -2810,15 +2810,15 @@
       "formatBadge": "Narration"
     },
     "Milking.completion_instruction": {
-      "visible": true,
-      "section": "skyrimnet",
+      "visible": false,
+      "section": "internal",
       "feature": "Milking & Fullness",
       "order": 109,
       "title": "Reacting After Milking",
       "description": "Guide the spoken reaction after the recorded milking experience.",
       "badge": "Completion Text",
       "shared": false,
-      "note": "Shared tone guidance is added separately. History is recorded independently of spoken reactions.",
+      "note": "Retained for saved-text compatibility; shared output instructions now control reactions.",
       "tokenHelp": {
         "actor": "Affected character’s name."
       },
@@ -3106,6 +3106,34 @@
         "actor": "Affected character’s name."
       },
       "formatBadge": "Notification"
+    },
+    "Common.self_instructions": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Lore & Background",
+      "order": 3,
+      "title": "Character Reaction Output",
+      "description": "Shared output format for MME reactions; supplied separately from factual event text.",
+      "badge": "Shared Instructions",
+      "shared": true,
+      "note": "Applies only to the triggering MME reaction.",
+      "tokenHelp": {},
+      "formatBadge": "Narration",
+      "featureOrder": 0
+    },
+    "Common.observer_instructions": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Lore & Background",
+      "order": 4,
+      "title": "Nearby Reaction Output",
+      "description": "Shared output format for MME reactions; supplied separately from factual event text.",
+      "badge": "Shared Instructions",
+      "shared": true,
+      "note": "Applies only to the triggering MME reaction.",
+      "tokenHelp": {},
+      "formatBadge": "Narration",
+      "featureOrder": 0
     }
   }
 }

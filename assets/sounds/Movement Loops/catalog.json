@@ -11,15 +11,6 @@
       "editorSuffix": "SlowSlaps"
     },
     {
-      "id": 2,
-      "key": "fast_slaps",
-      "label": "Fast slaps",
-      "file": "fast slaps loop.wav",
-      "descriptor": "0008D5",
-      "marker": "0008D6",
-      "editorSuffix": "FastSlaps"
-    },
-    {
       "id": 3,
       "key": "slow_flops",
       "label": "Slow flops",
@@ -29,6 +20,34 @@
       "editorSuffix": "SlowFlops"
     },
     {
+      "id": 7,
+      "key": "slow_moan_slaps",
+      "label": "Slow moan slaps",
+      "file": "slow moan slaps loop.wav",
+      "editorSuffix": "SlowMoanSlaps",
+      "descriptor": "000B1A",
+      "marker": "000B1B"
+    },
+    {
+      "id": 10,
+      "key": "slow_plops",
+      "label": "Slow plops",
+      "file": "slow plops loop.wav",
+      "editorSuffix": "SlowPlops",
+      "descriptor": "000B20",
+      "marker": "000B21",
+      "pitchVariance": 0
+    },
+    {
+      "id": 2,
+      "key": "fast_slaps",
+      "label": "Fast slaps",
+      "file": "fast slaps loop.wav",
+      "descriptor": "0008D5",
+      "marker": "0008D6",
+      "editorSuffix": "FastSlaps"
+    },
+    {
       "id": 4,
       "key": "fast_flops",
       "label": "Fast flops",
@@ -36,6 +55,25 @@
       "descriptor": "0008C4",
       "marker": "0008C5",
       "editorSuffix": "MovementSlap"
+    },
+    {
+      "id": 8,
+      "key": "fast_moan_slaps",
+      "label": "Fast moan slaps",
+      "file": "moan slaps loop.wav",
+      "editorSuffix": "FastMoanSlaps",
+      "descriptor": "000B1C",
+      "marker": "000B1D"
+    },
+    {
+      "id": 11,
+      "key": "fast_plops",
+      "label": "Fast plops",
+      "file": "fast plops loop.wav",
+      "editorSuffix": "FastPlops",
+      "descriptor": "000B22",
+      "marker": "000B23",
+      "pitchVariance": 0
     },
     {
       "id": 5,
@@ -56,24 +94,6 @@
       "editorSuffix": "FasterFlops"
     },
     {
-      "id": 7,
-      "key": "slow_moan_slaps",
-      "label": "Slow moan slaps",
-      "file": "slow moan slaps loop.wav",
-      "editorSuffix": "SlowMoanSlaps",
-      "descriptor": "000B1A",
-      "marker": "000B1B"
-    },
-    {
-      "id": 8,
-      "key": "fast_moan_slaps",
-      "label": "Moan slaps",
-      "file": "moan slaps loop.wav",
-      "editorSuffix": "FastMoanSlaps",
-      "descriptor": "000B1C",
-      "marker": "000B1D"
-    },
-    {
       "id": 9,
       "key": "faster_moan_slaps",
       "label": "Faster moan slaps",
@@ -81,26 +101,6 @@
       "editorSuffix": "FasterMoanSlaps",
       "descriptor": "000B1E",
       "marker": "000B1F"
-    },
-    {
-      "id": 10,
-      "key": "slow_plops",
-      "label": "Slow plops",
-      "file": "slow plops loop.wav",
-      "editorSuffix": "SlowPlops",
-      "descriptor": "000B20",
-      "marker": "000B21",
-      "pitchVariance": 0
-    },
-    {
-      "id": 11,
-      "key": "fast_plops",
-      "label": "Plops",
-      "file": "fast plops loop.wav",
-      "editorSuffix": "FastPlops",
-      "descriptor": "000B22",
-      "marker": "000B23",
-      "pitchVariance": 0
     },
     {
       "id": 12,

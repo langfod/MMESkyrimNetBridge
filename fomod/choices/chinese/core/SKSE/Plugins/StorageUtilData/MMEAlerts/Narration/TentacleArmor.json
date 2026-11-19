@@ -21,7 +21,7 @@
       }
     },
     "build_tentacle_effect_narration_1": {
-      "template": "涉及 {actor} 的当前情况： {content} 您的下一个响应必须专门针对此事件。将活体盔​​甲或寄生盔甲的戏弄视为愉快的、愚蠢的、有趣的、积极的和暗示性的，而不是令人恐惧或威胁的。用一个简短的、新鲜的反应来做出个性化的反应。继续关注这里所说的盔甲和效果；不要改变主题，只是重复情况，或创造额外的效果。",
+      "template": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Keep the wearer's reaction focused on the reported living or parasite armor effect, with playful erotic flavor."

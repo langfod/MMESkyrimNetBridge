@@ -7,21 +7,21 @@
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.",
+      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied. Write one short, playful first-person spoken reaction from the player about the experience. Use cheeky milk-themed innuendo without graphic language. Do not write dialogue for {actor} or invent further actions.",
+      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "source_reaction": {
-      "template": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition. React in character with playful mock solemnity, silly humor, and clever milk-themed innuendo, without graphic language.",
+      "template": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."

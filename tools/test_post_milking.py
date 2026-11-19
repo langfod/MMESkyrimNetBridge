@@ -44,7 +44,7 @@ class Publisher(unittest.TestCase):
    'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:CastInt(self.generation)),
    'MMEMilkingSource':NS(MethodName=lambda m:['Generic','Hands','Pump','Milking Equipment','Living Tendrils','Dwemer Machinery'][m]),
    'MMENarrationText':NS(GetRaw=raw,Text=text,IsBlank=lambda s:not s.strip()),
-   'MMEDialogueKnowledge':NS(Append=lambda s,a:s+' SHARED',ForRequest=lambda *args:'SHARED'),
+   'MMEDialogueKnowledge':NS(IsInstructionEcho=lambda s:'Narration instructions:' in s,Append=lambda s,a:s+' SHARED',ForRequest=lambda *args:'SHARED'),
    'Game':NS(GetPlayer=lambda:self.player,GetFormFromFile=lambda *args:object()),
    'StringUtil':NS(Find=lambda s,x:s.find(x),GetLength=len,Substring=lambda s,start:s[start:]),
    'SkyrimNetApi':NS(RegisterPersistentEvent=saveEvent,DirectNarration=speak,SendCustomPromptToLLM=request,TriggerPlayerTTS=lambda s:self.tts.append(s) or 0),

@@ -507,6 +507,7 @@ If (Test-Path -LiteralPath $fomodSource) {
 $packageDocs = Join-Path $stageDir "docs"
 New-Item -ItemType Directory -Force -Path $packageDocs | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs/Dungeon-Surprises.md") -Destination $packageDocs
+Copy-Item -LiteralPath (Join-Path $projectRoot "docs/Narration-Reaction-Routing.md") -Destination $packageDocs
 Copy-Item -LiteralPath $elsieFixChangelog -Destination $packageDocs
 Copy-Item -LiteralPath $jugsChangelog -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\MME-Compatibility-Override.md") -Destination $packageDocs
@@ -584,6 +585,7 @@ foreach ($configName in @("SkyrimNet.json", "DungeonTraps.json", "FlavorNotifica
 
 # Canonical Skyrim.Net 25+ content sources. They are packaged only through the
 # manifest-backed external plugin; the removed Beta 24 loose paths are never staged.
+$reactionPrompt = Join-Path $projectRoot "SkyrimNetPrompts\0265_mme_reaction.prompt"
 $selfCommentPrompt = Join-Path $projectRoot "SkyrimNetPrompts\mme_wearer_self_comment.prompt"
 if (!(Test-Path -LiteralPath $selfCommentPrompt)) {
     throw "Required wearer self-comment prompt is missing: $selfCommentPrompt"
@@ -676,6 +678,7 @@ if ($missingManifestActions.Count -gt 0 -or $staleManifestActions.Count -gt 0) {
 
 $skyrimNet25PromptMap = [ordered]@{
     $selfCommentPrompt = "mme_wearer_self_comment.prompt"
+    $reactionPrompt = "submodules\system_head\0265_mme_reaction.prompt"
     $milkmaidPrompt = "submodules\character_bio\0260_mme_extensions_milkmaid.prompt"
     $breastfeedingPrompt = "submodules\user_final_instructions\0950_mme_extensions_breastfeeding.prompt"
 }

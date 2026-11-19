@@ -21,7 +21,7 @@
       }
     },
     "build_tentacle_effect_narration_1": {
-      "template": "Immediate situation involving {actor}: {content} Your next response must be specifically about this event. Treat the living or parasite armor's teasing as pleasurable, silly, playful, positive, and suggestive, never frightening or threatening. Respond in character with one short fresh reaction. Stay focused on the armor and the effects stated here; do not change subjects, merely repeat the situation, or invent additional effects.",
+      "template": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Keep the wearer's reaction focused on the reported living or parasite armor effect, with playful erotic flavor."

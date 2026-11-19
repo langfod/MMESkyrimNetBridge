@@ -21,7 +21,7 @@ $builder = [regex]::Match($bridge, '(?s)String Function BuildTentacleEffectNarra
 Assert-Contract ($sender.Length -gt 0 -and $builder.Length -gt 0) 'bridge helper and result builder exist'
 Assert-Contract ([regex]::Matches($sender, 'SkyrimNetApi\.DirectNarration\(').Count -eq 1) 'one request site per check'
 Assert-Contract ($sender.Contains('SkyrimNetApi.DirectNarration(content, wearer, Game.GetPlayer())')) 'NPC route explicitly supplies the affected wearer as speaker'
-Assert-Contract ($sender -match '(?s)If isPlayer\s+;.*?SkyrimNetApi.SendCustomPromptToLLM\(.*?Return\s+EndIf\s+content') 'player queues private generation and returns before NPC narration'
+Assert-Contract ($sender -match '(?s)If isPlayer\s+;.*?SkyrimNetApi.SendCustomPromptToLLM\(.*?Return\s+EndIf\s+MMELog') 'player queues private generation and returns before NPC narration'
 Assert-Contract ($sender -notmatch 'speaker = None|listener = wearer') 'no automatic bystander selection'
 $callback = [regex]::Match($bridge, '(?s)Function PlayTentaclePlayerLine\(.*?EndFunction').Value
 Assert-Contract ($callback.Contains('SkyrimNetApi.TriggerPlayerTTS(response)') -and $callback -notmatch 'SkyrimNetApi\.(DirectNarration|RegisterDialogue|TransformDialogue)\(') 'player callback uses TTS without reaction-producing dialogue events'
@@ -42,7 +42,7 @@ Assert-Contract ($builder.Contains('If milkIncreased && arousalIncreased') -and 
 Assert-Contract ($builder.Contains('ElseIf milkIncreased') -and $builder.Contains('"effects_milk"')) 'milk-only branch selects its full template'
 Assert-Contract ($builder.Contains('ElseIf arousalIncreased') -and $builder.Contains('"effects_arousal"')) 'arousal-only branch selects its full template'
 Assert-Contract ($builder.Contains('narration skipped: neither milk nor arousal increase was confirmed')) 'neither-result branch skips narration'
-Assert-Contract ($builder.Contains('MMENarrationText.Text("TentacleArmor", "build_tentacle_effect_narration_1"') -and $config.routes.build_tentacle_effect_narration_1.template.Contains('Immediate situation involving ') -and $config.routes.build_tentacle_effect_narration_1.template.Contains('do not change subjects')) 'prompt mirrors Armor Thoughts grounding'
+Assert-Contract ($builder.Contains('MMENarrationText.Text("TentacleArmor", "build_tentacle_effect_narration_1"') -and $config.routes.build_tentacle_effect_narration_1.template.Contains('{actor}: {content}') -and $config.routes.build_tentacle_effect_narration_1.template.Contains('pleasurable, playful')) 'prompt supplies actor-specific pleasurable event facts without output directives'
 Assert-Contract ($builder -notmatch 'JsonUtil\.GetStringValue') 'ordinary JSON uses path API, like Thoughts'
 foreach ($key in @('milk', 'arousal', 'milkAndArousal')) {
     $values = @($config.routes.("effects_" + $key).template)

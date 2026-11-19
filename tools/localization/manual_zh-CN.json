@@ -405,5 +405,7 @@
   "Below this boundary defaults to flops; at the boundary defaults to slaps. Full capacity always uses plops by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps.": "低于此界限默认使用扑落声，达到界限默认使用拍打声。满容量时默认使用噗嗒声。仅影响音效，不改变通知。默认50%，步长5%。",
   "Slow plops": "慢速噗嗒声",
   "Plops": "噗嗒声",
-  "Faster plops": "更快噗嗒声"
+  "Faster plops": "更快噗嗒声",
+  "Fast moan slaps": "快速呻吟拍打",
+  "Fast plops": "快速扑扑声"
 }

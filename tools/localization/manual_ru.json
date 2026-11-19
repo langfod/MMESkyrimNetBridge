@@ -421,5 +421,7 @@
   "Below this boundary defaults to flops; at the boundary defaults to slaps. Full capacity always uses plops by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps.": "Ниже границы по умолчанию звучат плески, от границы — шлепки. При полной ёмкости по умолчанию используются хлюпы. Влияет только на звук; уведомления не меняются. По умолчанию 50%, шаг 5%.",
   "Slow plops": "Медленные хлюпы",
   "Plops": "Хлюпы",
-  "Faster plops": "Быстрые хлюпы"
+  "Faster plops": "Быстрые хлюпы",
+  "Fast moan slaps": "Быстрые шлепки со стонами",
+  "Fast plops": "Быстрые плюхи"
 }

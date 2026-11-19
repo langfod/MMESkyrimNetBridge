@@ -7,21 +7,21 @@
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "Игрок только что закончил пить из груди {actor} после магического крика. Оба приветствовали близость. Напишите одну короткую игривую реплику игрока от первого лица о пережитом. Используйте молочные намёки без графических подробностей. Не пишите реплики за {actor} и не придумывайте дальнейших действий.",
+      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "Магический крик привлёк {actor} к груди игрока. Оба приветствуют близость. Рот игрока свободен, а рот {actor} занят. Напишите одну короткую игривую реплику игрока от первого лица о происходящем. Используйте молочные намёки без графических подробностей. Не пишите реплики за {actor} и не придумывайте дальнейших действий.",
+      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "source_reaction": {
-      "template": "{actor} узнаёт в крике древний призыв к тамриэльской традиции делиться молоком. Реагируйте в характере персонажа: с шутливой торжественностью, забавным юмором и остроумными молочными намёками, без откровенных описаний.",
+      "template": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."

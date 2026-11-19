@@ -117,7 +117,7 @@
       }
     },
     "mimic_complete": {
-      "template": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy. React as {actor} in one short, playful, in-character line.",
+      "template": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
       "_authoring": {
         "format": "Narration. Character dialogue.",
         "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
@@ -138,7 +138,7 @@
       }
     },
     "worm_complete": {
-      "template": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy. React as {actor} in one short, playful, in-character line.",
+      "template": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
       "_authoring": {
         "format": "Narration. Character dialogue.",
         "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."

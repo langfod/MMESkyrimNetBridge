@@ -23,63 +23,63 @@
       }
     },
     "narrate_chest_milk_drink_2": {
-      "template": "{situation} React as {actor} to the trapped chest's forced drink. Milk is familiar; do not invent its source or extra effects.",
+      "template": "Affected character: {actor}. {situation} Milk is familiar; its origin and any additional effects are unspecified.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the chest-forced drink without inventing extra effects or a milk source."
       }
     },
     "narrate_n_p_c_milk_drink_1": {
-      "template": "{reaction} React as {actor} to the drink's reported taste and effects. Milk is familiar.",
+      "template": "Affected character: {actor}. {reaction} Milk is familiar.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the AI react to the NPC drinker's reported taste and effects."
       }
     },
     "narrate_n_p_c_milk_drink_2": {
-      "template": " {actor}'s arms are also restrained. Account for the inconvenience without inventing restraints or effects.",
+      "template": " {actor}'s arms are also restrained.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Account for the NPC drinker's verified arm restraints in the reaction."
       }
     },
     "narrate_n_p_c_milk_drink_3": {
-      "template": " Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation. Do not imply or invent any of those effects.",
+      "template": " Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Keep an ordinary drinker's reaction from inventing lactation, breast milk or growth."
       }
     },
     "narrate_n_p_c_milk_drink_4": {
-      "template": " {actor} is an established Milk Maid. Use only the reported effects.",
+      "template": " {actor} is an established Milk Maid. Only the reported effects occurred.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Identify the drinker as an established Milk Maid while limiting the reaction to reported effects."
       }
     },
     "narrate_player_milk_drink_1": {
-      "template": "The player drank {milkName}; their breasts are becoming heavier and more sensitive. Have one nearby character react. Milk is familiar.",
+      "template": "The player drank {milkName}; their breasts are becoming heavier and more sensitive. Milk is familiar.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a nearby character react to the supplied player-drink situation."
       }
     },
     "narrate_player_milk_drink_2": {
-      "template": "{reaction} Have one nearby character react to the player's reported drink effects. Milk is familiar.",
+      "template": "{reaction} This describes the player's drink experience. Milk is familiar.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a nearby character react to the player's reported drink effects."
       }
     },
     "narrate_player_milk_drink_3": {
-      "template": " The player's arms are also restrained. Account for the inconvenience without inventing restraints or effects.",
+      "template": " The player's arms are also restrained.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Account for the player drinker's verified arm restraints in the reaction."
       }
     },
     "build_restrained_player_drink_content_1": {
-      "template": "The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Have one nearby character react. Milk is familiar.",
+      "template": "The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Milk is familiar.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the player drinking milk while her arms are restrained for a nearby character's reaction."

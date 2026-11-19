@@ -9,7 +9,7 @@
     {
       "file": "TentacleArmor",
       "key": "build_tentacle_effect_narration_1",
-      "sha256": "9cd85af484553b5913c603af4b5921264bcf39b02842a99a18d216817f3ee6a9",
+      "sha256": "15371826babdafa45569a3dff9f32fd10b2ed2d17350412ef4b58921a26f5517",
       "args": [
         [
           "actor",
@@ -30,7 +30,7 @@
     {
       "file": "DwemerArmor",
       "key": "build_dwemer_suit_prompt_1",
-      "sha256": "71357167c447556d6a6ba916de6314745736431799c59e931119143ad4e50bbf",
+      "sha256": "b781fb455b619c5a8ab142fa70f96180ffb6a7b8df17c153045b5af6fd6e43ab",
       "args": [
         [
           "actor",
@@ -95,7 +95,7 @@
     {
       "file": "DwemerArmor",
       "key": "build_dwemer_effect_narration_1",
-      "sha256": "a460d18b2e6afe76d0afd3951d6c1d766a81a851e13b1a4be30fdc016d65efd5",
+      "sha256": "7bba670c2a33a88bdd443ee6be40dedbd51d3208ebeff0085597fac5aa6ea4ec",
       "args": [
         [
           "actor",
@@ -110,7 +110,7 @@
     {
       "file": "Armor",
       "key": "narrate_armor_equip_1",
-      "sha256": "2150f6758bbd00051eda76bd41abdeeb32a0fa1a9a30d6202c1714062a66e9f2",
+      "sha256": "6cf17a8f2db9e800e1a02e625fcaa7b0072df4cba7d6b3c14d0a89da7cf2083d",
       "args": [
         [
           "actor",
@@ -121,7 +121,7 @@
     {
       "file": "Armor",
       "key": "narrate_armor_equip_2",
-      "sha256": "86ac35416e55f4bcc2ab8f0d7d33817d4382bac5e2f8e0244647367e01f1c401",
+      "sha256": "404c107d2cc9c9a6ba5917bd0a1c2bb9f29e88d67bb46a35f257579848be4ce2",
       "args": [
         [
           "actor",
@@ -132,7 +132,7 @@
     {
       "file": "Armor",
       "key": "narrate_armor_equip_3",
-      "sha256": "af9070728c741abd9e4613289ab671ec181652be3e264460ed619f1f03154246",
+      "sha256": "8427af5c8442cada6f370c24bb58960e2b6654172fa446e3b04d6a5ade0503ca",
       "args": [
         [
           "actor",
@@ -143,7 +143,7 @@
     {
       "file": "Armor",
       "key": "narrate_armor_equip_4",
-      "sha256": "21570dc10a5c6c12ca185921db9eb5ddd34a642d1724cebc7c0251556173d278",
+      "sha256": "95635f943aad4363b0cc06b830265be21828c20cd2c566d1afb1e2bd10c2c362",
       "args": [
         [
           "actor",
@@ -154,7 +154,7 @@
     {
       "file": "Armor",
       "key": "narrate_armor_strip_1",
-      "sha256": "2bfaa650f5901d4693b0e939564b40e7172e9f2e29a564eb427bc7d61a51bd67",
+      "sha256": "ac9812003fbcb2a4459ab87e1ac8844965551ca84c8406095ebf483c57784b01",
       "args": [
         [
           "actor",
@@ -199,7 +199,7 @@
     {
       "file": "Fullness",
       "key": "narrate_milk_full_1",
-      "sha256": "18c757f080585933abb1b69996b823f3ca66e628ffa0b6d74ce9f91fd50b035d",
+      "sha256": "80b1e8f21115e18df7625853d7f1aa5548ac0acd538977149713406f845fd7b8",
       "args": [
         [
           "actor",
@@ -210,7 +210,7 @@
     {
       "file": "Fullness",
       "key": "narrate_milk_half_full_1",
-      "sha256": "009dcfec41ace7c4e51daae54c1fa62c79ff60bec0ebf8869033b3d2b7a7da34",
+      "sha256": "f5fc6f7a9f9835e1b4f05391ceec90e6b445fab84f529c24b081d27eecb431d1",
       "args": [
         [
           "actor",
@@ -240,7 +240,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_chest_milk_drink_2",
-      "sha256": "26c80fa8f0691c739b20f5532ce197d01270ac45e96342f5290f78e859c8d759",
+      "sha256": "c3c64523a18be949b9d90ce1f21803aa1ef405ad8926c6ff1574434d76288824",
       "args": [
         [
           "situation",
@@ -255,7 +255,7 @@
     {
       "file": "MilkCravings",
       "key": "narrate_milk_craving_1",
-      "sha256": "c5729610d8d67a8d28477cbb41adee00a9ee07ab832648dbe007926b0fa4f34a",
+      "sha256": "35df0086b5e31109d3ff3161c61bd5788c520b7e16e52a839448530c42c80f2c",
       "args": [
         [
           "craving",
@@ -270,7 +270,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_n_p_c_milk_drink_1",
-      "sha256": "7e11461b0ef1eba376bc1fbc7b3814d3bbcf72d6cb9032090616df2146ae3dfc",
+      "sha256": "dd8ea9f4434f7eb70a91cf46209f716512f7b534e3b0394cabfd5c2195352ffb",
       "args": [
         [
           "reaction",
@@ -285,7 +285,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_n_p_c_milk_drink_2",
-      "sha256": "d2a1d718952f06702a9de1f2313a5dbfca0c6361b0441ed884b87cb50802f0d3",
+      "sha256": "913020bdb3c00b5e6dbcbaa89920ff438aaa32f064b586a40e78f9e509104c39",
       "args": [
         [
           "actor",
@@ -296,7 +296,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_n_p_c_milk_drink_3",
-      "sha256": "a1608797958774794be16af555c5e5b02be699a293a1a55db5e9f98f271bdf7f",
+      "sha256": "e2618b270e5de663b8fb760c059f725a225ce99e9e66892e146971854f098e5e",
       "args": [
         [
           "actor",
@@ -307,7 +307,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_n_p_c_milk_drink_4",
-      "sha256": "da1795cb0757c66d14ac9ccf17470d86f498b3fd9f82087a1f08733c85e4afef",
+      "sha256": "af7ad8afc488184c99d60e9b4619559a9006b82aee435989035cd28ea59a1a79",
       "args": [
         [
           "actor",
@@ -318,7 +318,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_player_milk_drink_1",
-      "sha256": "ba33fc2169c522abba5b58a3974012851b073e6bcac636f08ba5b72127b3bdcd",
+      "sha256": "15ee24f450c10e128056d1d911ba535077cb50b4121d7886b0e901cd8a590365",
       "args": [
         [
           "milkName",
@@ -329,7 +329,7 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_player_milk_drink_2",
-      "sha256": "159f5f63880e15f49d9ef89d4e2290ef34d740fe43d7b1f23619132a3d465dfe",
+      "sha256": "007e733aac6a7ccf02557ab5d74e6531e1dd4edbf006a66dd730b1ecf831bab2",
       "args": [
         [
           "reaction",
@@ -340,13 +340,13 @@
     {
       "file": "MilkDrinking",
       "key": "narrate_player_milk_drink_3",
-      "sha256": "88ef353adc1232927bd8f421816cb198b9367c588e6af15269983b21ddc30aac",
+      "sha256": "ac948ce37ea2eb1a07218f4f15df370d562224dfd7ade2187519a1471260f149",
       "args": []
     },
     {
       "file": "MilkMaidCreation",
       "key": "narrate_milkmaid_created_1",
-      "sha256": "bbc04ab179e3bbdea83ed65f0616ed741e786b06ec8b9b97dd0359c4055eae82",
+      "sha256": "1a0f93e861226366e4cffc49bf3419f6c051b5196f9698c735580067f53c22ad",
       "args": [
         [
           "actor",
@@ -357,7 +357,7 @@
     {
       "file": "MilkMaidCreation",
       "key": "narrate_forced_milk_maid_conversion_1",
-      "sha256": "0d09c1ee419989464115550b639a438292673dad8f5c6d7b5925b81dfb4c9ec8",
+      "sha256": "c2bd6d7982f95761fd457ce1127c75559c2d8c25f2097e5fee60f40e286f8538",
       "args": [
         [
           "conversion",
@@ -405,7 +405,7 @@
     {
       "file": "Thoughts",
       "key": "narrate_milk_maid_thought_1",
-      "sha256": "14fed0df3bbdf6262f5ac37c81daac3e08bcb37a71cb558414888d1e66f3cfc9",
+      "sha256": "5476285538465ff196d4035711720d991a4e75d5389692bf2e0ae86f0442fbda",
       "args": [
         [
           "thought",
@@ -420,7 +420,7 @@
     {
       "file": "Thoughts",
       "key": "narrate_bound_milk_maid_thought_1",
-      "sha256": "040489a5c434c5b9d3ae3f1311cb640b28b127bb3e81e67b32ab846a2f26040c",
+      "sha256": "5476285538465ff196d4035711720d991a4e75d5389692bf2e0ae86f0442fbda",
       "args": [
         [
           "thought",
@@ -435,7 +435,7 @@
     {
       "file": "Fullness",
       "key": "build_restrained_capacity_content_1",
-      "sha256": "d591b328e81256f5b678e0539badd01801eb7d81e7dede00dd45fbdf41927187",
+      "sha256": "a39764ba8f8c1f16030a7801ba1dd69f798d9adaa9a5e1e1deaeae20760f1f14",
       "args": [
         [
           "actor",
@@ -446,7 +446,7 @@
     {
       "file": "Fullness",
       "key": "build_restrained_capacity_content_2",
-      "sha256": "5fd31ca08a07c5b479d899b4a1639f29364f30c6fdaecb471ff344656553322f",
+      "sha256": "83efdc7cea7676d427fe4cf6d5a4c5b22dbc4cfcbd232aed963bb27efa90c919",
       "args": [
         [
           "actor",
@@ -523,7 +523,7 @@
     {
       "file": "MilkDrinking",
       "key": "build_restrained_player_drink_content_1",
-      "sha256": "992b520dc0ebe161679e42303510f1660fd810132d4f8054873b37e9af1868d9",
+      "sha256": "e3d0b24bc41293a20dd09d1a742c7df2d2c30f9460ab9b14826d67b6befc1a99",
       "args": [
         [
           "milkName",
@@ -537,18 +537,18 @@
       "SkyrimNetApi.DirectNarration(content, wearer, Game.GetPlayer())",
       "SkyrimNetApi.DirectNarration(content, wearer, Game.GetPlayer())",
       "SkyrimNetApi.DirectNarration(prompt, wearer, Game.GetPlayer())",
-      "SkyrimNetApi.DirectNarration(content, None, wearer)",
-      "SkyrimNetApi.DirectNarration(content, None, wearer)",
-      "SkyrimNetApi.DirectNarration(content, None, None)",
-      "SkyrimNetApi.DirectNarration(content, None, None)",
-      "SkyrimNetApi.DirectNarration(content, None, drinker)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
       "SkyrimNetApi.DirectNarration(content, cravingActor, listener)",
-      "SkyrimNetApi.DirectNarration(content, None, drinker)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
       "SkyrimNetApi.DirectNarration(content, None, None)",
       "SkyrimNetApi.DirectNarration(content, milkMaid, listener)",
       "SkyrimNetApi.DirectNarration(prompt, milkMaid, listener)",
-      "SkyrimNetApi.DirectNarration(content, None, milkMaid)",
-      "SkyrimNetApi.DirectNarration(content, None, milkMaid)"
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)",
+      "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)"
     ],
     "SendCustomPromptToLLM": [
       "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnTentaclePlayerLine\")",
@@ -580,7 +580,7 @@
     {
       "file": "Common",
       "key": "player_instructions",
-      "sha256": "114280c2b1480d42d2af695f4fdcd6d193a7b2313a133b4ae613f91336ff67e7"
+      "sha256": "3deedb5565ff2a7c41f1f2b8dacb46a41f1c90bcf8e5be28cc21b0003eda67d4"
     },
     {
       "file": "Lore",

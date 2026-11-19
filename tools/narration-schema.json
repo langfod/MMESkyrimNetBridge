@@ -55,6 +55,12 @@
       "tokens": [
         "actor"
       ]
+    },
+    "self_instructions": {
+      "tokens": []
+    },
+    "observer_instructions": {
+      "tokens": []
     }
   },
   "DwemerArmor": {

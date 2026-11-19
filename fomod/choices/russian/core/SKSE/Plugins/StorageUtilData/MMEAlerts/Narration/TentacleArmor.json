@@ -21,7 +21,7 @@
       }
     },
     "build_tentacle_effect_narration_1": {
-      "template": "Непосредственная ситуация, связанная с {actor}: {content} Ваш следующий ответ должен быть конкретно об этом событии. Относитесь к дразнению живой или паразитической брони как к приятному, глупому, игривому, позитивному и наводящему на размышления, но никогда не пугающему или угрожающему. Ответьте как персонаж одной короткой свежей реакцией. Сосредоточьтесь на броне и описанных здесь эффектах; не меняйте темы, просто повторяйте ситуацию или придумывайте дополнительные эффекты.",
+      "template": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Keep the wearer's reaction focused on the reported living or parasite armor effect, with playful erotic flavor."

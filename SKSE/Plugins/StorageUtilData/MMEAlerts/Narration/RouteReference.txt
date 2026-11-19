@@ -15,6 +15,8 @@ Breastfeeding.json
 
 Common.json
   player_instructions: {actor}
+  self_instructions: (no placeholders)
+  observer_instructions: (no placeholders)
 
 DwemerArmor.json
   narrate_dwemer_effect_1: (no placeholders)

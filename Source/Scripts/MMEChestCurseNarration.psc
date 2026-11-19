@@ -95,6 +95,9 @@ Function PlayPlayerLine(String response, Int success) Global
         Trace("player generation failed or blank | result=" + success + "; no NPC fallback")
         Return
     EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
+        Return
+    EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
     Trace("player TTS result | actor=" + target + " | result=" + result + " (0=accepted)")
 EndFunction

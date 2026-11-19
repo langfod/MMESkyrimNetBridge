@@ -89,7 +89,6 @@ Function NarrateTentacleEffect(Actor wearer, Float milkAdded, Int arousalBefore,
         MMETentacleEffects.TraceDiagnostic(diagnostic, "player-only generation queue result=" + queued + " (1=queued); no bystander fallback")
         Return
     EndIf
-    content += MMENarrationText.Text("TentacleArmor", "narrate_tentacle_effect_1")
     MMELog.Diagnostic("[MMEAlert SkyrimNet] Tentacle Effects DirectNarration | speaker=" + actorName)
     content = MMEDialogueKnowledge.Append(content, wearer)
     Int result = SkyrimNetApi.DirectNarration(content, wearer, Game.GetPlayer())
@@ -121,6 +120,9 @@ Function PlayTentaclePlayerLine(String response, Int success) Global
     EndIf
     ; Unlike TransformDialogue, this does not register a dialogue event or ask
     ; NPCs to respond. Never use DirectNarration as an error fallback here.
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
+        Return
+    EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
     MMETentacleEffects.TraceDiagnostic(diagnostic, "player-only TTS result=" + result + " (0=accepted)")
 EndFunction
@@ -235,7 +237,6 @@ Function NarrateDwemerEffect(Actor wearer, Float milkAdded, Int arousalBefore, B
         MMEDwemerEffects.TraceDiagnostic(False, "player-only generation queue result=" + queued + " (1=queued); no bystander fallback")
         Return
     EndIf
-    content += MMENarrationText.Text("DwemerArmor", "narrate_dwemer_effect_1")
     content = MMEDialogueKnowledge.Append(content, wearer)
     Int result = SkyrimNetApi.DirectNarration(content, wearer, Game.GetPlayer())
     MMEDwemerEffects.TraceDiagnostic(False, "NPC DirectNarration result=" + result + " | wearer=" + actorName)
@@ -252,6 +253,9 @@ Function PlayDwemerEffectPlayerLine(String response, Int success) Global
     EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDwemerEffectNarration", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDwemerEffectPlayerNarration", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1 || Game.GetPlayer().IsChild()
         MMEDwemerEffects.TraceDiagnostic(diagnostic, "player-only playback cancelled: narration disabled or player invalid")
+        Return
+    EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
         Return
     EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
@@ -321,6 +325,9 @@ Function PlayDwemerSuitPlayerLine(String response, Int success) Global
     || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePlayerMilkArmorEquipNarration", 1) != 1 \
     || !IsValidDwemerSuitSpeaker(Game.GetPlayer())
         MMELog.MasterDiagnostic("[MME Extensions Dwemer Suit Narration] player playback cancelled by live gates")
+        Return
+    EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
         Return
     EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
@@ -599,8 +606,13 @@ Int Function NarrateArmorEquip(Actor wearer, Armor equippedArmor) Global
         MMEArmorScript.ReportArmor(diagnostic, "equip narration received chest-trap origin | actor=" + actorName + " | type=" + narrationType)
     EndIf
     MMEArmorScript.ReportArmor(diagnostic, "equip narration sending | api=targeted DirectNarration | target=" + actorName + " | role=" + role + " | type=" + narrationType + " | tone=humorous/suggestive/playful")
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, wearer)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(wearer)
+    Actor reactionListener = wearer
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result == 0
         JsonUtil.SetFloatValue("/MMEAlerts/Settings", lastKey, now)
         JsonUtil.Save("/MMEAlerts/Settings", False)
@@ -673,8 +685,13 @@ Int Function NarrateArmorStrip(Actor wearer, Armor strippedArmor, String sourceL
 
     String content = MMENarrationText.Text("Armor", "narrate_armor_strip_1", "actor", actorName, "armorName", armorName)
     ReportArmorStripNarration(diagnostic, "Armor Strip Narration: sending DirectNarration")
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, wearer)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(wearer)
+    Actor reactionListener = wearer
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result == 0
         JsonUtil.SetFloatValue(settingsFile, "lastArmorStripNarrationRealTime", now)
         JsonUtil.Save(settingsFile, False)
@@ -763,8 +780,13 @@ Function NarrateMilkFull(Actor milkMaid) Global
     If diagnostic
         Debug.Notification(MMELocalization.Text("Milk Full Narration: sending general Milk Maid situation"))
     EndIf
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, None)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(milkMaid)
+    Actor reactionListener = None
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result == 0
         StorageUtil.SetFloatValue(None, "MME.After.FullNarrationGlobal", now)
         If diagnostic
@@ -829,8 +851,13 @@ Function NarrateMilkHalfFull(Actor milkMaid) Global
     If diagnostic
         Debug.Notification(MMELocalization.Text("Half-Full Narration: sending general Milk Maid situation"))
     EndIf
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, None)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(milkMaid)
+    Actor reactionListener = None
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result == 0
         JsonUtil.SetFloatValue(settingsFile, "lastMilkHalfFullNarrationRealTime", now)
         JsonUtil.Save(settingsFile, False)
@@ -871,8 +898,13 @@ Function NarrateChestMilkDrink(Actor drinker, String milkName, String chestKind)
     EndIf
     String situation = MMENarrationText.Text("MilkDrinking", "narrate_chest_milk_drink_1", "actor", actorName, "milkName", milkName, "chestKind", chestKind)
     String content = MMENarrationText.Text("MilkDrinking", "narrate_chest_milk_drink_2", "situation", situation, "actor", actorName)
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, drinker)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(drinker)
+    Actor reactionListener = drinker
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result != 0
         MMELog.Alarm("[MME Extensions Chest Milk Narration] FAILURE: Skyrim.Net rejected request [" + result + "] for " + actorName)
     EndIf
@@ -939,6 +971,9 @@ Function PlayMilkCravingPlayerLine(String response, Int success) Global
     Actor playerActor = Game.GetPlayer()
     If playerActor == None || playerActor.IsChild()
         MMELog.Alarm("[MME Extensions Milk Craving] FAILURE: player craving playback could not resolve a valid player")
+        Return
+    EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
         Return
     EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
@@ -1021,8 +1056,13 @@ Function NarrateNPCMilkDrink(Actor drinker, Bool dialogueDrink = False, String r
     If diagnosticTest
         MMELog.Status("[MME Extensions Global NPC Drink Test] 04 SKYRIM.NET DISPATCH | route=" + route + " | actor=" + actorName + " | cooldown bypassed")
     EndIf
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, drinker)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(drinker)
+    Actor reactionListener = drinker
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result == 0
         If !diagnosticTest
             JsonUtil.SetFloatValue(settingsFile, "lastNPCDrinkNarrationRealTime", now)
@@ -1339,6 +1379,9 @@ Function PlayMilkMaidPlayerLine(String response, Int success, Bool forcedRoute) 
     If playerActor == None || playerActor.IsChild()
         Return
     EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(response)
+        Return
+    EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(response)
     MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] " + routeName + " Milk Maid player TTS result " + result + " (0=accepted)")
     If diagnostic
@@ -1449,8 +1492,13 @@ Function NarrateMilkMaidThought(Actor milkMaid, Bool halfPlus, Int armorClass, S
         Debug.Notification(MMELocalization.Text("Thoughts narration: targeted DirectNarration for ") + actorName)
         MMELog.Diagnostic("[MMEThoughts] narration target=" + actorName + " | fullness=" + fullnessState + " | armor=" + armorType + " | tone=humorous/suggestive/playful | grounding=" + renderedThought)
     EndIf
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, milkMaid)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(milkMaid)
+    Actor reactionListener = milkMaid
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     If result == 0
         JsonUtil.SetFloatValue(settingsFile, "lastMilkMaidThoughtNarrationRealTime", now)
         JsonUtil.Save(settingsFile, False)
@@ -1500,8 +1548,13 @@ Function NarrateBoundMilkMaidThought(Actor milkMaid, String renderedThought) Glo
     String actorName = ResolveActorName(milkMaid, "The Milk Maid")
     String content = MMENarrationText.Text("Thoughts", "narrate_bound_milk_maid_thought_1", "thought", renderedThought, "actor", actorName)
     MMELog.MasterDiagnostic("[MME Bound Thoughts] narration dispatch | target=" + actorName)
-    content = MMEDialogueKnowledge.Append(content, None)
-    Int result = SkyrimNetApi.DirectNarration(content, None, milkMaid)
+    Actor reactionSpeaker = MMEDialogueKnowledge.SelfSpeaker(milkMaid)
+    Actor reactionListener = milkMaid
+    If reactionSpeaker != None
+        reactionListener = Game.GetPlayer()
+    EndIf
+    content = MMEDialogueKnowledge.Append(content, reactionSpeaker)
+    Int result = SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)
     MMELog.MasterDiagnostic("[MME Bound Thoughts] narration result=" + result + " | target=" + actorName)
     MMELog.Diagnostic("[MMEAlert SkyrimNet] Bound Milk Maid Thought DirectNarration result " + result + " | target=" + actorName + " | " + content)
 EndFunction
@@ -1971,6 +2024,9 @@ Bool Function PlayShoutPlayerLine(String line, String replyTag) Global
     EndIf
     If !SkyrimNetApi.IsPlayerTTSFinished()
         MMELog.MasterDiagnostic("[MME Shout Voice] playback skipped | player voice busy | tag=" + replyTag)
+        Return False
+    EndIf
+    If MMEDialogueKnowledge.IsInstructionEcho(line)
         Return False
     EndIf
     Int result = SkyrimNetApi.TriggerPlayerTTS(line)
