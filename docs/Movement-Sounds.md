@@ -7,7 +7,7 @@ The scalable catalog and authoring workflow are documented in
 |---|---|---|---|
 | Below threshold (default 50%) | Slow flops | Fast flops | Faster flops |
 | Threshold to below full | Slow slaps | Fast slaps | Faster slaps |
-| Full or overflowing | Slow moan slaps | Moan slaps | Faster moan slaps |
+| Full or overflowing | Slow plops | Plops | Faster plops |
 
 Body -> Movement Sounds contains nine configurable routes, with catalog-driven
 selectors (Off plus all available sounds). Existing saved choices take precedence.

@@ -2227,7 +2227,7 @@ Event OnOptionHighlight(Int option)
         Return
     EndIf
     If option == movementFlopThresholdOption && option >= 0
-        SetInfoText(MMELocalization.Text("Below this boundary defaults to flops; at the boundary defaults to slaps. Full capacity always uses moan slaps by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps."))
+        SetInfoText(MMELocalization.Text("Below this boundary defaults to flops; at the boundary defaults to slaps. Full capacity always uses plops by default. Sound selection only; notifications are unchanged. Default 50%, in 5% steps."))
         Return
     EndIf
     If (option == movementNPCOption || option == movementNPCVolumeOption) && option >= 0
@@ -2305,7 +2305,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Minimum in-game hours between movement slap notifications. Default 8, range 0-48. Zero removes the cooldown; messages still occur only on eligible playback starts. Saved across reloads."))
         Return
     ElseIf option == movementSlapOption
-        SetInfoText(MMELocalization.Text("Walking and sneaking use Slow, running uses Fast, and sprinting uses Faster. Defaults: flops below the threshold, slaps below full, and moan slaps at full capacity. Saved custom choices, sound masters and scene guards are respected."))
+        SetInfoText(MMELocalization.Text("Walking and sneaking use Slow, running uses Fast, and sprinting uses Faster. Defaults: flops below the threshold, slaps below full, and plops at full capacity. Saved custom choices, sound masters and scene guards are respected."))
         Return
     ElseIf option == movementSlapVolumeOption
         SetInfoText(MMELocalization.Text("Movement slap only. 0% mutes, 100% is the original level, 200% doubles amplitude (+6 dB). Default 100%. Also scaled by Moaning Sound Volume."))

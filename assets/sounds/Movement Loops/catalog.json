@@ -81,6 +81,36 @@
       "editorSuffix": "FasterMoanSlaps",
       "descriptor": "000B1E",
       "marker": "000B1F"
+    },
+    {
+      "id": 10,
+      "key": "slow_plops",
+      "label": "Slow plops",
+      "file": "slow plops loop.wav",
+      "editorSuffix": "SlowPlops",
+      "descriptor": "000B20",
+      "marker": "000B21",
+      "pitchVariance": 0
+    },
+    {
+      "id": 11,
+      "key": "fast_plops",
+      "label": "Plops",
+      "file": "fast plops loop.wav",
+      "editorSuffix": "FastPlops",
+      "descriptor": "000B22",
+      "marker": "000B23",
+      "pitchVariance": 0
+    },
+    {
+      "id": 12,
+      "key": "faster_plops",
+      "label": "Faster plops",
+      "file": "faster plops loop.wav",
+      "editorSuffix": "FasterPlops",
+      "descriptor": "000B24",
+      "marker": "000B25",
+      "pitchVariance": 0
     }
   ]
 }

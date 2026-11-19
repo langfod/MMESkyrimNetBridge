@@ -11,6 +11,7 @@ The DLL loads it once after game data is available; movement performs no catalog
    Four seconds is recommended; the supported duration is up to 60 seconds.
 2. Copy `tools/templates/movement-sound-family.json`, choose a unique key/label,
    and enter the three filenames. Keep the WAVs in an input folder.
+   Optional `pitchVariance` is 0–100%; omit it to inherit the old template.
 3. Run `python tools/add_movement_sound_family.py family.json --audio-dir INPUT`.
 4. Run the ordinary native-enabled project package build. For later catalog-only
    additions the existing catalog-v2 DLL can be reused: no gameplay-code edits or
@@ -36,12 +37,12 @@ menu at those captions. The helper preserves existing files instead of overwriti
 |---|---|---|---|
 | Below threshold (default 50%) | Slow flops | Fast flops | Faster flops |
 | Threshold to below full | Slow slaps | Fast slaps | Faster slaps |
-| Full or overflowing | Slow moan slaps | Moan slaps | Faster moan slaps |
+| Full or overflowing | Slow plops | Plops | Faster plops |
 
 Full capacity is checked first. The legacy threshold setting key is retained for
 save compatibility but its MCM label is Slap Fullness Threshold. Route IDs 0..5 keep
 their low/mid/pace meaning; full walk/run/sprint append 6/7/8. Sound IDs 1..6 retain
-all previous sound identities; the moan family appends 7/8/9. Volume, sneak and NPC
+all previous sound identities; the moan family retains 7/8/9; Plops append 10/11/12. Volume, sneak and NPC
 multipliers, master controls, scene guards and stationary cleanup remain shared.
 No narration/fullness notification thresholds or MME maid arrays are changed.
 
@@ -59,7 +60,19 @@ Missing records never get substituted for a different saved sound.
 Master-gated catalog/route footprints show stable IDs and gains; playback failures
 use existing deduplicated native/Papyrus alarms. There is no new polling loop.
 
-The three new four-second loops were prepared from the accepted original, half-speed
+The retained moan/slap family's three four-second loops were prepared from the accepted original, half-speed
 and 25%-faster WAVs, downmixed/resampled with crossfaded seams and a shared gain.
 The failed bubble-removal preview was not used. Objective format, duration, peak and
 routing checks do not replace a listening/game test.
+
+## Plop family defaults
+
+- Full-capacity walk/sneak: 2x pitch-preserved 2–14 second source clip.
+- Full-capacity run: 4x pitch-preserved 2–14 second source clip.
+- Full-capacity sprint: 15–17 second source clip.
+- Prepared as mono 44.1 kHz PCM16, with 20 ms tail/head crossfades.
+- Catalog `pitchVariance: 0` disables the template's random pitch variation for these loops only. New families may set this optional percentage.
+- Existing choices, including moan slaps, Off and route volumes, stay saved.
+- Reset a full-capacity sound row to select its new default; no forced migration.
+- Existing master diagnostics/alarms and movement owner apply. No new script,
+  native rebuild, actor scan or polling loop.

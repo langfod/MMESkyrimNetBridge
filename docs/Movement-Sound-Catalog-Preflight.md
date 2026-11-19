@@ -8,7 +8,7 @@ Status: baseline implemented; saved-setting migration bug remains (see Fixes-Pre
 |---|---|
 | Below the adjustable boundary (default 50%) | Flops |
 | At the boundary to below full capacity | Slaps |
-| Full capacity or above | Moan slaps |
+| Full capacity or above | Plops (walk 2x, run 4x, sprint 15–17s clip) |
 
 Walking/sneaking uses Slow, normal running uses Fast, and sprinting uses Faster.
 Use the unfiltered moan/slap WAVs prepared in E:/Video, including half-speed and
@@ -51,3 +51,5 @@ optional variants. No new save expected; runtime acceptance remains to be tested
 Before installation, resolve the actual winning DLL: the Dungeon Surprises test overlay
 currently overrides Development. Preserve its newer trap functionality and coordinate with
 its active tester. No README/AGENTS changes, installation or playtest authorized by this plan.
+
+- Follow-up: Plops use stable IDs 10/11/12 as full-capacity defaults; moan/slap IDs 7/8/9 remain selectable. Saved choices and volumes are preserved. No new scripts/native logic; existing diagnostics apply.

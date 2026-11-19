@@ -24,6 +24,18 @@ class Catalog(unittest.TestCase):
   actual={r[12:16]:r for r in records(after) if r[:4]!=b'TES4'}
   for key,value in before.items():self.assertEqual(value,actual[key])
   self.assertEqual(6,len(actual)-len(before))
+ def test_plop_pitch_variance_is_zero_without_changing_old_sounds(self):
+  local={struct.unpack_from('<I',r,12)[0]&0xffffff:r for r in records((ROOT/'MMEAlert.esp').read_bytes())}
+  from prepare_movement_slap import subrecords
+  for e in self.doc['sounds']:
+   if e['id']>=10:
+    self.assertEqual(e['pitchVariance'],0)
+    self.assertEqual(dict(subrecords(local[int(e['descriptor'],16)][24:]))[b'BNAM'][1],0)
+  self.assertEqual(dict(subrecords(local[0x8C4][24:]))[b'BNAM'][1],12)
+ def test_bad_pitch_variance_is_rejected(self):
+  for value in (-1,101,True,0.5):
+   doc=copy.deepcopy(self.doc);doc['sounds'][0]['pitchVariance']=value
+   with self.subTest(value=value),self.assertRaises(ValueError):validate(doc)
  def test_reorder_does_not_change_id_to_form_mapping(self):
   a={e['id']:e['form'] for e in runtime(self.doc)['sounds']};self.doc['sounds'].reverse()
   self.assertEqual(a,{e['id']:e['form'] for e in runtime(self.doc)['sounds']})

@@ -4,6 +4,8 @@
 
 ### Added
 
+- 💧 **Plop Goes the Dairy:** Full-capacity movement gets a new walking, running and sprinting sound family; your saved choices stay yours.
+
 - 💤 **Nap Department:** Reusable recovery poses, repaired trap animation registration, and a starter worm that respects its test invitation.
 
 - 🔇 **Quiet Means Quiet:** Saved movement mutes and volumes carry over to the new full-capacity sound slots.

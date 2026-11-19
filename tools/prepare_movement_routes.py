@@ -6,7 +6,9 @@ import struct
 from prepare_movement_slap import records,subrecords,sub
 ROOT=Path(__file__).resolve().parents[1]
 from movement_sound_catalog import load,reserve,routes,ROOT as CATALOG_ROOT
-ROUTES=routes(reserve(load(),(ROOT/'MMEAlert.esp').read_bytes()))
+CATALOG=reserve(load(),(ROOT/'MMEAlert.esp').read_bytes())
+ROUTES=routes(CATALOG)
+PITCH_VARIANCE={int(e["descriptor"],16):e["pitchVariance"] for e in CATALOG["sounds"] if "pitchVariance" in e}
 def build(data):
  allrecords=list(records(data));local={struct.unpack_from("<I",r,12)[0]&0xffffff:r for r in allrecords};templates={b"SNDR":local[0x8C4],b"SOUN":local[0x8C5]};prefix=struct.unpack_from("<I",templates[b"SOUN"],12)[0]&0xff000000;new={};added=0
  for desc,mark,label,filename in ROUTES:
@@ -16,6 +18,9 @@ def build(data):
     if tag==b"EDID" and identifier not in (0x8C4,0x8C5):value=("MMEAlerts_"+sig.decode()+"_"+label).encode()+b"\0"
     elif tag==b"ANAM":value=("fx\\MMESkyrimNetBridge\\Movement Loops\\"+filename).encode()+b"\0"
     elif tag==b"SDSC":value=struct.pack("<I",prefix|desc)
+    elif tag==b"BNAM" and sig==b"SNDR" and desc in PITCH_VARIANCE:
+     assert len(value)==6,"Unexpected standard sound characteristics layout"
+     value=value[:1]+bytes([PITCH_VARIANCE[desc]])+value[2:]
     payload.append(sub(tag,value))
    payload=b"".join(payload);header=bytearray(template[:24]);struct.pack_into("<I",header,4,len(payload));struct.pack_into("<I",header,12,prefix|identifier);record=bytes(header)+payload
    if identifier in local and identifier not in (0x8C4,0x8C5):

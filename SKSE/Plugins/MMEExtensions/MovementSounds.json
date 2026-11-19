@@ -63,6 +63,27 @@
       "label": "Faster moan slaps",
       "plugin": "MMEAlert.esp",
       "form": "000B1F"
+    },
+    {
+      "id": 10,
+      "key": "slow_plops",
+      "label": "Slow plops",
+      "plugin": "MMEAlert.esp",
+      "form": "000B21"
+    },
+    {
+      "id": 11,
+      "key": "fast_plops",
+      "label": "Plops",
+      "plugin": "MMEAlert.esp",
+      "form": "000B23"
+    },
+    {
+      "id": 12,
+      "key": "faster_plops",
+      "label": "Faster plops",
+      "plugin": "MMEAlert.esp",
+      "form": "000B25"
     }
   ]
 }

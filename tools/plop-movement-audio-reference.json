@@ -1,0 +1,29 @@
+[
+  {
+    "file": "slow plops loop.wav",
+    "source": "audio-02-14-2x.wav",
+    "seconds": 5.991519274376417,
+    "sharedGain": 1.0,
+    "peak": 4688,
+    "seamDelta": -28,
+    "sha256": "125ccd756783b4e9f7dea6f7e787577d6f3e3d07397224ed06bd9a4dd3410223"
+  },
+  {
+    "file": "fast plops loop.wav",
+    "source": "audio-02-14-4x.wav",
+    "seconds": 2.984875283446712,
+    "sharedGain": 1.0,
+    "peak": 3381,
+    "seamDelta": 0,
+    "sha256": "f0499a80728c838ac98af8bcce696833493c91711f7d8e620e15c217b1ec2168"
+  },
+  {
+    "file": "faster plops loop.wav",
+    "source": "audio-15-17.wav",
+    "seconds": 1.98,
+    "sharedGain": 1.0,
+    "peak": 1817,
+    "seamDelta": 16,
+    "sha256": "a9f3d6e4f618486eb7c87d8ec3c3acefb0e5b39e62dc7ee9b7b8593d047aaa42"
+  }
+]

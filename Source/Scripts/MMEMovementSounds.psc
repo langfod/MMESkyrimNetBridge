@@ -64,11 +64,11 @@ Int Function DefaultSelection(Int route) Global
     ElseIf route == 5
         Return 2
     ElseIf route == 6
-        Return 7
+        Return 10
     ElseIf route == 7
-        Return 8
+        Return 11
     ElseIf route == 8
-        Return 9
+        Return 12
     EndIf
     Return 3
 EndFunction

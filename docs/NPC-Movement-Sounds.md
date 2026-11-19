@@ -2,7 +2,7 @@
 
 NPCs share the player's nine sound-route selections and catalog. Defaults use
 flops below the adjustable 50% boundary, slaps from the boundary to below full,
-and moan slaps at full capacity or above. Walking/sneaking selects Slow, normal
+and plops at full capacity or above. Walking/sneaking selects Slow, normal
 running Fast and sprinting Faster. Custom selections remain authoritative.
 
 Body -> Movement Sounds keeps NPC Movement Sounds (default on) and NPC Volume

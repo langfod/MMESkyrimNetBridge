@@ -75,8 +75,8 @@ class MovementRoutes(unittest.TestCase):
   self.assertIn('LookupSound(choice)',native)
  def test_selections_defaults_none_and_corruption(self):
   for route in range(9):
-   self.assertEqual(self.ns['Selection'](route),[3,6,1,5,4,2,7,8,9][route])
-   for choice in range(10):self.settings[f'movementSound{route}Selection']=choice;self.assertEqual(self.ns['Selection'](route),choice)
+   self.assertEqual(self.ns['Selection'](route),[3,6,1,5,4,2,10,11,12][route])
+   for choice in range(13):self.settings[f'movementSound{route}Selection']=choice;self.assertEqual(self.ns['Selection'](route),choice)
    self.settings[f'movementSound{route}Selection']=99;self.assertEqual(self.ns['Selection'](route),99)
  def test_volume_migration_sneak_and_combined_cap(self):
   self.assertEqual(self.ns['Gain'](0,False),.5);self.assertEqual(self.ns['Gain'](0,True),.25)

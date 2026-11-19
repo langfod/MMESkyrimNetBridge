@@ -18,6 +18,7 @@ def validate(doc,folder=None):
         if not label.strip() or label.strip().lower() in ('none','off'):raise ValueError('Reserved or empty SkyUI sound label')
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',e.get('editorSuffix','')):raise ValueError('Invalid stable EditorID suffix')
         if Path(name).name!=name or not name.lower().endswith('.wav') or '/' in name or '\\' in name:raise ValueError('WAV must be directly inside Movement Loops')
+        if "pitchVariance" in e and (type(e["pitchVariance"])!=int or not 0<=e["pitchVariance"]<=100):raise ValueError("Invalid pitch variance percentage")
         ids.add(i);keys.add(key)
         for field in ('descriptor','marker'):
             if field in e:

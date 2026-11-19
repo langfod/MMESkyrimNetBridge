@@ -13,6 +13,8 @@ def add(doc,family):
     for offset,pace in enumerate(('slow','fast','faster')):
         suffix=''.join(x.title() for x in (pace+'_'+key).split('_'))
         doc['sounds'].append(dict(id=nextid+offset,key=pace+'_'+key,label=(('Slow ' if pace=='slow' else 'Faster ' if pace=='faster' else '')+label),file=family[pace],editorSuffix=suffix))
+    if "pitchVariance" in family:
+        for e in doc["sounds"][-3:]:e["pitchVariance"]=family["pitchVariance"]
     validate(doc)
     return doc
 
