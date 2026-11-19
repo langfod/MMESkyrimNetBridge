@@ -1,7 +1,7 @@
 Scriptname MMEExtensionsAPI Hidden
 
 ; =============================================================================
-; MME Extensions public Papyrus API (version 22)
+; MME Extensions public Papyrus API (version 23)
 ; =============================================================================
 ; This is the stable entry point for other mods. Call these wrappers instead
 ; of MMEDebug, MMENewMilkMaid, MMEOStimBreastfeeding, or other internal scripts.
@@ -15,7 +15,23 @@ Scriptname MMEExtensionsAPI Hidden
 ; transaction finishes. Listen for the documented ModEvents to observe results.
 
 Int Function GetAPIVersion() Global
-    Return 22
+    Return 23
+EndFunction
+
+; Version 23: presentation-only exhaustion; no milk, effects, text or conversion.
+; pose -1=random, 0=front, 1=back. Positive request token means accepted.
+; Empty callerOwner acquires/cleans its own lock. A supplied owner must already
+; own the actor; caller retains movement/graph/lock cleanup responsibility.
+Int Function StartExhaustion(Actor target, Float duration = 10.0, Int pose = -1, String callerOwner = "") Global
+    Return MMEExhaustion.Start(target, duration, pose, callerOwner)
+EndFunction
+
+Bool Function CancelExhaustion(Actor target, Int request) Global
+    Return MMEExhaustion.Cancel(target, request)
+EndFunction
+
+Bool Function IsExhaustionActive(Actor target) Global
+    Return MMEExhaustion.IsActive(target)
 EndFunction
 
 ; Version 17: commits the gameplay effects for one externally owned,

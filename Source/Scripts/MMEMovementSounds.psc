@@ -73,6 +73,41 @@ Int Function DefaultSelection(Int route) Global
     Return 3
 EndFunction
 
+; Once-only upgrade: explicit full-tier keys always win. Untouched legacy
+; defaults keep the new full-tier family; custom Off/volume values carry over.
+Function MigrateFullRoutes() Global
+    String file = "/MMEAlerts/Settings"
+    If JsonUtil.GetIntValue(file, "movementFullRouteMigration", 0) == 1
+        Return
+    EndIf
+    Int full = 6
+    While full < 9
+        Int old = 2
+        If full == 7
+            old = 5
+        ElseIf full == 8
+            old = 3
+        EndIf
+        If !JsonUtil.HasIntValue(file, Key(full, "Selection")) && JsonUtil.HasIntValue(file, Key(old, "Selection"))
+            Int choice = JsonUtil.GetIntValue(file, Key(old, "Selection"), DefaultSelection(old))
+            If choice >= 0 && choice != DefaultSelection(old)
+                JsonUtil.SetIntValue(file, Key(full, "Selection"), choice)
+                MMELog.MasterDiagnostic("[MME Movement Catalog] inherited custom selection | old=" + old + " | full=" + full + " | choice=" + choice)
+            EndIf
+        EndIf
+        If !JsonUtil.HasFloatValue(file, Key(full, "Volume")) && JsonUtil.HasFloatValue(file, Key(old, "Volume"))
+            Float volume = JsonUtil.GetFloatValue(file, Key(old, "Volume"), 100.0)
+            JsonUtil.SetFloatValue(file, Key(full, "Volume"), volume)
+            MMELog.MasterDiagnostic("[MME Movement Catalog] inherited saved volume | old=" + old + " | full=" + full + " | volume=" + volume)
+        EndIf
+        full += 1
+    EndWhile
+    JsonUtil.SetIntValue(file, "movementFullRouteMigration", 1)
+    JsonUtil.Save(file)
+    Invalidate()
+    MMELog.MasterDiagnostic("[MME Movement Catalog] full-route settings migration complete")
+EndFunction
+
 Int Function Selection(Int route) Global
     Int choice = JsonUtil.GetIntValue("/MMEAlerts/Settings", Key(route, "Selection"), DefaultSelection(route))
     If choice < 0

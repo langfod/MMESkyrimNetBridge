@@ -130,6 +130,8 @@ EndEvent
 ; Internal MCM refreshes remain silent; true launch/load entry points request
 ; one compact engine-on status after initialization is complete.
 Function InitializeController(Bool reportStatus = False)
+    MMEMovementSounds.MigrateFullRoutes()
+    MMEExhaustion.Recover()
     RegisterDeveloperChestEvent()
     If IsExtensionsEnabled()
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
@@ -406,6 +408,7 @@ EndFunction
 
 ; Stops scheduled work and event subscriptions without removing saved state.
 Function DisableController()
+    MMEExhaustion.Recover()
     MMEItemAttachments.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
     MMEExtensionsNative.CancelDwemerRequests()
     ; Runtime compatibility tags stop with observation; saved lock data survives.
@@ -1634,6 +1637,8 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         UnregisterForModEvent("MMEExtensions_MaidBodyComplete")
         RegisterForModEvent("MMEExtensions_MaidBodyComplete", "OnMaidBodyComplete")
         MMEMaidBodyScaling.ReconcileAll("save loaded", True)
+        MMEMovementSounds.MigrateFullRoutes()
+        MMEExhaustion.Recover()
         ResetMovementSlapAfterLoad()
         MMEArmorIntroduction.RestorePlayerMovementIfNeeded(Game.GetPlayer(), "native load event")
         MMEReactionAnimation.RestorePlayerMovementIfNeeded(Game.GetPlayer(), "native load event")
@@ -2138,6 +2143,16 @@ Function ScheduleNextUpdate()
             delay = candidate
         EndIf
     EndIf
+    Float exhaustionDeadline = MMEExhaustion.NextDeadline()
+    If exhaustionDeadline > 0.0
+        candidate = exhaustionDeadline - now
+        If candidate < 0.01
+            candidate = 0.01
+        EndIf
+        If delay <= 0.0 || candidate < delay
+            delay = candidate
+        EndIf
+    EndIf
     If delay > 0.0
         ; The dialogue-menu armor reminder needs a short retry. All other work
         ; is intentionally throttled to one second to avoid tight Papyrus loops.
@@ -2157,6 +2172,7 @@ EndFunction
 
 ; Services independent local-capacity and SkyrimNet status schedules.
 Event OnUpdate()
+    MMEExhaustion.Tick()
     MMEActorPromptState.ExpireRecent()
     If !IsExtensionsEnabled()
         MMEFullnessState.Reset()

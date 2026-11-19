@@ -118,6 +118,7 @@ Function ForgetActorPreparation(Int requestID) Global Native
 ; Audited static reference plus runtime alias, script, ownership and quest-item guards.
 Bool Function IsSafeMimicChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
 
+String Function GetWormChestBlockReason(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
 Bool Function IsSafeWormChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
 
 ; Movement catalog API v2. IDs remain stable even when menu order changes.

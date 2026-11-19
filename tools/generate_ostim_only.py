@@ -232,6 +232,7 @@ EndEvent
     variants['MMEMimicPlacement'] = read('MMEMimicPlacement')
     variants['MMEDungeonSurprise'] = read('MMEDungeonSurprise')
     variants['MMETrapMilking'] = read('MMETrapMilking')
+    variants['MMEExhaustion'] = read('MMEExhaustion')
     variants['MMEDungeonTrapText'] = read('MMEDungeonTrapText')
 
     variants['MMEChestArmorTrap'] = read('MMEChestArmorTrap')

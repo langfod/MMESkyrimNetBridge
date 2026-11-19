@@ -284,14 +284,14 @@
       "sha256": "01a6e6c9e69847177f45e23c17e99c9012b95e13d760fd93ba9f3e70cf938ad2"
     },
     {
-      "path": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_T_n.dds",
-      "source": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_N.dds",
-      "sha256": "e4e9f4ef4539e734744768523548e46dee438b1ea83270f808ba767676f14730"
-    },
-    {
       "path": "textures/BakaActors/Tentacle/TentacleMouth/Tentacle2-Mouth_T_n.dds",
       "source": "textures/BakaActors/Tentacle/TentacleMouth/Tentacle2-Mouth_N.dds",
       "sha256": "cf920e00d48fcb69c32e714030ff39571e45f6b43469c190e24f3021935660d7"
+    },
+    {
+      "path": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_T_n.dds",
+      "source": "textures/BakaActors/Tentacle/Tentacle02/Tentacle2_N.dds",
+      "sha256": "e4e9f4ef4539e734744768523548e46dee438b1ea83270f808ba767676f14730"
     },
     {
       "path": "meshes/MMETraps/Mimic/Mimic Skeleton.nif",
@@ -300,6 +300,10 @@
     {
       "path": "meshes/MMETraps/DeathWorm/DeathWormVoreTrapNormal.nif",
       "sha256": "148cb7e9cfb01b73e576d344cad0f557b0c4e002ee1117512628195a8c1e14ca"
+    },
+    {
+      "path": "meshes/actors/character/behaviors/FNIS_MMETraps_Behavior.hkx",
+      "sha256": "a9bc1349e7fca52de1e64a7e54057c1eab5c7f33c4d29209a95e66ec437d3311"
     }
   ],
   "externalTexturePaths": [

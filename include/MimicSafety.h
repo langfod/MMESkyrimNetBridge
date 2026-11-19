@@ -1,21 +1,23 @@
 #pragma once
 #include <RE/Skyrim.h>
 #include <unordered_set>
+#include <string>
 #include "WormApprovedReferences.h"
 #include <SKSE/SKSE.h>
 #include <RE/E/ExtraAliasInstanceArray.h>
 #include <RE/T/TESCellFullyLoadedEvent.h>
 namespace MME::MimicSafety {
-inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool developer, bool tracing, bool worm = false) {
+inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool developer, bool tracing, bool worm = false, bool starter = false, std::string* rejection = nullptr) {
     auto rejected = [&](const char* reason) {
-        if (tracing && chest) SKSE::log::info("[MME Mimic Placement] safety skip | chest={:08X} | reason={}", chest->GetFormID(), reason);
+        if (rejection) *rejection = reason;
+        if (tracing && chest) SKSE::log::info("[MME Chest Safety] safety skip | chest={:08X} | reason={}", chest->GetFormID(), reason);
         return false;
     };
-    if (!chest || chest->IsDeleted() || chest->GetOwner()) return rejected("missing, deleted or owned reference");
+    if (!chest || chest->IsDeleted() || (!starter && chest->GetOwner())) return rejected("missing, deleted or owned reference");
     auto* cell = chest->GetParentCell();
     auto* base = chest->GetBaseObject();
     auto* container = base ? base->As<RE::TESObjectCONT>() : nullptr;
-    if (!cell || cell->GetOwner() || !container) return rejected("missing/owned cell or non-container");
+    if (!cell || (!starter && cell->GetOwner()) || !container) return rejected("missing/owned cell or non-container");
     auto* data = RE::TESDataHandler::GetSingleton();
     if (!data) return rejected("data handler unavailable");
     const bool developerRef = developer && (chest == data->LookupForm<RE::TESObjectREFR>(0x0C89C5, "Skyrim.esm") || chest == data->LookupForm<RE::TESObjectREFR>(0x02B000, "Skyrim.esm"));
@@ -278,31 +280,35 @@ inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool develop
 inline bool Eligible(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
     return Check(tag, chest, developer, tracing, false);
 }
-inline bool WormEligible(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
-    if (!Check(tag, chest, false, tracing, true)) return false;
+inline std::string WormReason(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
     auto* data = RE::TESDataHandler::GetSingleton();
     auto* ap = data ? data->LookupForm<RE::TESObjectREFR>(0x317E7D, "AlternatePerspective.esp") : nullptr;
-    // Only the exact optional starter chest bypasses ordinary location rules.
-    if (developer && ap && chest == ap) return true;
-    if (!ApprovedWormReference(chest)) return false;
+    const bool starter = developer && ap && chest == ap;
+    std::string reason;
+    if (!Check(tag, chest, false, tracing, true, starter, &reason)) return reason;
+    // The exact optional fixture bypasses only ownership and location/catalog.
+    // Common deletion/type/script/quest checks above still apply.
+    if (starter) return "";
+    if (!ApprovedWormReference(chest)) return "reference not in reviewed worm catalog";
     auto* cell = chest->GetParentCell();
     bool dungeon = false;
     std::unordered_set<RE::FormID> visited;
     auto* location = chest->GetCurrentLocation();
     for (unsigned depth = 0; location && depth < 16; ++depth) {
-        if (!visited.insert(location->GetFormID()).second) return false;
+        if (!visited.insert(location->GetFormID()).second) return "cyclic location ancestry";
         for (auto id : {0x013168u, 0x013167u, 0x013166u, 0x01CB85u, 0x01CB87u, 0x0FC1A3u, 0x039793u, 0x0A6E84u, 0x0130DCu}) {
             auto* keyword = data->LookupForm<RE::BGSKeyword>(id, "Skyrim.esm");
-            if (keyword && location->HasKeyword(keyword)) return false;
+            if (keyword && location->HasKeyword(keyword)) return "protected settlement or habitation";
         }
         auto* keyword = data->LookupForm<RE::BGSKeyword>(0x0130DB, "Skyrim.esm");
         dungeon = dungeon || (keyword && location->HasKeyword(keyword));
         location = location->parentLoc;
     }
-    if (location) return false; // Unknown/truncated ancestry: do not guess.
-    const bool allowed = cell && (!cell->IsInteriorCell() || dungeon);
-    if (!allowed && tracing) SKSE::log::info("[MME Worm Safety] location skip | chest={:08X}", chest->GetFormID());
-    return allowed;
+    if (location) return "location ancestry exceeds safety bound";
+    return cell && (!cell->IsInteriorCell() || dungeon) ? "" : "interior is not a dungeon";
+}
+inline bool WormEligible(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
+    return WormReason(tag, chest, developer, tracing).empty();
 }
 
 class CellSink final : public RE::BSTEventSink<RE::TESCellFullyLoadedEvent> {

@@ -1,6 +1,6 @@
 # Fixes preflight — 2026-11-18
 
-- Status: planning only. Previous sound implementation is a baseline, not a completed fix.
+- Status: implemented and focused live-tested. Native/package builds, migration and lifecycle regressions pass. Runtime evidence and limits below.
 - Evidence: trap-pending/live/result.json and MovementCatalog/package-build.log in the shared workspace; prior production-source sound migration reproduction.
 
 ## Sound settings
@@ -39,4 +39,19 @@
 - Build affected native/Papyrus variants, focused production-path regressions and package validation before installation.
 - Install a coherent DLL/scripts/catalog/plugin set only when requested; current installed test overlay predates movement catalog work.
 - Existing quit-time skeleton crash remains separate: no demonstrated trap cause, no speculative fix.
-- No README/AGENTS edits. No new MCM options in this fix scope. No gameplay implementation or installation in this preflight.
+- No README/AGENTS edits. No new MCM options in this fix scope. Implementation and test results follow below.
+
+## Implementation and runtime result
+
+- Sound migration: live legacy Off/zero values inherited by all three full routes; reload preserved values. Fresh/default and explicit-new-key behavior covered by production-path regressions.
+- Behavior cause: the authored actor module had not been refreshed for the two new events. FNIS authoring regenerated all eight; Nemesis master now references FNIS_MMETraps_Behavior.hkx. The old unused Nemesis_MMETraps file is not the active module.
+- Standalone exhaustion: both IDLEs accepted; bounded holds and ownership cleanup confirmed. Nominal ten-second requests took roughly 12–14 seconds to finish in the busy live Papyrus scheduler; this is not a frame-exact timer. Camera framing did not support a detailed floor-pose alignment assessment.
+- Live handoff race found and fixed: trap update must wait until ExhaustionRequest is published before treating inactive service state as completed. Two production-path regressions added; fresh-process worm repeat passed.
+- Mimic new maid: paired capture/ten-second hold/release, Lactacid 10, repeated voices, exclusive new-maid reaction and clean ownership release confirmed.
+- Worm existing maid: exact AP fixture accepted on completed-start save; capture/release, 4 milk drained, Lactacid 10, three voice handles, borrowed exhaustion request and subsequent ownership/API cleanup confirmed.
+- AP limitation: active runtime quest aliases remain protected. A fresh AP save with that chest aliased is deliberately rejected; this fix does not promise every AP quest state is eligible.
+- Audio: valid repeated playback handles and packaged audio verified; listening quality remains unverified.
+- Runtime limits: followers, broad locations, detailed pose alignment and live OStim playback not covered. OStim compiled/source manifests passed.
+- No gameplay crash observed. Pre-existing +0199FC3 / read 0x1F8 / skeleton.nif shutdown crash recurred; no new trap attribution established.
+- Original 202 save files and settings verified unchanged; game closed, temporary unattached helper removed. Installed in existing test overlay, retaining standard MME backend.
+- Evidence: shared workspace fixes-20261118/Papyrus-first-pass.log, Papyrus-final.log, MMEExtensions.log, package.log, native.log, ostim-check.log and cleanup.json.

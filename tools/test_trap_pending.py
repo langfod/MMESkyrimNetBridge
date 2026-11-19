@@ -11,7 +11,7 @@ class Aftermath(unittest.TestCase):
   self.calls=[];self.live=True;self.roll=0;self.pose=True
   actor=NS(SetVehicle=lambda _:self.calls.append('detach'),PlayIdle=lambda _:self.pose)
   self.ns={'Phase':3,'Outcome':True,'Subject':actor,'ExitAnchor':None,'MilkState':1,'Removed':5.,'Kind':2,'Deadline':0,
-   'IsLive':lambda:self.live,'Finish':lambda x:self.calls.append(('finish',x)),
+   'Owner':'trap','ExhaustionRequest':0,'MMEExhaustion':NS(Start=lambda *a:self.calls.append(('exhaustion',a[1:])) or int(self.pose)), 'IsLive':lambda:self.live,'Finish':lambda x:self.calls.append(('finish',x)),
    'Debug':NS(SendAnimationEvent=lambda a,e:self.calls.append(('event',e))),
    'MMETrapMilking':NS(Finish=lambda *a:self.calls.append(('effects',a[2]))),
    'MMEDungeonTrapText':NS(PublishWithEffects=lambda *a:self.calls.append(('text',a[3]))),
@@ -20,13 +20,13 @@ class Aftermath(unittest.TestCase):
    'MMEReactionSounds':NS(PlayNewMilkMaidMoan=lambda _:self.calls.append('new-voice')),
    'RegisterForSingleUpdate':lambda t:self.calls.append(('timer',t)),'Fail':lambda reason:self.calls.append(('fail',reason))}
   source=SEQ.replace('Idle pose =','Actor pose =').replace(' as Idle','')
-  code=translate('BeginAftermath','',source).splitlines();code.insert(1,'    global Phase,Deadline')
+  code=translate('BeginAftermath','',source).splitlines();code.insert(1,'    global Phase,Deadline,ExhaustionRequest')
   exec('\n'.join(code),self.ns)
- def test_existing_front_and_back(self):
-  for roll,id in [(0,0x816),(1,0x817)]:
-   self.ns['Phase']=3;self.calls=[];self.roll=roll;self.ns['BeginAftermath']()
-   self.assertIn(('pose',id),self.calls);self.assertNotIn('new-voice',self.calls)
-   self.assertEqual(self.ns['Deadline'],110);self.assertEqual(self.ns['Phase'],4)
+ def test_existing_uses_borrowed_exhaustion_service(self):
+  self.ns['BeginAftermath']()
+  self.assertIn(('exhaustion',(10.0,-1,'trap')),self.calls)
+  self.assertNotIn('new-voice',self.calls)
+  self.assertEqual(self.ns['Deadline'],112);self.assertEqual(self.ns['Phase'],4)
  def test_new_maid_exclusively_uses_new_maid_reaction(self):
   self.ns['MilkState']=2;self.ns['BeginAftermath']()
   self.assertIn(('event','ZaZAPCHorFd'),self.calls);self.assertIn('new-voice',self.calls)
@@ -39,7 +39,7 @@ class Aftermath(unittest.TestCase):
   self.assertEqual(self.calls,[('finish',False)])
  def test_missing_exhaustion_is_failure_with_cleanup(self):
   self.pose=False;self.ns['BeginAftermath']()
-  self.assertTrue(any(isinstance(c,tuple) and c[0]=='fail' for c in self.calls))
+  self.assertIn(('finish',False),self.calls)
  def test_missing_zaz_skips_without_exhaustion_fallback(self):
   self.ns['MilkState']=2;self.ns['Game'].GetModByName=lambda _:255;self.ns['BeginAftermath']()
   self.assertIn(('finish',False),self.calls);self.assertFalse(any(isinstance(c,tuple) and c[0]=='pose' for c in self.calls))
@@ -101,7 +101,7 @@ class WormGuard(unittest.TestCase):
   self.chest=NS(GetKey=lambda:self.key)
   self.ns={'Observe':lambda detail:None,'MMEDevQuickStart':NS(Enabled=lambda:self.dev),
    'JsonUtil':NS(GetIntValue=lambda p,k,d:int(self.quick) if p.endswith('QuickStart') else 0),
-   'MMEExtensionsNative':NS(IsSafeWormChest=lambda c,q,t:self.calls.append(q) or self.safe)}
+   'MMEExtensionsNative':NS(GetWormChestBlockReason=lambda c,q,t:self.calls.append(q) or ('' if self.safe else 'owned reference'))}
   exec(translate('WormChestAllowed','chest',source).replace('+ chest', '+ str(chest)'),self.ns)
  def test_keyed_chest_never_reaches_native(self):
   self.key=object();self.assertFalse(self.ns['WormChestAllowed'](self.chest));self.assertEqual(self.calls,[])

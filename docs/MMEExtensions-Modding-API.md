@@ -1,7 +1,7 @@
 # MME Extensions Modding API
 
 This document describes the stable Papyrus entry points and ModEvents intended
-for other Skyrim mods. The current API version is **22**.
+for other Skyrim mods. The current API version is **23**.
 
 Use `MMEExtensionsAPI.psc`. Do not call `MMEDebug`, `MMENewMilkMaid`,
 `MMEOStimBreastfeeding`, or the Skyrim.Net bridge scripts directly. Those are
@@ -15,6 +15,7 @@ API names are deliberately explicit:
 - A function with **OStim** in its name is OStim-only.
 - A function without a framework name is backend-neutral and does not promise
   OStim, SexLab, or any other scene framework.
+- Version 23 adds reusable timed exhaustion with start/cancel/status, explicit or random poses, and standalone/caller-owned cleanup. See [exhaustion API](Exhaustion-API.md).
 - Version 22 adds read-only cached fullness state, percentage, validity, sample age, coherent snapshots and a typed state-change event. See [fullness status API](Milk-Fullness-API.md).
 - Version 21 adds `RequestBreastfeeding(source, drinker)` with request state, backend, failure and cancellation queries. It uses the enabled OStim service or installed standard SexLab/P+ backend.
 

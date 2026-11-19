@@ -4,6 +4,10 @@
 
 ### Added
 
+- 💤 **Nap Department:** Reusable recovery poses, repaired trap animation registration, and a starter worm that respects its test invitation.
+
+- 🔇 **Quiet Means Quiet:** Saved movement mutes and volumes carry over to the new full-capacity sound slots.
+
 - 🎵 **Dairy Sound Library:** Flops below half, slaps on the way up, and moan slaps when full—with nine pick-your-own movement sound slots!
 
 - 🪤 **Dungeon Dinner Service:** Repeated voices, a little recovery time and editable encounter stories; worms now mind the town limits! **Needs in-game testing.**

@@ -280,9 +280,9 @@ Bool Function WormChestAllowed(ObjectReference chest) Global
         Return False
     EndIf
     Bool quick = MMEDevQuickStart.Enabled() || JsonUtil.GetIntValue("/MMEAlerts/QuickStart", "enabled", 0) == 1
-    Bool allowed = MMEExtensionsNative.IsSafeWormChest(chest, quick, JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1)
-    If !allowed
-        Trace("worm skipped | unsafe chest or location | chest=" + chest)
+    String reason = MMEExtensionsNative.GetWormChestBlockReason(chest, quick, False)
+    If reason != ""
+        Trace("worm skipped | chest=" + chest + " | reason=" + reason)
     EndIf
-    Return allowed
+    Return reason == ""
 EndFunction

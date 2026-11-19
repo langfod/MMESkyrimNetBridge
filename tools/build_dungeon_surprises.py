@@ -44,7 +44,14 @@ def main():
   shutil.copy2(pose_source/filename,dest)
   lines.append('b MMETrapExhausted'+pose+' '+filename)
  (target/actor_dir/'FNIS_MMETraps_List.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+ behavior=target/'meshes/actors/character/behaviors/FNIS_MMETraps_Behavior.hkx'
+ behavior.parent.mkdir(parents=True,exist_ok=True)
+ shutil.copy2(ROOT/'assets/animations/FNIS_MMETraps_Behavior.hkx',behavior)
+ expected=[line.split()[-2] for line in lines]
+ if any(event.encode() not in behavior.read_bytes() for event in expected):
+  raise RuntimeError('Authored MMETraps behavior is stale; regenerate its eight-entry FNIS module')
  rows=[{'path':p.relative_to(target).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in (target/actor_dir).iterdir() if p.is_file()]
+ rows.append({'path':behavior.relative_to(target).as_posix(),'sha256':hashlib.sha256(behavior.read_bytes()).hexdigest()})
  for relative in sorted(assets,key=str):
   source=args.resources/relative;dest=target/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,dest)
   rows.append({'path':relative.as_posix(),'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()})

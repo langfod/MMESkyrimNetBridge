@@ -7,6 +7,7 @@ ObjectReference ExitAnchor
 MilkQUEST MilkController
 Int Kind
 Int Phase = 0
+Int ExhaustionRequest
 Int Epoch
 Int EscapeKey = -1
 Int Presses
@@ -324,6 +325,10 @@ Event OnUpdate()
             Return
         EndIf
     ElseIf Phase == 4
+        If MilkState == 1 && ExhaustionRequest > 0 && !MMEExhaustion.IsActive(Subject)
+            Finish(False)
+            Return
+        EndIf
         If now >= Deadline
             Finish(False)
             Return
@@ -378,29 +383,23 @@ Function BeginAftermath()
             MMEReactionSounds.PlayNewMilkMaidMoan(Subject)
         EndIf
     ElseIf MilkState == 1
-        animation = "MMETrapExhaustedFront"
-        If Utility.RandomInt(0, 1) == 1
-            animation = "MMETrapExhaustedBack"
+        ExhaustionRequest = MMEExhaustion.Start(Subject, 10.0, -1, Owner)
+        If ExhaustionRequest <= 0
+            Trace("exhaustion not accepted; restoring owned state")
+            Finish(False)
+            Return
         EndIf
+        Deadline = Utility.GetCurrentRealTime() + 12.0
+        Trace("exhaustion service accepted | request=" + ExhaustionRequest)
+        RegisterForSingleUpdate(1.0)
+        Return
     EndIf
     If animation == ""
         Trace("aftermath skipped | no enabled milk presentation or animation dependency")
         Finish(False)
         Return
     EndIf
-    If MilkState == 1
-        Int poseID = 0x816
-        If animation == "MMETrapExhaustedBack"
-            poseID = 0x817
-        EndIf
-        Idle pose = Game.GetFormFromFile(poseID, "MME Dungeon Surprises.esp") as Idle
-        If pose == None || !Subject.PlayIdle(pose)
-            Fail("exhaustion idle missing or rejected: regenerate actor behaviors")
-            Return
-        EndIf
-    Else
-        Debug.SendAnimationEvent(Subject, animation)
-    EndIf
+    Debug.SendAnimationEvent(Subject, animation)
     Deadline = Utility.GetCurrentRealTime() + 10.0
     Trace("aftermath dispatched | event=" + animation + " | duration=10; graph playback unconfirmed")
     RegisterForSingleUpdate(1.0)
@@ -471,6 +470,8 @@ Function Finish(Bool completed = False)
         Return
     EndIf
     Closing = True
+    MMEExhaustion.Cancel(Subject, ExhaustionRequest, "trap cleanup")
+    ExhaustionRequest = 0
     StopMilkingAudio()
     If !completed
         MMETrapMilking.Stop(Subject)

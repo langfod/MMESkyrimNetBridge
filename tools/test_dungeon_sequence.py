@@ -38,7 +38,7 @@ class ResourceTests(unittest.TestCase):
 class SequenceTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.now=5;self.live=True
-  self.ns={'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
+  self.ns={'ExhaustionRequest':0,'MMEExhaustion':NS(IsActive=lambda a:False),'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
    'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Update=lambda a,f:self.calls.append(('drain',f)) or f),
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'Finish':lambda x:self.calls.append(('cleanup',x)),
    'Fail':lambda x:self.calls.append(('fail',x)),'ReleaseTrap':lambda x:self.calls.append(('release',x)),
@@ -61,6 +61,12 @@ class SequenceTests(unittest.TestCase):
   self.ns['OnKeyDown'](18)
   for _ in range(4):self.ns['OnKeyDown'](17)
   self.assertEqual(self.calls,[]);self.ns['OnKeyDown'](17);self.assertEqual(self.calls,[('release',True)])
+ def test_aftermath_handoff_not_cleaned_before_token_published(self):
+  self.ns['Phase']=4;self.ns['ExhaustionRequest']=0;self.ns['OnUpdate']()
+  self.assertEqual(self.calls,[('update',1)])
+ def test_finished_exhaustion_is_cleaned_after_handoff(self):
+  self.ns['Phase']=4;self.ns['ExhaustionRequest']=12;self.ns['OnUpdate']()
+  self.assertEqual(self.calls,[('cleanup',False)])
  def test_disabled_qte_never_accepts_input(self):
   self.ns['EscapeKey']=-1
   for _ in range(8):self.ns['OnKeyDown'](17)
@@ -71,7 +77,7 @@ class SequenceTests(unittest.TestCase):
 class CleanupTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.owns=True;self.actor=NS(SetVehicle=lambda x:self.calls.append('vehicle'),Is3DLoaded=lambda:True)
-  self.ns={'Closing':False,'Phase':3,'EscapeKey':17,'Subject':self.actor,'Owner':'ours','MilkController':object(),'OwnMovement':True,'MilkState':1,'Removed':12.,'Anchor':None,'ExitAnchor':None,'Self':object(),'Kind':1,
+  self.ns={'MMEExhaustion':NS(Cancel=lambda *a:self.calls.append('exhaustion-cancel')), 'ExhaustionRequest':0,'Closing':False,'Phase':3,'EscapeKey':17,'Subject':self.actor,'Owner':'ours','MilkController':object(),'OwnMovement':True,'MilkState':1,'Removed':12.,'Anchor':None,'ExitAnchor':None,'Self':object(),'Kind':1,
    'ReleaseConfirmed':False,'StopMilkingAudio':lambda:None,'IsLootChest':lambda:False,'IsLive':lambda:self.owns,'UnregisterForUpdate':lambda:self.calls.append('timer'),'UnregisterForKey':lambda k:self.calls.append('key'),
    'UnregisterForAnimationEvent':lambda *a:None,'EntryEvent':lambda:'entry','ExitEvent':lambda:'exit',
    'MMEAnimationSafety':NS(Owns=lambda *a:self.owns,GetResetBlockReason=lambda *a:'',Release=lambda *a:self.calls.append('owner')),
@@ -80,7 +86,7 @@ class CleanupTests(unittest.TestCase):
    'MMEDungeonTrapText':NS(Notify=lambda *a:self.calls.append('notify'),Narrate=lambda *a:self.calls.append('narrate')),
    'UnregisterForModEvent':lambda *a:None,'StorageUtil':NS(GetFormValue=lambda *a:None,GetIntValue=lambda *a:0),'DisableNoWait':lambda:None,'Delete':lambda:self.calls.append('delete')}
   code=translate('Finish','completed=False',SEQ).splitlines()
-  code.insert(1,'    global Closing,Phase,EscapeKey,Subject,Owner,MilkController,OwnMovement,MilkState,Removed,Anchor,ExitAnchor,Self,Kind')
+  code.insert(1,'    global ExhaustionRequest,Closing,Phase,EscapeKey,Subject,Owner,MilkController,OwnMovement,MilkState,Removed,Anchor,ExitAnchor,Self,Kind')
   exec('\n'.join(code),self.ns)
  def test_pending_mimic_recovery_flushes_after_other_creature(self):
   self.ns['StorageUtil'].GetIntValue=lambda *a:1

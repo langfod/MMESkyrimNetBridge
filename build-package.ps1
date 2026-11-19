@@ -1,3 +1,7 @@
+& python -B (Join-Path $PSScriptRoot "tools/test_fix_migration.py")
+if ($LASTEXITCODE) { throw "Saved movement settings migration failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_exhaustion.py")
+if ($LASTEXITCODE) { throw "Exhaustion lifecycle regression failed" }
 $ErrorActionPreference = "Stop"
 & python -B (Join-Path $PSScriptRoot "tools/movement_sound_catalog.py")
 if ($LASTEXITCODE) { throw "Movement catalog generation failed" }
@@ -99,7 +103,7 @@ $scriptNames = @("MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "M
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
 $scriptNames += "MMEChestEventPool"
 $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
-$scriptNames += "MMETrapMilking"
+$scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEDungeonTrapText"
 
 $scriptNames += "MMEItemAttachments"
