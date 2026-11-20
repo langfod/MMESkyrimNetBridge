@@ -110,3 +110,37 @@ Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool 
         MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, "Narrator: " + text + " Describe only this confirmed dungeon mishap briefly. Do not add milk or venom effects.")
     EndIf
 EndFunction
+
+; Story pools are separate from short notifications and SkyrimNet instructions.
+String Function StoryRoute(Actor subject, Int kind, Int milkState, Bool complete, Float removed) Global
+    String route = "worm"
+    If kind == 2
+        route = "mimic"
+    EndIf
+    If complete
+        If milkState <= 0 || removed <= 0.0
+            Return route + "_complete_presentation"
+        ElseIf MME_Storage.getMilkCurrent(subject) > 0.0
+            Return route + "_complete_partial"
+        EndIf
+        Return route + "_complete"
+    ElseIf milkState == 2
+        Return route + "_begin_new"
+    ElseIf milkState <= 0 || MME_Storage.getMilkCurrent(subject) <= 0.0
+        Return route + "_begin_presentation"
+    EndIf
+    Return route + "_begin"
+EndFunction
+
+Bool Function ShowStory(Actor subject, Int kind, Int milkState, Bool complete, Float removed) Global
+    If subject == None
+        Return False
+    EndIf
+    String route = StoryRoute(subject, kind, milkState, complete, removed)
+    String fallback = "A scandalous dungeon surprise catches {ActorName} in a most peculiar embrace!"
+    If complete
+        fallback = "Released at last, {ActorName} catches her breath on the dungeon floor. What a peculiar adventure!"
+    EndIf
+    MMELog.MasterDiagnostic("[MME Dungeon Story] actor=" + subject + " | route=" + route + " | milkState=" + milkState + " | removed=" + removed)
+    Return MMEStoryPopup.ShowRandomStoryPopup(subject, "/MMEAlerts/DungeonTrapStories", route, fallback, "Dungeon " + route)
+EndFunction

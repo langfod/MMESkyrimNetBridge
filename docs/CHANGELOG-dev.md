@@ -4,6 +4,8 @@
 
 ### Added
 
+- 📖 **Caught Between Chapters:** Mimics and worms now offer a naughty beginning and a breathless ending. Reading time is on the house!
+
 - 🍈 **Facts Before Fluff:** Milk Maid status states the fullness first. Four editable flavor lines let you season the melons—or serve them plain.
 - 👗 Hidden armor traps: your own cuirass can acquire a clingy tenant or a Dwemer upgrade. Treasure now comes with wardrobe consequences!
 

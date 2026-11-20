@@ -10,7 +10,7 @@ class Aftermath(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.live=True;self.roll=0;self.pose=True
   actor=NS(SetVehicle=lambda _:self.calls.append('detach'),PlayIdle=lambda _:self.pose)
-  self.ns={'Phase':3,'Outcome':True,'Subject':actor,'ExitAnchor':None,'MilkState':1,'Removed':5.,'Kind':2,'Deadline':0,
+  self.ns={'ShowEncounterStory':lambda complete:self.calls.append(('story',complete)),'Phase':3,'Outcome':True,'Subject':actor,'ExitAnchor':None,'MilkState':1,'Removed':5.,'Kind':2,'Deadline':0,
    'Owner':'trap','ExhaustionRequest':0,'MMEExhaustion':NS(Start=lambda *a:self.calls.append(('exhaustion',a[1:])) or int(self.pose)), 'IsLive':lambda:self.live,'Finish':lambda x:self.calls.append(('finish',x)),
    'Debug':NS(SendAnimationEvent=lambda a,e:self.calls.append(('event',e))),
    'MMETrapMilking':NS(Finish=lambda *a:self.calls.append(('effects',a[2]))),
@@ -27,10 +27,10 @@ class Aftermath(unittest.TestCase):
   self.assertIn(('exhaustion',(10.0,-1,'trap')),self.calls)
   self.assertNotIn('new-voice',self.calls)
   self.assertEqual(self.ns['Deadline'],112);self.assertEqual(self.ns['Phase'],4)
- def test_new_maid_exclusively_uses_new_maid_reaction(self):
+ def test_new_maid_uses_exhaustion_and_creature_story(self):
   self.ns['MilkState']=2;self.ns['BeginAftermath']()
-  self.assertIn(('event','ZaZAPCHorFd'),self.calls);self.assertIn('new-voice',self.calls)
-  self.assertFalse(any(isinstance(c,tuple) and c[0]=='pose' for c in self.calls))
+  self.assertIn(('exhaustion',(10.0,-1,'trap')),self.calls)
+  self.assertIn(('story',True),self.calls);self.assertNotIn('new-voice',self.calls)
  def test_duplicate_exit_does_not_repeat_effects(self):
   self.ns['BeginAftermath']();self.ns['BeginAftermath']()
   self.assertEqual(self.calls.count(('effects',True)),1);self.assertEqual(self.calls.count(('text',True)),1)
@@ -40,9 +40,9 @@ class Aftermath(unittest.TestCase):
  def test_missing_exhaustion_is_failure_with_cleanup(self):
   self.pose=False;self.ns['BeginAftermath']()
   self.assertIn(('finish',False),self.calls)
- def test_missing_zaz_skips_without_exhaustion_fallback(self):
+ def test_new_maid_exhaustion_does_not_require_zaz(self):
   self.ns['MilkState']=2;self.ns['Game'].GetModByName=lambda _:255;self.ns['BeginAftermath']()
-  self.assertIn(('finish',False),self.calls);self.assertFalse(any(isinstance(c,tuple) and c[0]=='pose' for c in self.calls))
+  self.assertIn(('exhaustion',(10.0,-1,'trap')),self.calls);self.assertNotIn(('finish',False),self.calls)
 class Audio(unittest.TestCase):
  def setUp(self):
   self.store=Memory();self.store.UnsetIntValue=self.store.UnsetFloatValue

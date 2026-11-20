@@ -1,0 +1,106 @@
+{
+  "_authoring": {
+    "world": "Alternate Skyrim. Mimics and dungeon worms are notorious milk-feeding creatures. Some adventurous adult women find their peculiar encounters strangely delightful.",
+    "tone": "Silly, smutty fantasy humor. Playful innuendos, scandalous surprises, delirious delight, magical satisfaction, and playful longing.",
+    "mechanics": "A mimic swallows her entirely; a dungeon worm partially swallows her. Milk-enabled encounters drain available breast milk and leave milk-inducing venom. New conversions awaken a Milk Maid; no-slot and disabled-mechanics encounters preserve presentation only.",
+    "perspective": "Third-person narrator describing the affected adult woman.",
+    "reactions": "Vary gasps, moans, giggles, shivers, dreamy smiles, rosy cheeks, and trembling knees.",
+    "boundary": "Beginning: capture underway, no release. Completion: released onto the floor, exhausted; no new encounter. Only complete pools require actual drainage and empty reserves. Partial and presentation pools must preserve their resource boundaries.",
+    "entries": {
+      "stringList.mimic_begin": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "mimic begin"
+      },
+      "stringList.worm_begin": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "worm begin"
+      },
+      "stringList.mimic_complete": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "mimic complete"
+      },
+      "stringList.worm_complete": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "worm complete"
+      },
+      "stringList.mimic_begin_new": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "mimic begin new"
+      },
+      "stringList.mimic_begin_presentation": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "mimic begin presentation"
+      },
+      "stringList.mimic_complete_partial": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "mimic complete partial"
+      },
+      "stringList.mimic_complete_presentation": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "mimic complete presentation"
+      },
+      "stringList.worm_begin_new": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "worm begin new"
+      },
+      "stringList.worm_begin_presentation": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "worm begin presentation"
+      },
+      "stringList.worm_complete_partial": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "worm complete partial"
+      },
+      "stringList.worm_complete_presentation": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "worm complete presentation"
+      }
+    }
+  },
+  "stringList": {
+    "mimic_begin": [
+      "The treasure chest suddenly yawns open, revealing a most scandalous appetite! Before {ActorName} can protest, the mimic gulps her into its enchanted belly. A warm, tingling venom awakens her prized melons, making them wonderfully heavy as the creature begins sipping their sweet bounty. A delirious giggle escapes her lips. Apparently, the treasure chest has mistaken her for the treasure!",
+      "Gold? Jewels? Not today! The chest springs to life and swallows {ActorName} in one astonishing gulp. Inside, a curious enchantment sends delicious shivers through her body as her girls grow ripe with magical nectar. The mimic eagerly begins collecting its milky reward, drawing a long, dreamy moan from its bewildered guest. Such an extraordinarily improper treasure hunt!",
+      "The chest snaps shut around {ActorName}, whisking her into a surprisingly cozy magical chamber! Its enchanted venom fills her with a dizzying warmth, leaving her melons pleasantly heavy and ready for harvest. As the greedy mimic begins drawing away her sweet bounty, she gasps in astonishment, then melts into a blissful daze. Somewhere in Tamriel, a treasure hunter is having a very peculiar payday!"
+    ],
+    "worm_begin": [
+      "A gigantic dungeon worm erupts from the shadows and scoops {ActorName} halfway into its wriggling embrace! Its enchanted venom spreads a delicious warmth through her body, awakening her melons with an increasingly fruitful heaviness. The creature begins sipping her precious nectar, sending delighted shivers through its captive. A delirious giggle bubbles from her lips. What a terribly forward little gourmand!",
+      "The dungeon floor trembles as an enormous worm lunges forward, swallowing {ActorName} halfway before she can escape! A magical secretion leaves her prized girls tingling and wonderfully ripe, while the creature begins its slow, scandalous harvest. A long, breathless moan escapes her as the enchanted warmth clouds her thoughts with giddy delight. Apparently, this dungeon offers a most unusual spa treatment!",
+      "Without warning, a hungry worm rises beneath {ActorName} and gathers her halfway into its enormous maw! Its peculiar venom sends a delightful shiver through her, leaving her melons heavy with freshly awakened nectar. The creature eagerly begins collecting her bounty as an overwhelming wave of magical bliss makes her gasp. Her cheeks turn rosy, and a dreamy smile appears. Such extraordinary hospitality from the local wildlife!"
+    ],
+    "mimic_complete": [
+      "With one final satisfied burp, the mimic deposits {ActorName} onto the dungeon floor! She lies sprawled in blissful exhaustion, her once-bountiful melons feeling wonderfully light. A dreamy sigh escapes her as the last tingles of enchanted venom dance through her body. Yet already, her girls seem to ache for another filling. What a terribly greedy pair, considering who just had the feast!",
+      "The treasure chest finally releases {ActorName}, leaving her collapsed upon the stone floor with rosy cheeks and a delirious grin. Her precious bounty has been thoroughly collected, but the mimic's sweet enchantment leaves her feeling outrageously satisfied. A silly giggle escapes as she glances back at the innocent-looking chest. Secretly, she wonders whether returning for another treasure hunt might be such a terrible idea!",
+      "{ActorName} tumbles from the mimic and lands in an undignified heap upon the dungeon floor! Her limbs feel heavy, her thoughts delightfully fuzzy, and her freshly emptied melons seem almost disappointed by the sudden silence. A long, contented moan gives way to a sleepy smile. The chest has taken every drop of its peculiar treasure, yet somehow she feels like the one who struck gold!"
+    ],
+    "worm_complete": [
+      "The enormous worm finally releases {ActorName}, leaving her sprawled across the dungeon floor in a wonderfully exhausted daze. Her melons feel deliciously light after their generous donation, though a peculiar ache already whispers of wanting more. She sighs contentedly as the enchanted venom continues its delightful work. Such a greedy creature, and such suspiciously ungrateful girls!",
+      "With a satisfied wiggle, the dungeon worm deposits {ActorName} gently onto the stone floor. She lies there trembling with happy exhaustion, her cheeks rosy and her thoughts swimming in enchanted delight. Her precious nectar has been collected, yet her melons seem terribly eager to replenish their lost bounty. A dreamy giggle escapes her lips. Apparently, even dungeon wildlife knows how to provide excellent customer service!",
+      "The worm finishes its milky feast and releases {ActorName} onto the dungeon floor, leaving her gloriously exhausted and wearing a ridiculous smile. A pleasant warmth lingers through her body while her emptied melons begin their impatient little complaints. She gazes toward the retreating creature with a mischievous glimmer in her eyes. Perhaps, she secretly thinks, this particular dungeon deserves another visit someday!"
+    ],
+    "mimic_begin_new": [
+      "The mimic's enchantment awakens a new Milk Maid in {ActorName}! Her girls tingle with the promise of future bounty as the creature begins its scandalous attentions. A bewildered gasp becomes a dreamy giggle. Apparently, this dungeon offers career opportunities!"
+    ],
+    "mimic_begin_presentation": [
+      "The hungry mimic catches {ActorName} in a scandalously snug embrace! She gasps at the unexpected hospitality, then lets out a thoroughly undignified giggle. Someone should really teach the local wildlife to ask before getting so familiar!"
+    ],
+    "mimic_complete_partial": [
+      "The mimic releases {ActorName} onto the floor, delightfully dazed and catching her breath. Some of her sweet bounty remains, but this scandalous little tasting has left her rosy-cheeked and suspiciously pleased. A dreamy sigh escapes her. Apparently, the dungeon serves samples!"
+    ],
+    "mimic_complete_presentation": [
+      "Released by the mimic, {ActorName} lies on the floor catching her breath, her dignity temporarily misplaced. A shaky giggle escapes her as she considers the dungeon's astonishing manners. Such a terribly forward host!"
+    ],
+    "worm_begin_new": [
+      "The dungeon worm's enchantment awakens a new Milk Maid in {ActorName}! Her girls tingle with the promise of future bounty as the creature begins its scandalous attentions. A bewildered gasp becomes a dreamy giggle. Apparently, this dungeon offers career opportunities!"
+    ],
+    "worm_begin_presentation": [
+      "The hungry dungeon worm catches {ActorName} in a scandalously snug embrace! She gasps at the unexpected hospitality, then lets out a thoroughly undignified giggle. Someone should really teach the local wildlife to ask before getting so familiar!"
+    ],
+    "worm_complete_partial": [
+      "The dungeon worm releases {ActorName} onto the floor, delightfully dazed and catching her breath. Some of her sweet bounty remains, but this scandalous little tasting has left her rosy-cheeked and suspiciously pleased. A dreamy sigh escapes her. Apparently, the dungeon serves samples!"
+    ],
+    "worm_complete_presentation": [
+      "Released by the dungeon worm, {ActorName} lies on the floor catching her breath, her dignity temporarily misplaced. A shaky giggle escapes her as she considers the dungeon's astonishing manners. Such a terribly forward host!"
+    ]
+  }
+}

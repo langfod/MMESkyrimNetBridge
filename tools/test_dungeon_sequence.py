@@ -38,15 +38,22 @@ class ResourceTests(unittest.TestCase):
 class SequenceTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.now=5;self.live=True
-  self.ns={'ExhaustionRequest':0,'MMEExhaustion':NS(IsActive=lambda a:False),'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
+  self.ns={'StoryPending':False,'StoryOpened':False,'StoryStarted':0,'UI':NS(IsMenuOpen=lambda _:False),'ResumeStoryClock':lambda:self.calls.append(('resume',)), 'ExhaustionRequest':0,'MMEExhaustion':NS(IsActive=lambda a:False),'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
    'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Update=lambda a,f:self.calls.append(('drain',f)) or f),
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'Finish':lambda x:self.calls.append(('cleanup',x)),
    'Fail':lambda x:self.calls.append(('fail',x)),'ReleaseTrap':lambda x:self.calls.append(('release',x)),
    'RegisterForSingleUpdate':lambda x:self.calls.append(('update',x))}
   for name,args in [('OnUpdate',''),('OnKeyDown','keyCode')]:
    source=SEQ.replace('Event '+name+'(','Function '+name+'(').replace('EndEvent','EndFunction')
-   code=translate(name,args,source).replace('+ Phase', '+ str(Phase)').splitlines();code.insert(1,'    global Phase,MilkState,LastTick,Deadline,Removed,Subject,Presses,EscapeKey,AlignmentMidpoint')
+   code=translate(name,args,source).replace('+ Phase', '+ str(Phase)').splitlines();code.insert(1,'    global Phase,MilkState,LastTick,Deadline,Removed,Subject,Presses,EscapeKey,AlignmentMidpoint,StoryOpened')
    exec('\n'.join(code),self.ns)
+ def test_reading_story_blocks_drain_release_and_escape(self):
+  self.ns['StoryPending']=True;self.ns['UI'].IsMenuOpen=lambda _:True;self.now=100
+  self.ns['OnUpdate']();self.ns['OnKeyDown'](17)
+  self.assertEqual(self.calls,[('update',1)]);self.assertTrue(self.ns['StoryOpened'])
+ def test_missing_popup_resumes_instead_of_locking(self):
+  self.ns['StoryPending']=True;self.now=100;self.ns['OnUpdate']()
+  self.assertEqual(self.calls,[('resume',),('update',1)])
  def test_hold_tick_drains_fraction_and_rearms_once(self):
   self.ns['OnUpdate']();self.assertEqual(self.calls,[('drain',.5),('update',1)])
  def test_alignment_midpoint_is_logged_only_once(self):
@@ -78,7 +85,7 @@ class CleanupTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.owns=True;self.actor=NS(SetVehicle=lambda x:self.calls.append('vehicle'),Is3DLoaded=lambda:True)
   self.ns={'MMEExhaustion':NS(Cancel=lambda *a:self.calls.append('exhaustion-cancel')), 'ExhaustionRequest':0,'Closing':False,'Phase':3,'EscapeKey':17,'Subject':self.actor,'Owner':'ours','MilkController':object(),'OwnMovement':True,'MilkState':1,'Removed':12.,'Anchor':None,'ExitAnchor':None,'Self':object(),'Kind':1,
-   'ReleaseConfirmed':False,'StopMilkingAudio':lambda:None,'IsLootChest':lambda:False,'IsLive':lambda:self.owns,'UnregisterForUpdate':lambda:self.calls.append('timer'),'UnregisterForKey':lambda k:self.calls.append('key'),
+   'StoryPending':False,'UnregisterForMenu':lambda _:None,'ReleaseConfirmed':False,'StopMilkingAudio':lambda:None,'IsLootChest':lambda:False,'IsLive':lambda:self.owns,'UnregisterForUpdate':lambda:self.calls.append('timer'),'UnregisterForKey':lambda k:self.calls.append('key'),
    'UnregisterForAnimationEvent':lambda *a:None,'EntryEvent':lambda:'entry','ExitEvent':lambda:'exit',
    'MMEAnimationSafety':NS(Owns=lambda *a:self.owns,GetResetBlockReason=lambda *a:'',Release=lambda *a:self.calls.append('owner')),
    'Game':NS(GetPlayer=lambda:self.actor,SetPlayerAIDriven=lambda x:self.calls.append('controls')),

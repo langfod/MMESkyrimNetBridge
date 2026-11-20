@@ -33,6 +33,7 @@
 - DungeonTraps.json supplies six event routes per text channel: each creature’s capture, confirmed new registration and release. Each notification pool has five variants of at most90 characters including literal placeholders.
 - Magelight exposes all six notification pools and six AI prompts, with editable titles and personal overrides consumed by gameplay. _authoring format/intent and the short participation premise are reader/Codex notes, never appended to runtime prompts.
 - Original aphrodisiac wording is narrative flavor; it does not add a gameplay venom effect. Animation-only encounters use factual capture/release fallback text instead of claiming disabled milk effects.
+- DungeonTrapStories.json supplies two game-pausing chapters per successful encounter: confirmed capture and released exhaustion. One default-on Mimic & Worm Stories toggle covers player and NPC subjects. Reading suspends capture/exhaustion clocks; duplicate callbacks, interruptions and load recovery do not replay chapters. Conversion, partial-drain and presentation-only pools preserve actual resource outcomes. Creature conversions use exhaustion instead of the generic new-Maid pose. Authoring metadata never enters displayed prose.
 - Notifications and Skyrim.Net narration have separate toggles. Optional generation never controls release; the existing global narration instructions and actor context are appended through the normal Skyrim.Net boundary.
 - MCM help is localized in Russian and Chinese. New encounter prose currently falls back to English.
 

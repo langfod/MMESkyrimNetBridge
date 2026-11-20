@@ -5657,6 +5657,7 @@ Function DrawTrapsPage()
     dungeonTrapKeyOption = AddKeyMapOption(MMELocalization.Text("Escape Button"), JsonUtil.GetIntValue(SettingsFile, "dungeonTrapEscapeKey", 17))
     AddToggleOptionST("DungeonMilk", MMELocalization.Text("Trap Milk Effects"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapMilk", 1) == 1)
     AddToggleOptionST("DungeonConversion", MMELocalization.Text("Traps Can Create Milk Maids"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapConversion", 1) == 1)
+    AddToggleOptionST("DungeonStories", MMELocalization.Text("Mimic & Worm Stories"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStories", 1) == 1)
     AddToggleOptionST("DungeonNotifications", MMELocalization.Text("Trap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNotifications", 1) == 1)
     AddToggleOptionST("DungeonNarration", MMELocalization.Text("Trap Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Normal Chest Event Pool"))
@@ -6602,6 +6603,21 @@ State DungeonConversion
     EndEvent
     Event OnHighlightST()
         SetInfoText(MMELocalization.Text("Allow eligible adult women to become Milk Maids during creature encounters. Respects the Milk Maid Curse toggle and existing maid slots."))
+    EndEvent
+EndState
+
+State DungeonStories
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStories", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStories", value)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStories", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Two naughty chapters: caught, then caught your breath. Mimic and worm stories pause the game for you or an NPC."))
     EndEvent
 EndState
 
