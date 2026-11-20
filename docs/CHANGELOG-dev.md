@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- 🪄 **N/A, Not Nope:** Missing arousal or milk stats no longer slam the roster and editor shut.
+
 - 🔤 **Capital Melons:** Status flavor edits survive Papyrus capitalizing their names. Full means full, even with a fancy F.
 
 ### Improved

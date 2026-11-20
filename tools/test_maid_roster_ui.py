@@ -38,7 +38,7 @@ class RosterContracts(unittest.TestCase):
   support=source.split('Bool Function ArousalReaderAvailable()',1)[1].split('EndFunction',1)[0]
   self.assertIn('If !MMEArousalBridge.IsAvailable()',support)
   self.assertIn('readerQuest != None || readerFaction != None',support)
-  scan=source.split('String arousalJson = "null"',1)[1].split('rows +=',1)[0]
+  scan=source.split('String arousalJson = ""',1)[1].split('rows +=',1)[0]
   self.assertIn('If arousalReadable',scan);self.assertIn('!candidate.IsDead() && !candidate.IsDisabled()',scan)
   self.assertEqual(source.count('MMEArousalBridge.GetCurrentArousal(candidate)'),1)
   self.assertIn('arousalKnown += 1',scan);self.assertIn('arousalUnknown += 1',scan)
@@ -59,6 +59,16 @@ class RosterContracts(unittest.TestCase):
   self.assertNotRegex(source,r'setLactacid|changeLactacid|MME.MilkMaid.Level')
   compiled=(CHOICE/'Scripts/MMEMaidRosterUI.pex').read_bytes().lower()
   self.assertIn(b'getlactacidcurrent',compiled);self.assertIn(b'getlactacidmaximum',compiled)
+ def test_missing_numbers_are_omitted(self):
+  source=(CHOICE/'Source/Scripts/MMEMaidRosterUI.psc').read_text(encoding='utf-8-sig')
+  refresh=source.split('Function RefreshRoster()',1)[1].split('EndFunction',1)[0]
+  self.assertNotIn('"null"',refresh)
+  for field in ['capacity','percent','lactacid','lactacidMaximum','arousal']:
+   self.assertIn('String '+field+'Json = ""',refresh)
+   self.assertIn(field+'Json = ",\\"'+field+'\\":',refresh)
+  error=source.split('Event OnPageError(',1)[1].split('EndEvent',1)[0]
+  self.assertIn('StringUtil.Find(strArg, " | payload=")',error)
+  self.assertNotIn('view=" + ViewId',error)
  def test_real_frontend(self):
   subprocess.run(['node',str(ROOT/'tools/test_maid_roster_page.cjs'),str(CHOICE/'Magelight/mmeextensions/views/roster/index.html')],check=True)
  def test_compiled_array_guards(self):

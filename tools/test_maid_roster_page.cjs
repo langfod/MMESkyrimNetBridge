@@ -111,3 +111,15 @@ assert.equal(elements.rows.children[1].children.length,4);
 window.setRoster({session:'31',rows:[{name:'Hulda',lactacid:0,lactacidMaximum:10}]});
 assert.equal(elements.rows.children[0].children[1].firstChild.children[2].firstChild.textContent,'Lactacid 0.0 / 10.0');
 console.log('PASS: Lactacid zero/fractional/per-actor maxima/overflow, N/A and malformed values, keyboard tooltip, independent player/NPC rows and refresh.');
+
+// Unknown optional values are omitted by Papyrus, avoiding case-sensitive JSON keywords.
+let sessionStarts=0;window.editorSessionChanged=()=>sessionStarts++;
+window.setRoster('{"session":"missing","arousalAvailable":1,"rows":[{"name":"Player","milk":0,"player":1,"available":1,"token":"40:0"}]}');
+assert.equal(sessionStarts,1);assert.equal(elements.rows.children.length,1);
+assert.equal(elements.rows.children[0].children[2].firstChild.firstChild.firstChild.textContent,'N/A');
+assert(elements.rows.children[0].children[1].textContent.includes('0.0 / N/A'));
+assert(elements.rows.children[0].children[1].textContent.includes('Lactacid N/A / N/A'));
+window.setRoster('{"session":"zero","arousalAvailable":1,"rows":[{"name":"Player","milk":0,"capacity":4,"percent":0,"lactacid":0,"lactacidMaximum":5,"arousal":0}]}');
+assert.equal(sessionStarts,2);assert.equal(elements.rows.children[0].children[2].firstChild.firstChild.firstChild.textContent,'0.0%');
+assert(elements.rows.children[0].children[1].textContent.includes('Lactacid 0.0 / 5.0'));
+console.log('PASS: missing numeric fields preserve roster/editor session; real zeros stay zero.');
