@@ -163,7 +163,11 @@ String Function GetRaw(String fileKey, String routeKey) Global
         If personal[0] == "pool"
             selected = 1 + Utility.RandomInt(0, personal.Length - 2)
         EndIf
-        MMENarrationOverrides.TraceSource(entryId, "personal", personal.Length - 1)
+        If fileKey == "ActorStatus"
+            MMENarrationOverrides.TraceSource(entryId, "resolved status flavor", personal.Length - 1)
+        Else
+            MMENarrationOverrides.TraceSource(entryId, "personal", personal.Length - 1)
+        EndIf
         Return personal[selected]
     EndIf
     If MMENarrationDefaults.Tokens(fileKey, routeKey) == ""

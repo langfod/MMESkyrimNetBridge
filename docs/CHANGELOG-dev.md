@@ -7,6 +7,10 @@
 - 🍈 **Facts Before Fluff:** Milk Maid status states the fullness first. Four editable flavor lines let you season the melons—or serve them plain.
 - 👗 Hidden armor traps: your own cuirass can acquire a clingy tenant or a Dwemer upgrade. Treasure now comes with wardrobe consequences!
 
+### Fixed
+
+- 🔤 **Capital Melons:** Status flavor edits survive Papyrus capitalizing their names. Full means full, even with a fancy F.
+
 ### Improved
 - 🎲 Available armor addons and hidden attachments get equal turns in the treasure lottery. Extra colors no longer buy extra tickets!
 - 🎭 Full Maid roster? Dungeon surprises keep their theatrics and leave the milk bookkeeping alone.

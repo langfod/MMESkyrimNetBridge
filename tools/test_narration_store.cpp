@@ -126,7 +126,9 @@ int main(int argc, char** argv)
         Write(root / "MMEAlerts/TentacleEffectNarration.json",R"({"arousal":["{actor} feels old magic."]})");
         auto legacy = Call(store,{{"operation","legacy"}});
         Check(legacy["changes"].contains("TentacleArmor.effects_arousal"), "explicit legacy capture preview");
+        Write(root / "MMEAlerts/Narration/ActorStatus.json", R"({"schemaVersion":1,"routes":{"full":{"template":"Custom base full flavor."}}})");
         auto flavorStart=Call(store,{{"operation","load"}});
+        Check(store.Values("actorStatus.Full")==std::vector<std::string>{"string","Custom base full flavor."},"base JSON path remains canonical despite VM casing");
         for(const auto* tier:{"empty","below_half","half_to_full","full"}) {
             const auto id=std::string("ActorStatus.")+tier;
             auto blank=Call(store,{{"operation","saveBatch"},{"revision",flavorStart["revision"]},{"changes",{{id,""}}}});
@@ -134,12 +136,15 @@ int main(int argc, char** argv)
             auto values=store.Values(id);Check(values.size()==2 && values[1].empty(),"blank override retained as value, not reset");
             Call(store,{{"operation","load"}});values=store.Values(id);Check(values.size()==2 && values[1].empty(),"blank flavor survives reload");
             flavorStart=Call(store,{{"operation","saveBatch"},{"revision",Call(store,{{"operation","load"}})["revision"]},{"changes",{{id,nullptr}}}});
-            Check(flavorStart["ok"]==true && store.Values(id).empty(),"reset restores base flavor");
+            auto restored=store.Values(id);Check(flavorStart["ok"]==true && restored.size()==2 && !restored[1].empty(),"reset restores base flavor");
+            std::string mixed=id;std::transform(mixed.begin(),mixed.end(),mixed.begin(),[](unsigned char ch){return static_cast<char>(std::toupper(ch));});
+            Check(store.Values(mixed)==restored,"Papyrus case folding resolves exact flavor entry");
         }
         auto catalog = Call(store,{{"operation","catalog"}});
         Check(catalog["entries"].size() == 213, "complete catalog via bounded downloads");
         std::size_t aiEntries = 0, messageEntries = 0, internalEntries = 0;
         for (const auto& meta : catalog["entries"]) {
+            Check(meta.value("allowEmpty",false) == (meta["id"].get<std::string>().rfind("ActorStatus.",0)==0), "blank capability crosses actual native catalog transport");
             const auto& display = meta["presentation"];
             Check(!display["title"].get<std::string>().empty() && !display["description"].get<std::string>().empty(), "catalog supplies player explanations");
             if (!display["visible"].get<bool>()) ++internalEntries;

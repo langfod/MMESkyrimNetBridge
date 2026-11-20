@@ -24,7 +24,7 @@ def generate():
         for key,meta in routes.items():
             entries[f'{feature}.{key}']=dict(file=f'Narration/{feature}.json',path=['routes',key,'template'],
                 group=feature,label=label(key),family='AI narration',required=meta['tokens'],
-                allowed=meta['tokens'],aliases=True,poolOnly=False,allowEmpty=meta.get('allowEmpty',False),default=document['routes'][key]['template'])
+                allowed=meta['tokens'],aliases=True,poolOnly=False,allowEmpty=meta.get('allowEmpty',False),runtimeResolved=feature=='ActorStatus',default=document['routes'][key]['template'])
     for name in POOLS:
         document=json.loads((DATA/f'{name}.json').read_text(encoding='utf-8-sig'))
         typed='stringList' in document

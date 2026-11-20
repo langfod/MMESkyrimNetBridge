@@ -240,7 +240,7 @@ namespace MME::Narration
     {
         auto snapshot = document["overrides"];
         for (const auto& [id,meta] : Catalog().items())
-            if (meta.value("optionalTier",false)) snapshot[id]["template"] = Effective(document,bases,id,false);
+            if (meta.value("optionalTier",false) || meta.value("runtimeResolved",false)) snapshot[id]["template"] = Effective(document,bases,id,false);
         std::scoped_lock snapshotLock(snapshotMutex_);
         published_ = std::move(snapshot); revision_ = std::move(revision);
         failure_.clear(); runtimeFailure_.clear();
@@ -463,6 +463,7 @@ namespace MME::Narration
                 for (const auto& [id,meta] : Catalog().items()) {
                     snapshot["entries"].push_back(Json{{"id",id},{"label",meta["label"]},{"group",meta["group"]},{"family",meta["family"]},
                         {"required",meta["required"]},{"allowed",meta["allowed"]},{"poolOnly",meta["poolOnly"]},
+                        {"allowEmpty",meta.value("allowEmpty",false)},
                         {"presentation",meta["presentation"]},
                         {"customTitle",document.contains("titles") && document["titles"].contains(id) ? document["titles"][id] : Json(nullptr)},
                         {"customized",document["overrides"].contains(id)}});
@@ -528,8 +529,14 @@ namespace MME::Narration
     std::vector<std::string> Store::Values(std::string_view id)
     {
         std::scoped_lock lock(snapshotMutex_);
-        auto it = published_.find(std::string(id));
-        if (it == published_.end() || !Catalog().contains(std::string(id))) return {};
+        // Papyrus interns strings without case, so enum-like "full" may arrive as "Full".
+        // Resolve only the four status IDs; preserve all other entry semantics.
+        std::string canonical(id), folded(id);
+        std::transform(folded.begin(), folded.end(), folded.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        for (const auto* tier : {"empty", "below_half", "half_to_full", "full"})
+            if (folded == std::string("actorstatus.") + tier) canonical = std::string("ActorStatus.") + tier;
+        auto it = published_.find(canonical);
+        if (it == published_.end() || !Catalog().contains(canonical)) return {};
         const auto& value = (*it)["template"];
         std::vector<std::string> result{ value.is_array() ? "pool" : "string" };
         if (value.is_array()) for (const auto& text : value) result.push_back(text.get<std::string>());
