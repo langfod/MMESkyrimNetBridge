@@ -41,11 +41,13 @@
 
 ## Diagnostics
 
-- **Traces:** Gate new/changed gameplay traces behind master Papyrus logging; use consistent subsystem prefixes.
-  - Cover entry, actor, eligibility, result, cleanup and useful skips.
+- **Context:** Help developers see what happens as the code executes.
+  - When evidence is insufficient, add footprints at key points to locate failures and follow execution routes.
+- **Footprints:** Papyrus traces or similar diagnostics, gated behind the master Papyrus logging switch.
+  - Track key events and execution routes.
 - **Alarms:** Log genuine failures, broken prerequisites and impossible states regardless of master logging.
   - Include subsystem, operation, relevant actor and reason.
-  - Deduplicate or rate-limit.
+  - Deduplicate or rate-limit repeated alarms.
 
 ---
 
@@ -60,7 +62,7 @@
 
 - **Research:** Inspect affected code, dependencies and original MME behavior.
 - **Regression Controls:** Identify before implementation:
-  - **Traces:** Gated diagnostics needed for new code or fixes.
+  - **Footprints:** Gated diagnostics needed for new code or fixes.
   - **Alarms:** Genuine failures needing ungated, deduplicated logging.
   - **Script Ownership:** Existing owner, or exact new filename and responsibility.
   - **Not Applicable:** Mark controls that do not apply as **NA**.
@@ -81,8 +83,6 @@
 - **Style:** Always review [example-changelog.md](docs/example-changelog.md) before writing entries.
   - **Tone:** Silly.
   - **Emojis:** Yes.
-- **Update:** [CHANGELOG-dev.md](docs/CHANGELOG-dev.md).
-  - One short, humorous bullet per change under Added, Improved or Fixed.
 
 ## Install in MO2
 
