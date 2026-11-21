@@ -4,6 +4,8 @@
 
 ### Added
 
+- 📚 **Hungry Treasure, Familiar Pleasure:** Milk Maids now know their milk-loving mimics and chest-guarding worms.
+
 - 🥛 **Milk-Scented Mischief:** Fuller Milk Maids attract more chest-trap trouble! Set the bonus from 0–100%; mimics keep their usual manners.
 
 - 📖 **Caught Between Chapters:** Mimics and worms now offer a naughty beginning and a breathless ending. Reading time is on the house!

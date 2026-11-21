@@ -30,3 +30,5 @@ live import/retrieval, edit/revert, and save/load acceptance remain to be tested
 References:
 - https://github.com/MinLL/SkyrimNet-GamePlugin/blob/main/docs/modding/MIGRATING_TO_BETA25.md
 - https://github.com/MinLL/SkyrimNet-Plugins/blob/main/schemas/knowledge-pack.schema.json
+
+Pack 1.0.1 adds brief mimic and dungeon-worm definitions, sought-out encounter lore, and matching retrieval tags. The Milk Maid-only personal preference stays in `Lore.milkmaid_lore`; these passages do not change trap gameplay. Existing Skyrim.Net personal edits remain authoritative.
