@@ -114,6 +114,7 @@ $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickst
 $scriptNames += "MMEChestEventPool", "MMETrapChance"
 $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
+$scriptNames += "MMEPatronEncounterAPI", "MMEPatronEncounterController", "MMEPatronEncounterLine", "MMEPatronEncounterPlayerAlias"
 $scriptNames += "MMEDungeonTrapText"
 
 $scriptNames += "MMEItemAttachments", "MMEArmorTrapPool", "MMEChestAttachmentTrap"
@@ -551,6 +552,13 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Russian-Edition.md') -Desti
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Chinese-Edition.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Personal-Entry-Titles.md') -Destination $packageDocs
 
+& dotnet run --project (Join-Path $projectRoot 'tools/patron-encounter-builder') -- (Join-Path $projectRoot 'MME Extensions - Patron Encounters.esp')
+if ($LASTEXITCODE) { throw 'Patron encounter record build failed' }
+Copy-Item -LiteralPath (Join-Path $projectRoot 'MME Extensions - Patron Encounters.esp') -Destination $stageDir
+New-Item -ItemType Directory -Force -Path (Join-Path $stageDir 'SEQ') | Out-Null
+Copy-Item -LiteralPath (Join-Path $projectRoot 'SEQ/MME Extensions - Patron Encounters.seq') -Destination (Join-Path $stageDir 'SEQ')
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Patron-Encounters.md') -Destination $packageDocs
+
 # Copy the active compiled scripts and matching sources.
 foreach ($scriptName in $scriptNames) {
     Copy-Item -LiteralPath (Join-Path $compiledDir "$scriptName.pex") -Destination $packageScripts
@@ -947,5 +955,7 @@ if ($LASTEXITCODE) { throw 'Dungeon trap archive payload is stale or incomplete'
 & (Join-Path $projectRoot "tools\Test-FomodXmlEncoding.ps1") -ArchivePath $zipPath
 
 Write-Host ""
+& python -B (Join-Path $projectRoot 'tools/verify_patron_encounter_archive.py') $zipPath
+if ($LASTEXITCODE) { throw 'Patron encounter archive verification failed' }
 Write-Host "Package created successfully:" -ForegroundColor Green
 Write-Host $zipPath

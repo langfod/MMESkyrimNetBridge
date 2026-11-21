@@ -93,6 +93,7 @@ window.setRoster=function(payload){
    const available=maid.available===1||maid.available===true;const player=maid.player===1||maid.player===true;
    actionButton(player?'Drink':'Give Milk','drink',!available);actionButton('Self Milk','self',!available||maid.selfReason!=='');
    const modeButton=actionButton('MME milking mode: '+modeLabel,auto?'mode_manual':'mode_auto',!validMode||modeReason!=='','Original MME milking mode: '+modeLabel+'. Click to set '+(auto?'Manual':'Auto')+'. Mirrors the original MME setting only; Extensions Auto Self-Milking is separate. Updates here without starting a milking action.');
+   if(!player)actionButton('Find a thirsty patron','patron',!available,'Offer a nearby adult patron a fresh milk break.');
    modeButton.className+=' '+(auto?'mode-auto':'mode-manual');modeButton.setAttribute('aria-pressed',String(auto));row.appendChild(actionCell);rows.appendChild(row);
   });
   empty.hidden=data.rows.length>0;empty.textContent=data.message||'No registered Milk Maids.';count.textContent=data.rows.length+' Milk Maid'+(data.rows.length===1?'':'s');notice.textContent=data.message||'Change automatic milking here, or choose a drink/self-milk action to close the panel and begin.';refresh.disabled=false;

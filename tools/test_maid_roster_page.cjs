@@ -123,3 +123,11 @@ window.setRoster('{"session":"zero","arousalAvailable":1,"rows":[{"name":"Player
 assert.equal(sessionStarts,2);assert.equal(elements.rows.children[0].children[2].firstChild.firstChild.firstChild.textContent,'0.0%');
 assert(elements.rows.children[0].children[1].textContent.includes('Lactacid 0.0 / 5.0'));
 console.log('PASS: missing numeric fields preserve roster/editor session; real zeros stay zero.');
+
+calls.length=0;window.setRoster(JSON.stringify({session:"90",rows:[{token:'90:0',player:false,available:true,milkingMode:0,modeReason:'',selfReason:'',name:'Maid',milk:3,capacity:3,percent:100,status:'full'},{token:'90:1',player:true,available:true,milkingMode:0,modeReason:'',selfReason:'',name:'Player',milk:3,capacity:3,percent:100,status:'full'}]}));
+const patronActions=elements.rows.children[0].children[2].firstChild;
+const patronButton=patronActions.children.find(x=>x.firstChild['aria-label']==='Find a thirsty patron').firstChild;
+assert(!elements.rows.children[1].children[2].firstChild.children.some(x=>x.firstChild['aria-label']==='Find a thirsty patron'));
+patronButton.listeners.click();assert.deepEqual(calls.pop(),['action','90|90:0|patron']);
+patronButton.listeners.click();assert(!calls.some(x=>x[0]==='action'));
+console.log('PASS: NPC-only patron button, exact selected-Maid token and duplicate-click guard');

@@ -12,6 +12,7 @@ Scriptname MMEAlertsMCM extends SKI_ConfigBase
 String SettingsFile = "/MMEAlerts/Settings"
 Int installedBackendOption = -1
 Int rosterOpenOption = -1
+Int patronEncounterOption = -1
 Int rosterEnabledOption = -1
 Int rosterKeyOption = -1
 Int dungeonTrapKeyOption = -1
@@ -1834,6 +1835,7 @@ EndFunction
 Event OnPageReset(String page)
     installedBackendOption = -1
     rosterOpenOption = -1
+    patronEncounterOption = -1
     rosterEnabledOption = -1
     rosterKeyOption = -1
     dungeonTrapKeyOption = -1
@@ -3038,6 +3040,18 @@ Event OnOptionSelect(Int option)
             SetTextOptionValue(option, MMELocalization.Text("Close MCM to open"))
             MMELog.MasterDiagnostic("[MME Maid Roster UI] open queued | source=MCM")
         EndIf
+        Return
+    ElseIf option == patronEncounterOption
+        Int patronEnabled = 1 - JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enablePatronEncounters", patronEnabled)
+        JsonUtil.Save(SettingsFile, False)
+        If patronEnabled == 0
+            MMEPatronEncounterController patronService = MMEPatronEncounterAPI.Get()
+            If patronService != None
+                patronService.Recover()
+            EndIf
+        EndIf
+        ForcePageReset()
         Return
     ElseIf option == rosterEnabledOption
         Int rosterEnabled = 1 - JsonUtil.GetIntValue(SettingsFile, "maidRosterUiEnabled", 1)
@@ -6265,6 +6279,7 @@ Function DrawGeneralPage()
     newMilkMaidMoansOption = AddToggleOption(MMELocalization.Text("New Milk Maid Moans"), JsonUtil.GetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1) == 1)
     MMEOriginalSettings.DrawGeneralAt(Self, 7)
     AddHeaderOption(MMELocalization.Text("Milk Maid Roster"))
+    patronEncounterOption = AddToggleOption(MMELocalization.Text("Milk Maid Patron Offers"), JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1) == 1)
     rosterEnabledOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Roster"), JsonUtil.GetIntValue(SettingsFile, "maidRosterUiEnabled", 1) == 1)
     Int rosterFlags = OPTION_FLAG_NONE
     If !RosterUiAvailable() || JsonUtil.GetIntValue(SettingsFile, "maidRosterUiEnabled", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableMMEExtensions", 1) != 1

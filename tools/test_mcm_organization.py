@@ -58,7 +58,8 @@ for page, text in builders.items():
         assignments[option] = page
 for option, page in homes.items():
     assert assignments.get(option) == page, (option, assignments.get(option), page)
-assert len(assignments) == 340
+assert len(assignments) == 341
+assert assignments['patronEncounterOption'] == 'DrawGeneralPage'
 for option in ('moraArmorChestTrapOption', 'moraArmorOutsideRegionOption', 'moraRegionArmorTrapChanceOption'):
     assert assignments[option] == 'DrawTrapsPage'
 assert assignments['flushSpecialArmorOption'] == 'DrawTroubleshootPage'

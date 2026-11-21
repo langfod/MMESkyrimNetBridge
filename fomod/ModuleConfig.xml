@@ -1,4 +1,4 @@
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+﻿<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
   <moduleName>MME Extensions</moduleName>
   <requiredInstallFiles>
     <folder source="Scripts" destination="Scripts" priority="0" />
@@ -8,6 +8,7 @@
     <folder source="meshes" destination="meshes" priority="0" />
     <folder source="Docs" destination="Docs" priority="0" />
     <folder source="SEQ" destination="SEQ" priority="0" />
+    <file source="MME Extensions - Patron Encounters.esp" destination="MME Extensions - Patron Encounters.esp" priority="0" />
     <file source="MMEAlert.esp" destination="MMEAlert.esp" priority="0" />
     <file source="MMEAlert_DISTR.ini" destination="MMEAlert_DISTR.ini" priority="0" />
     <file source="README.md" destination="README.md" priority="0" />

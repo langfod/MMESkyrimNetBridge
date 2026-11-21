@@ -589,7 +589,7 @@ Event OnActionClick(String eventName, String strArg, Float numArg, Form sender)
     If rowIndex < 0 || rowIndex >= SnapshotActors.Length || (rowIndex as String) != rowToken[1]
         Return
     EndIf
-    If parts[2] != "drink" && parts[2] != "self" && parts[2] != "mode_auto" && parts[2] != "mode_manual"
+    If parts[2] != "patron" && parts[2] != "drink" && parts[2] != "self" && parts[2] != "mode_auto" && parts[2] != "mode_manual"
         Return
     EndIf
     If SnapshotActors[rowIndex] == None
@@ -635,7 +635,10 @@ Event OnUpdate()
             Return
         EndIf
         Bool accepted = False
-        If requestedAction == "self"
+        If requestedAction == "patron"
+            accepted = MMEPatronEncounterAPI.RequestPatronFeed(target) > 0
+            Trace("patron dispatch | actor=" + target + " | accepted=" + accepted)
+        ElseIf requestedAction == "self"
             ConfirmActor = target
             ConfirmDeadline = Utility.GetCurrentRealTime() + 12.0
             accepted = MMEExtensionsAPI.TrySelfMilk(target)

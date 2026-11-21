@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🥛 **Thirst Trap:** Send a Milk Maid to offer a nearby patron something fresher than tavern ale. Tankards suddenly feel inadequate!
+
 - 📚 **Hungry Treasure, Familiar Pleasure:** Milk Maids now know their milk-loving mimics and chest-guarding worms.
 
 - 🥛 **Milk-Scented Mischief:** Fuller Milk Maids attract more chest-trap trouble! Set the bonus from 0–100%; mimics keep their usual manners.
