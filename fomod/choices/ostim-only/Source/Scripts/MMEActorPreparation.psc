@@ -45,7 +45,7 @@ Int Function Begin(Actor target, String owner, Bool aggressive = False) Global
     ; delayed completion now sees lost ownership and cannot reset the new scene.
     String basicOwner = MMEAnimationSafety.GetOwner(target)
     If aggressive && MMEAnimationSafety.IsBasicActivityOwner(basicOwner)
-        MMEMinorAnimations.Cancel(target, basicOwner, "Magical shout takeover", False)
+        MMEMinorAnimations.Cancel(target, basicOwner, "Ordinary activity takeover", False)
     EndIf
     blocked = BlockReason(target, aggressive)
     If blocked != ""
@@ -155,4 +155,25 @@ Bool Function ReleaseFrameworkHold(Actor target, String owner) Global
     EndIf
     MMELog.MasterDiagnostic("[MME Actor Preparation] framework owns approach | actor=" + target + " | owner=" + owner)
     Return True
+EndFunction
+
+; Social interactions may end furniture/ordinary idles, never external scenes.
+; Existing gentle/aggressive callers retain their original contracts.
+String Function SocialBlockReason(Actor target, String owner = "") Global
+    If target == None
+        Return "actor missing"
+    EndIf
+    If target.GetSleepState() != 0
+        Return "sleeping"
+    EndIf
+    If target.GetCurrentScene() != None || target.IsInDialogueWithPlayer()
+        Return "dialogue or scene active"
+    EndIf
+    Return BlockReason(target, True, owner)
+EndFunction
+Int Function BeginSocial(Actor target, String owner) Global
+    If SocialBlockReason(target) != ""
+        Return 0
+    EndIf
+    Return Begin(target, owner, True)
 EndFunction

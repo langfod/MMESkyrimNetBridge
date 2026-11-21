@@ -1,3 +1,5 @@
+& python -B (Join-Path $PSScriptRoot "tools/test_patron_preparation.py")
+if ($LASTEXITCODE) { throw "Patron preparation regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_fix_migration.py")
 if ($LASTEXITCODE) { throw "Saved movement settings migration failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_fullness_status_flavors.py")
@@ -957,5 +959,7 @@ if ($LASTEXITCODE) { throw 'Dungeon trap archive payload is stale or incomplete'
 Write-Host ""
 & python -B (Join-Path $projectRoot 'tools/verify_patron_encounter_archive.py') $zipPath
 if ($LASTEXITCODE) { throw 'Patron encounter archive verification failed' }
+& python -B (Join-Path $projectRoot "tools/test_patron_test_exclusion.py")
+if ($LASTEXITCODE) { throw "Patron local-test exclusion regression failed" }
 Write-Host "Package created successfully:" -ForegroundColor Green
 Write-Host $zipPath

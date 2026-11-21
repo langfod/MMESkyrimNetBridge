@@ -21,7 +21,10 @@ class Store:
  def FormListCount(self,*args):return len(self.actors)
  def FormListGet(self,a,k,i):return self.actors[i]
 class Actor:
- def __init__(self):self.sit=0;self.block='';self.package=False;self.evaluated=0
+ def __init__(self):self.sit=0;self.block='';self.package=False;self.evaluated=0;self.sleep=0;self.scene=None;self.dialogue=False
+ def GetSleepState(self):return self.sleep
+ def GetCurrentScene(self):return self.scene
+ def IsInDialogueWithPlayer(self):return self.dialogue
  def GetSitState(self):return self.sit
  def EvaluatePackage(self):self.evaluated+=1
 class Preparation(unittest.TestCase):
@@ -51,7 +54,7 @@ class Preparation(unittest.TestCase):
   source=re.sub(r'\bPackage (\w+)',r'Actor \1',source).replace(' as Package','')
   self.ns['Noop']=lambda:None
   self.ns['Alarm']=lambda *a:self.alarms.append(a)
-  for name,args in [('OwnerKey',''),('RequestKey',''),('ActorsKey',''),('HoldPackage',''),('BlockReason',"target, aggressive=False, owner=''"),('Begin','target, owner, aggressive=False'),('GetReadiness','target, owner, request'),('Handoff','target, owner'),('Release',"target, owner, reason='finished'"),('Recover','')]:exec(translate(name,args,source),self.ns)
+  for name,args in [('OwnerKey',''),('RequestKey',''),('ActorsKey',''),('HoldPackage',''),('BlockReason',"target, aggressive=False, owner=''"),('Begin','target, owner, aggressive=False'),('GetReadiness','target, owner, request'),('Handoff','target, owner'),('Release',"target, owner, reason='finished'"),('Recover',''),('ReleaseFrameworkHold','target, owner'),('SocialBlockReason',"target, owner=''"),('BeginSocial','target, owner')]:exec(translate(name,args,source),self.ns)
  def test_aggressive_request_is_not_reported_ready_until_native_and_chair_clear(self):
   a=self.actor;a.sit=3;n=self.ns['Begin'](a,'test',True)
   self.assertEqual(self.calls,[(a,True)]);self.assertTrue(a.package)
@@ -86,4 +89,22 @@ class Preparation(unittest.TestCase):
  def test_recovery_cleans_interrupted_preparations(self):
   a=Actor();self.ns['Begin'](self.actor,'first',True);self.ns['Begin'](a,'second',True);self.ns['Recover']()
   self.assertFalse(self.pending);self.assertFalse(self.store.actors);self.assertFalse(a.package or self.actor.package)
+ def test_social_seated_actor_allowed_then_waits_for_standing(self):
+  a=self.actor;a.sit=3
+  self.assertEqual('',self.ns['SocialBlockReason'](a))
+  n=self.ns['BeginSocial'](a,'social');self.assertGreater(n,0)
+  self.pending[n]=1;self.assertEqual(0,self.ns['GetReadiness'](a,'social',n))
+  a.sit=0;self.assertEqual(1,self.ns['GetReadiness'](a,'social',n))
+ def test_social_preserves_sleep_dialogue_scene_and_unknown_owner_blocks(self):
+  a=self.actor
+  for attr,value in [('sleep',3),('scene',object()),('dialogue',True)]:
+   old=getattr(a,attr);setattr(a,attr,value)
+   self.assertEqual(0,self.ns['BeginSocial'](a,'social'));setattr(a,attr,old)
+  self.owners[a]='foreign';self.assertEqual(0,self.ns['BeginSocial'](a,'social'))
+  self.assertFalse(self.calls)
+ def test_approach_handoff_removes_package_but_retains_reservation_and_cleanup(self):
+  a=self.actor;n=self.ns['BeginSocial'](a,'social')
+  self.assertTrue(self.ns['ReleaseFrameworkHold'](a,'social'))
+  self.assertFalse(a.package);self.assertEqual('social',self.owners[a]);self.assertIn(n,self.pending)
+  self.ns['Release'](a,'social');self.assertNotIn(a,self.owners);self.assertNotIn(n,self.pending)
 if __name__=='__main__':unittest.main()

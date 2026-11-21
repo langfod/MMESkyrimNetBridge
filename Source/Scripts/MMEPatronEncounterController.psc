@@ -21,6 +21,9 @@ String Owner = ""
 Bool PoseHeld = False
 Bool PatronHeld = False
 Bool RequestBusy = False
+Bool PreparationHeld = False
+Int MaidPreparation = 0
+Int PatronPreparation = 0
 Float Deadline = 0.0
 String Settings = "/MMEAlerts/Settings"
 
@@ -37,7 +40,7 @@ Bool Function Enabled()
     Return MMEAlertsController.IsExtensionsEnabled() && JsonUtil.GetIntValue(Settings, "enablePatronEncounters", 1) == 1
 EndFunction
 Bool Function Busy()
-    Return Phase == "ready_offer" || Phase == "approaching" || Phase == "offering" || Phase == "starting" || Phase == "feeding" || Phase == "aftermath"
+    Return Phase == "preparing" || Phase == "ready_offer" || Phase == "approaching" || Phase == "offering" || Phase == "starting" || Phase == "feeding" || Phase == "aftermath"
 EndFunction
 MMEDebug Function FeedingService()
     Return Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
@@ -95,7 +98,7 @@ Bool Function Candidate(Actor target, Actor source)
         Return False
     EndIf
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    Return MMEAnimationSafety.GetStartBlockReason(target, milk, True) == ""
+    Return MMEActorPreparation.SocialBlockReason(target) == ""
 EndFunction
 Int Function Request(Actor source, Actor explicitPatron = None, Int mode = 0)
     If RequestBusy
@@ -118,7 +121,7 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode)
         Return 0
     EndIf
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    String sourceBlock = MMEAnimationSafety.GetStartBlockReason(source, milk, True)
+    String sourceBlock = MMEActorPreparation.SocialBlockReason(source)
     If source.GetCurrentScene() != None || source.IsInDialogueWithPlayer() || sourceBlock != ""
         Trace("source blocked | actor=" + source + " | scene=" + source.GetCurrentScene() + " | player dialogue=" + source.IsInDialogueWithPlayer() + " | reason=" + sourceBlock)
         Debug.Notification(MMELocalization.Text("This Milk Maid is busy right now."))
@@ -163,7 +166,7 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode)
     ExpectedTurn = 0
     ActiveTurn = -1
     FeedRequest = 0
-    Phase = "approaching"
+    Phase = "preparing"
     VoiceType sourceVoice = Maid.GetLeveledActorBase().GetVoiceType()
     VoiceType patronVoice = Patron.GetLeveledActorBase().GetVoiceType()
     If sourceVoice != None && !DialogVoices.HasForm(sourceVoice)
@@ -176,27 +179,49 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode)
     PatronAlias.ForceRefTo(Patron)
     MMEFullnessState.Block(Maid, Owner, True)
     MMEFullnessState.Block(Patron, Owner, True)
-    If !MMEAnimationSafety.TryAcquire(Maid, Owner)
-        Finish(False, "maid reservation unavailable")
+    PreparationHeld = True
+    MaidPreparation = MMEActorPreparation.BeginSocial(Maid, Owner)
+    PatronPreparation = MMEActorPreparation.BeginSocial(Patron, Owner)
+    If MaidPreparation <= 0 || PatronPreparation <= 0
+        Finish(False, "ordinary activity preparation declined")
         Return 0
+    EndIf
+    Deadline = Utility.GetCurrentRealTime() + 10.0
+    RegisterForSingleUpdate(1.0)
+    Trace("accepted | preparing ordinary activities | maidSit=" + Maid.GetSitState() + " | patronSit=" + Patron.GetSitState())
+    Return Current
+EndFunction
+Function BeginApproach()
+    ; Drop both temporary AI packages, retain the same owner reservations.
+    If !MMEActorPreparation.ReleaseFrameworkHold(Maid, Owner) || !MMEActorPreparation.ReleaseFrameworkHold(Patron, Owner)
+        Finish(False, "preparation approach handoff failed")
+        Return
     EndIf
     PoseHeld = True
-    If !MMEAnimationSafety.TryAcquire(Patron, Owner)
-        Finish(False, "patron reservation unavailable")
-        Return 0
-    EndIf
     PatronHeld = True
     StorageUtil.SetStringValue(Patron, "MMEExtensions.MinorAnimation.MovementOwner", Owner)
     Patron.SetDontMove(True)
     Patron.EvaluatePackage()
+    Phase = "approaching"
     ApproachGate.SetValue(1.0)
     ApproachScene.Start()
     Deadline = Utility.GetCurrentRealTime() + 35.0
-    RegisterForSingleUpdate(1.0)
-    Trace("accepted | native travel package; patron held")
-    Return Current
+    Trace("preparation ready | both standing | travel requested")
+EndFunction
+Function ReleasePreparation()
+    If PreparationHeld
+        MMEActorPreparation.Release(Maid, Owner, "patron encounter handoff/cleanup")
+        MMEActorPreparation.Release(Patron, Owner, "patron encounter handoff/cleanup")
+        PreparationHeld = False
+        MaidPreparation = 0
+        PatronPreparation = 0
+    EndIf
 EndFunction
 Function BeginOffer()
+    If Maid.GetSitState() != 0 || Patron.GetSitState() != 0
+        Finish(False, "actor returned to furniture before offer")
+        Return
+    EndIf
     If !MMEAnimationSafety.Owns(Maid, Owner) || !MMEAnimationSafety.Owns(Patron, Owner)
         Finish(False, "reservation changed during approach")
         Return
@@ -277,7 +302,19 @@ Event OnUpdate()
         Return
     EndIf
     MMEDebug feed = FeedingService()
-    If Phase == "approaching" && Maid.GetDistance(Patron) <= 140.0
+    If Phase == "preparing"
+        String maidBlock = MMEActorPreparation.SocialBlockReason(Maid, Owner)
+        String patronBlock = MMEActorPreparation.SocialBlockReason(Patron, Owner)
+        Int maidReady = MMEActorPreparation.GetReadiness(Maid, Owner, MaidPreparation)
+        Int patronReady = MMEActorPreparation.GetReadiness(Patron, Owner, PatronPreparation)
+        If maidBlock != "" || patronBlock != "" || maidReady < 0 || patronReady < 0
+            Trace("preparation interrupted | maid=" + maidBlock + " | patron=" + patronBlock)
+            Finish(False, "preparation interrupted")
+            Return
+        ElseIf maidReady == 1 && patronReady == 1
+            BeginApproach()
+        EndIf
+    ElseIf Phase == "approaching" && Maid.GetDistance(Patron) <= 140.0
         BeginOffer()
     ElseIf Phase == "ready_offer"
         If Maid.GetCurrentScene() == None && Patron.GetCurrentScene() == None
@@ -292,6 +329,7 @@ Event OnUpdate()
     ElseIf Phase == "offering" && !OfferScene.IsPlaying()
         If ExpectedTurn == 3 && ActiveTurn == -1
             ReleasePose()
+            ReleasePreparation()
             Phase = "starting"
             FeedRequest = feed.RequestBreastfeeding(Maid, Patron, "PatronEncounter")
             Deadline = Utility.GetCurrentRealTime() + 45.0
@@ -325,8 +363,13 @@ Event OnUpdate()
         Finish(ExpectedTurn == 5, "aftermath ended")
         Return
     EndIf
+    If !Busy()
+        Return
+    EndIf
     If Utility.GetCurrentRealTime() > Deadline
-        Alarm("phase confirmation timed out: " + Phase)
+        If Phase != "preparing"
+            Alarm("phase confirmation timed out: " + Phase)
+        EndIf
         Finish(False, "phase timeout")
         Return
     EndIf
@@ -360,6 +403,7 @@ Function Finish(Bool success, String reason)
         EndIf
     EndIf
     ReleasePose()
+    ReleasePreparation()
     If MaidAlias != None
         MaidAlias.Clear()
     EndIf

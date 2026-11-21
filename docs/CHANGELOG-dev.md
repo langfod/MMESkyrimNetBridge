@@ -22,6 +22,8 @@
 - 🔤 **Capital Melons:** Status flavor edits survive Papyrus capitalizing their names. Full means full, even with a fancy F.
 
 ### Improved
+
+- 🪑 **Bottoms Up:** Seated Milk Maids and thirsty patrons can stand for a milk break. Chairs no longer get the final say!
 - 🎲 Available armor addons and hidden attachments get equal turns in the treasure lottery. Extra colors no longer buy extra tickets!
 - 🎭 Full Maid roster? Dungeon surprises keep their theatrics and leave the milk bookkeeping alone.
 - 💗 Exhausted Maids now catch their breath with little moans. Quiet recovery was apparently too much to ask.
