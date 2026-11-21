@@ -636,7 +636,7 @@ Event OnUpdate()
         EndIf
         Bool accepted = False
         If requestedAction == "patron"
-            accepted = MMEPatronEncounterAPI.RequestPatronFeed(target) > 0
+            accepted = target != Game.GetPlayer() && MMEPatronEncounterAPI.RequestPatronFeed(target) > 0
             Trace("patron dispatch | actor=" + target + " | accepted=" + accepted)
         ElseIf requestedAction == "self"
             ConfirmActor = target

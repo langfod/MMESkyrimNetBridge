@@ -15,11 +15,11 @@ Int Function RequestPatronFeed(Actor maid, Actor patron = None, Int dialogueMode
     If service == None
         Return 0
     EndIf
-    Return service.Request(maid, patron, dialogueMode)
+    Return service.Dispatch(maid, patron, dialogueMode)
 EndFunction
 
 String Function GetEncounterState(Int requestID) Global
-    MMEPatronEncounterController service = Get()
+    MMEPatronEncounterController service = MMEPatronEncounterCoordinator.ForRequest(requestID)
     If service == None
         Return "unknown"
     EndIf
@@ -27,7 +27,7 @@ String Function GetEncounterState(Int requestID) Global
 EndFunction
 
 String Function GetEncounterFailure(Int requestID) Global
-    MMEPatronEncounterController service = Get()
+    MMEPatronEncounterController service = MMEPatronEncounterCoordinator.ForRequest(requestID)
     If service == None
         Return "service unavailable"
     EndIf
@@ -35,7 +35,7 @@ String Function GetEncounterFailure(Int requestID) Global
 EndFunction
 
 Bool Function CancelEncounter(Int requestID) Global
-    MMEPatronEncounterController service = Get()
+    MMEPatronEncounterController service = MMEPatronEncounterCoordinator.ForRequest(requestID)
     If service == None || service.StateFor(requestID) == "unknown"
         Return False
     EndIf

@@ -255,6 +255,7 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
         Return False
     EndIf
     SexLabTrace(requestID, diagnostic, "PRE-COMMIT VALIDATION PASS | SEXLAB AVAILABLE")
+    Bool mayRunWithoutMME = caller == "PatronEncounter" && MME_Storage.getMilkCurrent(milkSource) < 1.0
 
     String backend = MMESexLabBreastfeedingBackend.GetBackendName()
     If !MMESexLabBreastfeedingBackend.IsAvailable(milkController)
@@ -337,12 +338,12 @@ Bool Function StartSexLabBreastfeeding(Actor milkSource, Actor drinker, String c
     EndWhile
     If passive != None && milkSource.HasSpell(passive)
         SexLabTrace(requestID, diagnostic, "MME START CONFIRMED | Mode4 passive active")
-    Else
+    ElseIf !mayRunWithoutMME
         SexLabTrace(requestID, diagnostic, "FAIL: MME Mode4 did not begin after SexLab startup | thread=" + threadID)
     EndIf
     If BFStarting && BFThread == threadID && BFSource == milkSource && BFDrinker == drinker
         BFMMEStarted = passive != None && milkSource.HasSpell(passive)
-        If (!BFMMEStarted && BFCaller != "Shout") || BFCancelled
+        If (!BFMMEStarted && BFCaller != "Shout" && !mayRunWithoutMME) || BFCancelled
             StopBFThread()
             BFTerminal(False, "MME startup failed or request cancelled")
             Return False
@@ -792,7 +793,7 @@ EndEvent
 ; Positions. Nonmatching scenes cannot consume or cancel the armed request.
 Event OnNewMilkMaidSexLabEnding(String eventName, String threadIDText, Float numArg, Form sender)
     If !IsGroupSession()
-        MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForThread(threadIDText as Int)
+        MMEDebug worker = OtherSexLabWorker(threadIDText as Int)
         If worker != None
             worker.OnNewMilkMaidSexLabEnding(eventName, threadIDText, numArg, sender)
             Return
@@ -958,7 +959,7 @@ EndFunction
 
 Event OnSexLabBreastfeedingEnd(String eventName, String threadIDText, Float numArg, Form sender)
     If !IsGroupSession()
-        MMEBreastfeedingSession worker = MMEGroupShoutController.WorkerForThread(threadIDText as Int)
+        MMEDebug worker = OtherSexLabWorker(threadIDText as Int)
         If worker != None
             worker.OnSexLabBreastfeedingEnd(eventName, threadIDText, numArg, sender)
             Return
@@ -2322,7 +2323,7 @@ Int Function RequestBreastfeeding(Actor milkSource, Actor drinker, String caller
         MMELog.MasterDiagnostic("[MME BF Request] rejected | source is not eligible | source=" + milkSource + " | caller=" + caller)
         Return 0
     EndIf
-    If caller != "Shout" && MME_Storage.getMilkCurrent(milkSource) < 1.0
+    If caller != "Shout" && caller != "PatronEncounter" && MME_Storage.getMilkCurrent(milkSource) < 1.0
         MMELog.MasterDiagnostic("[MME BF Request] rejected | source has less than one milk | source=" + milkSource + " | caller=" + caller)
         Return 0
     EndIf
@@ -2796,4 +2797,19 @@ EndFunction
 ; Event-boundary footprints only: no polling, actor scans, or extra framework reads.
 Function BFTraceSexLabBoundary(String boundary, Int eventThread)
     MMELog.MasterDiagnostic("[MME BF SexLab Bus] " + boundary + " | request=" + BFRequest + " | event thread=" + eventThread + " | owned thread=" + BFThread + " | state=" + BFState + " | ending verified=" + BFEnding + " | cancelled=" + BFCancelled + " | stop requested=" + BFStopRequested + " | source=" + BFSource + " | drinker=" + BFDrinker + " | time=" + Utility.GetCurrentRealTime())
+EndFunction
+
+Bool Function OwnsPatronSexLabCallback(Int threadID)
+    Return threadID >= 0 && ((BFIsBusy() && BFBackend != "OStim" && BFThread == threadID) || PendingSexLabBreastfeedingAnimationThreadID == threadID)
+EndFunction
+
+MMEDebug Function OtherSexLabWorker(Int threadID)
+    If Self as MMEPatronFeedingSession
+        Return None
+    EndIf
+    MMEPatronFeedingSession patronWorker = Quest.GetQuest("MMEExt_PatronFeedingWorker") as MMEPatronFeedingSession
+    If patronWorker != None && patronWorker.OwnsPatronSexLabCallback(threadID)
+        Return patronWorker
+    EndIf
+    Return MMEGroupShoutController.WorkerForThread(threadID)
 EndFunction

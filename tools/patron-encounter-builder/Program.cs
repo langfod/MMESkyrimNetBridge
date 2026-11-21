@@ -1,15 +1,23 @@
+using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+if(args.Length == 3 && args[0] == "--patch-dialogue") { PatchPatronDialogue(args[1],args[2]); return; }
 if(args.Length != 1) throw new ArgumentException("Output plugin required");
 var mod=new SkyrimMod(ModKey.FromNameAndExtension(Path.GetFileName(args[0])),SkyrimRelease.SkyrimSE);
 mod.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
 mod.ModHeader.Author="s709";
 mod.ModHeader.Description="Independent consensual NPC patron encounters; no Elsie or SkyrimNet master.";
+BuildEncounter(false);
+BuildEncounter(true);
+void BuildEncounter(bool second)
+{
+var existing=mod.EnumerateMajorRecords().Select(r=>r.FormKey).ToHashSet();
 var q=new Quest(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID="MMEExt_PatronEncounter",Name="Milk Maid Patron Encounters",Flags=Quest.Flag.StartGameEnabled,Priority=100,NextAliasID=3,QuestFormVersion=255,VirtualMachineAdapter=new QuestAdapter{Version=5,ObjectFormat=2,ExtraBindDataVersion=2}};
 mod.Quests.Add(q);
 var ctrl=new ScriptEntry{Name="MMEPatronEncounterController"};q.VirtualMachineAdapter.Scripts.Add(ctrl);
+if(!second) q.VirtualMachineAdapter.Scripts.Add(new ScriptEntry{Name="MMEPatronDialogue"});
 var core=FormKey.Factory("000800:MMEAlert.esp");
 // Explicit core dependency without linking to optional frameworks.
 ctrl.Properties.Add(new ScriptObjectProperty{Name="ExtensionsController",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(core),Alias=-1});
@@ -20,7 +28,7 @@ load.Scripts.Add(new ScriptEntry{Name="MMEPatronEncounterPlayerAlias"});q.Virtua
 foreach(var pair in new[]{("MaidAlias",1), ("PatronAlias",2)})ctrl.Properties.Add(new ScriptObjectProperty{Name=pair.Item1,Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(q.FormKey),Alias=(short)pair.Item2});
 var gate=new GlobalFloat(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID="MMEExt_PatronApproachGate",Data=0};mod.Globals.Add(gate);
 ctrl.Properties.Add(new ScriptObjectProperty{Name="ApproachGate",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(gate.FormKey),Alias=-1});
-var travel=new Package(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID="MMEExt_PatronApproach",OwnerQuest=new FormLinkNullable<IQuestGetter>(q.FormKey),DataInputVersion=3,Type=Package.Types.Package,PreferredSpeed=Package.Speed.FastWalk,ScheduleHour=-1,ScheduleMinute=-1,ScheduleMonth=-1,ScheduleDate=0,ScheduleDayOfWeek=Package.DayOfWeek.Any};
+var travel=new Package(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID="MMEExt_PatronApproach",OwnerQuest=new FormLinkNullable<IQuestGetter>(q.FormKey),DataInputVersion=3,Type=Package.Types.Package,Flags=Package.Flag.PreferredSpeed,PreferredSpeed=Package.Speed.Run,ScheduleHour=-1,ScheduleMinute=-1,ScheduleMonth=-1,ScheduleDate=0,ScheduleDayOfWeek=Package.DayOfWeek.Any};
 var gateCondition=new GetGlobalValueConditionData();gateCondition.Global.Link.SetTo(gate.FormKey);travel.Conditions.Add(new ConditionFloat{ComparisonValue=1,CompareOperator=CompareOperator.EqualTo,Data=gateCondition});
 travel.Data.Add(0,new PackageDataLocation{Name="Patron",Flags=APackageData.Flag.Public,Location=new LocationTargetRadius{Radius=120,Target=new LocationFallback{Type=LocationTargetRadius.LocationType.AliasForReference,Data=2}}});
 travel.Data.Add(2,new PackageDataBool{Name="No horse",Flags=APackageData.Flag.Public,Data=false});
@@ -31,7 +39,14 @@ foreach(uint alias in new uint[]{1,2})approach.Actors.Add(new SceneActor{ID=alia
 approach.Phases.Add(new ScenePhase{Name="Approach patron",EditorWidth=200,Unused2=new ScenePhaseUnusedData()});
 var approachAction=new SceneAction{Type=SceneAction.TypeEnum.Package,ActorID=1,Index=1,StartPhase=0,EndPhase=0,Name="Walk to patron"};approachAction.Packages.Add(new FormLink<IPackageGetter>(travel.FormKey));approach.Actions.Add(approachAction);approach.LastActionIndex=1;mod.Scenes.Add(approach);
 ctrl.Properties.Add(new ScriptObjectProperty{Name="ApproachScene",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(approach.FormKey),Alias=-1});
-string[] lines={"Thirsty, darling? The girls are serving fresh nectar tonight, and I assure you, it's far sweeter than anything in a tankard.","Yes, please! I'm so thirsty I could empty your entire dairy!","My, what a greedy little customer! Come along, sweetie. Let's see if that mighty appetite can keep up with my generous melons!","Now that is what I call a refreshing milk break!","Another satisfied customer. Mind you leave some room for next time!"};
+string[] lines=
+{
+ "Thirsty, sweetie? May I offer you a taste from these wonderful melons?",
+ "I'm positively parched! I could drink every drop of your sweet nectar!",
+ "Then drink deep, darling! These girls have plenty to share!",
+ "Now that is what I call a refreshing milk break!",
+ "Another satisfied customer. Mind you leave some room for next time!"
+};
 for(int section=0;section<2;section++){
  var scene=new Scene(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID=section==0?"MMEExt_PatronOffer":"MMEExt_PatronAfter",Quest=new FormLinkNullable<IQuestGetter>(q.FormKey),Flags=(Scene.Flag)4};
  foreach(uint alias in new uint[]{1,2})scene.Actors.Add(new SceneActor{ID=alias,Flags=0,BehaviorFlags=SceneActor.BehaviorFlag.DeathEnd | SceneActor.BehaviorFlag.CombatEnd | SceneActor.BehaviorFlag.DialoguePause});
@@ -40,7 +55,8 @@ for(int section=0;section<2;section++){
   uint phase=(uint)(turn-first);
   var topic=new DialogTopic(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID="MMEExt_PatronLine"+turn,Quest=new FormLinkNullable<IQuestGetter>(q.FormKey),Category=DialogTopic.CategoryEnum.Scene,Subtype=DialogTopic.SubtypeEnum.Scene,SubtypeName=new RecordType("SCEN"),Priority=50};
   var info=new DialogResponses(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){PreviousDialog=new FormLinkNullable<IDialogResponsesGetter>(),FavorLevel=FavorLevel.None,Flags=new DialogResponseFlags{Flags=DialogResponses.Flag.ForceSubtitle},VirtualMachineAdapter=new DialogResponsesAdapter{Version=5,ObjectFormat=2,ScriptFragments=new ScriptFragments{FileName="MMEPatronEncounterLine",ExtraBindDataVersion=2,OnBegin=new ScriptFragment{ScriptName="MMEPatronEncounterLine",FragmentName="Fragment_0",ExtraBindDataVersion=1},OnEnd=new ScriptFragment{ScriptName="MMEPatronEncounterLine",FragmentName="Fragment_1",ExtraBindDataVersion=1}}}};
-  info.Responses.Add(new DialogResponse{Text=lines[turn],ResponseNumber=1,Flags=DialogResponse.Flag.UseEmotionAnimation,Emotion=Emotion.Happy,EmotionValue=25});
+  info.Responses.Add(new DialogResponse{Text=lines[turn],ResponseNumber=1,Flags=turn==1?0:DialogResponse.Flag.UseEmotionAnimation,Emotion=Emotion.Happy,EmotionValue=25});
+  if(turn==1) info.Responses[0].SpeakerIdleAnimation.SetTo(FormKey.Factory("075C5F:Skyrim.esm"));
   var script=new ScriptEntry{Name="MMEPatronEncounterLine"};script.Properties.Add(new ScriptIntProperty{Name="Turn",Data=turn,Flags=ScriptProperty.Flag.Edited});info.VirtualMachineAdapter.Scripts.Add(script);
   topic.Responses.Add(info);mod.DialogTopics.Add(topic);
   scene.Phases.Add(new ScenePhase{Name="Turn"+turn,EditorWidth=200,Unused2=new ScenePhaseUnusedData()});
@@ -56,10 +72,187 @@ foreach(var voice in vanilla.VoiceTypes)voiceList.Items.Add(new FormLink<ISkyrim
 foreach(var alias in q.Aliases.Where(x=>x.ID==1||x.ID==2))alias.VoiceTypes=new FormLinkNullable<IAliasVoiceTypeGetter>(voiceList.FormKey);
 var voiceCondition=new GetIsVoiceTypeConditionData();voiceCondition.VoiceTypeOrList.Link.SetTo(voiceList.FormKey);q.DialogConditions.Add(new ConditionFloat{ComparisonValue=1,CompareOperator=CompareOperator.EqualTo,Data=voiceCondition});
 ctrl.Properties.Add(new ScriptObjectProperty{Name="DialogVoices",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(voiceList.FormKey),Alias=-1});
+// Append player records so existing encounter FormIDs remain stable.
+var playerTravel=new Package(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE)
+{
+ EditorID="MMEExt_PlayerPatronTravel",OwnerQuest=new FormLinkNullable<IQuestGetter>(q.FormKey),
+ DataInputVersion=3,Type=Package.Types.Package,Flags=Package.Flag.PreferredSpeed,PreferredSpeed=Package.Speed.Run,
+ ScheduleHour=-1,ScheduleMinute=-1,ScheduleDate=0,ScheduleDayOfWeek=Package.DayOfWeek.Any
+};
+playerTravel.Conditions.Add(new ConditionFloat{ComparisonValue=1,CompareOperator=CompareOperator.EqualTo,Data=gateCondition});
+playerTravel.Data.Add(0,new PackageDataLocation{Name="Player",Flags=APackageData.Flag.Public,Location=new LocationTargetRadius{Radius=120,Target=new LocationFallback{Type=LocationTargetRadius.LocationType.AliasForReference,Data=0}}});
+playerTravel.Data.Add(2,new PackageDataBool{Name="No horse",Flags=APackageData.Flag.Public,Data=false});
+playerTravel.ProcedureTree.Add(new PackageBranch{BranchType="Sequence",Root=new PackageRoot{BranchCount=1}});
+var playerTravelProcedure=new PackageBranch{BranchType="Procedure",ProcedureType="Travel",Flags=PackageBranch.Flag.SuccessCompletesPackage};
+playerTravelProcedure.DataInputIndices.AddRange(new byte[]{0,2,2});
+playerTravel.ProcedureTree.Add(playerTravelProcedure);
+mod.Packages.Add(playerTravel);
+var playerApproachAction=new SceneAction{Type=SceneAction.TypeEnum.Package,ActorID=2,Index=1,StartPhase=0,EndPhase=0,Name="Walk to player"};
+playerApproachAction.Packages.Add(new FormLink<IPackageGetter>(playerTravel.FormKey));
+AddPlayerScene("MMEExt_PlayerPatronApproach","PlayerApproachScene",playerApproachAction);
+var replyTopic=mod.DialogTopics.Single(topic=>topic.Quest.FormKey==q.FormKey && topic.EditorID=="MMEExt_PatronLine1");
+AddPlayerScene("MMEExt_PlayerPatronOffer","PlayerOfferScene",
+ new SceneAction{Type=SceneAction.TypeEnum.Dialog,ActorID=2,Index=1,StartPhase=0,EndPhase=0,
+ Name="Accept player's offer",Flags=SceneAction.Flag.FaceTarget,HeadtrackActorID=1,Topic=new FormLinkNullable<IDialogTopicGetter>(replyTopic.FormKey),
+ LoopingMin=1,LoopingMax=1,Emotion=Emotion.Happy,EmotionValue=25});
+
+var receiveScene=new Scene(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE)
+{
+ EditorID="MMEExt_PlayerPatronReceive",Quest=new FormLinkNullable<IQuestGetter>(q.FormKey),Flags=(Scene.Flag)4,LastActionIndex=1
+};
+foreach(uint id in new uint[]{1,2})receiveScene.Actors.Add(new SceneActor{ID=id,Flags=0,BehaviorFlags=SceneActor.BehaviorFlag.DeathEnd | SceneActor.BehaviorFlag.CombatEnd});
+receiveScene.Phases.Add(new ScenePhase{Name="Offer milk to player",EditorWidth=200,Unused2=new ScenePhaseUnusedData()});
+var openingTopic=mod.DialogTopics.Single(topic=>topic.Quest.FormKey==q.FormKey && topic.EditorID=="MMEExt_PatronLine0");
+receiveScene.Actions.Add(new SceneAction{Type=SceneAction.TypeEnum.Dialog,ActorID=1,Index=1,StartPhase=0,EndPhase=0,Flags=SceneAction.Flag.FaceTarget,HeadtrackActorID=2,Topic=new FormLinkNullable<IDialogTopicGetter>(openingTopic.FormKey),LoopingMin=1,LoopingMax=1});
+mod.Scenes.Add(receiveScene);
+ctrl.Properties.Add(new ScriptObjectProperty{Name="PlayerReceiveScene",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(receiveScene.FormKey),Alias=-1});
+
+void AddPlayerScene(string editorID, string property, SceneAction action)
+{
+ var scene=new Scene(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE)
+ {
+  EditorID=editorID,Quest=new FormLinkNullable<IQuestGetter>(q.FormKey),Flags=action.Type==SceneAction.TypeEnum.Dialog?(Scene.Flag)4:0,LastActionIndex=1
+ };
+ scene.Actors.Add(new SceneActor{ID=2,Flags=0,BehaviorFlags=SceneActor.BehaviorFlag.DeathEnd | SceneActor.BehaviorFlag.CombatEnd | SceneActor.BehaviorFlag.DialoguePause});
+ if(action.Type==SceneAction.TypeEnum.Dialog) scene.Actors.Add(new SceneActor{ID=1,Flags=0,BehaviorFlags=SceneActor.BehaviorFlag.DeathEnd | SceneActor.BehaviorFlag.CombatEnd});
+ scene.Phases.Add(new ScenePhase{Name=action.Name,EditorWidth=200,Unused2=new ScenePhaseUnusedData()});
+ scene.Actions.Add(action);
+ mod.Scenes.Add(scene);
+ ctrl.Properties.Add(new ScriptObjectProperty{Name=property,Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(scene.FormKey),Alias=-1});
+}
+ctrl.Properties.Add(new ScriptObjectProperty{Name="NPCTravel",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(travel.FormKey),Alias=-1});
+ctrl.Properties.Add(new ScriptObjectProperty{Name="PlayerTravel",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(playerTravel.FormKey),Alias=-1});
+if(second)
+{
+ foreach(var record in mod.EnumerateMajorRecords().Where(r=>!existing.Contains(r.FormKey) && r.EditorID!=null)) record.EditorID+="Second";
+ var backend=new Quest(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE){EditorID="MMEExt_PatronFeedingWorker",Flags=Quest.Flag.StartGameEnabled,Priority=30,QuestFormVersion=255,VirtualMachineAdapter=new QuestAdapter{Version=5,ObjectFormat=2,ExtraBindDataVersion=2}};
+ backend.VirtualMachineAdapter.Scripts.Add(new ScriptEntry{Name="MMEPatronFeedingSession"});
+ mod.Quests.Add(backend);
+ ctrl.Properties.Add(new ScriptObjectProperty{Name="PrivateBackend",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(backend.FormKey),Alias=-1});
+}
+}
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[0]))!);mod.WriteToBinary(args[0]);
 var check=SkyrimMod.CreateFromBinary(args[0],SkyrimRelease.SkyrimSE);
 var masters=check.ModHeader.MasterReferences.Select(x=>x.Master.FileName.String).ToHashSet(StringComparer.OrdinalIgnoreCase);
-if(!masters.SetEquals(new[]{"Skyrim.esm","MMEAlert.esp"})||check.Scenes.Count!=3||check.DialogTopics.Count!=5||check.Quests.Count!=1||check.EnumerateMajorRecords().Any(x=>x.FormKey.ID>0xFFF))throw new InvalidDataException("Encounter structure/master validation failed");
-var seq=Path.Combine(Path.GetDirectoryName(args[0])!,"SEQ",Path.GetFileNameWithoutExtension(args[0])+".seq");Directory.CreateDirectory(Path.GetDirectoryName(seq)!);File.WriteAllBytes(seq,BitConverter.GetBytes(((uint)check.ModHeader.MasterReferences.Count << 24) | q.FormKey.ID));
+if(!masters.SetEquals(new[]{"Skyrim.esm","MMEAlert.esp"})||check.Scenes.Count!=12||check.DialogTopics.Count!=10||check.Quests.Count!=3||check.EnumerateMajorRecords().Any(x=>x.FormKey.ID>0xFFF))throw new InvalidDataException("Encounter structure/master validation failed");
+var seq=Path.Combine(Path.GetDirectoryName(args[0])!,"SEQ",Path.GetFileNameWithoutExtension(args[0])+".seq");Directory.CreateDirectory(Path.GetDirectoryName(seq)!);File.WriteAllBytes(seq,check.Quests.SelectMany(quest=>BitConverter.GetBytes(((uint)check.ModHeader.MasterReferences.Count << 24) | quest.FormKey.ID)).ToArray());
 if(check.Scenes.Any(scene=>scene.Phases.Any(phase=>phase.Unused2==null)||scene.Actors.Any(actor=>actor.Flags==null)))throw new InvalidDataException("Missing CK phase delimiter or actor flags");
-Console.WriteLine("PASS: three owned scenes, five original lines, aliases/load recovery, ESL range, Skyrim + MME only; SEQ written");
+var playerOffer=check.Scenes.Single(scene=>scene.EditorID=="MMEExt_PlayerPatronOffer");
+var playerReply=playerOffer.Actions.Single();
+if(!playerOffer.Actors.Any(actor=>actor.ID==1)||playerReply.ActorID!=2||playerReply.HeadtrackActorID!=1||playerReply.Flags!=SceneAction.Flag.FaceTarget)
+ throw new InvalidDataException("Player reply must target the listener alias");
+Console.WriteLine("PASS: twelve owned scenes, two independent pairs, aliases/load recovery, ESL range, Skyrim + MME only; SEQ written");
+static void PatchPatronDialogue(string input,string output)
+{
+ var core=SkyrimMod.CreateFromBinary(input,SkyrimRelease.SkyrimSE);
+ var opening=core.DialogTopics.SelectMany(t=>t.Responses).Single(i=>i.FormKey==FormKey.Factory("06544B:MilkModNEW.esp"));
+ var donorTopic=core.DialogTopics.Single(t=>t.EditorID=="MMEExt_FollowerArmorRescueTopic");
+ var donorInfo=donorTopic.Responses.Single();
+ foreach(var (suffix,prompt,reply,receive) in new[]
+ {
+  ("Offer","Thirsty? I can help with that.","I was hoping you'd offer.",false),
+  ("Receive","Could I have some of your milk?","Of course. Come closer.",true)
+ })
+ {
+  var editorId="MMEExt_PatronDialogue"+suffix;
+  var existing=core.DialogTopics.SingleOrDefault(t=>t.EditorID==editorId);
+  if(existing!=null)
+  {
+   if(opening.LinkTo.Count(l=>l.FormKey==existing.FormKey)!=1) throw new InvalidDataException("Patron choice link missing or duplicated");
+   existing.Name=prompt;
+   var existingInfo=existing.Responses.Single();
+   existingInfo.Prompt=prompt;
+   existingInfo.Responses.Single().Text=reply;
+   continue;
+  }
+  var topic=core.DialogTopics.AddNew();
+  topic.EditorID=editorId;topic.Name=prompt;topic.Quest=donorTopic.Quest;topic.Branch=donorTopic.Branch;
+  topic.Subtype=donorTopic.Subtype;topic.SubtypeName=donorTopic.SubtypeName;topic.Category=donorTopic.Category;
+  topic.Priority=donorTopic.Priority;topic.TopicFlags=donorTopic.TopicFlags;topic.FormVersion=donorTopic.FormVersion;
+  var info=new DialogResponses(core.GetNextFormKey(),SkyrimRelease.SkyrimSE)
+  {
+   EditorID=editorId+"Info",Prompt=prompt,Flags=donorInfo.Flags?.DeepCopy(),FavorLevel=donorInfo.FavorLevel,FormVersion=donorInfo.FormVersion
+  };
+  info.Topic.SetTo(topic.FormKey);topic.Responses.Add(info);
+  var response=donorInfo.Responses[0].DeepCopy();response.Text=reply;response.Sound.Clear();response.SpeakerIdleAnimation.Clear();response.ListenerIdleAnimation.Clear();info.Responses.Add(response);
+  var faction=new GetInFactionConditionData{RunOnType=receive?Condition.RunOnType.Subject:Condition.RunOnType.Reference};
+  faction.Faction.Link.SetTo(FormKey.Factory("04D53B:MilkModNEW.esp"));
+  if(!receive) faction.Reference.SetTo(FormKey.Factory("000014:Skyrim.esm"));
+  info.Conditions.Add(new ConditionFloat{CompareOperator=CompareOperator.EqualTo,ComparisonValue=1,Data=faction});
+  info.VirtualMachineAdapter=new DialogResponsesAdapter{Version=5,ObjectFormat=2,ScriptFragments=new ScriptFragments
+  {
+   FileName="TIF_MMEExtPatronInvite",ExtraBindDataVersion=2,OnBegin=new ScriptFragment
+   {ScriptName="TIF_MMEExtPatronInvite",FragmentName="Fragment_"+suffix,ExtraBindDataVersion=1}
+  }};
+  info.VirtualMachineAdapter.Scripts.Add(new ScriptEntry{Name="TIF_MMEExtPatronInvite"});
+  opening.LinkTo.Add(topic.FormKey);
+ }
+ var displayQuest=core.Quests.Single(quest=>quest.FormKey.ID==0x800 && quest.FormKey.ModKey==core.ModKey);
+ for(int slot=0;slot<4;slot++)
+ {
+  uint aliasId=(uint)(100+slot);
+  string aliasName="PatronCandidate"+slot;
+  var alias=displayQuest.Aliases.SingleOrDefault(a=>a.ID==aliasId);
+  if(alias==null)
+   displayQuest.Aliases.Add(new QuestAlias{ID=aliasId,Name=aliasName,Type=QuestAlias.TypeEnum.Reference,Flags=QuestAlias.Flag.Optional|QuestAlias.Flag.StoresText|QuestAlias.Flag.AllowReuseInQuest});
+  else if(alias.Name!=aliasName) throw new InvalidDataException("Candidate alias collision");
+  displayQuest.NextAliasID=Math.Max(displayQuest.NextAliasID ?? 0u,aliasId+1);
+  var key=new FormKey(core.ModKey,(uint)(0xBA0+slot));
+  var visible=core.Globals.SingleOrDefault(g=>g.FormKey==key);
+  if(visible==null)
+  {
+   if(core.EnumerateMajorRecords().Any(r=>r.FormKey==key)) throw new InvalidDataException("Candidate global collision");
+   visible=new GlobalFloat(key,SkyrimRelease.SkyrimSE){EditorID="MMEExt_ShowPatronCandidate"+slot,Data=0};
+   core.Globals.Add(visible);
+  }
+  if(visible.EditorID!="MMEExt_ShowPatronCandidate"+slot) throw new InvalidDataException("Candidate global collision");
+  var editorId="MMEExt_PatronDialogueNamed"+slot;
+  var previous=core.DialogTopics.SingleOrDefault(t=>t.EditorID==editorId);
+  if(previous!=null)
+  {
+   previous.Quest=donorTopic.Quest;
+   previous.Responses.Single().Prompt=null;
+   previous.Responses.Single().Responses.Single().Text="...";
+   continue;
+  }
+  var topic=core.DialogTopics.AddNew();
+  topic.EditorID=editorId;topic.Quest=donorTopic.Quest;topic.Branch=donorTopic.Branch;
+  topic.Subtype=donorTopic.Subtype;topic.SubtypeName=donorTopic.SubtypeName;topic.Category=donorTopic.Category;
+  topic.Name=$"Thirsty? <Alias={aliasName}>'s got some wonderful melons. Shall I send her over?";
+  var info=new DialogResponses(core.GetNextFormKey(),SkyrimRelease.SkyrimSE){Flags=new DialogResponseFlags{Flags=DialogResponses.Flag.Goodbye}};
+  info.Topic.SetTo(topic.FormKey);topic.Responses.Add(info);
+  info.Responses.Add(new DialogResponse{Text="...",ResponseNumber=1});
+  var condition=new GetGlobalValueConditionData();condition.Global.Link.SetTo(key);
+  info.Conditions.Add(new ConditionFloat{ComparisonValue=1,CompareOperator=CompareOperator.EqualTo,Data=condition});
+  info.VirtualMachineAdapter=new DialogResponsesAdapter{Version=5,ObjectFormat=2,ScriptFragments=new ScriptFragments{FileName="TIF_MMEExtPatronInvite",ExtraBindDataVersion=2,OnBegin=new ScriptFragment{ScriptName="TIF_MMEExtPatronInvite",FragmentName="Fragment_Named",ExtraBindDataVersion=1}}};
+  var script=new ScriptEntry{Name="TIF_MMEExtPatronInvite"};
+  script.Properties.Add(new ScriptIntProperty{Name="CandidateSlot",Data=slot,Flags=ScriptProperty.Flag.Edited});
+  info.VirtualMachineAdapter.Scripts.Add(script);opening.LinkTo.Add(topic.FormKey);
+ }
+ core.WriteToBinary(output,new BinaryWriteParameters {MastersListContent=MastersListContentOption.NoCheck,MastersListOrdering=MastersListOrderingOption.NoCheck});
+ var verified=SkyrimMod.CreateFromBinary(output,SkyrimRelease.SkyrimSE);
+ if(!core.ModHeader.MasterReferences.Select(m=>m.Master).SequenceEqual(verified.ModHeader.MasterReferences.Select(m=>m.Master))) throw new InvalidDataException("Core dialogue build changed plugin masters");
+ var root=verified.DialogTopics.SelectMany(t=>t.Responses).Single(i=>i.FormKey==FormKey.Factory("06544B:MilkModNEW.esp"));
+ foreach(var suffix in new[]{"Offer","Receive"})
+ {
+  var topic=verified.DialogTopics.Single(t=>t.EditorID=="MMEExt_PatronDialogue"+suffix);
+  var info=topic.Responses.Single();
+  if(root.LinkTo.Count(l=>l.FormKey==topic.FormKey)!=1||info.Topic.FormKey!=topic.FormKey
+      ||info.VirtualMachineAdapter?.ScriptFragments?.OnBegin?.FragmentName!="Fragment_"+suffix)
+   throw new InvalidDataException("Patron dialogue choice failed validation: "+suffix);
+ }
+ for(int slot=0;slot<4;slot++)
+ {
+  var choice=verified.DialogTopics.Single(t=>t.EditorID=="MMEExt_PatronDialogueNamed"+slot);
+  var info=choice.Responses.Single();
+  var condition=info.Conditions.Single().Data as GetGlobalValueConditionData;
+  var fragment=info.VirtualMachineAdapter?.Scripts.Single(s=>s.Name=="TIF_MMEExtPatronInvite");
+  var index=fragment?.Properties.OfType<ScriptIntProperty>().SingleOrDefault(p=>p.Name=="CandidateSlot");
+  if(choice.FormKey.ID!=0xB2A+2*slot || choice.Quest.FormKey!=donorTopic.Quest.FormKey ||
+     choice.Branch.FormKey!=donorTopic.Branch.FormKey || root.LinkTo.Count(l=>l.FormKey==choice.FormKey)!=1 ||
+     info.Prompt!=null || index?.Data!=slot || condition?.Global.Link.FormKey.ID!=0xBA0+slot ||
+     info.VirtualMachineAdapter?.ScriptFragments?.OnBegin?.FragmentName!="Fragment_Named")
+   throw new InvalidDataException("Unreachable or incorrectly bound named patron choice: "+slot);
+ }
+ Console.WriteLine("PASS: player offer, receive, four named choices, original branch ownership, actor slots and callbacks");
+}

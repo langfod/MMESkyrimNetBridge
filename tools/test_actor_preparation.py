@@ -51,10 +51,11 @@ class Preparation(unittest.TestCase):
    MMEExtensionsNative=NS(BeginActorPreparation=begin,GetActorPreparationState=lambda n:self.pending.get(n,-1),ForgetActorPreparation=lambda n:self.pending.pop(n,None)),
    MMEMinorAnimations=NS(Cancel=cancel))
   source=re.sub(r'(?m)^([ \t]*)MMELog\.[^\n]+',lambda m:m[1]+'Noop()',SOURCE)
+  self.ns['ClearPatronTravel']=lambda target: None
   source=re.sub(r'\bPackage (\w+)',r'Actor \1',source).replace(' as Package','')
   self.ns['Noop']=lambda:None
   self.ns['Alarm']=lambda *a:self.alarms.append(a)
-  for name,args in [('OwnerKey',''),('RequestKey',''),('ActorsKey',''),('HoldPackage',''),('BlockReason',"target, aggressive=False, owner=''"),('Begin','target, owner, aggressive=False'),('GetReadiness','target, owner, request'),('Handoff','target, owner'),('Release',"target, owner, reason='finished'"),('Recover',''),('ReleaseFrameworkHold','target, owner'),('SocialBlockReason',"target, owner=''"),('BeginSocial','target, owner')]:exec(translate(name,args,source),self.ns)
+  for name,args in [('OwnerKey',''),('RequestKey',''),('ActorsKey',''),('HoldPackage',''),('BlockReason',"target, aggressive=False, owner=''"),('Begin','target, owner, aggressive=False, standingOnly=False'),('GetReadiness','target, owner, request'),('Handoff','target, owner'),('Release',"target, owner, reason='finished'"),('Recover',''),('ReleaseFrameworkHold','target, owner'),('SocialBlockReason',"target, owner=''"),('BeginSocial','target, owner, preferStanding=False')]:exec(translate(name,args,source),self.ns)
  def test_aggressive_request_is_not_reported_ready_until_native_and_chair_clear(self):
   a=self.actor;a.sit=3;n=self.ns['Begin'](a,'test',True)
   self.assertEqual(self.calls,[(a,True)]);self.assertTrue(a.package)
@@ -89,6 +90,12 @@ class Preparation(unittest.TestCase):
  def test_recovery_cleans_interrupted_preparations(self):
   a=Actor();self.ns['Begin'](self.actor,'first',True);self.ns['Begin'](a,'second',True);self.ns['Recover']()
   self.assertFalse(self.pending);self.assertFalse(self.store.actors);self.assertFalse(a.package or self.actor.package)
+ def test_nearby_standing_reservation_needs_no_native_idle_exit(self):
+  a=self.actor;n=self.ns['BeginSocial'](a,'social',True)
+  self.assertGreater(n,0);self.assertEqual([],self.calls)
+  self.assertEqual(1,self.ns['GetReadiness'](a,'social',n))
+  a.sit=2;self.assertEqual(0,self.ns['GetReadiness'](a,'social',n))
+  self.ns['Release'](a,'social');self.assertFalse(a.package);self.assertNotIn(a,self.owners)
  def test_social_seated_actor_allowed_then_waits_for_standing(self):
   a=self.actor;a.sit=3
   self.assertEqual('',self.ns['SocialBlockReason'](a))

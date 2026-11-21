@@ -21,7 +21,7 @@ String Function BlockReason(Actor target, Bool aggressive = False, String owner 
     EndIf
     Return MMEAnimationSafety.GetPreparationBlockReason(target, milk, aggressive)
 EndFunction
-Int Function Begin(Actor target, String owner, Bool aggressive = False) Global
+Int Function Begin(Actor target, String owner, Bool aggressive = False, Bool standingOnly = False) Global
     If target == None || owner == ""
         Return 0
     EndIf
@@ -59,7 +59,11 @@ Int Function Begin(Actor target, String owner, Bool aggressive = False) Global
         ActorUtil.AddPackageOverride(target, hold, 50, 1)
         target.EvaluatePackage()
     EndIf
-    Int request = MMEExtensionsNative.BeginActorPreparation(target, aggressive)
+    ; A standing reservation already owns the actor and needs no native idle exit.
+    Int request = 2147483647
+    If !standingOnly
+        request = MMEExtensionsNative.BeginActorPreparation(target, aggressive)
+    EndIf
     StorageUtil.SetIntValue(target, RequestKey(), request)
     If request <= 0
         Alarm(target, "native actor preparation request unavailable")
@@ -74,7 +78,10 @@ Int Function GetReadiness(Actor target, String owner, Int request) Global
     If target == None || request <= 0 || StorageUtil.GetStringValue(target, OwnerKey(), "") != owner || StorageUtil.GetIntValue(target, RequestKey(), 0) != request
         Return -1
     EndIf
-    Int nativeState = MMEExtensionsNative.GetActorPreparationState(request)
+    Int nativeState = 1
+    If request != 2147483647
+        nativeState = MMEExtensionsNative.GetActorPreparationState(request)
+    EndIf
     If nativeState <= 0
         Return nativeState
     EndIf
@@ -100,7 +107,7 @@ Function Release(Actor target, String owner, String reason = "finished") Global
         Return
     EndIf
     Int request = StorageUtil.GetIntValue(target, RequestKey(), 0)
-    If request > 0
+    If request > 0 && request != 2147483647
         MMEExtensionsNative.ForgetActorPreparation(request)
     EndIf
     MMEAnimationSafety.Release(target, owner)
@@ -110,6 +117,7 @@ Function Release(Actor target, String owner, String reason = "finished") Global
     Package hold = HoldPackage()
     If hold != None && target != Game.GetPlayer()
         ActorUtil.RemovePackageOverride(target, hold)
+        ClearPatronTravel(target)
         target.EvaluatePackage()
     EndIf
     MMELog.MasterDiagnostic("[MME Actor Preparation] released | actor=" + target + " | owner=" + owner + " | request=" + request + " | reason=" + reason)
@@ -122,6 +130,25 @@ Function Recover() Global
             Release(target, StorageUtil.GetStringValue(target, OwnerKey(), ""), "load recovery")
         Else
             StorageUtil.FormListRemoveAt(None, ActorsKey(), index)
+        EndIf
+        index -= 1
+    EndWhile
+EndFunction
+
+Function RecoverPatronHolds() Global
+    Actor playerActor = Game.GetPlayer()
+    Int index = StorageUtil.FormListCount(None, ActorsKey()) - 1
+    While index >= 0
+        Actor target = StorageUtil.FormListGet(None, ActorsKey(), index) as Actor
+        If target != None
+            String owner = StorageUtil.GetStringValue(target, OwnerKey(), "")
+            If StringUtil.Find(owner, "PatronEncounter.") == 0
+                If target != playerActor
+                    MMEMinorAnimations.ReleaseMovement(target, owner)
+                EndIf
+                MMEFullnessState.Block(target, owner, False)
+                Release(target, owner, "stale patron offer on load")
+            EndIf
         EndIf
         index -= 1
     EndWhile
@@ -156,6 +183,25 @@ Bool Function ReleaseFrameworkHold(Actor target, String owner) Global
     Return True
 EndFunction
 
+Bool Function HoldForSocialPresentation(Actor target, String owner) Global
+    If target == None || owner == "" || StorageUtil.GetStringValue(target, OwnerKey(), "") != owner || !MMEAnimationSafety.Owns(target, owner)
+        Return False
+    EndIf
+    If target == Game.GetPlayer()
+        Return True
+    EndIf
+    Package hold = HoldPackage()
+    If hold == None
+        Return False
+    EndIf
+    ActorUtil.RemovePackageOverride(target, hold)
+    ActorUtil.AddPackageOverride(target, hold, 50, 1)
+    ClearPatronTravel(target)
+    target.EvaluatePackage()
+    MMELog.MasterDiagnostic("[MME Actor Preparation] presentation package requested | actor=" + target + " | owner=" + owner)
+    Return True
+EndFunction
+
 ; Social interactions may end furniture/ordinary idles, never external scenes.
 ; Existing gentle/aggressive callers retain their original contracts.
 String Function SocialBlockReason(Actor target, String owner = "") Global
@@ -170,9 +216,51 @@ String Function SocialBlockReason(Actor target, String owner = "") Global
     EndIf
     Return BlockReason(target, True, owner)
 EndFunction
-Int Function BeginSocial(Actor target, String owner) Global
+Function ClearPatronTravel(Actor target) Global
+    Package travel = StorageUtil.GetFormValue(target, "MMEExtensions.ActorPreparation.PatronTravel") as Package
+    If travel != None
+        ActorUtil.RemovePackageOverride(target, travel)
+        StorageUtil.UnsetFormValue(target, "MMEExtensions.ActorPreparation.PatronTravel")
+    EndIf
+EndFunction
+
+Bool Function BeginPatronTravel(Actor target, String owner, Package travel) Global
+    If target == None || travel == None || StorageUtil.GetStringValue(target, OwnerKey(), "") != owner || !MMEAnimationSafety.Owns(target, owner)
+        Return False
+    EndIf
+    Package hold = HoldPackage()
+    If hold == None
+        Return False
+    EndIf
+    StorageUtil.SetFormValue(target, "MMEExtensions.ActorPreparation.PatronTravel", travel)
+    ActorUtil.AddPackageOverride(target, travel, 51, 1)
+    ActorUtil.RemovePackageOverride(target, hold)
+    target.EvaluatePackage()
+    Return True
+EndFunction
+
+Int Function BeginSocial(Actor target, String owner, Bool preferStanding = False) Global
     If SocialBlockReason(target) != ""
         Return 0
     EndIf
-    Return Begin(target, owner, True)
+    Bool seated = target.GetSitState() != 0
+    String standingBlock = ""
+    If !seated
+        standingBlock = BlockReason(target, False)
+    EndIf
+    Bool needsInterruption = seated || standingBlock != ""
+    If preferStanding && needsInterruption
+        MMELog.MasterDiagnostic("[MME Actor Preparation] standing path fallback | actor=" + target + " | owner=" + owner + " | seated=" + seated + " | reason=" + standingBlock)
+    EndIf
+    If preferStanding && !needsInterruption
+        Int reservation = Begin(target, owner, False, True)
+        If reservation > 0
+            Return reservation
+        EndIf
+        If SocialBlockReason(target) != ""
+            Return 0
+        EndIf
+        needsInterruption = True
+    EndIf
+    Return Begin(target, owner, needsInterruption)
 EndFunction

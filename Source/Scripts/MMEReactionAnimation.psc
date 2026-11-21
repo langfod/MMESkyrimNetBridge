@@ -187,6 +187,7 @@ Function LockMovement(Actor target, String owner, String requestLabel) Global
     If target == None || owner == ""
         Return
     EndIf
+    StorageUtil.SetIntValue(target, "MMEExtensions.Reaction.MovementSession", MMEExtensionsNative.GetMovementSlapSession())
     StorageUtil.SetStringValue(target, GetPlayerMovementOwnerKey(), owner)
     StorageUtil.FormListAdd(None, GetMovementActorListKey(), target, False)
     target.SetDontMove(True)
@@ -208,6 +209,7 @@ Function UnlockMovement(Actor target, String owner, String requestLabel = "React
         Return
     EndIf
     StorageUtil.UnsetStringValue(target, GetPlayerMovementOwnerKey())
+    StorageUtil.UnsetIntValue(target, "MMEExtensions.Reaction.MovementSession")
     StorageUtil.FormListRemove(None, GetMovementActorListKey(), target, True)
     target.SetDontMove(False)
     If target != Game.GetPlayer()
@@ -222,33 +224,30 @@ Function RestorePlayerMovementIfNeeded(Actor target, String reason = "controller
     ; Recover every actor held by an interrupted presentation. The target
     ; argument remains for backward-compatible player recovery from older saves.
     Int index = StorageUtil.FormListCount(None, GetMovementActorListKey()) - 1
+    Int session = MMEExtensionsNative.GetMovementSlapSession()
     While index >= 0
         Actor heldActor = StorageUtil.FormListGet(None, GetMovementActorListKey(), index) as Actor
         If heldActor == None
             StorageUtil.FormListRemoveAt(None, GetMovementActorListKey(), index)
         Else
             String heldOwner = StorageUtil.GetStringValue(heldActor, GetPlayerMovementOwnerKey(), "")
-            If heldOwner != ""
-                StorageUtil.UnsetStringValue(heldActor, GetPlayerMovementOwnerKey())
-                heldActor.SetDontMove(False)
-                If heldActor != Game.GetPlayer()
-                    heldActor.EvaluatePackage()
-                EndIf
-                MMEAnimationSafety.Release(heldActor, heldOwner)
-                Report(False, "Reaction recovery", "emergency movement recovery | actor=" + GetActorName(heldActor) + " | reason=" + reason + " | owner=" + heldOwner)
+            If heldOwner == ""
+                StorageUtil.FormListRemoveAt(None, GetMovementActorListKey(), index)
+            ElseIf StorageUtil.GetIntValue(heldActor, "MMEExtensions.Reaction.MovementSession", -1) == session
+                Report(False, "Reaction recovery", "preserved current-session hold | actor=" + GetActorName(heldActor) + " | reason=" + reason + " | owner=" + heldOwner)
+            Else
+                Report(False, "Reaction recovery", "resetting saved hold | actor=" + GetActorName(heldActor) + " | reason=" + reason + " | owner=" + heldOwner)
+                Reset(heldActor, heldOwner, "Reaction recovery", False)
             EndIf
-            StorageUtil.FormListRemoveAt(None, GetMovementActorListKey(), index)
         EndIf
         index -= 1
     EndWhile
 
     If target != None
         String legacyOwner = StorageUtil.GetStringValue(target, GetPlayerMovementOwnerKey(), "")
-        If legacyOwner != ""
-            StorageUtil.UnsetStringValue(target, GetPlayerMovementOwnerKey())
-            target.SetDontMove(False)
-            MMEAnimationSafety.Release(target, legacyOwner)
-            Report(False, "Reaction recovery", "legacy movement recovery | actor=" + GetActorName(target) + " | reason=" + reason + " | owner=" + legacyOwner)
+        If legacyOwner != "" && StorageUtil.GetIntValue(target, "MMEExtensions.Reaction.MovementSession", -1) != session
+            Report(False, "Reaction recovery", "resetting legacy saved hold | actor=" + GetActorName(target) + " | reason=" + reason + " | owner=" + legacyOwner)
+            Reset(target, legacyOwner, "Reaction recovery", False)
         EndIf
     EndIf
 EndFunction
