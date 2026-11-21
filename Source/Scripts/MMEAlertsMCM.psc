@@ -5652,6 +5652,9 @@ Function EnsureMoraDefaults()
 EndFunction
 
 Function DrawTrapsPage()
+    If !JsonUtil.HasIntValue(SettingsFile, "trapMilkFullnessBonusPercent")
+        JsonUtil.SetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", 100)
+    EndIf
     AddHeaderOption(MMELocalization.Text("Creature Trap Encounters"))
     AddToggleOptionST("DungeonQTE", MMELocalization.Text("Escape QTE"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapQTE", 0) == 1)
     dungeonTrapKeyOption = AddKeyMapOption(MMELocalization.Text("Escape Button"), JsonUtil.GetIntValue(SettingsFile, "dungeonTrapEscapeKey", 17))
@@ -5667,6 +5670,7 @@ Function DrawTrapsPage()
     AddToggleOptionST("PoolBonus", MMELocalization.Text("First-Time Player Bonus"), JsonUtil.GetIntValue(SettingsFile, "enableChestPoolFirstBonus", 1) == 1)
     AddSliderOptionST("MimicChance", MMELocalization.Text("Mimic Surprise Chance"), JsonUtil.GetIntValue(SettingsFile, "dungeonMimicChance", 10), "{0}%")
     AddSliderOptionST("PoolChance", MMELocalization.Text("Overall Normal Chest Chance"), JsonUtil.GetIntValue(SettingsFile, "chestEventPoolChance", 10), "{0}%")
+    AddSliderOptionST("TrapFullnessBonus", MMELocalization.Text("Milk Fullness Chance Bonus"), JsonUtil.GetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", 100), "{0}%")
 
     EnsureMoraDefaults()
     AddHeaderOption(MMELocalization.Text("Hidden Armor Traps"))
@@ -6535,7 +6539,33 @@ State PoolChance
         SetSliderOptionValueST(value, "{0}%")
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("One roll per normal chest. On success, eligible Armor, Curse, Milk Drink and Worm categories share equal odds. Existing category chance sliders apply to the legacy boss route; region and eligibility settings still apply. A successful first-time player bonus bypasses this percentage once."))
+        SetInfoText(MMELocalization.Text("One roll per normal chest. Eligible Armor, Curse, Milk Drink and Worm categories are chosen equally before the selected victim's Milk Fullness Chance Bonus. Boss chests keep their category sliders; region and eligibility restrictions still apply. The first-time player bonus bypasses this percentage once."))
+    EndEvent
+EndState
+
+State TrapFullnessBonus
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", 100))
+        SetSliderDialogDefaultValue(100.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        Int strength = value as Int
+        If strength < 0
+            strength = 0
+        ElseIf strength > 100
+            strength = 100
+        EndIf
+        JsonUtil.SetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", strength)
+        SetSliderOptionValueST(strength, "{0}%")
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", 100)
+        SetSliderOptionValueST(100.0, "{0}%")
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Milk-rich Milk Maids attract more trap attention. At 100%, a half-full victim gets 1.5 times the base chance and a full victim gets twice the chance. Set 0% for normal odds. Uses the actual victim, including NPCs. Mimics are unchanged; cooldowns and restrictions still apply."))
     EndEvent
 EndState
 

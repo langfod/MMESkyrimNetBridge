@@ -14,7 +14,7 @@ class Replacement(unittest.TestCase):
   for dev,resources in [(False,True),(True,False),(True,True)]:
    ns={'MMEDevQuickStart':NS(Enabled=lambda:dev),'ResourcesAvailable':lambda:resources,'Game':NS(GetFormFromFile=lambda *a:NS(HasForm=lambda _:True))}
    exec(translate('IsTestChest','chest',POOL.replace('FormList','Actor').replace(' as Actor','')),ns);self.assertEqual(ns['IsTestChest']('chest'),dev and resources)
- def test_stale_audio_ids_never_stopped_after_load(self):
-  calls=[];ns={'Epoch':1,'MilkSoundInstance':4,'MoanSoundInstance':5,'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:2),'Sound':NS(StopInstance=lambda n:calls.append(n))}
-  code=translate('StopMilkingAudio','',SEQ).splitlines();code.insert(1,'    global MilkSoundInstance,MoanSoundInstance');exec('\n'.join(code),ns);ns['StopMilkingAudio']();self.assertEqual(calls,[]);self.assertEqual(ns['MilkSoundInstance'],-1)
+ def test_audio_stop_delegates_to_session_safe_owner(self):
+  calls=[];ns={'Subject':'victim','MMETrapMilking':NS(Silence=lambda actor:calls.append(actor))}
+  exec(translate('StopMilkingAudio','',SEQ),ns);ns['StopMilkingAudio']();self.assertEqual(calls,['victim'])
 if __name__=='__main__':unittest.main()

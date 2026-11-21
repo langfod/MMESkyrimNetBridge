@@ -13,9 +13,9 @@ class Tests(unittest.TestCase):
    bounds.append((a,b));return pick if len(bounds)==1 else b
   class Item:pass
   source=re.sub(r'\bArmor(\[\])? ',lambda m:'Actor'+(m[1] or '')+' ',SOURCE)
-  source=source.replace('new Actor[7]','new Int[7]')
+  source=source.replace('new Actor[7]','[None] * 7')
   source='\n'.join(x for x in source.splitlines() if 'MMELog.' not in x)
-  ns={'Enabled':lambda i,*_:bool(mask&(1<<i)), 'Pieces':lambda _: [Item() for _ in range(variants)]+[None],
+  ns={'PreparationAlarm':lambda *a:None,'Enabled':lambda i,*_:bool(mask&(1<<i)), 'Pieces':lambda _: [Item() for _ in range(variants)]+[None],
    'Target':lambda _,i:'actor'+str(i) if eligible else None,
    'Game':NS(GetPlayer=lambda:'player'),'Utility':NS(RandomInt=random),
    'MMEChestTrapTargets':NS(IsEligible=lambda *_:eligible),
@@ -26,7 +26,8 @@ class Tests(unittest.TestCase):
    def GetItemCount(self,_):return 1
   ns['Target']=lambda _,i:Actor('actor'+str(i)) if eligible else None
   ns['Game'].GetPlayer=lambda:Actor('player')
-  exec(translate('Dispatch','center,identity,dwemer,playerOnly=False',source),ns)
+  for name,args in [('Prepare','center,dwemer,playerOnly=False'),('DispatchPrepared','center,identity,dwemer,prepared'),('Dispatch','center,identity,dwemer,playerOnly=False')]:
+   exec(translate(name,args,source),ns)
   return ns['Dispatch']('center','chest',False,player),calls,bounds
  def test_every_enabled_subset_has_one_equal_ticket_per_outcome(self):
   for mask in range(1,128):

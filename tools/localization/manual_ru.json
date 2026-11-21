@@ -423,5 +423,8 @@
   "Plops": "Хлюпы",
   "Faster plops": "Быстрые хлюпы",
   "Fast moan slaps": "Быстрые шлепки со стонами",
-  "Fast plops": "Быстрые плюхи"
+  "Fast plops": "Быстрые плюхи",
+  "Milk Fullness Chance Bonus": "Бонус шанса от наполненности молоком",
+  "Milk-rich Milk Maids attract more trap attention. At 100%, a half-full victim gets 1.5 times the base chance and a full victim gets twice the chance. Set 0% for normal odds. Uses the actual victim, including NPCs. Mimics are unchanged; cooldowns and restrictions still apply.": "Полные молока молочные девы привлекают больше внимания ловушек. При 100% половинное наполнение даёт шанс ×1,5, полное — ×2. Значение 0% возвращает обычный шанс. Учитывается реальная жертва, включая NPC. Мимики не меняются; задержки и ограничения сохраняются.",
+  "One roll per normal chest. Eligible Armor, Curse, Milk Drink and Worm categories are chosen equally before the selected victim's Milk Fullness Chance Bonus. Boss chests keep their category sliders; region and eligibility restrictions still apply. The first-time player bonus bypasses this percentage once.": "Один бросок на обычный сундук. Доступные категории брони, проклятия, питья молока и червя выбираются с равными шансами до бонуса наполненности выбранной жертвы. У сундуков боссов свои настройки; региональные ограничения сохраняются. Первый бонус игрока один раз обходит этот процент."
 }

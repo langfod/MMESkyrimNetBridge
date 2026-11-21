@@ -11,6 +11,8 @@ if ($LASTEXITCODE) { throw "Armor outcome balancing regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_exhaustion.py")
 if ($LASTEXITCODE) { throw "Exhaustion lifecycle regression failed" }
 $ErrorActionPreference = "Stop"
+& python -B (Join-Path $PSScriptRoot "tools/test_trap_chance.py")
+if ($LASTEXITCODE) { throw "Milk fullness trap chance regressions failed" }
 & python -B (Join-Path $PSScriptRoot "tools/movement_sound_catalog.py")
 if ($LASTEXITCODE) { throw "Movement catalog generation failed" }
 & python -B (Join-Path $PSScriptRoot "tools/prepare_movement_routes.py")
@@ -109,7 +111,7 @@ $pluginPath = Join-Path $projectRoot "MMEAlert.esp"
 $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
-$scriptNames += "MMEChestEventPool"
+$scriptNames += "MMEChestEventPool", "MMETrapChance"
 $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEDungeonTrapText"
@@ -934,6 +936,8 @@ if (Test-Path -LiteralPath $zipPath) {
 Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
 & python -B (Join-Path $projectRoot 'tools/verify_movement_catalog_archive.py') $zipPath
 if ($LASTEXITCODE) { throw 'Movement catalog archive verification failed' }
+& python -B (Join-Path $projectRoot 'tools/verify_trap_chance_archive.py') $zipPath
+if ($LASTEXITCODE) { throw "Trap chance archive verification failed" }
 & python -B (Join-Path $projectRoot 'tools/check_mme_startup.py') $zipPath
 if ($LASTEXITCODE) { throw 'Archive startup-script semantic validation failed' }
 & python -B (Join-Path $projectRoot 'tools\verify_fomod_sources.py') $zipPath

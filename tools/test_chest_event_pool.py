@@ -14,9 +14,11 @@ class Harness:
   self.store=Memory();self.selected=[];self.rolls=0;self.mask=mask;self.roll=roll;self.index=index;self.now=100.;self.day=1.;self.success=success
   self.store.GetFormValue=lambda actor,key,default=None:self.store.values.get((actor,key),default)
   def random(a,b):
-   self.rolls+=1
-   return self.roll if (a,b)==(1,100) else self.index
+   return self.index
   def outcome(n,*args):self.selected.append(n);return self.success
+  def chance(*args):
+   self.rolls+=1
+   return args[-1] or self.roll <= self.settings.get('chestEventPoolChance',10)
   self.ns={'StorageUtil':self.store,'JsonUtil':NS(GetIntValue=lambda f,k,d=0:self.settings.get(k,d),GetFloatValue=lambda f,k,d=0:self.settings.get(k,d)),
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'ResolveChest':lambda x:x,'Trace':lambda x:None,
    'Utility':NS(GetCurrentRealTime=lambda:self.now,GetCurrentGameTime=lambda:self.day,RandomInt=random),
@@ -26,9 +28,10 @@ class Harness:
    'MMEChestArmorTrap':NS(HandlePoolActivation=lambda *a:outcome(0,*a)),
    'MMEDungeonChestConversion':NS(HandlePoolActivation=lambda *a:outcome(1,*a)),
    'MMEChestMilkTrap':NS(SelectExoticMilk=lambda:object(),HandlePoolActivation=lambda *a:outcome(2,*a)),
-   'MMEArmorTrapPool':NS(Available=lambda *a:True,Dispatch=lambda *a:outcome(0,*a)),
+   'MMEArmorTrapPool':NS(Available=lambda *a:True,Prepare=lambda *a:['player' if a[-1] else 'ally']+[None]*6,PreparedActor=lambda a:a[0],DispatchPrepared=lambda *a:outcome(0,*a)),
+   'MMETrapChance':NS(Roll=chance),
    'StartCreature':lambda *a:outcome(3,*a),'MMELog':NS(Alarm=lambda _:None)}
-  source=SOURCE.replace('ObjectReference chest','Actor chest').replace('new Actor[4]','new Int[4]')
+  source=SOURCE.replace('ObjectReference chest','Actor chest').replace('new Actor[4]','new Int[4]').replace('new Actor[7]','new Int[7]')
   exec(translate('HandleActivation','opener,identity,dwemer',source),self.ns)
  def run(self,chest='chest'):self.ns['HandleActivation']('player',chest,False)
 
@@ -67,7 +70,7 @@ class PoolBehavior(unittest.TestCase):
   def replace_owner(*args):
    h.store.AdjustIntValue(None,'MMEExtensions.ChestPool.Token',1)
    return 1
-  h.ns['MMEArmorTrapPool'].Dispatch=replace_owner
+  h.ns['MMEArmorTrapPool'].DispatchPrepared=replace_owner
   h.run();self.assertEqual(h.store.GetIntValue('chest','MMEExtensions.ChestPool.Resolved'),0);self.assertEqual(h.store.GetFloatValue(None,'MMEExtensions.ChestPool.Pending'),h.now)
  def test_boss_entry_does_not_call_pool(self):
   s=(ROOT/'Source/Scripts/MMEAlertsController.psc').read_text(encoding='utf-8-sig');boss=s.split('Event OnDungeonBossChestActivated(',1)[1].split('EndEvent',1)[0]

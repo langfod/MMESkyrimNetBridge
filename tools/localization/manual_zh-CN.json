@@ -407,5 +407,8 @@
   "Plops": "噗嗒声",
   "Faster plops": "更快噗嗒声",
   "Fast moan slaps": "快速呻吟拍打",
-  "Fast plops": "快速扑扑声"
+  "Fast plops": "快速扑扑声",
+  "Milk Fullness Chance Bonus": "乳量充盈几率加成",
+  "Milk-rich Milk Maids attract more trap attention. At 100%, a half-full victim gets 1.5 times the base chance and a full victim gets twice the chance. Set 0% for normal odds. Uses the actual victim, including NPCs. Mimics are unchanged; cooldowns and restrictions still apply.": "乳量充足的乳娘更容易吸引陷阱。设为100%时，半满的受害者获得1.5倍基础几率，全满时为2倍。设为0%使用原有几率。按实际受害者计算，包括NPC。拟态宝箱不变；冷却与限制仍然有效。",
+  "One roll per normal chest. Eligible Armor, Curse, Milk Drink and Worm categories are chosen equally before the selected victim's Milk Fullness Chance Bonus. Boss chests keep their category sliders; region and eligibility restrictions still apply. The first-time player bonus bypasses this percentage once.": "每个普通宝箱只判定一次。护甲、诅咒、饮奶和蠕虫等可用类别先以相同几率选出，再应用实际受害者的乳量加成。首领宝箱保留各类别设置，地区及资格限制仍然有效。玩家首次奖励可跳过一次此几率判定。"
 }

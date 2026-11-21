@@ -103,11 +103,14 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
         ElseIf chance > 100
             chance = 100
         EndIf
-        Int roll = Utility.RandomInt(1, 100)
-        Trace("roll | chest=" + identity + " | chance=" + chance + " | roll=" + roll + " | bonus=" + bonus + " | eligible=" + count)
-        If bonus || roll <= chance
-            selected = categories[Utility.RandomInt(0, count - 1)]
-            Trace("selected | chest=" + identity + " | category=" + selected + " | actor=" + targets[selected])
+        selected = categories[Utility.RandomInt(0, count - 1)]
+        Actor[] preparedArmor = new Actor[7]
+        If selected == 0
+            preparedArmor = MMEArmorTrapPool.Prepare(opener, dwemer, bonus)
+            targets[0] = MMEArmorTrapPool.PreparedActor(preparedArmor)
+        EndIf
+        Trace("selected before roll | chest=" + identity + " | category=" + selected + " | actor=" + targets[selected] + " | eligible=" + count)
+        If targets[selected] != None && MMETrapChance.Roll(chance, targets[selected], "normal chest pool", identity, bonus)
             Int mode = 3
             If selected == 0
                 mode = 1
@@ -121,7 +124,7 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
                 Trace("skip | eligibility changed before handoff")
                 success = False
             ElseIf selected == 0
-                success = MMEArmorTrapPool.Dispatch(opener, identity, dwemer, bonus)
+                success = MMEArmorTrapPool.DispatchPrepared(opener, identity, dwemer, preparedArmor)
             ElseIf selected == 1
                 success = MMEDungeonChestConversion.HandlePoolActivation(opener, identity, targets[1]) == 1
             ElseIf selected == 2
@@ -129,7 +132,7 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
             ElseIf selected == 3
                 success = StartCreature(chest, targets[3], 1)
             EndIf
-        Else
+        ElseIf targets[selected] != None
             StorageUtil.SetIntValue(chest, resolved, 1)
         EndIf
     EndIf

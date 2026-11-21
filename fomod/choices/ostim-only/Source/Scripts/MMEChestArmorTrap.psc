@@ -112,9 +112,12 @@ Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool i
     Trace("region | Solstheim/Apocrypha=" + inMoraRegion + " | Dwemer=" + inDwemerRuin)
     If inMoraRegion && JsonUtil.GetIntValue(settings, "enableMoraArmorChestTrap", 1) == 1
         Int moraChance = ClampChance(JsonUtil.GetIntValue(settings, "moraRegionArmorTrapChance", 25))
-        Int moraRoll = Utility.RandomInt(1, 100)
-        Trace("Mora regional roll | chance=" + moraChance + " | roll=" + moraRoll)
-        If poolSelected || (moraChance > 0 && moraRoll <= moraChance)
+        Bool moraPassed = True
+        If !poolSelected
+            moraPassed = MMETrapChance.Roll(moraChance, target, "boss Mora armor", chestIdentity)
+        EndIf
+        Trace("Mora regional roll | chance=" + moraChance + " | passed=" + moraPassed)
+        If moraPassed
             Int available = CountCandidates(GetMoraCatalog(), False)
             If available > 0
                 selected = GetCandidate(GetMoraCatalog(), Utility.RandomInt(0, available - 1), False)
@@ -123,17 +126,23 @@ Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool i
     EndIf
     If selected == None && inDwemerRuin
         Int ruinChance = ClampChance(JsonUtil.GetIntValue(settings, "dwemerRuinArmorTrapChance", 25))
-        Int ruinRoll = Utility.RandomInt(1, 100)
-        Trace("Dwemer ruin roll | chance=" + ruinChance + " | roll=" + ruinRoll)
-        If poolSelected || (ruinChance > 0 && ruinRoll <= ruinChance)
+        Bool ruinPassed = True
+        If !poolSelected
+            ruinPassed = MMETrapChance.Roll(ruinChance, target, "boss Dwemer armor", chestIdentity)
+        EndIf
+        Trace("Dwemer ruin roll | chance=" + ruinChance + " | passed=" + ruinPassed)
+        If ruinPassed
             selected = SelectCandidate(True, False)
         EndIf
     EndIf
     If selected == None
         Int generalChance = ClampChance(JsonUtil.GetIntValue(settings, "chestArmorTrapChance", 5))
-        Int generalRoll = Utility.RandomInt(1, 100)
-        Trace("general roll | chance=" + generalChance + " | roll=" + generalRoll)
-        If !poolSelected && (generalChance <= 0 || generalRoll > generalChance)
+        Bool generalPassed = True
+        If !poolSelected
+            generalPassed = MMETrapChance.Roll(generalChance, target, "boss general armor", chestIdentity)
+        EndIf
+        Trace("general roll | chance=" + generalChance + " | passed=" + generalPassed)
+        If !generalPassed
             Return 0
         EndIf
         Bool allowDwemer = inDwemerRuin || JsonUtil.GetIntValue(settings, "enableDwemerArmorOutsideRuins", 0) == 1

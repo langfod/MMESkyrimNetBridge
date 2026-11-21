@@ -83,7 +83,7 @@ Bool Function Available(Actor center, Bool dwemer) Global
     Return False
 EndFunction
 
-Bool Function Dispatch(Actor center, String identity, Bool dwemer, Bool playerOnly = False) Global
+Actor[] Function Prepare(Actor center, Bool dwemer, Bool playerOnly = False) Global
     Int[] outcomes = new Int[7]
     Actor[] actors = new Actor[7]
     Int count = 0
@@ -118,18 +118,69 @@ Bool Function Dispatch(Actor center, String identity, Bool dwemer, Bool playerOn
         EndIf
         i += 1
     EndWhile
-    If count == 0
+    Actor[] prepared = new Actor[7]
+    If count > 0
+        Int selected = Utility.RandomInt(0, count - 1)
+        prepared[outcomes[selected]] = actors[selected]
+    EndIf
+    Return prepared
+EndFunction
+
+Actor Function PreparedActor(Actor[] prepared) Global
+    If prepared.Length != 7
+        Return None
+    EndIf
+    Int i = 0
+    While i < 7
+        If prepared[i] != None
+            Return prepared[i]
+        EndIf
+        i += 1
+    EndWhile
+    Return None
+EndFunction
+
+; Keep the public wrapper; the normal pool uses the retained preparation directly.
+Bool Function Dispatch(Actor center, String identity, Bool dwemer, Bool playerOnly = False) Global
+    Actor[] prepared = Prepare(center, dwemer, playerOnly)
+    Return DispatchPrepared(center, identity, dwemer, prepared)
+EndFunction
+
+Bool Function DispatchPrepared(Actor center, String identity, Bool dwemer, Actor[] prepared) Global
+    If prepared.Length != 7
+        PreparationAlarm("malformed prepared outcome", identity)
         Return False
     EndIf
-    Int selected = Utility.RandomInt(0, count - 1)
-    Int outcome = outcomes[selected]
-    Actor wearer = actors[selected]
-    MMELog.MasterDiagnostic("[MME Armor Pool] selected | chest=" + identity + " | outcome=" + outcome + " | eligible=" + count + " | actor=" + wearer)
+    Int outcome = -1
+    Int i = 0
+    While i < 7
+        If prepared[i] != None
+            If outcome >= 0
+                PreparationAlarm("multiple prepared victims", identity)
+                Return False
+            EndIf
+            outcome = i
+        EndIf
+        i += 1
+    EndWhile
+    If outcome < 0
+        Return False
+    EndIf
+    Actor wearer = prepared[outcome]
+    Int mode = 1
+    If outcome >= 4
+        mode = 10 + outcome
+    EndIf
+    If !Enabled(outcome, center, dwemer) || !MMEChestTrapTargets.IsEligible(wearer, center, mode, 1500.0)
+        MMELog.MasterDiagnostic("[MME Armor Pool] prepared victim no longer eligible | actor=" + wearer + " | chest=" + identity)
+        Return False
+    EndIf
+    MMELog.MasterDiagnostic("[MME Armor Pool] selected | chest=" + identity + " | outcome=" + outcome + " | actor=" + wearer)
     If outcome >= 4
         Return MMEChestAttachmentTrap.Apply(wearer, outcome - 2, identity)
     EndIf
     Armor[] variants = Pieces(outcome)
-    count = 0
+    Int count = 0
     While count < variants.Length && variants[count] != None
         count += 1
     EndWhile
@@ -143,4 +194,13 @@ Bool Function Dispatch(Actor center, String identity, Bool dwemer, Bool playerOn
     EndIf
     MMEChestArmorTrap.MarkTrapEquip(wearer, item)
     Return MMETimedArmorLock.TryLock(wearer, item, -1.0, "Balanced Chest Armor")
+EndFunction
+
+Function PreparationAlarm(String reason, String identity) Global
+    Int epoch = MMEExtensionsNative.GetMovementSlapSession()
+    String alarmKey = "MME.TrapChance.PreparationAlarm." + reason
+    If StorageUtil.GetIntValue(None, alarmKey, -1) != epoch
+        MMELog.Alarm("[MME Armor Pool] FAILURE: " + reason + " | chest=" + identity)
+        StorageUtil.SetIntValue(None, alarmKey, epoch)
+    EndIf
 EndFunction

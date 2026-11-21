@@ -74,7 +74,7 @@ Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, B
     ElseIf chance > 100
         chance = 100
     EndIf
-    If !poolSelected && (chance == 0 || Utility.RandomInt(1, 100) > chance)
+    If !poolSelected && !MMETrapChance.Roll(chance, conversionTarget, "boss curse", chestIdentity)
         ; Resolve a failed roll permanently so repeatedly opening one chest
         ; cannot be used to reroll the configured probability.
         StorageUtil.SetIntValue(None, resolvedKey, 1)

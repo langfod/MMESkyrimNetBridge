@@ -57,6 +57,7 @@ class Memory:
     def __init__(self): self.values={};self.lists={}
     def GetFloatValue(self,actor,key,default=0): return self.values.get((actor,key),default)
     GetIntValue=GetFloatValue
+    def HasFloatValue(self,actor,key): return (actor,key) in self.values
     def SetFloatValue(self,actor,key,value): self.values[actor,key]=value
     SetIntValue=SetFloatValue
     def AdjustIntValue(self,actor,key,amount):

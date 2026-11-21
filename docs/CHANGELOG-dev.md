@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🥛 **Milk-Scented Mischief:** Fuller Milk Maids attract more chest-trap trouble! Set the bonus from 0–100%; mimics keep their usual manners.
+
 - 📖 **Caught Between Chapters:** Mimics and worms now offer a naughty beginning and a breathless ending. Reading time is on the house!
 
 - 🍈 **Facts Before Fluff:** Milk Maid status states the fullness first. Four editable flavor lines let you season the melons—or serve them plain.

@@ -27,17 +27,6 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
         Return False
     EndIf
 
-    Int chance = JsonUtil.GetIntValue("/MMEAlerts/Settings", "chestMilkTrapChance", 33)
-    If chance < 0
-        chance = 0
-    ElseIf chance > 100
-        chance = 100
-    EndIf
-    If !poolSelected && (chance == 0 || Utility.RandomInt(1, 100) > chance)
-        Report("chance missed | chest=" + chestIdentity + " | chance=" + chance)
-        Return False
-    EndIf
-
     Actor drinker = poolTarget
     If drinker == None
         drinker = MMEChestTrapTargets.SelectTarget(sourceActor, 3, 1500.0)
@@ -46,6 +35,17 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
         Report("no eligible nearby adult humanoid | chest=" + chestIdentity)
         Return False
     EndIf
+    Int chance = JsonUtil.GetIntValue("/MMEAlerts/Settings", "chestMilkTrapChance", 33)
+    If chance < 0
+        chance = 0
+    ElseIf chance > 100
+        chance = 100
+    EndIf
+    If !poolSelected && !MMETrapChance.Roll(chance, drinker, "boss milk drink", chestIdentity)
+        Report("chance missed | chest=" + chestIdentity + " | chance=" + chance)
+        Return False
+    EndIf
+
     Form milkItem = SelectExoticMilk()
     If milkItem == None
         MMELog.Alarm("[MME Extensions Chest Milk] FAILURE: Succubus, Vampire and Werewolf milk lists contained no usable forms")
