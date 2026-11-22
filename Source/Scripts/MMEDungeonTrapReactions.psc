@@ -1,6 +1,13 @@
 Scriptname MMEDungeonTrapReactions Hidden
 
 ; One factual event per confirmed stage. SkyrimNet owns speaker selection and conversation.
+Bool Function NarrationEnabled(Bool completed) Global
+    If completed
+        Return JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapReleaseNarration", 0) == 1
+    EndIf
+    Return JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) == 1
+EndFunction
+
 Function Publish(Actor subject, String fact, Bool completed = False) Global
     If subject == None || subject.IsDead() || subject.IsDisabled() || subject.IsChild() || MMENarrationText.IsBlank(fact)
         Return
@@ -10,6 +17,14 @@ Function Publish(Actor subject, String fact, Bool completed = False) Global
     If completed
         stage = "release"
         tag = "[MME dungeon release] "
+    EndIf
+    If !NarrationEnabled(completed)
+        Int historyOnlyResult = SkyrimNetApi.RegisterPersistentEvent(fact, subject, None)
+        MMELog.MasterDiagnostic("[MME Dungeon Reaction] history only | stage=" + stage + " | victim=" + subject + " | narration=toggle off | result=" + historyOnlyResult)
+        If historyOnlyResult != 0
+            Alarm(subject, stage)
+        EndIf
+        Return
     EndIf
     MMEActorPromptState.Refresh(subject)
     StorageUtil.SetStringValue(None, "MME.Prompt.ReactionStyle", MMEDialogueKnowledge.ForRequest(None, "dungeon scene"))

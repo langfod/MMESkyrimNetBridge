@@ -59,7 +59,7 @@ Function Notify(Actor subject, Int kind, Bool newlyRegistered, Bool completed) G
 EndFunction
 
 Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) Global
-    If subject == None || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) != 1
+    If subject == None
         Return
     EndIf
     String route = Route(kind, newlyRegistered, completed)
@@ -106,9 +106,7 @@ Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool 
         EndIf
         Debug.Notification(text)
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) == 1
-        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, text, completed)
-    EndIf
+    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, text, completed)
 EndFunction
 
 ; Story pools are separate from short notifications and SkyrimNet instructions.

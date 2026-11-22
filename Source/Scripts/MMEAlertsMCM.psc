@@ -5677,7 +5677,8 @@ Function DrawTrapsPage()
     AddToggleOptionST("DungeonStories", MMELocalization.Text("Mimic & Worm Stories"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStories", 1) == 1)
     AddToggleOptionST("DungeonNotifications", MMELocalization.Text("Trap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNotifications", 1) == 1)
     AddToggleOptionST("DungeonStripping", MMELocalization.Text("Mimic & Worm Stripping"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStripping", 1) == 1)
-    AddToggleOptionST("DungeonNarration", MMELocalization.Text("Trap Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1) == 1)
+    AddToggleOptionST("DungeonNarration", MMELocalization.Text("Capture Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1) == 1)
+    AddToggleOptionST("DungeonReleaseNarration", MMELocalization.Text("Release Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", 0) == 1)
     AddHeaderOption(MMELocalization.Text("Normal Chest Event Pool"))
     AddToggleOptionST("PoolEnabled", MMELocalization.Text("Enable Normal Chest Events"), JsonUtil.GetIntValue(SettingsFile, "enableChestEventPool", 1) == 1)
     AddToggleOptionST("PoolWorm", MMELocalization.Text("Dungeon Worm Surprises"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonWorm", 1) == 1)
@@ -6714,7 +6715,24 @@ State DungeonNarration
         SetToggleOptionValueST(True)
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Ask Skyrim.Net to open with a little narrated mischief, then let everyone chime in. Uses your Skyrim.Net narration setting."))
+        SetInfoText(MMELocalization.Text("A little narrated mischief when dinner catches you. Covers mimics and worms; uses your Skyrim.Net narration setting."))
+    EndEvent
+EndState
+
+State DungeonReleaseNarration
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", 0)
+        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", 0)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(False)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release."))
     EndEvent
 EndState
 

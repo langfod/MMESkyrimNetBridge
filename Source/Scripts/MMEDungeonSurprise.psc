@@ -261,6 +261,12 @@ Function StartHold()
         Finish(False)
         Return
     EndIf
+    If Kind == 1
+        ; TNTR BakaTrapDeathWormVore.FireVoreSexTrap realigns the worm after actor loop root motion.
+        ; Keep the vehicle marker fixed; move only the creature, once, without a guessed offset.
+        MoveTo(Subject)
+        Trace("worm loop aligned | creature moved to actor after paired loop")
+    EndIf
     TraceAlignment("loop start")
     If IsLootChest() && StorageUtil.GetFormValue(Self, "MME.Mimic.Original") != None
         MMEMimicPlacement.Accepted(Self, Subject)

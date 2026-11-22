@@ -2828,6 +2828,10 @@
     "{reaction} This describes the player's drink experience. Milk is familiar.": "{reaction} This describes the player's drink experience. Milk is familiar.",
     "Mimic & Worm Stripping": "Раздевание у мимиков и червей",
     "Hungry company, fewer clothes! Protected gear stays on; removed clothes return after the recovery flop.": "Голодная компания — меньше одежды! Защищённые вещи остаются на месте; снятая одежда вернётся после отдыха на полу.",
-    "Ask Skyrim.Net to open with a little narrated mischief, then let everyone chime in. Uses your Skyrim.Net narration setting.": "Пусть Skyrim.Net начнёт с озорной сценки, а затем все смогут вставить словечко. Учитываются настройки повествования Skyrim.Net."
+    "Ask Skyrim.Net to open with a little narrated mischief, then let everyone chime in. Uses your Skyrim.Net narration setting.": "Пусть Skyrim.Net начнёт с озорной сценки, а затем все смогут вставить словечко. Учитываются настройки повествования Skyrim.Net.",
+    "Capture Skyrim.Net Narration": "Реакции Skyrim.Net при захвате",
+    "Release Skyrim.Net Narration": "Реакции Skyrim.Net после освобождения",
+    "A little narrated mischief when dinner catches you. Covers mimics and worms; uses your Skyrim.Net narration setting.": "Немного озорства, когда ужин ловит вас. Для мимиков и червей; учитывает настройки повествования Skyrim.Net.",
+    "An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release.": "Добавить реплику после отдыха? По умолчанию выключено. Skyrim.Net всё равно запомнит освобождение."
   }
 }

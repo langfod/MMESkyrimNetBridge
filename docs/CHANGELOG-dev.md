@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🎭 **One Helping, Please:** Separate capture and release narration switches; the second helping starts off. Skyrim.Net still remembers dessert!
+
 - 🥛 **Thirst Trap:** Send a Milk Maid to offer a nearby patron something fresher than tavern ale. Tankards suddenly feel inadequate!
 
 - 📚 **Hungry Treasure, Familiar Pleasure:** Milk Maids now know their milk-loving mimics and chest-guarding worms.
@@ -16,6 +18,8 @@
 - 👗 Hidden armor traps: your own cuirass can acquire a clingy tenant or a Dwemer upgrade. Treasure now comes with wardrobe consequences!
 
 ### Fixed
+
+- 🪱 **Mind the Gap:** Worms follow their snack into the capture loop instead of dining downstairs. Visual retest pending.
 
 - 🪄 **N/A, Not Nope:** Missing arousal or milk stats no longer slam the roster and editor shut.
 

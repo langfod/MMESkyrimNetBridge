@@ -2104,7 +2104,7 @@ Function NarrateDungeonTrap(Actor subject, String prompt, Bool completed = False
     If subject == None || subject.IsChild() || subject.IsDead() || subject.IsDisabled() || prompt == "" || !IsExtensionsEnabled() || !IsAvailable()
         Return
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) != 1
+    If JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1
         Return
     EndIf
     MMEDungeonTrapReactions.Publish(subject, prompt, completed)

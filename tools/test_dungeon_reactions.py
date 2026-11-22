@@ -12,21 +12,48 @@ class Actor:
  def IsChild(self):return False
 class Reactions(unittest.TestCase):
  def setUp(self):
-  self.actor=Actor();self.calls=[];self.result=0
-  self.ns=dict(Noop=lambda:None,MMENarrationText=NS(IsBlank=lambda s:not s.strip()),
+  self.actor=Actor();self.calls=[];self.result=0;self.settings={}
+  self.ns=dict(JsonUtil=NS(GetIntValue=lambda f,k,d:self.settings.get(k,d)),Noop=lambda:None,MMENarrationText=NS(IsBlank=lambda s:not s.strip()),
    MMEActorPromptState=NS(Refresh=lambda a:None),StorageUtil=NS(SetStringValue=lambda *a:None),MMEDialogueKnowledge=NS(ForRequest=lambda *a:'style'),
    SkyrimNetApi=NS(DirectNarration=lambda *a:self.record('reaction',*a),RegisterPersistentEvent=lambda *a:self.record('history',*a)),Alarm=lambda *a:self.calls.append(('alarm',*a)))
+  exec(translate('NarrationEnabled','completed',SOURCE),self.ns)
   exec(translate('Publish','subject,fact,completed=False',SOURCE),self.ns)
  def record(self,kind,*args):self.calls.append((kind,*args));return self.result if kind=='reaction' else 0
  def test_capture_uses_automatic_speakers_and_separate_scene_tag(self):
   self.ns['Publish'](self.actor,'Lydia is captured.')
   self.assertEqual([('reaction','[MME dungeon capture] Lydia is captured.',None,self.actor)],self.calls)
  def test_release_is_one_persistent_capable_request(self):
+  self.settings['enableDungeonTrapReleaseNarration']=1
   self.ns['Publish'](self.actor,'Lydia is released.',True)
   self.assertEqual([('reaction','[MME dungeon release] Lydia is released.',None,self.actor)],self.calls)
  def test_failed_dispatch_preserves_named_victim_in_history(self):
+  self.settings['enableDungeonTrapReleaseNarration']=1
   self.result=1;self.ns['Publish'](self.actor,'fact',True)
   self.assertEqual(('history','fact',self.actor,None),self.calls[-1])
+ def test_release_defaults_to_history_without_dialogue(self):
+  self.ns['Publish'](self.actor,'Lydia is released.',True)
+  self.assertEqual([('history','Lydia is released.',self.actor,None)],self.calls)
+ def test_capture_off_does_not_block_release_on(self):
+  self.settings.update(enableDungeonTrapNarration=0,enableDungeonTrapReleaseNarration=1)
+  self.ns['Publish'](self.actor,'captured')
+  self.ns['Publish'](self.actor,'released',True)
+  self.assertEqual(['history','reaction'],[c[0] for c in self.calls])
+ def test_failed_silent_history_alarms(self):
+  self.ns['SkyrimNetApi'].RegisterPersistentEvent=lambda *a:1
+  self.ns['Publish'](self.actor,'released',True)
+  self.assertEqual('alarm',self.calls[-1][0])
+ def test_worm_realignment_uses_reference_loop_transition_only(self):
+  source=(ROOT/'Source/Scripts/MMEDungeonSurprise.psc').read_text()
+  start=source.index('Function StartHold(')
+  end=source.index('    TraceAlignment("loop start")',start)+len('    TraceAlignment("loop start")')
+  code=source[start:end]+'\nEndFunction'
+  for kind,live,accepted,expected in [(1,True,True,['move','trace']),(2,True,True,['trace']),(1,False,True,['finish']),(1,True,False,['fail'])]:
+   calls=[]
+   actor=NS(PlayIdle=lambda _:accepted)
+   ns=dict(Kind=kind,Subject=actor,GetIdle=lambda _:None,IsLive=lambda:live,Fail=lambda _:calls.append('fail'),Finish=lambda _:calls.append('finish'),Utility=NS(GetCurrentRealTime=lambda:0),MoveTo=lambda a:calls.append('move'),Trace=lambda _:None,TraceAlignment=lambda _:calls.append('trace'))
+   exec(translate('StartHold','',code),ns)
+   ns['StartHold']()
+   self.assertEqual(expected,calls)
  def test_invalid_or_blank_does_not_dispatch(self):
   self.ns['Publish'](None,'fact');self.ns['Publish'](self.actor,' ');self.assertEqual([],self.calls)
  def test_no_muting_filtering_or_forced_witness(self):
