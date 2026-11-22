@@ -63,11 +63,11 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
         Return
     EndIf
     String route = Route(kind, newlyRegistered, completed)
-    String prompt = "Narrator: A peculiar dungeon creature has caught {actor}. Describe the confirmed surprise briefly. Do not invent effects."
+    String prompt = "A dungeon creature has {actor} partially swallowed. She looks scandalously pleased."
     If completed
-        prompt = "{actor} has been released from a peculiar dungeon creature. Give one short in-character reaction. Do not invent effects."
+        prompt = "A dungeon creature has released {actor}. She looks utterly happy and satisfied."
     ElseIf newlyRegistered
-        prompt = "Narrator: Dungeon magic has established {actor} as a new Milk Maid. Describe the confirmed surprise briefly."
+        prompt = "A dungeon creature has {actor} partially swallowed. Its magic has made her a Milk Maid."
     EndIf
     String[] personal = MMENarrationOverrides.PersonalPool("/MMEAlerts/DungeonTraps", "narration." + route, subject)
     If personal.Length > 0
@@ -79,7 +79,7 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
         Return
     EndIf
     prompt = MMENarrationText.Render(prompt, "actor", subject.GetDisplayName())
-    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt)
+    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt, completed)
 EndFunction
 
 ; Preserve the four-argument text API. Animation-only encounters must not
@@ -107,7 +107,7 @@ Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool 
         Debug.Notification(text)
     EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) == 1
-        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, "Narrator: " + text + " Describe only this confirmed dungeon mishap briefly. Do not add milk or venom effects.")
+        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, text, completed)
     EndIf
 EndFunction
 

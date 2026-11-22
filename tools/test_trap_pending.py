@@ -14,6 +14,7 @@ class Aftermath(unittest.TestCase):
    'Owner':'trap','ExhaustionRequest':0,'MMEExhaustion':NS(Start=lambda *a:self.calls.append(('exhaustion',a[1:])) or int(self.pose)), 'IsLive':lambda:self.live,'Finish':lambda x:self.calls.append(('finish',x)),
    'Debug':NS(SendAnimationEvent=lambda a,e:self.calls.append(('event',e))),
    'MMETrapMilking':NS(Finish=lambda *a:self.calls.append(('effects',a[2]))),
+   'PublishReleaseText':lambda:self.calls.append(('text',True)),
    'MMEDungeonTrapText':NS(PublishWithEffects=lambda *a:self.calls.append(('text',a[3]))),
    'Game':NS(GetModByName=lambda _:0,GetFormFromFile=lambda i,p:self.calls.append(('pose',i)) or object()),
    'Utility':NS(RandomInt=lambda *a:self.roll,GetCurrentRealTime=lambda:100.),

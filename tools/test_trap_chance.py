@@ -156,10 +156,12 @@ class Wiring(unittest.TestCase):
         s=(ROOT/'Source/Scripts/MMEChestArmorTrap.psc').read_text()
         self.assertEqual(s.count('MMETrapChance.Roll('),3)
         for prefix in ['mora','ruin','general']:self.assertIn('If !poolSelected\n            '+prefix+'Passed = MMETrapChance.Roll',s)
-    def test_mimic_source_byte_unchanged(self):
-        for name in ['MMEMimicPlacement','MMEDungeonSurprise']:
-            old=subprocess.check_output(['git','show',f'HEAD:Source/Scripts/{name}.psc'],cwd=ROOT)
-            self.assertEqual(old.replace(b'\r\n',b'\n'),(ROOT/f'Source/Scripts/{name}.psc').read_bytes().replace(b'\r\n',b'\n'))
+    def test_mimic_keeps_its_independent_roll(self):
+        placement=(ROOT/'Source/Scripts/MMEMimicPlacement.psc').read_text()
+        sequence=(ROOT/'Source/Scripts/MMEDungeonSurprise.psc').read_text()
+        self.assertIn('"dungeonMimicChance", 10',placement)
+        self.assertNotIn('MMETrapChance.Roll(',placement)
+        self.assertNotIn('MMETrapChance.Roll(',sequence)
     def test_slider_accept_clamps_and_reset_is_explicit(self):
         mcm=(ROOT/'Source/Scripts/MMEAlertsMCM.psc').read_text()
         state=mcm.split('State TrapFullnessBonus\n')[1].split('EndState')[0]

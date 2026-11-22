@@ -7,48 +7,48 @@
     "tone": "Silly, cheeky fantasy humor. Playful innuendos and mischievous delight.",
     "entries": {
       "narration.mimic_begin.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and the beginning of milk extraction."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A nearby witness reacts to the named woman's partial capture."
       },
       "notifications.mimic_begin": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe mimic capture and the beginning of milk extraction."
       },
       "narration.mimic_begin_new.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and confirmed first lactation."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A witness reacts to partial capture and confirmed conversion into a Milk Maid."
       },
       "notifications.mimic_begin_new": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe mimic capture and confirmed first lactation."
       },
       "narration.mimic_complete.template": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "React to confirmed release and her satisfied aftermath."
       },
       "notifications.mimic_complete": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
       },
       "narration.worm_begin.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A nearby witness reacts to the named woman's partial capture."
       },
       "notifications.worm_begin": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe dungeon worm capture and the beginning of milk extraction."
       },
       "narration.worm_begin_new.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and confirmed first lactation."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A witness reacts to partial capture and confirmed conversion into a Milk Maid."
       },
       "notifications.worm_begin_new": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe dungeon worm capture and confirmed first lactation."
       },
       "narration.worm_complete.template": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "React to confirmed release and her satisfied aftermath."
       },
       "notifications.worm_complete": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
@@ -66,7 +66,7 @@
       "{actor} finds a chest with an appetite. Her melons are now on the menu!"
     ],
     "mimic_begin_new": [
-      "A mimic swallows {actor} and injects sweet venom. Her girls just got hired!",
+      "A mimic grabs {actor} halfway. Her girls just got hired!",
       "{actor}'s treasure chest bites back! One milky sting, and her girls awaken!",
       "A mimic doses {actor} with its secret recipe. Fresh nectar is now brewing!",
       "The chest gulps {actor}, then sparks her girls' very first milky harvest!",
@@ -103,45 +103,45 @@
   },
   "narration": {
     "mimic_begin": {
-      "template": "Narrator: A hungry mimic swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
+      "template": "A mimic partly swallowed {actor} for a milk snack. She looks scandalously pleased.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and the beginning of milk extraction."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A nearby witness reacts to the named woman's partial capture."
       }
     },
     "mimic_begin_new": {
-      "template": "Narrator: A mimic swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
+      "template": "A mimic partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and confirmed first lactation."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A witness reacts to partial capture and confirmed conversion into a Milk Maid."
       }
     },
     "mimic_complete": {
-      "template": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
+      "template": "The mimic released {actor}, breathless, utterly happy, and thoroughly satisfied.",
       "_authoring": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "React to confirmed release and her satisfied aftermath."
       }
     },
     "worm_begin": {
-      "template": "Narrator: A hungry dungeon worm partially swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
+      "template": "A dungeon worm partly swallowed {actor} for a milk snack. She looks scandalously pleased.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A nearby witness reacts to the named woman's partial capture."
       }
     },
     "worm_begin_new": {
-      "template": "Narrator: A dungeon worm partially swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
+      "template": "A dungeon worm partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and confirmed first lactation."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "A witness reacts to partial capture and confirmed conversion into a Milk Maid."
       }
     },
     "worm_complete": {
-      "template": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
+      "template": "The dungeon worm released {actor}, breathless, utterly happy, and thoroughly satisfied.",
       "_authoring": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
+        "format": "Narration. In-character reaction to a confirmed event.",
+        "intent": "React to confirmed release and her satisfied aftermath."
       }
     }
   }

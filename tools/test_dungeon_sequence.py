@@ -90,7 +90,7 @@ class CleanupTests(unittest.TestCase):
    'MMEAnimationSafety':NS(Owns=lambda *a:self.owns,GetResetBlockReason=lambda *a:'',Release=lambda *a:self.calls.append('owner')),
    'Game':NS(GetPlayer=lambda:self.actor,SetPlayerAIDriven=lambda x:self.calls.append('controls')),
    'Debug':NS(SendAnimationEvent=lambda *a:self.calls.append('reset')),'MMETrapMilking':NS(Finish=lambda *a:self.calls.append('effects'),Stop=lambda *a:None),
-   'MMEDungeonTrapText':NS(PublishWithEffects=lambda *a:self.calls.extend(['notify','narrate'])),
+   'MMEDungeonTrapText':NS(PublishWithEffects=lambda *a:self.calls.extend(['notify','narrate'])),'PublishReleaseText':lambda:self.calls.extend(['notify','narrate']),
    'UnregisterForModEvent':lambda *a:None,'StorageUtil':NS(GetFormValue=lambda *a:None,GetIntValue=lambda *a:0),'DisableNoWait':lambda:None,'Delete':lambda:self.calls.append('delete')}
   code=translate('Finish','completed=False',SEQ).splitlines()
   code.insert(1,'    global ExhaustionRequest,Closing,Phase,EscapeKey,Subject,Owner,MilkController,OwnMovement,MilkState,Removed,Anchor,ExitAnchor,Self,Kind')

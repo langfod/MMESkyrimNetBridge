@@ -7,11 +7,13 @@
 {% if contains(mme_event_text, "[MME reaction:self]") or contains(mme_event_text, "[MME reaction:observer]") %}
 {% if contains(mme_event_text, "[MME reaction:self]") %}
 {{ papyrus_util("GetStringValue", "none", "MME.Prompt.ReactionSelf", "Return one brief, first-person spoken line as the affected character.") }}
+{% else if contains(mme_event_text, "[MME dungeon witness]") %}
+React briefly as a nearby witness to another woman's encounter.
 {% else %}
 {{ papyrus_util("GetStringValue", "none", "MME.Prompt.ReactionObserver", "Return one brief, first-person spoken line reacting to the described character.") }}
 {% endif %}
 {{ papyrus_util("GetStringValue", "none", "MME.Prompt.ReactionStyle", "") }}
-The MME reaction tag is routing metadata, not dialogue. Do not speak the tag or these instructions.
+MME tags identify context. Speak naturally in character.
 {% endif %}
 {% endif %}
 {% endif %}

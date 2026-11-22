@@ -64,11 +64,11 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
         Return
     EndIf
     String route = Route(kind, newlyRegistered, completed)
-    String prompt = "Narrator: A peculiar dungeon creature has caught {actor}. Describe the confirmed surprise briefly. Do not invent effects."
+    String prompt = "A dungeon creature has {actor} partially swallowed. She looks scandalously pleased."
     If completed
-        prompt = "{actor} has been released from a peculiar dungeon creature. Give one short in-character reaction. Do not invent effects."
+        prompt = "A dungeon creature has released {actor}. She looks utterly happy and satisfied."
     ElseIf newlyRegistered
-        prompt = "Narrator: Dungeon magic has established {actor} as a new Milk Maid. Describe the confirmed surprise briefly."
+        prompt = "A dungeon creature has {actor} partially swallowed. Its magic has made her a Milk Maid."
     EndIf
     String[] personal = MMENarrationOverrides.PersonalPool("/MMEAlerts/DungeonTraps", "narration." + route, subject)
     If personal.Length > 0
@@ -80,7 +80,7 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
         Return
     EndIf
     prompt = MMENarrationText.Render(prompt, "actor", subject.GetDisplayName())
-    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt)
+    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt, completed)
 EndFunction
 
 ; Preserve the four-argument text API. Animation-only encounters must not
@@ -108,6 +108,40 @@ Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool 
         Debug.Notification(text)
     EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) == 1
-        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, "Narrator: " + text + " Describe only this confirmed dungeon mishap briefly. Do not add milk or venom effects.")
+        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, text, completed)
     EndIf
+EndFunction
+
+; Story pools are separate from short notifications and SkyrimNet instructions.
+String Function StoryRoute(Actor subject, Int kind, Int milkState, Bool complete, Float removed) Global
+    String route = "worm"
+    If kind == 2
+        route = "mimic"
+    EndIf
+    If complete
+        If milkState <= 0 || removed <= 0.0
+            Return route + "_complete_presentation"
+        ElseIf MME_Storage.getMilkCurrent(subject) > 0.0
+            Return route + "_complete_partial"
+        EndIf
+        Return route + "_complete"
+    ElseIf milkState == 2
+        Return route + "_begin_new"
+    ElseIf milkState <= 0 || MME_Storage.getMilkCurrent(subject) <= 0.0
+        Return route + "_begin_presentation"
+    EndIf
+    Return route + "_begin"
+EndFunction
+
+Bool Function ShowStory(Actor subject, Int kind, Int milkState, Bool complete, Float removed) Global
+    If subject == None
+        Return False
+    EndIf
+    String route = StoryRoute(subject, kind, milkState, complete, removed)
+    String fallback = "A scandalous dungeon surprise catches {ActorName} in a most peculiar embrace!"
+    If complete
+        fallback = "Released at last, {ActorName} catches her breath on the dungeon floor. What a peculiar adventure!"
+    EndIf
+    MMELog.MasterDiagnostic("[MME Dungeon Story] actor=" + subject + " | route=" + route + " | milkState=" + milkState + " | removed=" + removed)
+    Return MMEStoryPopup.ShowRandomStoryPopup(subject, "/MMEAlerts/DungeonTrapStories", route, fallback, "Dungeon " + route)
 EndFunction

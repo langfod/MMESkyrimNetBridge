@@ -25,6 +25,12 @@ String Owner = "DungeonTrap"
 Int MilkSoundInstance = -1
 Int MoanSoundInstance = -1
 Bool AlignmentMidpoint = False
+Bool StoryPending = False
+Bool StoryOpened = False
+Bool BeginStoryShown = False
+Bool EndStoryShown = False
+Bool ReleaseTextPublished = False
+Float StoryStarted = 0.0
 
 Bool Function IsLootChest()
     Return GetBaseObject() == Game.GetFormFromFile(0x803, "MME Dungeon Surprises.esp")
@@ -100,6 +106,10 @@ Bool Function Begin(Actor target, Int creatureKind)
         Return False
     EndIf
     AlignmentMidpoint = False
+    BeginStoryShown = False
+    EndStoryShown = False
+    ReleaseTextPublished = False
+    StoryPending = False
     Owner = "DungeonTrap." + Self
     Subject = target
     Kind = creatureKind
@@ -271,6 +281,7 @@ Function StartHold()
     ; Optional text is dispatched through an event; generation never blocks release.
     RegisterForModEvent("MMEExtensions_DungeonTrapText", "OnTextRequest")
     QueueText(False)
+    ShowEncounterStory(False)
     RegisterForSingleUpdate(1.0)
 EndFunction
 
@@ -293,6 +304,74 @@ Event OnTextRequest(Form sequence, Bool complete)
     MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, complete, MilkState > 0)
 EndEvent
 
+Bool Function ShowEncounterStory(Bool complete)
+    If !IsLive() || (complete && (Phase != 4 || !ReleaseConfirmed || EndStoryShown)) || (!complete && (Phase != 2 || BeginStoryShown))
+        Return False
+    EndIf
+    ; Consume the stage even when toggled off; never replay it on a refresh/reload.
+    If complete
+        EndStoryShown = True
+    Else
+        BeginStoryShown = True
+    EndIf
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapStories", 1) != 1
+        Trace("story skipped | toggle off | complete=" + complete)
+        Return False
+    EndIf
+    If UI.IsMenuOpen("MessageBoxMenu")
+        Trace("story skipped | another message box is open | complete=" + complete)
+        Return False
+    EndIf
+    RegisterForMenu("MessageBoxMenu")
+    StoryPending = True
+    StoryOpened = False
+    StoryStarted = Utility.GetCurrentRealTime()
+    If complete
+        MMEExhaustion.PauseForStory(Subject, ExhaustionRequest)
+    EndIf
+    Bool displayed = MMEDungeonTrapText.ShowStory(Subject, Kind, MilkState, complete, Removed)
+    If !displayed
+        ResumeStoryClock()
+    EndIf
+    Trace("story submitted | complete=" + complete + " | displayed=" + displayed)
+    Return displayed
+EndFunction
+
+Event OnMenuOpen(String menuName)
+    If menuName == "MessageBoxMenu" && StoryPending
+        StoryOpened = True
+    EndIf
+EndEvent
+
+Event OnMenuClose(String menuName)
+    If menuName == "MessageBoxMenu" && StoryPending
+        ResumeStoryClock()
+    EndIf
+EndEvent
+
+Function ResumeStoryClock()
+    If !StoryPending
+        Return
+    EndIf
+    StoryPending = False
+    UnregisterForMenu("MessageBoxMenu")
+    If !IsLive()
+        Return
+    EndIf
+    Float paused = Utility.GetCurrentRealTime() - StoryStarted
+    If paused < 0.0
+        paused = 0.0
+    EndIf
+    Deadline += paused
+    If Phase == 2
+        LastTick += paused
+        HoldStarted += paused
+    ElseIf Phase == 4
+        MMEExhaustion.ResumeAfterStory(Subject, ExhaustionRequest)
+    EndIf
+    Trace("story clock resumed | phase=" + Phase + " | paused=" + paused)
+EndFunction
+
 Bool Function IsLive()
     Return StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self && Subject != None && Epoch == MMEExtensionsNative.GetMovementSlapSession() && MMEAnimationSafety.Owns(Subject, Owner) && !Subject.IsDead() && !Subject.IsDisabled() && Subject.Is3DLoaded() && MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner) == ""
 EndFunction
@@ -304,6 +383,15 @@ Event OnUpdate()
     If !IsLive() || Subject.IsInCombat()
         Trace("interrupted; restoring owned state")
         Finish(False)
+        Return
+    EndIf
+    If StoryPending
+        If UI.IsMenuOpen("MessageBoxMenu")
+            StoryOpened = True
+        ElseIf StoryOpened || Utility.GetCurrentRealTime() - StoryStarted >= 2.0
+            ResumeStoryClock()
+        EndIf
+        RegisterForSingleUpdate(1.0)
         Return
     EndIf
     Float now = Utility.GetCurrentRealTime()
@@ -341,7 +429,7 @@ Event OnUpdate()
 EndEvent
 
 Event OnKeyDown(Int keyCode)
-    If Phase == 2 && EscapeKey > 0 && keyCode == EscapeKey && IsLive()
+    If !StoryPending && Phase == 2 && EscapeKey > 0 && keyCode == EscapeKey && IsLive()
         Presses += 1
         Trace("escape progress=" + Presses + "/5")
         If Presses >= 5
@@ -370,38 +458,21 @@ Function BeginAftermath()
     EndIf
     Debug.SendAnimationEvent(Subject, "IdleForceDefaultState")
     MMETrapMilking.Finish(Subject, Removed, True)
-    MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
+    PublishReleaseText()
     If !IsLive() || Phase != 4
         Finish(False)
         Return
     EndIf
-    String animation = ""
-    If MilkState == 2
-        ; Existing new-maid presentation, exclusively instead of exhaustion.
-        If Game.GetModByName("ZaZAnimationPack.esm") != 255
-            animation = "ZaZAPCHorFd"
-            MMEReactionSounds.PlayNewMilkMaidMoan(Subject)
-        EndIf
-    ElseIf MilkState == 1 || MilkState == 0
-        ExhaustionRequest = MMEExhaustion.Start(Subject, 10.0, -1, Owner)
-        If ExhaustionRequest <= 0
-            Trace("exhaustion not accepted; restoring owned state")
-            Finish(False)
-            Return
-        EndIf
-        Deadline = Utility.GetCurrentRealTime() + 12.0
-        Trace("exhaustion service accepted | request=" + ExhaustionRequest)
-        RegisterForSingleUpdate(1.0)
-        Return
-    EndIf
-    If animation == ""
-        Trace("aftermath skipped | no enabled milk presentation or animation dependency")
+    ; Creature conversions share the released/exhausted pose, not the generic new-maid pose.
+    ExhaustionRequest = MMEExhaustion.Start(Subject, 10.0, -1, Owner)
+    If ExhaustionRequest <= 0
+        Trace("exhaustion not accepted; restoring owned state")
         Finish(False)
         Return
     EndIf
-    Debug.SendAnimationEvent(Subject, animation)
-    Deadline = Utility.GetCurrentRealTime() + 10.0
-    Trace("aftermath dispatched | event=" + animation + " | duration=10; graph playback unconfirmed")
+    Deadline = Utility.GetCurrentRealTime() + 12.0
+    Trace("exhaustion service accepted | request=" + ExhaustionRequest)
+    ShowEncounterStory(True)
     RegisterForSingleUpdate(1.0)
 EndFunction
 
@@ -470,6 +541,8 @@ Function Finish(Bool completed = False)
         Return
     EndIf
     Closing = True
+    StoryPending = False
+    UnregisterForMenu("MessageBoxMenu")
     MMEExhaustion.Cancel(Subject, ExhaustionRequest, "trap cleanup")
     ExhaustionRequest = 0
     StopMilkingAudio()
@@ -509,7 +582,7 @@ Function Finish(Bool completed = False)
     EndIf
     ; Completion feedback comes only from confirmed exit, never watchdog/unload.
     If completed
-        MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
+        PublishReleaseText()
     EndIf
     UnregisterForModEvent("MMEExtensions_DungeonTrapText")
     Trace("cleanup | completed=" + completed + " | confirmed release=" + ReleaseConfirmed)
@@ -570,5 +643,12 @@ Function TraceAlignment(String point)
     Trace("alignment " + point + " | anchorXYZ=" + Anchor.GetPositionX() + "," + Anchor.GetPositionY() + "," + Anchor.GetPositionZ() + " | anchorAZ=" + Anchor.GetAngleZ() + " | actorXYZ=" + Subject.GetPositionX() + "," + Subject.GetPositionY() + "," + Subject.GetPositionZ() + " | actorAZ=" + Subject.GetAngleZ() + " | actorScale=" + Subject.GetScale() + " | actorLocalXY=" + localX + "," + localY)
     If NetImmerse.HasNode(Subject, "NPC Pelvis [Pelv]", False) && NetImmerse.HasNode(Self, "Mimic_Mouth", False)
         Trace("alignment " + point + " | pelvisXYZ=" + NetImmerse.GetNodeWorldPositionX(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionY(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionZ(Subject, "NPC Pelvis [Pelv]", False) + " | mouthXYZ=" + NetImmerse.GetNodeWorldPositionX(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionY(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionZ(Self, "Mimic_Mouth", False))
+    EndIf
+EndFunction
+
+Function PublishReleaseText()
+    If ReleaseConfirmed && !ReleaseTextPublished
+        ReleaseTextPublished = True
+        MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
     EndIf
 EndFunction

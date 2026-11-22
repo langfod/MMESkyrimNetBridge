@@ -2100,16 +2100,14 @@ Int Function RequestShoutFeederReaction(Actor feeder, Actor drinker, Int request
 EndFunction
 
 ; Dungeon text is optional and never owns sequence state or completion.
-Function NarrateDungeonTrap(Actor subject, String prompt) Global
+Function NarrateDungeonTrap(Actor subject, String prompt, Bool completed = False) Global
     If subject == None || subject.IsChild() || subject.IsDead() || subject.IsDisabled() || prompt == "" || !IsExtensionsEnabled() || !IsAvailable()
         Return
     EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) != 1
         Return
     EndIf
-    prompt = MMEDialogueKnowledge.Append(prompt, subject)
-    Int result = SkyrimNetApi.DirectNarration(prompt, subject, Game.GetPlayer())
-    MMELog.MasterDiagnostic("[MME Dungeon Trap Narration] actor=" + subject + " | queued=" + result)
+    MMEDungeonTrapReactions.Publish(subject, prompt, completed)
 EndFunction
 
 Function PublishHiddenArmorTrap(Actor subject, String description) Global

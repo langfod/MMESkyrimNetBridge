@@ -28,6 +28,7 @@ Bool StoryPending = False
 Bool StoryOpened = False
 Bool BeginStoryShown = False
 Bool EndStoryShown = False
+Bool ReleaseTextPublished = False
 Float StoryStarted = 0.0
 
 Bool Function IsLootChest()
@@ -106,6 +107,7 @@ Bool Function Begin(Actor target, Int creatureKind)
     AlignmentMidpoint = False
     BeginStoryShown = False
     EndStoryShown = False
+    ReleaseTextPublished = False
     StoryPending = False
     Owner = "DungeonTrap." + Self
     Subject = target
@@ -455,7 +457,7 @@ Function BeginAftermath()
     EndIf
     Debug.SendAnimationEvent(Subject, "IdleForceDefaultState")
     MMETrapMilking.Finish(Subject, Removed, True)
-    MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
+    PublishReleaseText()
     If !IsLive() || Phase != 4
         Finish(False)
         Return
@@ -579,7 +581,7 @@ Function Finish(Bool completed = False)
     EndIf
     ; Completion feedback comes only from confirmed exit, never watchdog/unload.
     If completed
-        MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
+        PublishReleaseText()
     EndIf
     UnregisterForModEvent("MMEExtensions_DungeonTrapText")
     Trace("cleanup | completed=" + completed + " | confirmed release=" + ReleaseConfirmed)
@@ -640,5 +642,12 @@ Function TraceAlignment(String point)
     Trace("alignment " + point + " | anchorXYZ=" + Anchor.GetPositionX() + "," + Anchor.GetPositionY() + "," + Anchor.GetPositionZ() + " | anchorAZ=" + Anchor.GetAngleZ() + " | actorXYZ=" + Subject.GetPositionX() + "," + Subject.GetPositionY() + "," + Subject.GetPositionZ() + " | actorAZ=" + Subject.GetAngleZ() + " | actorScale=" + Subject.GetScale() + " | actorLocalXY=" + localX + "," + localY)
     If NetImmerse.HasNode(Subject, "NPC Pelvis [Pelv]", False) && NetImmerse.HasNode(Self, "Mimic_Mouth", False)
         Trace("alignment " + point + " | pelvisXYZ=" + NetImmerse.GetNodeWorldPositionX(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionY(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionZ(Subject, "NPC Pelvis [Pelv]", False) + " | mouthXYZ=" + NetImmerse.GetNodeWorldPositionX(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionY(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionZ(Self, "Mimic_Mouth", False))
+    EndIf
+EndFunction
+
+Function PublishReleaseText()
+    If ReleaseConfirmed && !ReleaseTextPublished
+        ReleaseTextPublished = True
+        MMEDungeonTrapText.PublishWithEffects(Subject, Kind, MilkState == 2, True, MilkState > 0)
     EndIf
 EndFunction

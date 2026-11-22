@@ -73,6 +73,8 @@ if ($LASTEXITCODE) { throw "Dungeon surprise asset/module build failed" }
 if ($LASTEXITCODE) { throw "Developer mimic gate regression failed" }
 & python -B (Join-Path $projectRoot 'tools/test_mimic_heading.py')
 if ($LASTEXITCODE) { throw 'Mimic heading regressions failed' }
+& python -B (Join-Path $projectRoot "tools/test_dungeon_reactions.py")
+if ($LASTEXITCODE) { throw "Dungeon observer reaction regressions failed" }
 & python -B (Join-Path $projectRoot "tools/test_dungeon_sequence.py")
 if ($LASTEXITCODE) { throw "Dungeon sequence regressions failed" }
 & python -B (Join-Path $projectRoot "tools/test_chest_event_pool.py")
@@ -122,7 +124,7 @@ $scriptNames += "MMEChestEventPool", "MMETrapChance"
 $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEPatronEncounterAPI", "MMEPatronEncounterController", "MMEPatronDialogue", "MMEPatronEncounterCoordinator", "MMEPatronFeedingSession", "MMEPatronEncounterLine", "MMEPatronEncounterPlayerAlias", "TIF_MMEExtPatronInvite"
-$scriptNames += "MMEDungeonTrapText"
+$scriptNames += "MMEDungeonTrapText", "MMEDungeonTrapReactions"
 
 $scriptNames += "MMEItemAttachments", "MMEArmorTrapPool", "MMEChestAttachmentTrap"
 $scriptNames += "MMEDevQuickStart"
@@ -600,7 +602,7 @@ $packageConfig = Join-Path $stageDir "SKSE\Plugins\StorageUtilData\MMEAlerts"
 New-Item -ItemType Directory -Force -Path $packageConfig | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\Narration") -Destination $packageConfig -Recurse -Force
 
-foreach ($configName in @("SkyrimNet.json", "DungeonTraps.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
+foreach ($configName in @("SkyrimNet.json", "DungeonTraps.json", "DungeonTrapStories.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
     $configPath = Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\$configName"
     if (!(Test-Path -LiteralPath $configPath)) {
         throw "Required JSON configuration is missing: $configPath"

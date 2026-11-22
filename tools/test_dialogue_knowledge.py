@@ -15,7 +15,7 @@ class Composer:
   storage=SimpleNamespace(GetIntValue=lambda *a:0,SetIntValue=lambda *a:None,SetStringValue=lambda a,k,v:self.shared.update({k:v}))
   text=SimpleNamespace(GetRaw=lambda file,key:self.milk if key=='milk_lore' else self.guidance,IsBlank=lambda s:not s.strip())
   strings=SimpleNamespace(Find=lambda s,t:s.lower().find(t.lower()),GetLength=len,Substring=lambda s,start,length=None:s[start:] if length is None else s[start:start+length])
-  values.update(MMENarrationText=text,StringUtil=strings,StorageUtil=storage,ForRequest=self.ForRequest)
+  values.update(MMENarrationText=text,StringUtil=strings,StorageUtil=storage,ForRequest=self.ForRequest,Append=self.Append)
   active=[True]
   for raw in function(name).splitlines():
    line=raw.strip()
@@ -63,6 +63,10 @@ class Contracts(unittest.TestCase):
   c.guidance='EDITED shared guidance.'
   self.assertEqual(c.Append('Another event.',None),'[MME reaction:observer] Another event.')
   self.assertEqual(c.shared['MME.Prompt.ReactionStyle'],'EDITED shared guidance.')
+ def test_named_observer_keeps_observer_perspective(self):
+  c=Composer();text=c.run('AppendObserver',content='Lydia is caught by a mimic.',observer='Hulda')
+  self.assertEqual(text,'[MME reaction:observer] Lydia is caught by a mimic.')
+  self.assertNotIn('Hulda',text)
  def test_no_duplicate_empty_or_cross_request_state(self):
   c=Composer();first=c.Append('An event.','Hulda')
   self.assertEqual(c.Append(first,'Hulda'),first)
@@ -87,13 +91,13 @@ class Contracts(unittest.TestCase):
     self.assertIn('Int result = SkyrimNetApi.DirectNarration(prompt, feeder, drinker)',body)
     self.assertLess(body.index('MMEDialogueKnowledge.Append'),body.index('service.GetBreastfeedingRequestState'))
     calls.append(('prompt','prompt','feeder','prompt','feeder','drinker'))
-   expected=18 if filename=='MMEAlertsSkyrimNet' else 1
+   expected=17 if filename=='MMEAlertsSkyrimNet' else 1
    self.assertEqual(len(calls),expected)
    self.assertEqual(source.count('SkyrimNetApi.DirectNarration('),expected)
    for assigned,content,known,submitted,origin,target in calls:
     self.assertEqual(assigned,content);self.assertEqual(content,submitted);self.assertEqual(known,origin)
    count+=len(calls)
-  self.assertEqual(count,19)
+  self.assertEqual(count,18)
  def test_all_private_contexts_escape_and_render_knowledge(self):
   count=0
   for filename in ['MMEAlertsSkyrimNet','MMEChestCurseNarration']:

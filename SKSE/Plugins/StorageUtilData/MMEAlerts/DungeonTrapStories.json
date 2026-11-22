@@ -2,7 +2,7 @@
   "_authoring": {
     "world": "Alternate Skyrim. Mimics and dungeon worms are notorious milk-feeding creatures. Some adventurous adult women find their peculiar encounters strangely delightful.",
     "tone": "Silly, smutty fantasy humor. Playful innuendos, scandalous surprises, delirious delight, magical satisfaction, and playful longing.",
-    "mechanics": "A mimic swallows her entirely; a dungeon worm partially swallows her. Milk-enabled encounters drain available breast milk and leave milk-inducing venom. New conversions awaken a Milk Maid; no-slot and disabled-mechanics encounters preserve presentation only.",
+    "mechanics": "Mimics and dungeon worms both partially swallow her, then release her. Milk-enabled encounters drain available breast milk and leave milk-inducing venom. New conversions awaken a Milk Maid; no-slot and disabled-mechanics encounters preserve presentation only.",
     "perspective": "Third-person narrator describing the affected adult woman.",
     "reactions": "Vary gasps, moans, giggles, shivers, dreamy smiles, rosy cheeks, and trembling knees.",
     "boundary": "Beginning: capture underway, no release. Completion: released onto the floor, exhausted; no new encounter. Only complete pools require actual drainage and empty reserves. Partial and presentation pools must preserve their resource boundaries.",
@@ -59,9 +59,9 @@
   },
   "stringList": {
     "mimic_begin": [
-      "The treasure chest suddenly yawns open, revealing a most scandalous appetite! Before {ActorName} can protest, the mimic gulps her into its enchanted belly. A warm, tingling venom awakens her prized melons, making them wonderfully heavy as the creature begins sipping their sweet bounty. A delirious giggle escapes her lips. Apparently, the treasure chest has mistaken her for the treasure!",
-      "Gold? Jewels? Not today! The chest springs to life and swallows {ActorName} in one astonishing gulp. Inside, a curious enchantment sends delicious shivers through her body as her girls grow ripe with magical nectar. The mimic eagerly begins collecting its milky reward, drawing a long, dreamy moan from its bewildered guest. Such an extraordinarily improper treasure hunt!",
-      "The chest snaps shut around {ActorName}, whisking her into a surprisingly cozy magical chamber! Its enchanted venom fills her with a dizzying warmth, leaving her melons pleasantly heavy and ready for harvest. As the greedy mimic begins drawing away her sweet bounty, she gasps in astonishment, then melts into a blissful daze. Somewhere in Tamriel, a treasure hunter is having a very peculiar payday!"
+      "The treasure chest suddenly yawns open, revealing a most scandalous appetite! Before {ActorName} can protest, the mimic draws her halfway into its enchanted maw. A warm, tingling venom awakens her prized melons, making them wonderfully heavy as the creature begins sipping their sweet bounty. A delirious giggle escapes her lips. Apparently, the treasure chest has mistaken her for the treasure!",
+      "Gold? Jewels? Not today! The chest springs to life and swallows {ActorName} halfway in one astonishing gulp. A curious enchantment sends delicious shivers through her body as her girls grow ripe with magical nectar. The mimic eagerly begins collecting its milky reward, drawing a long, dreamy moan from its bewildered guest. Such an extraordinarily improper treasure hunt!",
+      "The chest catches {ActorName} halfway in its surprisingly cozy magical maw! Its enchanted venom fills her with a dizzying warmth, leaving her melons pleasantly heavy and ready for harvest. As the greedy mimic begins drawing away her sweet bounty, she gasps in astonishment, then melts into a blissful daze. Somewhere in Tamriel, a treasure hunter is having a very peculiar payday!"
     ],
     "worm_begin": [
       "A gigantic dungeon worm erupts from the shadows and scoops {ActorName} halfway into its wriggling embrace! Its enchanted venom spreads a delicious warmth through her body, awakening her melons with an increasingly fruitful heaviness. The creature begins sipping her precious nectar, sending delighted shivers through its captive. A delirious giggle bubbles from her lips. What a terribly forward little gourmand!",

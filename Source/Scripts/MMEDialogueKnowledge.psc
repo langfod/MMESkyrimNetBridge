@@ -70,3 +70,9 @@ Function AlarmOnce(String operation, Actor speaker, String reason) Global
         MMELog.Alarm("[MME Dialogue Knowledge] failure | operation=" + operation + " | speaker=" + speaker + " | reason=" + reason)
     EndIf
 EndFunction
+
+; The affected actor and the chosen observer are separate identities.
+String Function AppendObserver(String content, Actor observer) Global
+    MMEActorPromptState.Refresh(observer)
+    Return Append(content, None)
+EndFunction

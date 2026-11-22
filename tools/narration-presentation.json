@@ -2938,12 +2938,12 @@
       "feature": "Dungeon Surprises",
       "order": 0,
       "title": "Mimic: Caught",
-      "description": "Guide the AI reaction when the creature catches a character and starts feeding.",
+      "description": "A nearby witness reacts to a hungry creature’s catch.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "",
+      "note": "Both creatures partially swallow their catch. Solo encounters keep the story and notification.",
       "tokenHelp": {
-        "actor": "Affected character’s name."
+        "actor": "Name of the character caught or released."
       },
       "formatBadge": "Narration"
     },
@@ -2953,12 +2953,12 @@
       "feature": "Dungeon Surprises",
       "order": 1,
       "title": "Mimic: First Milk",
-      "description": "Guide the AI reaction when a character first becomes a Milk Maid during this encounter.",
+      "description": "A witness reacts when the mimic makes a new Milk Maid.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "",
+      "note": "The captured character is the subject; a nearby NPC speaks.",
       "tokenHelp": {
-        "actor": "Affected character’s name."
+        "actor": "Name of the character caught or released."
       },
       "formatBadge": "Narration"
     },
@@ -2968,12 +2968,12 @@
       "feature": "Dungeon Surprises",
       "order": 2,
       "title": "Mimic: Released",
-      "description": "Guide the AI reaction when the creature releases a character.",
+      "description": "A breathless reaction after the creature lets go.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "",
+      "note": "A nearby witness reacts. Released NPCs can speak for themselves when alone.",
       "tokenHelp": {
-        "actor": "Affected character’s name."
+        "actor": "Name of the character caught or released."
       },
       "formatBadge": "Narration"
     },
@@ -2983,12 +2983,12 @@
       "feature": "Dungeon Surprises",
       "order": 3,
       "title": "Worm: Caught",
-      "description": "Guide the AI reaction when the creature catches a character and starts feeding.",
+      "description": "A nearby witness reacts to a hungry creature’s catch.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "",
+      "note": "Both creatures partially swallow their catch. Solo encounters keep the story and notification.",
       "tokenHelp": {
-        "actor": "Affected character’s name."
+        "actor": "Name of the character caught or released."
       },
       "formatBadge": "Narration"
     },
@@ -2998,12 +2998,12 @@
       "feature": "Dungeon Surprises",
       "order": 4,
       "title": "Worm: First Milk",
-      "description": "Guide the AI reaction when a character first becomes a Milk Maid during this encounter.",
+      "description": "A witness reacts when the worm makes a new Milk Maid.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "",
+      "note": "The captured character is the subject; a nearby NPC speaks.",
       "tokenHelp": {
-        "actor": "Affected character’s name."
+        "actor": "Name of the character caught or released."
       },
       "formatBadge": "Narration"
     },
@@ -3013,12 +3013,12 @@
       "feature": "Dungeon Surprises",
       "order": 5,
       "title": "Worm: Released",
-      "description": "Guide the AI reaction when the creature releases a character.",
+      "description": "A breathless reaction after the creature lets go.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "",
+      "note": "A nearby witness reacts. Released NPCs can speak for themselves when alone.",
       "tokenHelp": {
-        "actor": "Affected character’s name."
+        "actor": "Name of the character caught or released."
       },
       "formatBadge": "Narration"
     },
