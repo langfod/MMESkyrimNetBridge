@@ -16,14 +16,14 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_milkmaid_created_1": {
-      "template": "{actor} has become a Milk Maid and can now produce milk.",
+      "template": "{actor} стала дояркой. Теперь она может давать молоко.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a newly created Milk Maid react to discovering that she can produce milk."
       }
     },
     "narrate_forced_milk_maid_conversion_1": {
-      "template": "Affected character: {actor}. {conversion} The cause of this transformation is unspecified; no drink was reported.",
+      "template": "Событие затронуло {actor}. {conversion} Причина превращения неизвестна. О напитке не сообщалось.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the affected character react to her reported transformation without inventing how it happened."
@@ -37,14 +37,14 @@
       }
     },
     "narrate_milk_maid_curse_1": {
-      "template": "Affected character: {actor}, an existing Milk Maid. {conversion} Milk was added; no new conversion or drink occurred.",
+      "template": "{actor} уже была дояркой. {conversion} Молока прибавилось. Никто не пил молоко и не становился дояркой впервые.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have an existing Milk Maid react to a curse adding milk to her breasts; this is not another conversion."
       }
     },
     "narrate_chest_milk_maid_curse_1": {
-      "template": "A curse from a {chest_kind} affected {actor}. {outcome} The chest's enchantment added milk ({milk_added}); no drink or loot was reported.",
+      "template": "На {actor} подействовало проклятие из сундука ({chest_kind}). {outcome} Чары прибавили молоко ({milk_added}). О напитке или добыче не сообщалось.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the affected character react to the reported chest curse and its actual outcome."

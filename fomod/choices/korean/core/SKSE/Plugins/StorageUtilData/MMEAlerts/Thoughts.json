@@ -1,0 +1,113 @@
+{
+  "_authoring": {
+    "entries": {
+      "belowHalf_noArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her below-half-full breasts without special armor. The selected thought may also ground an AI reaction."
+      },
+      "belowHalf_milkingArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her below-half-full breasts inside milking cups. The selected thought may also ground an AI reaction."
+      },
+      "belowHalf_parasiteArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her below-half-full breasts under parasite armor. The selected thought may also ground an AI reaction."
+      },
+      "belowHalf_livingArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her below-half-full breasts under living armor. The selected thought may also ground an AI reaction."
+      },
+      "halfPlus_noArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her half-full or fuller breasts without special armor. The selected thought may also ground an AI reaction."
+      },
+      "armsBound": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Express a Milk Maid's erotic frustration at being unable to touch her breasts with her arms restrained. The selected thought may also ground an AI reaction."
+      },
+      "halfPlus_milkingArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her half-full or fuller breasts inside milking cups. The selected thought may also ground an AI reaction."
+      },
+      "halfPlus_parasiteArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her half-full or fuller breasts under parasite armor. The selected thought may also ground an AI reaction."
+      },
+      "halfPlus_livingArmor": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a Milk Maid's thoughts about her half-full or fuller breasts under living armor. The selected thought may also ground an AI reaction."
+      }
+    }
+  },
+  "belowHalf_noArmor": [
+    "{actor}는 가슴에 가해지는 무게를 느끼기 시작했습니다.",
+    "{actor}는 가슴이 다시 무거워지는 것을 느낄 수 있습니다.",
+    "{actor}는 자신이 좀 더 많은 지원을 받았으면 좋겠다고 생각하기 시작했습니다.",
+    "{actor}는 모든 바운스를 이전보다 조금 더 느낄 수 있습니다.",
+    "{actor}는 점점 커져가는 충만감을 기분 좋게 느끼고 있습니다.",
+    "{actor}는 그녀의 가슴이 점점 무시하기 어려워지고 있음을 알 수 있습니다."
+  ],
+  "belowHalf_milkingArmor": [
+    "{actor}는 컵이 가슴 주위에 편안하게 안착되는 것을 느낄 수 있습니다.",
+    "{actor}는 착유 장치가 좀 더 꼭 맞게 맞는 것을 확인했습니다.",
+    "{actor}는 우유가 천천히 돌아오면서 컵이 기다리는 것을 느낄 수 있습니다.",
+    "{actor}는 충만한 가슴 주위의 부드러운 지원을 즐깁니다.",
+    "{actor}는 대기 중인 컵에서 희미한 당김을 느낄 수 있습니다.",
+    "{actor}는 그녀의 가슴이 착유 장치에 더욱 단단하게 고정되어 있음을 알아차렸습니다."
+  ],
+  "belowHalf_parasiteArmor": [
+    "{actor}는 우유가 돌아올 때 기생충이 휘젓는 것을 느낄 수 있습니다.",
+    "{actor}는 그녀의 충만한 가슴을 탐색하는 호기심 많은 덩굴손을 발견합니다.",
+    "{actor}는 기생충이 쥐어짜는 듯한 느낌을 조금 더 가까이 느낄 수 있습니다.",
+    "{actor}는 배고픈 갑옷이 다시 관심을 갖는 것을 알아차립니다.",
+    "{actor}는 자라나는 가슴을 따라가는 열망적인 덩굴손을 느낄 수 있습니다.",
+    "{actor}는 신선한 방울 하나하나에 세심한 주의를 기울여 기생충을 감지합니다."
+  ],
+  "belowHalf_livingArmor": [
+    "{actor}는 그녀의 가슴을 채우는 부드러운 덩굴손을 느낄 수 있습니다.",
+    "{actor}는 늘어나는 체중을 부드럽게 지탱하는 생체 갑옷을 발견합니다.",
+    "{actor}는 가슴을 부드럽게 주무르는 따뜻한 덩굴손을 느낄 수 있습니다.",
+    "{actor}는 돌아오는 충만함에 대해 소란을 피우는 갑옷을 즐깁니다.",
+    "{actor}는 생체 갑옷이 그녀 주위에서 편안하게 적응하는 것을 알아차렸습니다.",
+    "{actor}는 성장할 때마다 부드러운 관심을 느낄 수 있습니다."
+  ],
+  "halfPlus_noArmor": [
+    "{actor}는 걸을 때마다 가슴의 무게를 느낄 수 있습니다.",
+    "{actor}는 실제로 적절한 지원을 놓치기 시작했습니다.",
+    "{actor}의 무거운 가슴은 편안하게 들고 다니기 어려워지고 있습니다.",
+    "{actor}는 우유가 가득한 가슴의 모든 흔들림을 느낄 수 있습니다.",
+    "{actor}는 이 모든 우유가 결과를 가져온다는 사실을 발견하고 있습니다.",
+    "{actor}는 이 정도의 흉상을 계획하지 않은 것을 후회하기 시작했습니다."
+  ],
+  "armsBound": [
+    "{actor}는 아픈 가슴을 애무하고 싶지만 손이 묶여 있습니다!",
+    "{actor}는 그녀의 무거운 가슴 아래로 팔을 밀어 넣을 수 있기를 바랍니다.",
+    "{actor}는 부어오른 가슴을 감싸려고 아프지만 팔은 움직일 수 없습니다.",
+    "{actor}는 무거운 가슴을 들어 올리고 싶어하지만 묶인 팔은 거절한다.",
+    "{actor}는 가슴을 꽉 쥐고 싶지만 손이 갇혀 있습니다."
+  ],
+  "halfPlus_milkingArmor": [
+    "{actor}는 그녀의 무거운 가슴 주위에 컵이 더 세게 작용하는 것을 느낄 수 있습니다.",
+    "{actor}는 착유 장비가 그녀를 훨씬 더 단단히 붙잡고 있는 것을 알아차렸습니다.",
+    "{actor}는 부풀어 오른 가슴이 컵 깊숙이 누르는 것을 느낄 수 있습니다.",
+    "{actor}의 묵직한 가슴에 팽팽하게 당기는 느낌이 선명하다.",
+    "{actor}는 기계가 그녀를 따라잡기 위해 애쓰는 것을 느낄 수 있습니다.",
+    "{actor}는 우유가 많은 가슴에 대한 모든 잡아당김을 알아차립니다."
+  ],
+  "halfPlus_parasiteArmor": [
+    "{actor}는 기생충이 부풀어 오른 가슴을 탐욕스럽게 짜내는 것을 느낄 수 있습니다.",
+    "{actor}는 배고픈 덩굴손이 그녀의 가슴 전체를 내버려두기를 거부하는 것을 알아차립니다.",
+    "{actor}는 기생충이 자신의 주변을 소유욕 있게 조이는 것을 느낄 수 있습니다.",
+    "{actor}는 자신의 풍부한 우유를 즐기는 기생충을 잘 알고 있습니다.",
+    "{actor}는 모든 부분이 충만할 때마다 열심히 노력하는 덩굴손을 느낄 수 있습니다.",
+    "{actor}는 기생충이 자신의 가슴에 거의 집착하는 것을 알아차립니다."
+  ],
+  "halfPlus_livingArmor": [
+    "{actor}는 그녀의 무거운 가슴을 마사지하는 따뜻한 덩굴손을 느낄 수 있습니다.",
+    "{actor}는 살아 있는 갑옷이 부풀어 오른 가슴을 더욱 지탱해 주는 것을 알아차렸습니다.",
+    "{actor}는 압력의 일부를 반죽하는 헌신적인 덩굴손을 느낄 수 있습니다.",
+    "{actor}는 우유가 가득한 가슴에 갑옷이 떠드는 것을 즐깁니다.",
+    "{actor}는 살아 있는 갑옷이 그 충만함을 밀접하게 관리하는 것을 느낄 수 있습니다.",
+    "{actor}는 갑옷이 그녀를 편안하게 유지하기 위해 열심히 노력하고 있음을 알아차렸습니다."
+  ]
+}

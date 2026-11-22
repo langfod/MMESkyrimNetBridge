@@ -74,6 +74,27 @@ Int Function Start(Actor target, Float duration = 10.0, Int pose = -1, String ca
     Return request
 EndFunction
 
+Bool Function PauseForStory(Actor target, Int request) Global
+    If target == None || request <= 0 || StorageUtil.GetIntValue(target, Root() + "Request", 0) != request
+        Return False
+    EndIf
+    If !StorageUtil.HasFloatValue(target, Root() + "StoryPause")
+        StorageUtil.SetFloatValue(target, Root() + "StoryPause", Utility.GetCurrentRealTime())
+    EndIf
+    Return True
+EndFunction
+
+Function ResumeAfterStory(Actor target, Int request) Global
+    If target == None || request <= 0 || StorageUtil.GetIntValue(target, Root() + "Request", 0) != request || !StorageUtil.HasFloatValue(target, Root() + "StoryPause")
+        Return
+    EndIf
+    Float paused = Utility.GetCurrentRealTime() - StorageUtil.GetFloatValue(target, Root() + "StoryPause")
+    StorageUtil.UnsetFloatValue(target, Root() + "StoryPause")
+    If paused > 0.0
+        StorageUtil.AdjustFloatValue(target, Root() + "Due", paused)
+    EndIf
+EndFunction
+
 Bool Function IsActive(Actor target) Global
     Return target != None && StorageUtil.GetIntValue(target, Root() + "Request", 0) > 0
 EndFunction
@@ -90,6 +111,7 @@ Bool Function Cancel(Actor target, Int request, String reason = "caller cancelle
     StorageUtil.UnsetIntValue(target, Root() + "Epoch")
     StorageUtil.UnsetIntValue(target, Root() + "Owned")
     StorageUtil.UnsetFloatValue(target, Root() + "Due")
+    StorageUtil.UnsetFloatValue(target, Root() + "StoryPause")
     StorageUtil.UnsetStringValue(target, Root() + "Owner")
     StorageUtil.FormListRemove(None, Root() + "Actors", target, True)
     If owned
@@ -128,7 +150,7 @@ Function Tick() Global
                 reason = "session changed"
             ElseIf !MMEAlertsController.IsExtensionsEnabled()
                 reason = "extensions disabled"
-            ElseIf Utility.GetCurrentRealTime() >= StorageUtil.GetFloatValue(target, Root() + "Due", 0.0)
+            ElseIf !StorageUtil.HasFloatValue(target, Root() + "StoryPause") && Utility.GetCurrentRealTime() >= StorageUtil.GetFloatValue(target, Root() + "Due", 0.0)
                 reason = "duration complete"
             EndIf
             If reason != ""

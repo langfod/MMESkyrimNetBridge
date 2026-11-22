@@ -18,6 +18,9 @@ class Actor:
 class Worker:
  def __init__(self,slot):
   self.Slot=slot;self.SourceActor=None;self.DrinkerActor=None;self.RequestID=0;self.Highlighted=False;self.LeadSource=False;self.LeadDrinker=False;self.state='unknown';self.reject=False;self.calls=[];self.PreparationHeld=False;self.PreparationReady=False;self.PreparationFailed=False;self.PreparationDeadline=0.;self.LeadUntil=0.
+ def ObserveFeederTorso(self):pass
+ def RestoreFeederTorso(self):pass
+ def ShowSelectedPair(self):pass
  def ConfigureSessionSlot(self,slot):pass
  def HasOwnedSession(self):return self.state in ('accepted','started')
  def RequestBreastfeeding(self,source,drinker,caller):
@@ -30,7 +33,7 @@ class Worker:
  def RecoverGroupAfterLoad(self):self.state='aborted'
 class Tests(unittest.TestCase):
  def setup(self,lead=True,n=20):
-  self.now=10.;self.epoch=4;self.enabled=True;self.starts=[];self.resets=[];self.alarms=[]
+  self.now=10.;self.epoch=4;self.enabled=True;self.narrations=[];self.starts=[];self.resets=[];self.alarms=[]
   self.player=Actor();self.candidates=[self.player]+[Actor(i%2) for i in range(n)];self.workers=[Worker(i+1) for i in range(5)]
   def start(actor,*args):
    self.starts.append((actor,*args));actor.owner=args[0];return True
@@ -38,9 +41,10 @@ class Tests(unittest.TestCase):
    self.resets.append((actor,*args));actor.owner=''
   self.ns=dict(Sequence=0,CastID=0,Epoch=-1,Phase=0,Count=0,NextLaunch=0,ReadyAt=0.,LaunchAt=0.,Building=False,Updating=False,LeadIn=True,SummaryWritten=False,Started=0,Failed=0,
    Game=NS(GetPlayer=lambda:self.player,GetFormFromFile=lambda *a:NS(AvailableBFBackend=lambda:'OStim')),
-   Utility=NS(GetCurrentRealTime=lambda:self.now,RandomInt=lambda a,b:random.Random(b).randint(a,b)),
+   Utility=NS(CreateIntArray=lambda n:[0]*n,GetCurrentRealTime=lambda:self.now,RandomInt=lambda a,b:random.Random(b).randint(a,b)),
    MMEExtensionsNative=NS(GetMovementSlapSession=lambda:self.epoch,GetShoutActors=lambda radius,angle:list(self.candidates)),
-   MMEShoutBreastfeedingBridge=NS(IsEnabled=lambda:self.enabled,IsSourceEligible=lambda actor,*a:actor.sex==1,Alarm=lambda *a:self.alarms.append(a)),
+   MMEThoughts=NS(ResolveActorName=lambda a:str(id(a))),
+   MMEShoutBreastfeedingBridge=NS(NarrateConfirmedPairs=lambda cast,pairs:self.narrations.append((cast,pairs)),Safe=lambda a:a is not None and a.available,IsEnabled=lambda:self.enabled,IsSourceEligible=lambda actor,*a:actor.sex==1,Alarm=lambda *a:self.alarms.append(a)),
    Debug=NS(SendAnimationEvent=lambda *a:None),
    JsonUtil=NS(GetIntValue=lambda *a:1 if lead else 0),
    MMEArousalAnimations=NS(GetAnimationEvent=lambda *a:'high'),MMEAnimationSafety=NS(Owns=lambda *a:False),
@@ -98,6 +102,13 @@ class Tests(unittest.TestCase):
   self.setup(False);self.workers[0].reject=True;self.ns['Cast'](2)
   for i in range(3):self.tick(1.1)
   self.assertEqual(1,self.ns['Started']);self.assertTrue(self.workers[1].HasOwnedSession());self.assertFalse(self.workers[2].HasOwnedSession())
+ def test_narrator_once_with_exact_confirmed_partners(self):
+  for rejected in [(),(0,),(0,1)]:
+   self.setup();self.ns['Cast'](2)
+   for i in rejected:self.workers[i].reject=True
+   for i in range(7):self.tick(1.1)
+   pairs=''.join(f' {id(w.DrinkerActor)} drinks milk from {id(w.SourceActor)}.' for w in self.workers[:2] if w.Highlighted)
+   self.assertEqual(self.narrations,[(1,pairs)] if pairs else [])
  def test_unload_during_lead_revalidates(self):
   self.setup();self.ns['Cast'](2);self.workers[0].SourceActor.available=False
   for i in range(3):self.tick(3.1 if i==0 else .36)
@@ -146,8 +157,23 @@ class Tests(unittest.TestCase):
    body=S.split('Function '+name+'(',1)[1].split('EndFunction',1)[0]
    self.assertNotIn('HasLOS',body);self.assertIn('GetDistance',body)
   self.assertIn('HasLOS',S.split('Function SelectionBlockReason(',1)[1].split('EndFunction',1)[0])
- def test_shader_only_in_confirmed_start_hook(self):
-  self.assertIn('Function OnRequestStarted()',W);self.assertIn('shader.Play(SourceActor, 5.0)',W);self.assertIn('shader.Play(DrinkerActor, 5.0)',W)
+ def test_only_feeder_uses_framework_stripping(self):
+  for prefix in ('Source/Scripts','fomod/choices/ostim-only/Source/Scripts'):
+   worker=(R/prefix/'MMEBreastfeedingSession.psc').read_text()
+   hook=worker.split('Function OnRequestStarted()',1)[1].split('EndFunction',1)[0]
+   self.assertIn('StripFemale(SourceActor)',hook)
+   self.assertNotIn('StripFemale(DrinkerActor)',hook)
+   self.assertIn('MMEShoutBreastfeedingBridge.CanStrip(target)',worker)
+   self.assertIn('OUndress.CanUndress(torso)',worker)
+   self.assertIn('target.UnequipItem(torso, False, True)',worker)
+   self.assertNotIn('OActor.Undress(target)',worker)
+  for prefix,skip in [('Source/Scripts','model.SetNoStripping(drinker)'),('fomod/choices/sexlab-pplus/Source/Scripts','model.SetCustomStrip(drinker, 0, False, False)')]:
+   backend=(R/prefix/'MMESexLabBreastfeedingBackend.psc').read_text()
+   group=backend.split('If hookName == "MMEExtensionsGroupBreastfeeding"',1)[1]
+   self.assertIn('\n        '+skip+'\n',group)
+   self.assertIn('"enableShoutFemaleStripping"',group)
+ def test_shader_on_reservation_before_preparation(self):
+  self.assertLess(S.index('item.ShowSelectedPair()'),S.index('HoldPreparation(item)',S.index('item.ShowSelectedPair()')));self.assertNotIn('shader.Play',W.split('Function OnRequestStarted()')[1]);self.assertIn('shader.Play(SourceActor, 5.0)',W);self.assertIn('shader.Play(DrinkerActor, 5.0)',W)
   self.assertNotIn('shader.Play',S);self.assertNotIn('UnequipAll',S+W)
 class PreparationSafety(unittest.TestCase):
  def test_sitting_exception_never_bypasses_frameworks_or_restraints(self):

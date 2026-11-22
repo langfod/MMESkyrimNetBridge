@@ -1,4 +1,4 @@
-﻿Scriptname MMEMaidRosterUI extends Quest
+Scriptname MMEMaidRosterUI extends Quest
 
 Quest Property ExtensionsController Auto
 Int ViewId = 0
@@ -229,6 +229,7 @@ Function ShowReadyView()
         PendingOpen = False
         Return
     EndIf
+    Magelight.Call(ViewId, "beginRosterRefresh", Generation as String)
     Magelight.ShowView(ViewId, True)
     If !Magelight.RequestUIMode(ViewId, False)
         Trace("open skipped | focus refused | " + Magelight.GetLastError("mmeextensions"))
@@ -574,15 +575,13 @@ Event OnActionClick(String eventName, String strArg, Float numArg, Form sender)
     EndIf
     String[] parts = StringUtil.Split(strArg, "|")
     If parts.Length != 3 || parts[0] != (Generation as String) || SnapshotActors.Length == 0
-        Trace("action skipped | stale session")
+        Trace("action skipped | stale session | received=" + strArg + " | generation=" + Generation + " | snapshot slots=" + SnapshotActors.Length)
         Return
     EndIf
     String[] rowToken = StringUtil.Split(parts[1], ":")
     If rowToken.Length != 2 || rowToken[0] != (SnapshotRevision as String)
         Trace("action skipped | stale snapshot")
-        If parts[2] == "mode_auto" || parts[2] == "mode_manual"
-            RefreshRoster()
-        EndIf
+        RefreshRoster()
         Return
     EndIf
     Int rowIndex = rowToken[1] as Int

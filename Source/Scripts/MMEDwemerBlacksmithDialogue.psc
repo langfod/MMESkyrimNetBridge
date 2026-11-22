@@ -15,14 +15,17 @@ Int Function GetLiveServiceState(Actor blacksmith) Global
     If wornArmor == None
         Return 0
     EndIf
-    If MMEDwemerAttachment.Has(playerActor, wornArmor)
+    Int cachedClass = MMEExtensionsNative.GetWornItemAttachmentClass(playerActor, wornArmor)
+    If cachedClass == 4
         Return 2
+    ElseIf cachedClass > 0
+        Return 3
     EndIf
     If MMETimedArmorLock.IsLocked(playerActor) && MMETimedArmorLock.GetLockedArmor(playerActor) == wornArmor
         Return 3
     EndIf
-    Int armorClass = MMEArmorScript.ClassifyArmor(milkController, wornArmor, "dwemer-blacksmith-menu", playerActor)
-    If armorClass > 0 || MMEArmorScript.GetMMEArmorProtectionReason(milkController, wornArmor, "dwemer-blacksmith-menu", playerActor) != ""
+    Int armorClass = MMEArmorScript.ClassifyArmor(milkController, wornArmor, "dwemer-blacksmith-menu", None)
+    If armorClass > 0 || MMEArmorScript.GetMMEArmorProtectionReason(milkController, wornArmor, "dwemer-blacksmith-menu", None) != ""
         Return 3
     EndIf
     Return 1

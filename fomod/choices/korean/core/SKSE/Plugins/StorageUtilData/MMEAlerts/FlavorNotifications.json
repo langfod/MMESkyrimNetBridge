@@ -1,0 +1,203 @@
+{
+  "_authoring": {
+    "entries": {
+      "capacity_half": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Playfully announce that a Milk Maid's breasts have reached half milk capacity."
+      },
+      "capacity_full": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Playfully announce that a Milk Maid's breasts have reached full milk capacity."
+      },
+      "armor_strip": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add humorous erotic flavor when milk-heavy breasts cause armor to come off."
+      },
+      "refit_needed": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Explain that the player's milking equipment came off because it needs a refit."
+      },
+      "refit_complete": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm that the player's milking equipment was refitted."
+      },
+      "armor_lock_player": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add flavor when the player becomes trapped in locked armor."
+      },
+      "armor_lock_npc": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add flavor when another character becomes trapped in locked armor."
+      },
+      "armor_released": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Announce that a timed armor lock has released."
+      },
+      "parasite_satisfied": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Announce that the satisfied parasite unlocked; the armor has not automatically been removed."
+      },
+      "rescue_blacksmith_single": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm a blacksmith freed one companion from armor."
+      },
+      "rescue_direct_single": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm one companion was freed from armor by the direct rescue route."
+      },
+      "rescue_blacksmith_group": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm a blacksmith freed several companions from armor."
+      },
+      "rescue_direct_group": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm several companions were freed from armor by the direct rescue route."
+      },
+      "venue_thirst": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add social flavor when someone at an inn or palace is about to seek milk."
+      },
+      "venue_drink_fallback": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Give a brief fallback reaction after a nearby character drinks milk."
+      },
+      "chest_drink": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick flavor when a chest forces the affected character to drink milk."
+      },
+      "custom_dwemer_equip": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor when the player equips custom Dwemer armor."
+      },
+      "custom_rows_absorbed": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Describe custom living armor absorbing the player's extra breast rows."
+      },
+      "custom_living_equip": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor when the player equips custom living or parasite armor."
+      },
+      "custom_cups_equip": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor when the player attaches custom milking cups."
+      },
+      "custom_living_remove": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Describe the player being freed from custom living or parasite armor."
+      },
+      "custom_cups_remove": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Describe custom milking cups detaching from the player's breasts."
+      },
+      "new_maid_confirmation": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm that the named character successfully became a Milk Maid."
+      },
+      "reverse_level_applied": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Explain the duration and strength of the applied or renewed Milk Maid level-reduction ability."
+      },
+      "reverse_level_removed": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Confirm that the Milk Maid level-reduction ability was removed."
+      },
+      "reverse_level_decrease": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add relief and flavor when a Milk Maid loses a level and her breasts feel lighter."
+      },
+      "capacity_full_relief": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Gently announce that a full NPC Milk Maid may seek relief. This is not proof that a patron was chosen or feeding started."
+      }
+    }
+  },
+  "capacity_half": [
+    "{actor}의 가슴이 반쯤 찼습니다! 모든 단계에는 장난스러운 작은 바운스가 있습니다!",
+    "{actor}의 멜론은 반쯤 익었는데 벌써부터 시선을 사로잡고 있어요!",
+    "장난스러운 흔들림이 {actor}의 현상금 절반을 배신합니다. 행동해라, 얘들아!",
+    "{actor}의 커지는 가슴이 장난스러운 흔들림을 선사합니다. 수확이 다가오고 있습니다!",
+    "{actor}의 가슴에서 젖 한 방울이 톡. 이 멜론들, 성질도 급하지!"
+  ],
+  "capacity_full": [
+    "{actor}의 가슴에 젖이 가득 찼다. 이만한 수박 둘이면 마차도 한 대 따로 불러야겠다!",
+    "{actor}의 잘 익은 멜론이 위태롭게 출렁인다. 한 발만 더 떼면 젖이 넘치겠다!",
+    "{actor}의 가슴에서 따뜻한 우유가 흘러나옵니다. 소녀들은 정말 기다릴 수 없었습니다!",
+    "자유를 향한 {actor}의 넘치는 현상금. 정말 곤경에 처한 일이군요!",
+    "{actor}의 가슴이 우유로 터져 나옵니다! 그녀의 갑옷조차 당황한 것 같습니다!"
+  ],
+  "armor_strip": [
+    "{armorName}가 날아갑니다! 당신의 가슴이 정격 용량을 초과했습니다!"
+  ],
+  "refit_needed": [
+    "가슴이 너무 커졌어요! 대장장이를 방문하세요!"
+  ],
+  "refit_complete": [
+    "귀하의 착유 장비가 이제 다시 적합해졌습니다"
+  ],
+  "armor_lock_player": [
+    "갑옷이 당신을 마법처럼 감싸줍니다. 다음 {days}일 동안 즐겨보세요!"
+  ],
+  "armor_lock_npc": [
+    "{actor}는 {days}일 동안 갑옷 속에 갇혀있습니다!"
+  ],
+  "armor_released": [
+    "{actor}가 갑옷에서 출시됩니다."
+  ],
+  "parasite_satisfied": [
+    "{actor}의 갑옷은 만족스럽고 잘 짜낸 한 입이라도 풀어줄 의향이 있습니다!"
+  ],
+  "rescue_blacksmith_single": [
+    "대장장이는 지나치게 애정이 넘치는 갑옷에서 {actor}를 풀어줍니다."
+  ],
+  "rescue_direct_single": [
+    "{actor}는 그녀의 지나친 애정을 담은 갑옷에서 해방된다."
+  ],
+  "rescue_blacksmith_group": [
+    "대장장이는 {count} 동료들을 지나치게 애정이 넘치는 갑옷에서 풀어줍니다."
+  ],
+  "rescue_direct_group": [
+    "{count} 주변 동료들의 지나친 애정이 담긴 갑옷이 풀려납니다."
+  ],
+  "venue_thirst": [
+    "근처에 상큼한 우유 한 잔을 마시고 싶은 목마른 사람이 있는 것 같아요!"
+  ],
+  "venue_drink_fallback": [
+    "{actor}는 목이 말라 우유를 마십니다!"
+  ],
+  "chest_drink": [
+    "{actor}는 마술적으로 강제로 상자에서 {milkName}를 마시게 됩니다!"
+  ],
+  "custom_dwemer_equip": [
+    "{armorName}의 변태 착유 및 놀림 장치는 가장 친밀한 장소에 부착됩니다."
+  ],
+  "custom_rows_absorbed": [
+    "{armorName}는 가슴에 부착되어 추가 가슴 줄을 흡수합니다."
+  ],
+  "custom_living_equip": [
+    "{armorName}가 가슴에 부착됩니다."
+  ],
+  "custom_cups_equip": [
+    "젖 짜기 컵이 가슴에 부착되어 젖을 짜낼 준비가 되었습니다."
+  ],
+  "custom_living_remove": [
+    "당신은 {armorName}로부터 자유로워졌습니다"
+  ],
+  "custom_cups_remove": [
+    "착유 컵이 가슴에서 분리됩니다."
+  ],
+  "new_maid_confirmation": [
+    "{actor}는 이제 밀크 메이드입니다."
+  ],
+  "reverse_level_applied": [
+    "다음 {hours} 시간 동안 착유할 때마다 Milk Maid 레벨이 {levels}만큼 낮아집니다."
+  ],
+  "reverse_level_removed": [
+    "역방향 레벨링이 제거되었습니다."
+  ],
+  "reverse_level_decrease": [
+    "가슴이 한결 가벼워지는 느낌입니다. 밀크 메이드 레벨이 {levels}만큼 감소했습니다."
+  ],
+  "capacity_full_relief": [
+    "{actor}의 멜론이 가득! 그녀는 곧 구제를 구할 수도 있습니다."
+  ]
+}

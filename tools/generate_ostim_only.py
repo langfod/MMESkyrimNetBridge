@@ -45,7 +45,7 @@ def common_calls(text):
     text = re.sub(r"\bSexLab\.(IsActorActive|IsValidActor|IsStrippable|GetGender|ForbidActor|AllowActor|ClearMFG)\(", r"MMEFrameworkBackend.\1(", text, flags=re.I)
     text = re.sub(r"(?im)^.*(?:akActor\.(?:AddToFaction|RemoveFromFaction)\(SexLab\.AnimatingFaction\)).*$", '', text)
     text = re.sub(r"(?im)^[ \t]*SexLab\.PickVoice\(akActor\)\.Moan\([^\n]*", '                        MMEFrameworkBackend.PresentationSkipped(akActor)', text)
-    text = re.sub(r"(?im)^.*MilkQ\.SexLab\.PickVoice\(akTarget\)\.Moan\([^\n]*", '    MMEFrameworkBackend.PresentationSkipped(akTarget)', text)
+    text = re.sub(r"(?im)^.*MilkQ\.SexLab\.PickVoice\(akTarget\)\.Moan\([^\n]*", '    MMEExtPlayVoiceFallback(akTarget, "OStim-only presentation")', text)
     # Exact availability expressions used by remaining common callers.
     text = re.sub(r"\b(?:milkController|MovementSlapMilkController)\.SexLab != None", 'MMEFrameworkBackend.IsReady()', text, flags=re.I)
     text = re.sub(r"\bmilkController\.SexLab == None", '!MMEFrameworkBackend.IsReady()', text, flags=re.I)
@@ -119,7 +119,7 @@ EndFunction
         override = ROOT / 'Source/MMECompatibilityOverrides' / (name + '.psc')
         source = override.read_text() if override.exists() else (args.mme_source / (name + '.psc')).read_text()
         if name == 'MilkLactacidScr':
-            source = replace_body(source, 'MMEExtPlayVoiceSafe', '    MMEFrameworkBackend.PresentationSkipped(akTarget)')
+            source = replace_body(source, 'MMEExtPlayVoiceSafe', '    MMEExtPlayVoiceFallback(akTarget, "OStim-only presentation")')
         variants[name] = common_calls(source)
 
     s = (ROOT / 'Source/MMECompatibilityOverrides/MilkPlayerLoadGame.psc').read_text()

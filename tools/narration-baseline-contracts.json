@@ -551,12 +551,12 @@
       "SkyrimNetApi.DirectNarration(content, reactionSpeaker, reactionListener)"
     ],
     "SendCustomPromptToLLM": [
-      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnTentaclePlayerLine\")",
-      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnDwemerEffectPlayerLine\")",
-      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnDwemerSuitPlayerLine\")",
-      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnMilkCravingPlayerLine\")",
-      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnNewMilkMaidPlayerLine\")",
-      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"dialogue\", contextJson, bridge, \"MMEAlertsController\", \"OnForcedMilkMaidPlayerLine\")"
+      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"\", contextJson, bridge, \"MMEAlertsController\", \"OnTentaclePlayerLine\")",
+      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"\", contextJson, bridge, \"MMEAlertsController\", \"OnDwemerEffectPlayerLine\")",
+      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"\", contextJson, bridge, \"MMEAlertsController\", \"OnDwemerSuitPlayerLine\")",
+      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"\", contextJson, bridge, \"MMEAlertsController\", \"OnMilkCravingPlayerLine\")",
+      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"\", contextJson, bridge, \"MMEAlertsController\", \"OnNewMilkMaidPlayerLine\")",
+      "SkyrimNetApi.SendCustomPromptToLLM(\"mme_wearer_self_comment\", \"\", contextJson, bridge, \"MMEAlertsController\", \"OnForcedMilkMaidPlayerLine\")"
     ],
     "TriggerPlayerTTS": [
       "SkyrimNetApi.TriggerPlayerTTS(response)",

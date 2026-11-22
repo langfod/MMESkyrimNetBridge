@@ -53,18 +53,10 @@ Int Function StartBreastfeeding(MilkQUEST milkController, Actor milkSource, Acto
         Return -1
     EndIf
     If hookName == "MMEExtensionsGroupBreastfeeding"
-        If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutFemaleStripping", 1) != 1
+        model.SetNoStripping(drinker)
+        ActorBase sourceBase = milkSource.GetLeveledActorBase()
+        If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutFemaleStripping", 1) != 1 || sourceBase == None || sourceBase.GetSex() != 1 || !MMEShoutBreastfeedingBridge.CanStrip(milkSource)
             model.SetNoStripping(milkSource)
-            model.SetNoStripping(drinker)
-        Else
-            ; Keep user-configured SexLab stripping; never bypass its NoStrip checks.
-            ActorBase sourceBase = milkSource.GetLeveledActorBase()
-            If sourceBase != None && sourceBase.GetSex() == 0 || !MMEShoutBreastfeedingBridge.CanStrip(milkSource)
-                model.SetNoStripping(milkSource)
-            EndIf
-            If drinkerBase != None && drinkerBase.GetSex() == 0 || !MMEShoutBreastfeedingBridge.CanStrip(drinker)
-                model.SetNoStripping(drinker)
-            EndIf
         EndIf
     EndIf
     ; This dedicated standing scene does not negotiate beds or choose foreplay.

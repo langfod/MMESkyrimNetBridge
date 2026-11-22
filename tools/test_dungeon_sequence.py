@@ -38,7 +38,7 @@ class ResourceTests(unittest.TestCase):
 class SequenceTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.now=5;self.live=True
-  self.ns={'StoryPending':False,'StoryOpened':False,'StoryStarted':0,'UI':NS(IsMenuOpen=lambda _:False),'ResumeStoryClock':lambda:self.calls.append(('resume',)), 'ExhaustionRequest':0,'MMEExhaustion':NS(IsActive=lambda a:False),'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
+  self.ns={'Is3DLoaded':lambda:True,'CreatureReloadUntil':0.,'StoryPending':False,'StoryOpened':False,'StoryStarted':0,'UI':NS(IsMenuOpen=lambda _:False),'ResumeStoryClock':lambda:self.calls.append(('resume',)), 'ExhaustionRequest':0,'MMEExhaustion':NS(IsActive=lambda a:False),'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
    'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Update=lambda a,f:self.calls.append(('drain',f)) or f),
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'Finish':lambda x:self.calls.append(('cleanup',x)),
    'Fail':lambda x:self.calls.append(('fail',x)),'ReleaseTrap':lambda x:self.calls.append(('release',x)),
@@ -47,6 +47,12 @@ class SequenceTests(unittest.TestCase):
    source=SEQ.replace('Event '+name+'(','Function '+name+'(').replace('EndEvent','EndFunction')
    code=translate(name,args,source).replace('+ Phase', '+ str(Phase)').splitlines();code.insert(1,'    global Phase,MilkState,LastTick,Deadline,Removed,Subject,Presses,EscapeKey,AlignmentMidpoint,StoryOpened')
    exec('\n'.join(code),self.ns)
+ def test_unloaded_creature_grace_does_not_drain(self):
+  self.ns['Is3DLoaded']=lambda:False;self.ns['CreatureReloadUntil']=10.
+  self.ns['OnUpdate']();self.assertEqual(self.calls,[('update',1.)])
+ def test_unloaded_creature_after_grace_cleans_up(self):
+  self.ns['Is3DLoaded']=lambda:False
+  self.ns['OnUpdate']();self.assertEqual(self.calls,[('cleanup',False)])
  def test_reading_story_blocks_drain_release_and_escape(self):
   self.ns['StoryPending']=True;self.ns['UI'].IsMenuOpen=lambda _:True;self.now=100
   self.ns['OnUpdate']();self.ns['OnKeyDown'](17)

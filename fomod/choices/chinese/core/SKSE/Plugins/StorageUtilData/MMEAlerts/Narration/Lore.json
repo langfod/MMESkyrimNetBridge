@@ -18,21 +18,21 @@
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Explain milk and Milk Maids as world knowledge without assigning that identity or equipment to every reader."
       },
-      "template": "##天际乳娘传说\n\n这是一般的世界知识。它并不能确定说话者或听众是乳娘、穿着魔法盔甲或正在经历这些效果。使用当前参与者状态和上下文来确定适用的内容。\n\n### 共享世界传说\n\n- 天际的牛奶来自乳娘，而不是奶牛。这种优质饮料是一种常见的主食，具有异国情调的催情特性，保证让事情以各种有趣的方式进行。\n- 乳娘是天际牛奶供应的具有社会价值的支柱。\n- 女性可以通过炼金术士出售的Lactacid成为乳娘，喝足够的牛奶，魔法诅咒，或不幸遭遇狡猾的陷阱和魔法盔甲。\n- 怪异的活体盔甲、寄生虫和锻莫挤奶装置因将自己包裹在毫无戒心的成年女性周围而臭名昭著，成为让穿着者充满春药和产奶兴奋剂的活衣。\n- 最初的恐慌可能会变成疯狂、崇高的狂喜，让一些佩戴者渴望每一次无情的挑逗和爱抚。这种乐趣会令人上瘾。\n- 乳娘喜欢充满牛奶的满足感。"
+      "template": "##天际奶娘传说\n\n这是一般的世界知识。它并不能确定说话者或听众是奶娘、穿着魔法盔甲或正在经历这些效果。使用当前参与者状态和上下文来确定适用的内容。\n\n### 共享世界传说\n\n- 天际的牛奶来自奶娘，而不是奶牛。这种优质饮料是一种常见的主食，具有异国情调的催情特性，保证让事情以各种有趣的方式进行。\n- 奶娘是天际牛奶供应的具有社会价值的支柱。\n- 女性可以通过炼金术士出售的Lactacid成为奶娘，喝足够的牛奶，魔法诅咒，或不幸遭遇狡猾的陷阱和魔法盔甲。\n- 怪异的活体盔甲、寄生虫和锻莫挤奶装置因将自己包裹在毫无戒心的成年女性周围而臭名昭著，成为让穿着者充满春药和产奶兴奋剂的活衣。\n- 最初的恐慌可能会变成疯狂、崇高的狂喜，让一些佩戴者渴望每一次无情的挑逗和爱抚。这种乐趣会令人上瘾。\n- 奶娘喜欢充满牛奶的满足感。"
     },
     "milkmaid_lore": {
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a confirmed Milk Maid's love of her identity, milking and milk-heavy breasts."
       },
-      "template": "- {actor}是一名乳娘，并且喜欢这个身份。\n- {actor}喜欢被挤奶，表现得仿佛这会带来至高无上的狂喜。\n- {actor}觉得乳房较轻时更便于活动，却总觉得哪里不对。\n- {actor}喜爱沉甸甸、充满乳汁的乳房，尽管这会带来些许不便。\n- {actor}被问及时，会把成为乳娘形容为最美妙的事：纯粹的愉悦，几乎没有坏处，也毫不后悔。\n- {actor} 暗自渴望让宝箱怪和地牢巨虫吸尽她的乳汁——这种狡黠的享受令她如沐神恩般陶醉，甘愿一次次沉溺其中。"
+      "template": "- {actor}是一名奶娘，并且喜欢这个身份。\n- {actor}喜欢被挤奶，表现得仿佛这会带来至高无上的狂喜。\n- {actor}觉得乳房较轻时更便于活动，却总觉得哪里不对。\n- {actor}喜爱沉甸甸、充满乳汁的乳房，尽管这会带来些许不便。\n- {actor}被问及时，会把成为奶娘形容为最美妙的事：纯粹的愉悦，几乎没有坏处，也毫不后悔。\n- {actor} 暗自渴望让拟态怪和地牢巨虫吸尽她的乳汁——这种狡黠的享受令她如沐神恩般陶醉，甘愿一次次沉溺其中。"
     },
     "shared_guidance": {
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide tone, style and response length across mod narration requests that include the global instructions."
       },
-      "template": "(Style) Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary."
+      "template": "（风格）语气俏皮、撩人，带点调侃。多用双关、淘气的比喻和各式委婉说法，少用露骨的词。"
     }
   }
 }

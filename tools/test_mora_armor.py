@@ -54,8 +54,30 @@ class MoraTests(unittest.TestCase):
     def test_catalog_only_two_class2_cuirasses(self):
         data=json.loads((ROOT/'fomod/choices/timed-armor-mora/TimedArmor_Mora.json').read_text())
         self.assertEqual(data['trap_armor_forms'],data['timed_armor_forms'])
-        self.assertEqual({0x54bf6,0x54bf7},{int(x.split('|')[1]) for x in data['trap_armor_forms']})
+        self.assertEqual({0x54bf6,0x54bf7,0x810,0x811},{int(x.split('|')[1]) for x in data['trap_armor_forms']})
         self.assertTrue(all(x.split('|')[2]=='2' for x in data['trap_armor_forms']))
+
+    def test_mora_editions_match_installer_and_select_two_styles(self):
+        from itertools import combinations
+        import xml.etree.ElementTree as ET
+        menu = ET.parse(ROOT / 'fomod/ModuleConfig.xml')
+        choice = menu.find(".//plugin[@name='Hermaeus Mora Armor Traps']")
+        gate = choice.find('.//pattern/dependencies')
+        self.assertEqual('Or', gate.get('operator'))
+        providers = [node.get('file') for node in gate.findall('fileDependency')]
+        self.assertEqual(3, len(set(providers)))
+        data = json.loads((ROOT/'fomod/choices/timed-armor-mora/TimedArmor_Mora.json').read_text())
+        for size in range(4):
+            for active in combinations(providers, size):
+                ns = {'Game': NS(IsPluginInstalled=lambda p: p in active)}
+                exec(translate('MoraPlugin','',TRAP), ns)
+                winner = ns['MoraPlugin']()
+                self.assertEqual(bool(active), bool(winner))
+                if active:
+                    self.assertIn(winner, active)
+                ids = [int(row.split('|')[1]) for row in data['trap_armor_forms'] if row.split('|')[0] == winner]
+                expected = [0x810,0x811] if winner.endswith('.esl') else [0x54bf6,0x54bf7]
+                self.assertEqual(expected if active else [], ids)
 
     def test_startup_flags_use_papyrusutil_typed_int_format(self):
         for folder,name in [('recommended-quickstart','QuickStart.json'),('dev-quickstart','DevQuickStart.json')]:
@@ -71,7 +93,7 @@ class MoraTests(unittest.TestCase):
         player=NS(GetItemCount=lambda form:counts.get(form,0),AddItem=lambda form,n,_:counts.update({form:counts.get(form,0)+n}))
         # Papyrus concatenates integer localID automatically; mirror that cast only.
         source=source.replace('+ localID','+ str(localID)').replace('+ target','+ str(target)')
-        ns={'StorageUtil':store,'Game':NS(GetModByName=lambda p:1 if p in mods else 255,GetFormFromFile=lambda local,p:'armor'),
+        ns={'StorageUtil':store,'Game':NS(IsPluginInstalled=lambda p:p in mods,GetFormFromFile=lambda local,p:'armor'),
             'MMELog':NS(MasterDiagnostic=lambda *_:None,Alarm=alarms.append)}
         exec(translate('GrantItem','target, pluginName, localID',source),ns)
         grant=ns['GrantItem'];grant(player,'optional',42)

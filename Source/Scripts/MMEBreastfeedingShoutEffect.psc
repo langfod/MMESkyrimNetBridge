@@ -7,6 +7,10 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
     If akCaster != Game.GetPlayer()
         Return
     EndIf
+    If Tier == 3 && MMEShoutBreastfeedingBridge.IsEnabled()
+        ; Give the spoken Ro its beat independently of wind and pair selection.
+        RegisterForSingleUpdate(0.4)
+    EndIf
     If CoreVoice
         ; Self-delivered tier effects identify charge reliably, even on a miss.
         MMEShoutBreastfeedingBridge.PlayCastMoan(Tier)
@@ -25,5 +29,11 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
         ; 1.6 hit-delivered target, also compatible with the legacy lesser power.
         MMEShoutBreastfeedingBridge.PlayCastMoan(1)
         MMEShoutBreastfeedingBridge.Begin(akTarget)
+    EndIf
+EndEvent
+
+Event OnUpdate()
+    If Tier == 3 && MMEShoutBreastfeedingBridge.IsEnabled()
+        MMEShoutBreastfeedingBridge.PlayTierMoan(3)
     EndIf
 EndEvent

@@ -34,6 +34,9 @@ Armor Function Resolve(String entry, Int outcome) Global
     If parts.Length < 3 || parts[2] as Int != wanted
         Return None
     EndIf
+    If outcome == 3 && parts[0] != MMEChestArmorTrap.MoraPlugin()
+        Return None
+    EndIf
     Armor item = Game.GetFormFromFile(parts[1] as Int, parts[0]) as Armor
     If item != None && Math.LogicalAnd(item.GetSlotMask(), Armor.GetMaskForSlot(32)) != 0
         Return item

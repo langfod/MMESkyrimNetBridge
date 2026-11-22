@@ -1,3 +1,4 @@
+#include "../include/PromptRefreshGate.h"
 #include "../include/MimicSafety.h"
 #include "../include/ActorPreparation.h"
 #include "../include/ShoutTargeting.h"
@@ -78,6 +79,16 @@ namespace
     std::int32_t GetMovementSlapSession(RE::StaticFunctionTag*)
     {
         return static_cast<std::int32_t>(gMovementSlapSession.load() & 0x7FFFFFFFU);
+    }
+
+    MME::PromptRefresh::Gate gPromptRefreshGate;
+    std::int32_t BeginActorPromptRefresh(RE::StaticFunctionTag*, RE::Actor* actor)
+    {
+        return gPromptRefreshGate.Begin(actor ? actor->GetFormID() : 0, gMovementSlapSession.load());
+    }
+    std::int32_t EndActorPromptRefresh(RE::StaticFunctionTag*, RE::Actor* actor, std::int32_t token, bool replay)
+    {
+        return gPromptRefreshGate.End(actor ? actor->GetFormID() : 0, token, gMovementSlapSession.load(), replay);
     }
 
     // Read-only VM metadata query. Papyrus casts can select another script on
@@ -966,6 +977,7 @@ namespace
         vm->RegisterFunction("IsActorMovingOnFoot", "MMEExtensionsNative", IsActorMovingOnFoot);
         vm->RegisterFunction("GetMovementAudioAPIVersion", "MMEExtensionsNative", MME::MovementPlayback::APIVersion);
         vm->RegisterFunction("GetMovementSoundIDs", "MMEExtensionsNative", MME::MovementPlayback::SoundIDs);
+        vm->RegisterFunction("GetMovementSoundIDsForPace", "MMEExtensionsNative", MME::MovementPlayback::SoundIDsForPace);
         vm->RegisterFunction("GetMovementSoundNames", "MMEExtensionsNative", MME::MovementPlayback::SoundNames);
         vm->RegisterFunction("GetMovementSoundName", "MMEExtensionsNative", MME::MovementPlayback::SoundName);
         vm->RegisterFunction("GetMovementSoundForm", "MMEExtensionsNative", MME::MovementPlayback::SoundForm);
@@ -977,6 +989,8 @@ namespace
         vm->RegisterFunction("GetWormChestBlockReason", "MMEExtensionsNative", MME::MimicSafety::WormReason);
         vm->RegisterFunction("IsSafeWormChest", "MMEExtensionsNative", MME::MimicSafety::WormEligible);
         vm->RegisterFunction("GetMovementSlapSession", "MMEExtensionsNative", GetMovementSlapSession);
+        vm->RegisterFunction("BeginActorPromptRefresh", "MMEExtensionsNative", BeginActorPromptRefresh);
+        vm->RegisterFunction("EndActorPromptRefresh", "MMEExtensionsNative", EndActorPromptRefresh);
         vm->RegisterFunction("GetArousalFrameworkKind", "MMEExtensionsNative", GetArousalFrameworkKind);
         vm->RegisterFunction("GetMaidBodyFailureReason", "MMEExtensionsNative", GetMaidBodyFailureReason);
         vm->RegisterFunction("IsBodyMorphAvailable", "MMEExtensionsNative", IsBodyMorphAvailable);
@@ -1332,6 +1346,7 @@ namespace
             MME::MovementPlayback::Reset();
             MME::DwemerAttachments::Invalidate();
             gMovementSlapSession.fetch_add(1);
+            gPromptRefreshGate.Reset(gMovementSlapSession.load());
             MME::LockProtection::ResetSession();
             MME::NarrationEditor::ResetSession();
             std::scoped_lock lock(gMaidMorphFailureMutex);

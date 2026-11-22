@@ -1,0 +1,39 @@
+{
+  "_authoring": {
+    "purpose": "Instructions for the player character speaking about her own experience.",
+    "player_controls": "Format and delivery of private player self-comments.",
+    "contains": "A shared first-person response instruction.",
+    "perspective": "The affected player speaks; no nearby character replies in this private response.",
+    "boundary": "Does not control all NPC dialogue or choose gameplay actions.",
+    "used_by": [
+      "MMEAlertsSkyrimNet player self-comment requests",
+      "MMEChestCurseNarration.Publish",
+      "MMEPostMilking.NarrateLast"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "player_instructions": {
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Keep the affected player's private reaction to one first-person spoken line, without other speakers."
+      },
+      "template": "영향을 받는 캐릭터: {actor}. 영향을 받은 캐릭터로 간단한 1인칭 대사 하나를 반환합니다."
+    },
+    "self_instructions": {
+      "template": "영향을 받은 캐릭터로 간단한 1인칭 대사 하나를 반환합니다.",
+      "_authoring": {
+        "format": "Narration. Shared output instructions, separate from event facts.",
+        "intent": "Select the perspective of the already-routed reaction speaker."
+      }
+    },
+    "observer_instructions": {
+      "template": "설명된 캐릭터에 반응하는 간단한 1인칭 대사를 반환합니다.",
+      "_authoring": {
+        "format": "Narration. Shared output instructions, separate from event facts.",
+        "intent": "Select the perspective of the already-routed reaction speaker."
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "_authoring": {
+    "purpose": "AI reaction when a Milk Maid begins craving milk.",
+    "player_controls": "How the temptation is expressed aloud.",
+    "contains": "Instructions around a craving message supplied by the caller.",
+    "perspective": "The craving character speaks; the player uses a private first-person comment.",
+    "boundary": "A craving is not a completed drink. Actual craving messages are edited in MilkCravings.json outside this folder.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.NarrateMilkCraving"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "narrate_milk_craving_1": {
+      "template": "{actor}는 우유를 갈망합니다. {craving} 아직 마시지 않았습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the craving character express her temptation to drink milk; she has not drunk it yet."
+      }
+    }
+  }
+}

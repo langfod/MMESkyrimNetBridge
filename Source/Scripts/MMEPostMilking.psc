@@ -242,7 +242,7 @@ Function NarrateLast(Actor target) Global
         StorageUtil.SetStringValue(target, "MME.After.PendingMarker", marker)
         StorageUtil.SetFloatValue(target, "MME.After.PendingAt", now)
         StorageUtil.SetIntValue(target, "MME.After.PendingGeneration", MMEExtensionsNative.GetMovementSlapSession())
-        result = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnPostMilkingPlayerLine")
+        result = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnPostMilkingPlayerLine")
         If result != 1
             StorageUtil.UnsetIntValue(target, "MME.After.PendingPlayer")
         EndIf

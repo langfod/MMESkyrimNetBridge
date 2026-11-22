@@ -52,4 +52,14 @@ class NativeBindings(unittest.TestCase):
   predicate=lambda name:eval(condition,{'_stricmp':lambda a,b:0 if a.lower()==b.lower() else 1,'name':name})
   for name in ['ObjectReference','Form']:self.assertTrue(predicate(name),name)
   for name in ['defaultAddBookScript','defaultBlockActivation','MMEDungeonSurprise','CustomQuestChest']:self.assertFalse(predicate(name),name)
+ def test_only_authorized_exact_starter_can_keep_its_quest_alias(self):
+  text=(ROOT/'include/MimicSafety.h').read_text()
+  starter=re.search(r'const bool starter = (.*?);',text).group(1).replace('&&',' and ')
+  rejection=re.search(r'if \(([^\n]+)\) return rejected\("runtime quest alias"\);',text).group(1)
+  rejection=rejection.replace('!starter','not starter').replace('!aliases->aliases.empty()','has_alias').replace('&&',' and ')
+  for authorized,ap,chest,expected in [(True,'ap','ap',False),(False,'ap','ap',True),(True,'ap','other',True),(True,None,'other',True)]:
+   is_starter=bool(eval(starter,{},dict(developer=authorized,ap=ap,chest=chest)))
+   self.assertEqual(expected,bool(eval(rejection,{},dict(starter=is_starter,has_alias=True))))
+  self.assertIn('return rejected("custom attached script")',text)
+  self.assertIn('return rejected("quest inventory")',text)
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,84 @@
+{
+  "_authoring": {
+    "entries": {
+      "notice_none": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the player's lack of armor to the assembled service reminder."
+      },
+      "notice_regular": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the player's ordinary armor and possible alterations to the assembled service reminder."
+      },
+      "notice_milking": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the player's milking equipment to the assembled service reminder."
+      },
+      "notice_living": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the player's living armor to the assembled service reminder."
+      },
+      "notice_parasite": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the player's parasite armor to the assembled service reminder."
+      },
+      "notice_dwemer": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the player's Dwemer armor to the assembled service reminder."
+      },
+      "notice_reaction": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add a brief flavor fragment about the service NPC's concluding reaction to the assembled service reminder."
+      }
+    }
+  },
+  "notice_none": [
+    "네가 벌거벗은 걸 알아차렸어",
+    "네 갑옷이 부족하다는 걸 알아차렸어",
+    "당신의 벌거벗은 모습을 슬쩍 훑어봅니다",
+    "당신의 맨살을 주목합니다",
+    "너의 드러난 모습을 눈여겨봐"
+  ],
+  "notice_regular": [
+    "변경 사항을 고려하여 갑옷을 살펴보십시오.",
+    "갑옷이 어떻게 변경될 수 있는지 연구합니다.",
+    "갑옷에 변화를 줄 여지가 있음",
+    "전문적인 관심을 가지고 갑옷을 검사합니다.",
+    "당신의 갑옷을 바꾸는 것을 고려합니다"
+  ],
+  "notice_milking": [
+    "당신의 착유 장비를 알아차립니다.",
+    "귀하의 착유 장비를 인식합니다",
+    "당신의 착유 장치를 살펴보세요",
+    "귀하의 특수 장비를 확인하십시오",
+    "귀하의 착유 장비를 검사합니다"
+  ],
+  "notice_living": [
+    "당신의 생체 갑옷이 바뀌는 것을 알아차렸습니다.",
+    "당신의 살아 있는 갑옷이 흔들리는 것을 지켜보세요",
+    "당신의 살아 있는 갑옷을 호기심 어린 눈으로 바라보다",
+    "갑옷이 움직이는 걸 알아차렸어요",
+    "당신의 갑옷이 흔들리는 것을 지켜보세요"
+  ],
+  "notice_parasite": [
+    "기생충이 당신에게 달라붙는 것을 알아차렸습니다.",
+    "너의 기생 갑옷을 눈여겨 봐라",
+    "기생충이 경련하는 것을 지켜본다",
+    "기생충이 동요하는 것을 알아차림",
+    "당신에게 달라붙어 있는 생물의 눈"
+  ],
+  "notice_dwemer": [
+    "당신의 사악한 Dwemer 갑옷을 발견했습니다",
+    "당신의 친밀한 Dwemer 기계를 인식합니다",
+    "갑옷의 사악한 Dwemer 개조를 발견했습니다.",
+    "갑옷에 숨겨진 Dwemer 착유 장치를 살펴보세요",
+    "당신이 착용하고 있는 놀리는 Dwemer 메커니즘을 인식합니다."
+  ],
+  "notice_reaction": [
+    "그리고 웃는다.",
+    "그리고 웃었다.",
+    "그리고 눈썹을 치켜올린다.",
+    "그리고 즐겁게 고개를 끄덕인다.",
+    "그리고 웃음을 참는다.",
+    "그리고 아는 듯한 표정을 짓는다."
+  ]
+}

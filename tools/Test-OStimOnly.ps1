@@ -9,7 +9,7 @@ $choice = Join-Path $root 'fomod\choices\ostim-only'
 $backend = @($xml.SelectNodes('//group') | Where-Object { $_.name -eq 'Animation backend' })
 if ($backend.Count -ne 1 -or $backend[0].type -ne 'SelectExactlyOne' -or $backend[0].plugins.plugin.Count -ne 3) { throw 'Backend selection is not exclusive' }
 $ostim = $backend[0].plugins.plugin | Where-Object { $_.name.StartsWith('OStim-only') }
-$pplus = $backend[0].plugins.plugin | Where-Object { $_.name.StartsWith('All-in-One SexLab P+') }
+$pplus = $backend[0].plugins.plugin | Where-Object { $_.name.StartsWith('SexLab P+') }
 if (!$ostim -or !$pplus) { throw 'Missing backend choices' }
 foreach ($plugin in @($ostim,$pplus)) {
     foreach ($file in $plugin.files.file) {

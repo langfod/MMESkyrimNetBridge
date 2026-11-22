@@ -7,21 +7,21 @@
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
+      "template": "魔法龙吼之后，玩家刚吃完{actor}的奶。双方都喜欢这份亲近。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
+      "template": "魔法龙吼引得{actor}凑到玩家胸前吃奶。双方都乐在其中。玩家可以说话，{actor}正含着乳房。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "source_reaction": {
-      "template": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
+      "template": "{actor}听出了这是泰姆瑞尔古老的分乳呼唤，故意摆出一本正经的样子相迎。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."

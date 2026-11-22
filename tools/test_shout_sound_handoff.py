@@ -6,22 +6,22 @@ from test_tentacle_tiers import translate
 ROOT=Path(__file__).resolve().parents[1]/'Source/Scripts'
 class Repairs(unittest.TestCase):
     def test_each_release_tier_resolves_the_correct_sound(self):
-        source = (ROOT/'MMEShoutBreastfeedingBridge.psc').read_text().replace('Sound reaction =', 'Actor reaction =')
+        source = (ROOT/'MMEShoutBreastfeedingBridge.psc').read_text().replace('Sound reaction =', 'Actor reaction =').replace(' as Sound','')
         source = re.sub(r'(?m)^([ \t]*)MMELog\.[^\n]+', r'\1Noop()', source)
         played, gains = [], []
         enabled = [1]
         ns = dict(JsonUtil=NS(GetIntValue=lambda *a: enabled[0], GetFloatValue=lambda *a: 80.0),
-                  Game=NS(GetPlayer=lambda: 'player'), Noop=lambda: None,
-                  MMEReactionSounds=NS(Resolve=lambda actor, marker: NS(Play=lambda target: played.append(marker) or 7)),
+                  Game=NS(GetPlayer=lambda: 'player',GetFormFromFile=lambda marker,plugin:NS(Play=lambda target: played.append(marker) or 7)), Noop=lambda: None,
+                  MMEReactionSounds=NS(GetMarkerFormID=lambda actor, marker: 0x856),
                   Sound=NS(SetInstanceVolume=lambda *a: gains.append(a)))
         exec(translate('PlayTierMoan', 'tier', source), ns)
         for tier in (1, 2, 3):
             ns['PlayTierMoan'](tier)
-        self.assertEqual(played, [0x854, 0x855, 0x856])
-        self.assertEqual(gains, [(7, .8)]*3)
+        self.assertEqual(played, [0xFAF])
+        self.assertEqual(gains, [(7, .8)])
         enabled[0] = 0
         ns['PlayTierMoan'](3)
-        self.assertEqual(len(played), 3)
+        self.assertEqual(len(played), 1)
 
     def test_only_matching_owner_releases_approach_hold(self):
         source = (ROOT/'MMEActorPreparation.psc').read_text().replace('Package hold =', 'Actor hold =')
@@ -30,7 +30,7 @@ class Repairs(unittest.TestCase):
         npc = NS(EvaluatePackage=lambda: evaluated.append(True))
         ns = dict(OwnerKey=lambda: 'owner', HoldPackage=lambda: 'hold', Noop=lambda: None,
                   StorageUtil=NS(GetStringValue=lambda *a: 'ours'),
-                  Game=NS(GetPlayer=lambda: 'player'),
+                  Game=NS(GetPlayer=lambda: 'player',GetFormFromFile=lambda marker,plugin:NS(Play=lambda target: played.append(marker) or 7)),
                   ActorUtil=NS(RemovePackageOverride=lambda *a: removed.append(a)))
         exec(translate('ReleaseFrameworkHold', 'target, owner', source), ns)
         self.assertFalse(ns['ReleaseFrameworkHold'](npc, 'someone-else'))

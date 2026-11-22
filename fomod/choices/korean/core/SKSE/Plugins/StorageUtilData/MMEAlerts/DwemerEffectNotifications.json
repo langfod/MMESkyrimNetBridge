@@ -1,0 +1,17 @@
+{
+  "_authoring": {
+    "entries": {
+      "lines": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor after Dwemer armor successfully affects its wearer."
+      }
+    }
+  },
+  "lines": [
+    "Dwemer 갑옷이 젖꼭지를 놀리자 {actor}가 신음합니다.",
+    "{actor} 헐떡임 - Dwemer 기어가 그녀의 음핵을 천천히 쓰다듬습니다.",
+    "갑옷이 그녀에게 우유 최음제를 주입하자 {actor}가 몸을 떨었습니다.",
+    "{actor}는 최음제를 주입하여 젖꼭지가 따끔거리며 신음합니다.",
+    "장치가 그녀를 놀리자 {actor}의 가슴은 우유 때문에 아팠습니다."
+  ]
+}

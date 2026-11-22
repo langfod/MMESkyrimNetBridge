@@ -84,7 +84,7 @@ Function NarrateTentacleEffect(Actor wearer, Float milkAdded, Int arousalBefore,
             Return
         EndIf
         String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(content) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnTentaclePlayerLine")
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnTentaclePlayerLine")
         MMETentacleEffects.TraceDiagnostic(diagnostic, "player-only generation queue result=" + queued + " (1=queued); no bystander fallback")
         Return
     EndIf
@@ -232,7 +232,7 @@ Function NarrateDwemerEffect(Actor wearer, Float milkAdded, Int arousalBefore, B
             Return
         EndIf
         String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(content) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnDwemerEffectPlayerLine")
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnDwemerEffectPlayerLine")
         MMEDwemerEffects.TraceDiagnostic(False, "player-only generation queue result=" + queued + " (1=queued); no bystander fallback")
         Return
     EndIf
@@ -304,7 +304,7 @@ Function NarrateDwemerSuitEvent(Actor wearer, Armor equippedArmor, String eventK
             Return
         EndIf
         String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(prompt) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnDwemerSuitPlayerLine")
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnDwemerSuitPlayerLine")
         MMELog.MasterDiagnostic("[MME Extensions Dwemer Suit Narration] player queue result=" + queued + " | profile=" + profile + " | event=" + eventKey + " | actor=" + actorName)
         Return
     EndIf
@@ -967,7 +967,7 @@ Function NarrateMilkCraving(Actor cravingActor, String renderedCraving) Global
             Return
         EndIf
         String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(content) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnMilkCravingPlayerLine")
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnMilkCravingPlayerLine")
         If queued != 1
             MMELog.Alarm("[MME Extensions Milk Craving] FAILURE: Skyrim.Net rejected player craving generation [" + queued + "] | actor=" + actorName)
         Else
@@ -1241,14 +1241,20 @@ Function NarrateMilkmaidCreated(Actor milkMaid) Global
     EndIf
 
     String content = MMENarrationText.Text("MilkMaidCreation", "narrate_milkmaid_created_1", "actor", actorName)
-    String previousLine = StorageUtil.GetStringValue(milkMaid, "MME.NewMaid.LastLine", "")
-    String variation = "Use fresh wording."
-    If previousLine != ""
-        variation += " Avoid repeating this previous line: " + previousLine
-    EndIf
-    content += " " + variation
-
     If milkMaid == Game.GetPlayer()
+        Int cue = Utility.RandomInt(0, 2)
+        String direction = "React with surprise at the first sign that you can produce milk."
+        If cue == 1
+            direction = "React with curiosity about the first sign that you can produce milk."
+        ElseIf cue == 2
+            direction = "React with quiet amusement at the first sign that you can produce milk."
+        EndIf
+        String instructions = MMENarrationText.Text("Common", "player_instructions", "actor", actorName) + " Speak to yourself in one short line. " + direction
+        String previousLine = StorageUtil.GetStringValue(milkMaid, "MME.NewMaid.LastLine", "")
+        If previousLine != ""
+            content += " Avoid repeating this previous line: " + previousLine
+        EndIf
+        MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] New Milk Maid self-comment | route=player | cue=" + cue + " | previous line available=" + (previousLine != "") + " | profile=default")
         ; DirectNarration records a player originator but still asks the NPC
         ; dialogue manager for an eligible speaker. Generate a private line and
         ; send it only through the dedicated player TTS endpoint instead.
@@ -1257,8 +1263,8 @@ Function NarrateMilkmaidCreated(Actor milkMaid) Global
             MMELog.Alarm("[MMEAlert SkyrimNet] New Milk Maid player narration skipped: callback script unavailable")
             Return
         EndIf
-        String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(content) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnNewMilkMaidPlayerLine")
+        String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(instructions) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(content) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnNewMilkMaidPlayerLine")
         MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] New Milk Maid player generation result " + queued + " (1=queued); no NPC fallback")
         If queued == 1
             JsonUtil.SetFloatValue(settingsFile, "lastMilkmaidCreatedNarrationRealTime", now)
@@ -1270,6 +1276,7 @@ Function NarrateMilkmaidCreated(Actor milkMaid) Global
         Return
     EndIf
     Actor listener = Game.GetPlayer()
+    MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] New Milk Maid reaction | route=NPC | speaker=" + actorName + " | listener=player")
     If diagnostic
         Debug.Notification(MMELocalization.Text("New Milk Maid Narration: sending | speaker=") + actorName + MMELocalization.Text(" | listener=") + ResolveActorName(listener, "everyone nearby"))
     EndIf
@@ -1318,7 +1325,7 @@ Function NarrateForcedMilkMaidConversion(Actor milkMaid, String conversionMessag
             Return
         EndIf
         String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(prompt) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnForcedMilkMaidPlayerLine")
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnForcedMilkMaidPlayerLine")
         MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] Forced Milk Maid player generation result " + queued + " (1=queued); no NPC fallback")
         If diagnostic
             Debug.Notification(MMELocalization.Text("Forced Milk Maid Narration: player generation result [") + queued + "]")
@@ -1362,7 +1369,7 @@ Function NarrateMilkMaidCurse(Actor milkMaid, String conversionMessage) Global
             Return
         EndIf
         String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(MMENarrationText.Text("Common", "player_instructions", "actor", actorName)) + "\",\"speaker\":\"" + EscapeJsonString(actorName) + "\",\"situation\":\"" + EscapeJsonString(prompt) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\"}"
-        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnForcedMilkMaidPlayerLine")
+        Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnForcedMilkMaidPlayerLine")
         MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] Forced Milk Maid player generation result " + queued + " (1=queued); no NPC fallback")
         If diagnostic
             Debug.Notification(MMELocalization.Text("Forced Milk Maid Narration: player generation result [") + queued + "]")
@@ -1989,10 +1996,6 @@ String Function BreastfeedingGuidanceText(Actor participant) Global
         Return PromptCallbackReturn("BreastfeedingGuidanceText", participant, "", "no source or drinker role")
     EndIf
     String guidance = MMENarrationText.Text("Breastfeeding", "guidance", "actor", ResolveActorName(participant, "The participant"), "role", role)
-    MMEDebug service = MMEGroupShoutController.ServiceForActor(participant)
-    If role == "source" && service != None && service.IsShoutBreastfeedingSource(participant)
-        guidance += "\n\n" + MMENarrationText.Text("ShoutBreastfeeding", "source_reaction", "actor", ResolveActorName(participant, "The participant"))
-    EndIf
     Return PromptCallbackReturn("BreastfeedingGuidanceText", participant, guidance, "current role-aware guidance composed")
 EndFunction
 
@@ -2047,7 +2050,7 @@ Bool Function QueueShoutPlayerLine(Actor npc, String route, String replyTag) Glo
     EndIf
     String instructions = MMENarrationText.Text("Common", "player_instructions", "actor", ResolveActorName(playerActor, "The player"))
     String contextJson = "{\"playerInstructions\":\"" + EscapeJsonString(instructions) + "\",\"speaker\":\"" + EscapeJsonString(ResolveActorName(playerActor, "The player")) + "\",\"situation\":\"" + EscapeJsonString(situation) + "\",\"milkKnowledge\":\"" + EscapeJsonString(MMEDialogueKnowledge.ForRequest(Game.GetPlayer(), "player self-comment")) + "\",\"replyTag\":\"" + EscapeJsonString(replyTag) + "\"}"
-    Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "dialogue", contextJson, bridge, "MMEAlertsController", "OnShoutPlayerLine")
+    Int queued = SkyrimNetApi.SendCustomPromptToLLM("mme_wearer_self_comment", "", contextJson, bridge, "MMEAlertsController", "OnShoutPlayerLine")
     MMELog.MasterDiagnostic("[MME Shout Voice] player generation | tag=" + replyTag + " | route=" + route + " | queue=" + queued)
     If queued != 1
         MMEShoutBreastfeedingBridge.Alarm(playerActor, "player reaction queue rejected")

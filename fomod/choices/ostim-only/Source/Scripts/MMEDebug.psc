@@ -2083,11 +2083,6 @@ Function BFStarted()
             npc = BFDrinker
         EndIf
         MMEShoutBreastfeedingBridge.Feedback(npc, reversed)
-        If reversed
-            QueueShoutPlayerReaction(False)
-        Else
-            TryShoutFeederReaction()
-        EndIf
     EndIf
     RequestWatchdog()
 EndFunction
@@ -2111,9 +2106,6 @@ Function BFTerminal(Bool completed, String reason)
         BFState = "completed"
         BFFailure = ""
         MMEExtensionsAPI.PublishBreastfeedingStage("MMEExtensions_BreastfeedingCompleted", BFSource, BFDrinker, BFBackend, BFRequest)
-        If BFCaller == "Shout" && BFDrinker == Game.GetPlayer()
-            QueueShoutPlayerReaction(True)
-        EndIf
     Else
         BFPlayerReplyState = 3
         BFPlayerReplyTag = ""
@@ -2155,9 +2147,6 @@ Function BFWatchdog()
             StopBFThread()
             BFTerminal(False, "startup or scene-end confirmation timed out")
         EndIf
-    EndIf
-    If BFState == "started" && !BFStopRequested
-        TryShoutFeederReaction()
     EndIf
     If BFIsBusy()
         RequestWatchdog()

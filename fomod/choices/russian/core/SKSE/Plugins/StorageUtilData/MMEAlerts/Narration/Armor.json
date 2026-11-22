@@ -15,35 +15,35 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_armor_equip_1": {
-      "template": "{actor} equipped milking armor; its suction cups attached to her breasts.",
+      "template": "{actor} надела доильные доспехи. Присоски прилегли к груди.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add erotic flavor to a reaction when a character equips milking armor."
       }
     },
     "narrate_armor_equip_2": {
-      "template": "Living armor wraps around {actor}, moving against her.",
+      "template": "Живая броня обвивает {actor} и шевелится на её теле.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add playful erotic flavor when a character equips living armor."
       }
     },
     "narrate_armor_equip_3": {
-      "template": "Living Parasite armor attaches to {actor}, moving against her.",
+      "template": "Живая паразитическая броня прирастает к {actor} и шевелится на её теле.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add erotic flavor when a character equips parasite armor."
       }
     },
     "narrate_armor_equip_4": {
-      "template": " This armor sprang from a trapped treasure chest and unexpectedly wrapped around {actor}.",
+      "template": " Доспехи выскочили из сундука с ловушкой и неожиданно обвились вокруг {actor}.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Describe the surprise of armor being forced onto the affected character by a trap."
       }
     },
     "narrate_armor_strip_1": {
-      "template": "{actor}'s {armorName} came off because of her milk-swollen breasts.",
+      "template": "Грудь {actor} налилась молоком, и {armorName} больше не держится.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a character react to armor coming off as milk-heavy breasts outgrow it."

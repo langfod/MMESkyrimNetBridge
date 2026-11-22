@@ -125,7 +125,11 @@ Bool Function IsSafeWormChest(ObjectReference chest, Bool developer = False, Boo
 
 ; Movement catalog API v2. IDs remain stable even when menu order changes.
 Int Function GetMovementAudioAPIVersion() Global Native
+Int[] Function GetMovementSoundIDsForPace(Int pace) Global Native
 Int[] Function GetMovementSoundIDs() Global Native
 String[] Function GetMovementSoundNames() Global Native
 String Function GetMovementSoundName(Int soundID) Global Native
 Sound Function GetMovementSoundForm(Int soundID) Global Native
+
+Int Function BeginActorPromptRefresh(Actor target) Global Native
+Int Function EndActorPromptRefresh(Actor target, Int token, Bool replay) Global Native

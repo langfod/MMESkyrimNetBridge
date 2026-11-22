@@ -10,6 +10,10 @@
 
 - 🎭 **One Helping, Please:** Separate capture and release narration switches; the second helping starts off. Skyrim.Net still remembers dessert!
 
+- 🍈 **Room Service:** Full NPC Milk Maids can seek a thirsty patron after their usual relief delay. Set their preference in Milk Drinking; self-milking remains the backup plan!
+
+- 👥 **My Turn:** Open **Hey there!** and offer to share, or send a nearby Milk Maid by name. Two maids can serve two patrons at once. A busy night at the Bannered Mare!
+
 - 🥛 **Thirst Trap:** Send a Milk Maid to offer a nearby patron something fresher than tavern ale. Tankards suddenly feel inadequate!
 
 - 📚 **Hungry Treasure, Familiar Pleasure:** Milk Maids now know their milk-loving mimics and chest-guarding worms.
@@ -23,7 +27,21 @@
 
 ### Fixed
 
+- 🔧 **Dwemer Fitting:** Blacksmiths prepare the attachment choice sooner, with the same fitting safeguards. Less waiting at the naughty workbench!
+- 🍼 **Milk Maid Conversion:** Fixed a leftover script warning and added a safe sound fallback when SexLab has no voice. The dairy keeps its voice!
+- ✏️ **Dialogue Grammar:** Tidied the Milk Maid invitation. Even a tempting offer deserves its missing article!
+- 💬 **NPC Context Updates:** Combined overlapping character updates to reduce repeated work. Less paperwork for Skyrim’s busy dairy!
+
 - 🪱 **Mind the Gap:** Worms follow their snack into the capture loop instead of dining downstairs. Visual retest pending.
+
+- 🛡️ **Back on Your Feet:** Loading a save no longer cuts a fresh Milking Cuirass introduction off before it can stand you back up.
+- 👋 **A Warm Welcome:** Player patron offers now have a greeting and a happy reply gesture.
+
+- 👥 **Closer Company:** Nearby patron offers can skip the walk over, and Milk Maids can use Elsie’s presentation poses when her animation files are available.
+
+- 👥 **Stay a Minute:** Find a Patron can start even when the maid’s milk is low. It picks someone close and retries if furniture gets in the way.
+
+- 👥 **Find a Patron:** The patron button has its own icon and tells you why an offer can’t start. Even an empty jug has something to say.
 
 - 🪄 **N/A, Not Nope:** Missing arousal or milk stats no longer slam the roster and editor shut.
 

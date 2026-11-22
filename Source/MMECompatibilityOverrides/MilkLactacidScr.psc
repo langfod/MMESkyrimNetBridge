@@ -1,7 +1,10 @@
 Scriptname MilkLactacidScr extends activemagiceffect Hidden
 
+; Legacy VMAD/save contract. Always refreshed from the active quest at dose entry.
+MilkQUEST Property MilkQ Auto
+
 Event OnEffectStart( Actor akTarget, Actor akCaster )
-	MilkQUEST MilkQ = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+	MilkQ = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
 	Actor PlayerRef = Game.Getplayer()
     If MilkQ == None || akTarget == None
         MMELog.Alarm("[MME Lactacid] dose failed | actor=" + akTarget + " | reason=missing MilkQUEST or target")
@@ -111,12 +114,12 @@ EndEvent
 ; Presentation failure must never bypass animation/control cleanup or change the dose.
 Function MMEExtPlayVoiceSafe(MilkQUEST MilkQ, Actor akTarget)
     If MilkQ.SexLab == None
-        MMEExtVoiceFailure(akTarget, "SexLab framework unavailable")
+        MMEExtPlayVoiceFallback(akTarget, "SexLab framework unavailable")
         Return
     EndIf
     sslBaseVoice voice = MilkQ.SexLab.PickVoice(akTarget)
     If voice == None
-        MMEExtVoiceFailure(akTarget, "SexLab returned no voice")
+        MMEExtPlayVoiceFallback(akTarget, "SexLab returned no voice")
         Return
     EndIf
     StorageUtil.UnsetIntValue(akTarget, "MME.Extensions.Lactacid.VoiceFailure")
@@ -128,5 +131,15 @@ Function MMEExtVoiceFailure(Actor akTarget, String reason)
     If StorageUtil.GetIntValue(akTarget, "MME.Extensions.Lactacid.VoiceFailure", 0) == 0
         StorageUtil.SetIntValue(akTarget, "MME.Extensions.Lactacid.VoiceFailure", 1)
         MMELog.Alarm("[MME Lactacid] play conversion voice failed | actor=" + akTarget + " | reason=" + reason)
+    EndIf
+EndFunction
+
+Function MMEExtPlayVoiceFallback(Actor akTarget, String reason)
+    Int result = MMEReactionSounds.PlayNewMilkMaidMoan(akTarget)
+    MMELog.MasterDiagnostic("[MME Lactacid] conversion voice fallback | actor=" + akTarget + " | reason=" + reason + " | result=" + result + " | zero=disabled or already played")
+    If result < 0
+        MMEExtVoiceFailure(akTarget, "shared conversion sound fallback unavailable")
+    Else
+        StorageUtil.UnsetIntValue(akTarget, "MME.Extensions.Lactacid.VoiceFailure")
     EndIf
 EndFunction

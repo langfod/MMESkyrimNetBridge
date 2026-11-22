@@ -12,28 +12,28 @@
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for empty breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "Their lighter weight feels manageable, though she misses her generous bounty."
+      "template": "胸前轻了，行动倒是方便，她却有点怀念那沉甸甸的分量。"
     },
     "below_half": {
       "_authoring": {
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for below half breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "A modest little bounty, with room for more."
+      "template": "眼下只是小有收获，还装得下更多。"
     },
     "half_to_full": {
       "_authoring": {
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for half to full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "Her growing bounty carries a delicious, comforting weight."
+      "template": "乳汁渐丰，胸前添了一份令人安心的沉甸甸的暖意。"
     },
     "full": {
       "_authoring": {
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "A delightfully heavy bounty, ready for sweet relief."
+      "template": "胸前沉甸甸的，真盼着那一阵舒畅。"
     }
   }
 }

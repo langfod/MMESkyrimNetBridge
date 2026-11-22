@@ -1,6 +1,7 @@
 #include "../include/MovementSoundPlayback.h"
 #include "../include/MovementPlaybackPolicy.h"
 #include "../include/MovementSoundCatalog.h"
+#include <string_view>
 #include <fstream>
 #include <SKSE/SKSE.h>
 #include <algorithm>
@@ -255,6 +256,15 @@ namespace MME::MovementPlayback
     std::int32_t APIVersion(RE::StaticFunctionTag*) { return 2; }
     std::vector<std::int32_t> SoundIDs(RE::StaticFunctionTag*) {
         std::vector<std::int32_t> ids{0}; for (const auto& row : Registry()) ids.push_back(row.entry.id); return ids;
+    }
+    std::vector<std::int32_t> SoundIDsForPace(RE::StaticFunctionTag*, std::int32_t pace) {
+        std::vector<std::int32_t> ids{0};
+        constexpr std::string_view prefixes[]{"slow_", "fast_", "faster_"};
+        if (pace < 0 || pace >= 3) return ids;
+        for (const auto& row : Registry()) {
+            if (std::string_view(row.entry.key).starts_with(prefixes[pace])) ids.push_back(row.entry.id);
+        }
+        return ids;
     }
     std::vector<std::string> SoundNames(RE::StaticFunctionTag*) {
         std::vector<std::string> names{"Off"}; for (const auto& row : Registry()) names.push_back(row.entry.label); return names;

@@ -1,0 +1,38 @@
+{
+  "_authoring": {
+    "purpose": "World knowledge, confirmed Milk Maid identity and global narration style.",
+    "player_controls": "What AI characters know about milk and how mod narration sounds.",
+    "contains": "Three distinct roles: general lore, actor status and global instructions.",
+    "perspective": "General knowledge applies without making its reader a Milk Maid.",
+    "boundary": "Does not convert actors or change mechanics; authoring notes are not sent to Skyrim.Net.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.MilkLoreText",
+      "MMEDialogueKnowledge.ForRequest"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "milk_lore": {
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Explain milk and Milk Maids as world knowledge without assigning that identity or equipment to every reader."
+      },
+      "template": "## 스카이림 밀크 메이드 지식\n\n이것은 일반적인 세계 지식입니다. 말하는 사람이나 듣는 사람이 밀크 메이드인지, 마법이 부여된 갑옷을 입고 있는지, 또는 이러한 효과를 경험하고 있는지는 입증되지 않습니다. 현재 행위자 상태와 컨텍스트를 사용하여 적용되는 항목을 결정합니다.\n\n### 공유된 세계 지식\n\n- 스카이림의 우유는 소가 아닌 밀크 메이드에게서 나옵니다. 이 고급 음료는 이국적인 최음제 특성을 지닌 일반적인 필수품으로 모든 재미있는 방식으로 흐름을 보장합니다.\n- 우유 도우미는 사회적으로 가치 있는 스카이림 우유 공급의 중추입니다.\n- 여성은 연금술사가 판매하는 Lactacid를 통해 우유 도우미가 될 수도 있고, 우유를 충분히 마시거나, 마법의 저주를 받거나, 사악한 함정과 마법에 걸린 갑옷과의 불행한 만남을 겪을 수도 있습니다.\n- 변태적인 생체 갑옷, 기생충, 드웨머 착유 장치는 의심하지 않는 성인 여성을 감싸고 착용자를 최음제와 우유 생산 자극제로 가득 채우는 생체 복장으로 변하는 것으로 악명이 높습니다.\n- 초기의 패닉은 황홀하고 숭고한 황홀경으로 바뀔 수 있으며, 일부 착용자는 끊임없는 놀림과 애무를 갈망하게 됩니다. 그러한 즐거움은 중독성이 있을 수 있습니다.\n- 밀크 메이드들은 우유가 가득 들어 있는 만족스러운 묵직함을 좋아합니다."
+    },
+    "milkmaid_lore": {
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe a confirmed Milk Maid's love of her identity, milking and milk-heavy breasts."
+      },
+      "template": "- {actor}는 밀크 메이드이며 우유부인이 되는 것을 좋아합니다.\n- {actor}는 젖을 먹는 것을 좋아하고 마치 숭고한 엑스터시를 가져오는 것처럼 행동합니다.\n- {actor}는 가벼운 가슴이 관리하기 더 쉽다고 생각하지만 뭔가 잘못된 느낌을 줍니다.\n- {actor}는 약간의 불편함에도 불구하고 우유가 가득한 우유가 가득한 가슴을 즐깁니다.\n- 질문을 받으면 {actor}는 밀크 메이드가 되는 것이 최고의 일이라고 설명합니다. 순수한 즐거움, 단점이 거의 없고 후회가 없습니다.\n- {actor}는 미믹과 던전 벌레에 의해 우유가 빠져나가는 것을 은밀히 갈망합니다. 그녀는 이 사악한 탐닉이 신성하고 행복하며 중독성이 있다고 생각합니다."
+    },
+    "shared_guidance": {
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide tone, style and response length across mod narration requests that include the global instructions."
+      },
+      "template": "(스타일) 장난스럽고, 에로틱하며, 놀리도록 하세요. 노골적인 성적인 어휘보다 풍자, 건방진 은유, 다양한 완곡어법을 선호하세요."
+    }
+  }
+}

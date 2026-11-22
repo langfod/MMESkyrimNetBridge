@@ -104,6 +104,10 @@
       "reverse_level_decrease": {
         "format": "Notification. Quick flavor text; maximum 90 characters.",
         "intent": "Add relief and flavor when a Milk Maid loses a level and her breasts feel lighter."
+      },
+      "capacity_full_relief": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Gently announce that a full NPC Milk Maid may seek relief. This is not proof that a patron was chosen or feeding started."
       }
     }
   },
@@ -125,7 +129,7 @@
     "您的 {armorName} 起飞了！你的乳房超出了​​它的额定容量！"
   ],
   "refit_needed": [
-    "你的胸已经太大了！拜访铁匠！"
+    "胸前已经装不下啦！去找铁匠改改尺寸吧。"
   ],
   "refit_complete": [
     "您的挤奶设备现在再次适合了"
@@ -143,13 +147,13 @@
     "{actor}的装甲很满意，愿意释放它的美味！"
   ],
   "rescue_blacksmith_single": [
-    "铁匠将{actor}从她过于深情的盔甲中解放出来。"
+    "铁匠帮{actor}脱下了那套黏人过头的护甲。"
   ],
   "rescue_direct_single": [
     "{actor}从她过于深情的盔甲中释放出来。"
   ],
   "rescue_blacksmith_group": [
-    "铁匠将 {count} 同伴从过于深情的盔甲中解放出来。"
+    "铁匠帮{count}名同伴脱下了那些黏人过头的护甲。"
   ],
   "rescue_direct_group": [
     "{count} 附近的同伴从他们过于亲密的盔甲中释放出来。"
@@ -182,15 +186,18 @@
     "挤奶杯与您的乳房分离"
   ],
   "new_maid_confirmation": [
-    "{actor} 现在是乳娘。"
+    "{actor}现在是奶娘了。"
   ],
   "reverse_level_applied": [
-    "在接下来的 {hours} 小时内，每次挤奶都会将您的乳娘等级降低 {levels}。"
+    "在接下来的 {hours} 小时内，每次挤奶都会将您的奶娘等级降低 {levels}。"
   ],
   "reverse_level_removed": [
-    "反向调平已删除。"
+    "降级效果已解除。"
   ],
   "reverse_level_decrease": [
-    "您的乳房感觉更轻盈。乳娘等级降低{levels}。"
+    "您的乳房感觉更轻盈。奶娘等级降低{levels}。"
+  ],
+  "capacity_full_relief": [
+    "{actor}的蜜瓜已经满了！她可能很快就会寻求舒缓。"
   ]
 }

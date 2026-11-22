@@ -14,14 +14,14 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_milk_maid_thought_1": {
-      "template": "{actor}'s situation: {thought}",
+      "template": "Что происходит с {actor}: {thought}",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the AI express the named Milk Maid's supplied thought in character."
       }
     },
     "narrate_bound_milk_maid_thought_1": {
-      "template": "{actor}'s situation: {thought}",
+      "template": "Что происходит с {actor}: {thought}",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the AI react to the named Milk Maid's supplied thought about restraint and her milk-related predicament."

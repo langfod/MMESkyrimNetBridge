@@ -104,6 +104,10 @@
       "reverse_level_decrease": {
         "format": "Notification. Quick flavor text; maximum 90 characters.",
         "intent": "Add relief and flavor when a Milk Maid loses a level and her breasts feel lighter."
+      },
+      "capacity_full_relief": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Gently announce that a full NPC Milk Maid may seek relief. This is not proof that a patron was chosen or feeding started."
       }
     }
   },
@@ -192,5 +196,8 @@
   ],
   "reverse_level_decrease": [
     "Your breasts feel lighter. Milk maid level decreased by {levels}."
+  ],
+  "capacity_full_relief": [
+    "{actor}'s melons are full! She may seek relief soon."
   ]
 }

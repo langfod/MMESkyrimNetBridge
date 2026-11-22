@@ -65,38 +65,30 @@ class Tests(unittest.TestCase):
    self.assertNotIn(text,begin)
   self.assertNotIn('MMEMilkBoost.Apply',S)
  def test_learning_requires_real_player_milk_and_preserves_known_power(self):
-  class Player:
-   def __init__(self,sex):self.sex=sex;self.known=False;self.added=0
-   def HasSpell(self,power):return self.known
-   def AddSpell(self,power,silent):self.known=True;self.added+=1;return True
-  for sex in [0,1]:
-   player=Player(sex);settings={};messages=[]
-   ns=dict(Game=NS(GetPlayer=lambda:player,GetFormFromFile=lambda *a:'power'),IsEnabled=lambda:True,
-     JsonUtil=NS(GetIntValue=lambda p,k,d:settings.get(k,d)),Alarm=lambda *a:None,
-     MMETextPool=NS(Pick=lambda *a:'learned'),Debug=NS(Notification=lambda text:messages.append(text)))
-   body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Spell power =','String power =').replace(' as Spell','').replace('Shout voice =','String voice =').replace(' as Shout','')
-   ns['GrantShout']=lambda:player.AddSpell('power',False)
-   exec(translate('LearnFromMilkDrink','drinker, drinkKind',body),ns)
-   for kind in [0,2]:ns['LearnFromMilkDrink'](player,kind)
-   ns['LearnFromMilkDrink'](object(),1)
-   settings['enableShoutBreastfeedingLearning']=0;ns['LearnFromMilkDrink'](player,1)
-   self.assertEqual(0,player.added)
-   settings.clear();ns['LearnFromMilkDrink'](player,3);ns['LearnFromMilkDrink'](player,1)
-   self.assertEqual(1,player.added);self.assertEqual(['learned'],messages)
+  from test_shout_learning_reload import Harness
+  h=Harness()
+  for kind in [0,2]:h.ns['LearnFromMilkDrink'](h.player,kind)
+  h.ns['LearnFromMilkDrink'](object(),1)
+  self.assertEqual(h.unlocked,set())
+  for kind in [3,1]:h.ns['LearnFromMilkDrink'](h.player,kind)
+  self.assertEqual(h.unlocked,{'one','two','three'})
   for name in ['Learn','RecoverAndLearn']:
    self.assertNotIn('AddSpell',S.split('Function '+name+'()',1)[1].split('EndFunction',1)[0])
   self.assertNotIn('AddSpell',Q);self.assertNotIn('Event OnInit',Q)
- def test_shout_bypasses_dry_gate_but_generic_api_does_not(self):
+ def test_shout_and_patron_bypass_dry_gate_but_generic_api_does_not(self):
   prefix=D.split('Int Function RequestBreastfeeding(',1)[1].split('    BFSequence += 1',1)[0]
   source='Int Function RequestBreastfeeding('+prefix+'    Return 1\nEndFunction'
   source=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',source)
   ns=dict(GroupReservationAllows=lambda *a:True,BFIsBusy=lambda:False,BFStarting=False,ActiveSession=False,
-   MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True,IsSourceEligible=lambda a,c:c=="Shout"),
+   MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),MMEShoutBreastfeedingBridge=NS(Safe=lambda a:True,IsSourceEligible=lambda a,c:True),
    MMEExtensionsAPI=NS(IsMilkMaid=lambda a:True),MME_Storage=NS(getMilkCurrent=lambda a:0.),AvailableBFBackend=lambda:'OStim')
   py=translate('RequestBreastfeeding','milkSource, drinker, caller',source).splitlines();py.insert(1,'    global BFStarting');exec('\n'.join(py),ns)
   self.assertEqual(1,ns['RequestBreastfeeding']('source','drinker','Shout'))
+  ns['BFStarting']=False
+  self.assertEqual(1,ns['RequestBreastfeeding']('source','drinker','PatronEncounter'))
+  ns['BFStarting']=False
   self.assertEqual(0,ns['RequestBreastfeeding']('source','drinker','API'))
-  self.assertIn('(!BFMMEStarted && BFCaller != "Shout") || BFCancelled',D)
+  self.assertIn('(!BFMMEStarted && BFCaller != "Shout" && !mayRunWithoutMME) || BFCancelled',D)
  def test_ordinary_sources_are_shout_only_and_adult_female(self):
   actor=NS(GetActorBase=lambda:NS(GetSex=lambda:1))
   ns=dict(MMEExtensionsAPI=NS(IsMilkMaid=lambda a:False),Safe=lambda a:a is actor)
@@ -113,15 +105,18 @@ class Tests(unittest.TestCase):
   sound=NS(Play=lambda actor:played.append(actor) or 7)
   settings=NS(GetIntValue=lambda p,k,d:1,GetFloatValue=lambda *a:100)
   wind=[]
-  ns=dict(IsEnabled=lambda:enabled[0],Game=NS(GetPlayer=lambda:player,GetFormFromFile=lambda *a:NS(Cast=lambda *a:wind.append(a))),
-   JsonUtil=settings,MMEReactionSounds=NS(Resolve=lambda *a:sound),Sound=NS(SetInstanceVolume=lambda *a:None),Alarm=lambda *a:None)
-  body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Sound reaction =','Actor reaction =').replace('Spell wind =','Actor wind =').replace(' as Spell','')
+  ns=dict(IsEnabled=lambda:enabled[0],Game=NS(GetPlayer=lambda:player,GetFormFromFile=lambda marker,*a:sound if marker==0xFAF else NS(Cast=lambda *a:wind.append(a))),
+   JsonUtil=settings,MMEReactionSounds=NS(GetMarkerFormID=lambda *a:0x856),Sound=NS(SetInstanceVolume=lambda *a:None),Alarm=lambda *a:None)
+  body=re.sub(r'(?m)^\s*MMELog\.[^\n]+','',S).replace('Sound reaction =','Actor reaction =').replace('Spell wind =','Actor wind =').replace(' as Spell','').replace(' as Sound','')
   exec(translate('PlayTierMoan','tier',body),ns)
   exec(translate('PlayCastMoan','tier',body),ns)
   for tier in [1,2,3]:ns['PlayCastMoan'](tier)
-  self.assertEqual([player]*3,played)
+  self.assertEqual([],played)
+  self.assertIn("RegisterForSingleUpdate(0.4)",Q)
+  ns["PlayTierMoan"](3)
+  self.assertEqual([player],played)
   ns['PlayCastMoan'](4);enabled[0]=False;ns['PlayCastMoan'](3)
-  self.assertEqual(3,len(played));self.assertEqual(3,len(wind))
+  self.assertEqual(1,len(played));self.assertEqual(3,len(wind))
   self.assertLess(Q.index('PlayCastMoan(Tier)'),Q.index('Begin(selected)'))
 
  def test_ostim_duplicate_end_cannot_abort_or_award_twice(self):

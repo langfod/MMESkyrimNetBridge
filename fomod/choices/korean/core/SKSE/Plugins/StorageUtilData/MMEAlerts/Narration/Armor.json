@@ -1,0 +1,74 @@
+{
+  "_authoring": {
+    "purpose": "AI reactions and background descriptions for equipped or removed armor.",
+    "player_controls": "How armor changes are described.",
+    "contains": "Reaction prompts plus reusable armor-status fragments.",
+    "perspective": "The wearer owns the experience; speaker selection depends on the event.",
+    "boundary": "Does not equip, remove or modify armor.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.NarrateArmorEquip",
+      "MMEAlertsSkyrimNet.NarrateArmorStrip",
+      "MMEAlertsSkyrimNet.BuildNearbyArmorStatus"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "narrate_armor_equip_1": {
+      "template": "{actor} 장착 착유 갑옷; 그녀의 가슴에 부착된 흡입 컵.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Add erotic flavor to a reaction when a character equips milking armor."
+      }
+    },
+    "narrate_armor_equip_2": {
+      "template": "살아 있는 갑옷이 {actor}를 감싸며 그녀를 향해 움직인다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Add playful erotic flavor when a character equips living armor."
+      }
+    },
+    "narrate_armor_equip_3": {
+      "template": "살아있는 기생충 갑옷이 {actor}에 부착되어 그녀를 향해 움직입니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Add erotic flavor when a character equips parasite armor."
+      }
+    },
+    "narrate_armor_equip_4": {
+      "template": " 이 갑옷은 갇힌 보물 상자에서 튀어나와 {actor}를 예기치 않게 감쌌습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Describe the surprise of armor being forced onto the affected character by a trap."
+      }
+    },
+    "narrate_armor_strip_1": {
+      "template": "{actor}의 {armorName}는 젖으로 부은 가슴 때문에 탈락했습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have a character react to armor coming off as milk-heavy breasts outgrow it."
+      }
+    },
+    "build_nearby_armor_status_1": {
+      "template": "[밀킹 아머] {actor}는 착유 아머를 착용하고 있습니다. 젖을 짜기 위해 젖꼭지에 빨판이 부착되어 있습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI context about a nearby character wearing milking armor."
+      }
+    },
+    "build_nearby_armor_status_2": {
+      "template": "[리빙아머] {actor}가 리빙아머를 착용하고 있습니다. 살아있는 덩굴손이 그녀의 젖꼭지에 묻혀 자극제를 주입하고 기분 좋게 우유를 배출합니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI context about a nearby character wearing living armor."
+      }
+    },
+    "build_nearby_armor_status_3": {
+      "template": "[리빙 파라사이트] {actor}는 리빙 파라사이트 방어구를 착용하고 있습니다. 기생 덩굴손이 젖꼭지에 묻혀 자극제를 주입하고 기분 좋게 우유를 배출합니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI context about a nearby character wearing parasite armor."
+      }
+    }
+  }
+}

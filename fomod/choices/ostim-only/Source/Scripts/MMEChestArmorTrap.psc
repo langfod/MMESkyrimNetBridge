@@ -5,6 +5,19 @@ String Function GetC5Catalog() Global
     Return "/MMEAlerts/TimedArmor_C5Kev"
 EndFunction
 
+String Function MoraPlugin() Global
+    If Game.IsPluginInstalled("C5Kev's HM Priestess Armor Legenday 3BA NT.esp")
+        Return "C5Kev's HM Priestess Armor Legenday 3BA NT.esp"
+    EndIf
+    If Game.IsPluginInstalled("C5Kev's Herme Mora Priestess Armor Legenday 3BA.esl")
+        Return "C5Kev's Herme Mora Priestess Armor Legenday 3BA.esl"
+    EndIf
+    If Game.IsPluginInstalled("C5Kev's Herme Mora Priestess Armor Legenday 3BA.esp")
+        Return "C5Kev's Herme Mora Priestess Armor Legenday 3BA.esp"
+    EndIf
+    Return ""
+EndFunction
+
 String Function GetMoraCatalog() Global
     Return "/MMEAlerts/TimedArmor_Mora"
 EndFunction
@@ -264,7 +277,11 @@ Armor Function ResolveEntry(String entry, Bool requireDwemer) Global
         Return None
     EndIf
     Int armorClass = parts[2] as Int
-    If StringUtil.Find(entry, "HM Priestess Armor Legenday 3BA NT.esp|") >= 0 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMoraArmorChestTrap", 1) != 1
+    If parts.Length >= 4 && parts[3] == "Mora cuirass"
+        If parts[0] != MoraPlugin() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMoraArmorChestTrap", 1) != 1
+            Return None
+        EndIf
+    ElseIf !Game.IsPluginInstalled(parts[0])
         Return None
     EndIf
     If (requireDwemer && armorClass != 4) || (!requireDwemer && (armorClass < 2 || armorClass > 3))

@@ -44,6 +44,25 @@ class NarrationContracts(unittest.TestCase):
                 expected=[call for call in expected if '"mme_hidden_armor_"' not in call]
                 calls=[call for call in calls if '"mme_hidden_armor_"' not in call]
             self.assertEqual(expected,calls,name)
+    def test_private_new_maid_generation_and_npc_routing(self):
+        body = self.source.split('Function NarrateMilkmaidCreated(', 1)[1].split('EndFunction', 1)[0]
+        player, npc = body.split('Actor listener = Game.GetPlayer()', 1)
+        self.assertLess(player.index('If milkMaid == Game.GetPlayer()'), player.index('StorageUtil.GetStringValue(milkMaid, "MME.NewMaid.LastLine"'))
+        self.assertIn('MMENarrationText.Text("MilkMaidCreation", "narrate_milkmaid_created_1"', player)
+        self.assertIn('MMENarrationText.Text("Common", "player_instructions"', player)
+        self.assertIn('Utility.RandomInt(0, 2)', player)
+        self.assertEqual(3, len(set(re.findall(r'direction = "([^"]+)"', player))))
+        self.assertIn('Speak to yourself in one short line.', player)
+        self.assertIn('If previousLine != ""', player)
+        self.assertEqual(1, player.count('SkyrimNetApi.SendCustomPromptToLLM'))
+        self.assertNotIn('previousLine', npc)
+        self.assertIn('SkyrimNetApi.DirectNarration(content, milkMaid, listener)', npc)
+        for name in ('MMEAlertsSkyrimNet', 'MMEPostMilking', 'MMEChestCurseNarration'):
+            text = (ROOT/'Source/Scripts'/(name + '.psc')).read_text()
+            variants = re.findall(r'SendCustomPromptToLLM\("mme_wearer_self_comment", "([^"]*)"', text)
+            self.assertTrue(variants, name)
+            self.assertEqual({''}, set(variants), name)
+
     def test_legacy_mappings_and_defaults(self):
         for row in json.loads((ROOT/'tools/narration-legacy-map.json').read_text(encoding='utf-8-sig')):
             old=json.loads((DATA.parent/(row['legacyFile']+'.json')).read_text(encoding='utf-8-sig'))

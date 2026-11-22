@@ -30,28 +30,28 @@
       }
     },
     "narrate_milk_full_1": {
-      "template": "{actor} has reached full milk capacity and is leaking.",
+      "template": "Грудь {actor} до краёв полна молоком и уже подтекает.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the named Milk Maid reaching full milk capacity."
       }
     },
     "narrate_milk_half_full_1": {
-      "template": "{actor} is halfway to full milk capacity.",
+      "template": "Грудь {actor} наполовину полна молоком.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the named Milk Maid reaching half milk capacity."
       }
     },
     "build_restrained_capacity_content_1": {
-      "template": "{actor} is full of milk and leaking, with her arms restrained.",
+      "template": "Грудь {actor} полна и подтекает. Руки у неё связаны.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Guide a reaction to the affected Milk Maid becoming full while her arms are restrained."
       }
     },
     "build_restrained_capacity_content_2": {
-      "template": "{actor} is halfway to full milk capacity, with her arms restrained.",
+      "template": "Грудь {actor} наполовину полна молоком. Руки у неё связаны.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Guide a reaction to the affected Milk Maid becoming half full while her arms are restrained."

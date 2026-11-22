@@ -20,12 +20,14 @@
 {% set milk_now = papyrus_util("GetFloatValue", actorUUID, "MME.MilkMaid.MilkCount", -1.0) %}
 {% set milk_max = papyrus_util("GetFloatValue", actorUUID, "MME.MilkMaid.MilkMaximum", -1.0) %}
 {% if milk_known and capacity_known and milk_now >= 0 and milk_max > 0 %}
-{% if milk_now >= milk_max %}
-{{ actor_name }}'s breasts brim with milk, their delicious weight a Milk Maid's treasured comfort.
+{% if milk_now == 0 %}
+{{ actor_name }}'s breasts are empty. {{ papyrus_util("GetStringValue", "none", "MME.Prompt.FullnessFlavor.empty", "") }}
+{% else if milk_now >= milk_max %}
+{{ actor_name }}'s breasts are full. {{ papyrus_util("GetStringValue", "none", "MME.Prompt.FullnessFlavor.full", "") }}
 {% else if milk_now >= milk_max * 0.5 %}
-{{ actor_name }}'s breasts carry a comforting weight of milk, with room for a lovelier bounty.
+{{ actor_name }}'s breasts are at least half full. {{ papyrus_util("GetStringValue", "none", "MME.Prompt.FullnessFlavor.half_to_full", "") }}
 {% else %}
-{{ actor_name }}'s breasts feel pleasantly light, yet she craves their delicious, milk-heavy fullness.
+{{ actor_name }}'s breasts are under half full. {{ papyrus_util("GetStringValue", "none", "MME.Prompt.FullnessFlavor.below_half", "") }}
 {% endif %}
 {% endif %}
 {% endif %}

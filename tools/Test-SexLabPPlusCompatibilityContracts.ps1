@@ -30,9 +30,9 @@ Assert-Contract ($controller.Contains('MMESexLabBreastfeedingBackend.IsAvailable
 Assert-Contract (!$controller.Contains('Bool straightFound = milkController.SexLab.AnimSlots.GetbyRegistrar')) 'controller no longer closes the gate from legacy registrar checks'
 Assert-Contract ($debug.Contains('MMESexLabBreastfeedingBackend.StartBreastfeeding') -and $debug.Contains('MMESexLabBreastfeedingBackend.IsBreastfeedingThread')) 'SexLab starts and completions share the backend facade'
 Assert-Contract (!$debug.Contains('String animationName = "zjBreastFeeding"')) 'common transaction no longer selects legacy animations directly'
-Assert-Contract ($fomod.Contains('All-in-One SexLab P+ Compatibility — READ INSTRUCTIONS CAREFULLY') -and $fomod.Contains('READ THE SEXLAB P+ INSTRUCTIONS CAREFULLY.')) 'FOMOD identifies the unified P+ compatibility option and keeps its warning visible'
+Assert-Contract ($fomod.Contains('SexLab P+') -and $fomod.Contains('Requires SexLab P+.')) 'FOMOD identifies the unified P+ compatibility option and keeps its warning visible'
 [xml]$fomodXml = $fomod
-$pplusChoices = @($fomodXml.SelectNodes("//plugin") | Where-Object { $_.GetAttribute("name").StartsWith("All-in-One SexLab P+") })
+$pplusChoices = @($fomodXml.SelectNodes("//plugin") | Where-Object { $_.GetAttribute("name").StartsWith("SexLab P+") })
 $pplusChoice = $pplusChoices[0]
 Assert-Contract ($pplusChoices.Count -eq 1 -and $pplusChoice.SelectSingleNode("typeDescriptor/type").GetAttribute("name") -eq "Optional") 'P+ compatibility is an explicit optional user choice'
 Assert-Contract ($null -eq $pplusChoice.typeDescriptor.dependencyType) 'P+ compatibility never becomes automatically required from unreliable file detection'
@@ -58,7 +58,7 @@ for ($i = 0; $i -le $compiledRegistry.Length - 14; $i++) {
     }
 }
 Assert-Contract ($positionFlags.Count -eq 2 -and $positionFlags[0][0] -eq 6 -and $positionFlags[0][1] -eq 5 -and $positionFlags[1][0] -eq 6 -and $positionFlags[1][1] -eq 6) 'compiled SLR enforces straight and lesbian milk-source/drinker sex roles'
-Assert-Contract ($fomod.Contains('rerun FNIS or your compatible behavior generator')) 'FOMOD warns that P+ animations require behavior generation'
+Assert-Contract ($fomod.Contains('run FNIS or your compatible behavior generator')) 'FOMOD warns that P+ animations require behavior generation'
 $registryEvents = @($registryData.scenes.PSObject.Properties.Value | ForEach-Object { $_.stages } | ForEach-Object { $_.positions } | ForEach-Object { $_.event })
 $fnisEvents = @($fnisList | ForEach-Object { if ($_ -match '^b\s+j90d(\S+)\s+(\S+\.hkx)$') { $Matches[1] } })
 Assert-Contract ($registryEvents.Count -eq 14 -and $fnisEvents.Count -eq 14) 'registry and FNIS list each declare all fourteen animation events'

@@ -1,0 +1,72 @@
+{
+  "_authoring": {
+    "entries": {
+      "low_female": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a female character's low-arousal bodily reaction."
+      },
+      "low_male": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a male character's low-arousal bodily reaction."
+      },
+      "medium_female": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a female character's medium-arousal bodily reaction."
+      },
+      "medium_male": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a male character's medium-arousal bodily reaction."
+      },
+      "high_female": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a female character's high-arousal bodily reaction."
+      },
+      "high_male": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a male character's high-arousal bodily reaction."
+      }
+    }
+  },
+  "low_female": [
+    "{actor}는 체중을 옮깁니다. 그녀의 허벅지가 서로 꽉 조여진다. 한 번만.",
+    "{actor}가 입술을 깨물었습니다. 그녀의 마음은 음란한 곳으로 방황했습니다.",
+    "{actor}는 천천히 늘어납니다. 그녀의 몸은 모든 잘못된 장소에서 깨어나고 있습니다.",
+    "{actor}가 부드럽게 윙윙거립니다. 그녀의 엉덩이가 허락 없이 흔들린다.",
+    "{actor} 팬 자신. 볼도 뜨겁고 허벅지도 더워요."
+  ],
+  "low_male": [
+    "{actor}가 입장을 바꿉니다. 그의 몸에는 해서는 안되는 의견이 있습니다.",
+    "{actor}는 목을 가다듬었다. 그의 몸은 이미 주목을 받고 있다.",
+    "{actor}가 구부러집니다. 그의 생각은 가지 말아야 할 곳으로 방황했습니다.",
+    "{actor}가 천천히 숨을 내쉰다. 그의 마음은 음란한 곳으로 방황했다.",
+    "{actor}는 몽환적으로 한숨을 쉬었다. 그는 머리 속의 누군가의 옷을 벗고 있습니다."
+  ],
+  "medium_female": [
+    "{actor}의 호흡이 깊어진다. 그녀의 몸은 점점 더 뜨거워지고 있습니다.",
+    "{actor}가 다리를 꼬고 있습니다. 그런 다음 교차를 해제합니다. 그런 다음 교차합니다.",
+    "{actor}가 꿈틀거린다. 그녀는 혼자 있는 시간을 매우 좋아할 것입니다. 딱 하나.",
+    "{actor}가 뭔가를 속삭인다. 아무도 그것을 듣지 못했지만 결백하지는 않았습니다.",
+    "{actor}가 가슴에 손을 대고 있습니다. 호흡이 가빠지고 허벅지가 빡빡해집니다."
+  ],
+  "medium_male": [
+    "{actor}의 목소리가 한 옥타브 낮아졌습니다. 그의 생각은 더 낮아진다.",
+    "{actor}가 어깨를 굴립니다. 그는 다른 어떤 것도 생각하지 못하고 있습니다.",
+    "{actor}의 손이 유연해졌습니다. 그의 몸은 안도감을 요구하고 있지만 그는 그것을 무시하고 있습니다.",
+    "{actor}는 숨을 헐떡이며 중얼거린다. 아무리 봐도 형편없더군요.",
+    "{actor}는 조용히 신음한다. 그것은 고통스러운 소음이 아니었습니다."
+  ],
+  "high_female": [
+    "{actor}가 눈에 띄게 플러시됩니다. 그녀의 몸은 명령을 받아들이지 않았습니다.",
+    "{actor}가 신음소리를 냅니다. 그녀의 손이 너무 늦게 입에 박수를 쳤다.",
+    "{actor}의 엉덩이 이동. 그녀는 낮고 깊은 곳이 아프다.",
+    "{actor}가 떨린다. 그녀의 몸은 하지 말아야 할 것을 구걸하고 있습니다.",
+    "{actor}의 무릎 버클. 그녀의 몸은 더 많은 것을 요구하고 있으며 지금 그것을 원합니다."
+  ],
+  "high_male": [
+    "{actor}가 낮게 으르렁거린다. 그의 몸은 인내심을 갖고 완성되었습니다.",
+    "{actor}의 손이 떨린다. 그의 몸은 들을 수 있는 지점을 넘어섰다.",
+    "{actor}가 신음소리를 낸다. 그는 즉시 그렇지 않은 척합니다.",
+    "{actor}가 엉덩이를 움직입니다. 그는 딱딱하고 아닌 척합니다.",
+    "{actor}의 숨이 가빠진다. 그의 몸은 관심을 요구하고 있습니다. 지금."
+  ]
+}

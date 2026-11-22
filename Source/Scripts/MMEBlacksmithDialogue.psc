@@ -15,6 +15,8 @@ Bool serviceSucceeded = False
 Bool followerRescueAttempted = False
 
 Function Fragment_RefreshBlacksmithArmorState(ObjectReference akSpeakerRef)
+    Float menuStarted = Utility.GetCurrentRealTime()
+    MMELog.MasterDiagnostic("[MME Vendor Timing] opening | speaker=" + akSpeakerRef)
     SetDialogueState(0)
     MMEAlchemistDialogue.SetDialogueState(MMEExt_AlchemistLivingArmorState, 0)
     MMEMageDialogue.SetDialogueState(MMEExt_MageParasiteArmorState, 0)
@@ -27,6 +29,8 @@ Function Fragment_RefreshBlacksmithArmorState(ObjectReference akSpeakerRef)
     SetFollowerArmorRescueState(0)
     ; Preserve MME's complete opening behavior exactly once before its existing
     ; linked choices and our two new choices evaluate their conditions.
+    MMEDwemerBlacksmithDialogue.SetDialogueState(MMEExt_DwemerBlacksmithArmorState, MMEDwemerBlacksmithDialogue.GetLiveServiceState(akSpeakerRef as Actor))
+    MMELog.MasterDiagnostic("[MME Vendor Timing] Dwemer preview published | seconds=" + (Utility.GetCurrentRealTime() - menuStarted))
     Parent.Fragment_00(akSpeakerRef)
     If MMEExt_MageReverseLevelAvailable != None && MMEMageDialogue.CanOfferReverseLeveling(akSpeakerRef as Actor)
         MMEExt_MageReverseLevelAvailable.SetValue(1.0)
@@ -35,7 +39,6 @@ Function Fragment_RefreshBlacksmithArmorState(ObjectReference akSpeakerRef)
     MMEAlchemistDialogue.SetDialogueState(MMEExt_AlchemistLivingArmorState, MMEAlchemistDialogue.GetLiveServiceState(akSpeakerRef as Actor))
     MMEMageDialogue.SetDialogueState(MMEExt_MageParasiteArmorState, MMEMageDialogue.GetLiveServiceState(akSpeakerRef as Actor))
     SetTrapArmorDialogueState(MMETrapArmorDialogue.GetLiveServiceState(akSpeakerRef as Actor))
-    MMEDwemerBlacksmithDialogue.SetDialogueState(MMEExt_DwemerBlacksmithArmorState, MMEDwemerBlacksmithDialogue.GetLiveServiceState(akSpeakerRef as Actor))
     SetMilkingEquipmentRefitState(MMEMilkingEquipmentRefit.GetLiveServiceState(akSpeakerRef as Actor))
     SetFollowerArmorRescueState(MMEFollowerArmorRescue.GetLiveServiceState(akSpeakerRef as Actor))
     ; The live trace records the published state here, before the controller's
@@ -43,6 +46,7 @@ Function Fragment_RefreshBlacksmithArmorState(ObjectReference akSpeakerRef)
     MMEDiagnostics.ObserveBlacksmithDialogueState(akSpeakerRef as Actor)
     MMEDiagnostics.ObserveAlchemistDialogueState(akSpeakerRef as Actor)
     MMEDiagnostics.ObserveMageDialogueState(akSpeakerRef as Actor)
+    MMELog.MasterDiagnostic("[MME Vendor Timing] opening complete | seconds=" + (Utility.GetCurrentRealTime() - menuStarted))
 EndFunction
 
 Function Fragment_RescueFollowerArmor(ObjectReference akSpeakerRef)
@@ -179,7 +183,7 @@ Int Function GetLiveServiceState(Actor blacksmith)
     If !ValidateParticipants(blacksmith, playerActor, milkController)
         Return 0
     EndIf
-    Return MMEItemAttachments.ServiceState(playerActor, 1)
+    Return MMEItemAttachments.ServicePreviewState(playerActor, 1)
 EndFunction
 
 Bool Function TryAddMilkArmor(Actor blacksmith)

@@ -1,0 +1,150 @@
+{
+  "_authoring": {
+    "entries": {
+      "male_generic": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a male character's reaction after drinking milk, without asserting an unreported milk or arousal increase."
+      },
+      "female_generic": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after drinking milk, without asserting an unreported milk or arousal increase."
+      },
+      "male_aroused": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a male character's reaction after drinking milk, acknowledging the reported arousal increase."
+      },
+      "female_aroused": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after drinking milk, acknowledging the reported arousal increase."
+      },
+      "female_milk": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after drinking milk, acknowledging the reported milk added to her breasts."
+      },
+      "female_milk_arousal": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after drinking milk, acknowledging the reported milk and arousal increases."
+      },
+      "breastfeeding_male_generic": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a male character's reaction after breastfeeding, without asserting an unreported milk or arousal increase."
+      },
+      "breastfeeding_male_aroused": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a male character's reaction after breastfeeding, acknowledging the reported arousal increase."
+      },
+      "breastfeeding_female_generic": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after breastfeeding, without asserting an unreported milk or arousal increase."
+      },
+      "breastfeeding_female_aroused": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after breastfeeding, acknowledging the reported arousal increase."
+      },
+      "breastfeeding_female_milk": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after breastfeeding, acknowledging the reported milk added to her breasts."
+      },
+      "breastfeeding_female_milk_arousal": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add erotic flavor to a female character's reaction after breastfeeding, acknowledging the reported milk and arousal increases."
+      }
+    }
+  },
+  "male_generic": [
+    "{actor}는 {milk}를 마신다. 맛이 정말 환상적이에요.",
+    "{actor}는 {milk}를 마신다. 그는 즉시 다른 것을 원합니다.",
+    "{actor}는 {milk}를 마신다. 그는 그것이 누구에게서 왔는지 궁금해합니다.",
+    "{actor}는 {milk}를 마신다. 그는 입술을 핥으며 맛을 음미한다.",
+    "{actor}는 {milk}를 마신다. 그 맛이 묘하게 친숙한 느낌이다.",
+    "{actor}는 {milk}를 마신다. 그는 그것이 누구에게서 왔는지 추측하려고 합니다."
+  ],
+  "female_generic": [
+    "{actor}는 {milk}를 마신다. 맛이 정말 환상적이에요.",
+    "{actor}는 {milk}를 마신다. 그녀는 즉시 다른 것을 원합니다.",
+    "{actor}는 {milk}를 마신다. 그녀는 그것이 누구에게서 왔는지 궁금해합니다.",
+    "{actor}는 {milk}를 마신다. 그녀는 입술을 핥으며 그 맛을 음미한다.",
+    "{actor}는 {milk}를 마신다. 그 맛이 묘하게 친숙한 느낌이다.",
+    "{actor}는 {milk}를 마신다. 그녀는 그것이 누구에게서 왔는지 추측하려고 합니다."
+  ],
+  "male_aroused": [
+    "{actor}는 {milk}를 마신다. 그의 바지가 갑자기 더 꽉 조이는 느낌이 들었습니다.",
+    "{actor}는 {milk}를 마신다. 그의 바지에는 텐트 기둥이 솟아 있습니다.",
+    "{actor}는 {milk}를 마신다. 그의 허리에 온기가 넘치자 그는 몸을 움직였다.",
+    "{actor}는 {milk}를 마신다. 그는 점점 커지는 돌출부 주위로 이동합니다.",
+    "{actor}는 {milk}를 마신다. 흥분은 그의 사타구니에서 뜨겁고 무겁게 휘젓습니다.",
+    "{actor}는 {milk}를 마신다. 그는 몸의 반응에 얼굴이 붉어진다."
+  ],
+  "female_aroused": [
+    "{actor}는 {milk}를 마신다. 그녀의 다리 사이에 온기가 모인다.",
+    "{actor}는 {milk}를 마신다. 그녀는 아래의 열기 때문에 몸부림칩니다.",
+    "{actor}는 {milk}를 마신다. 그녀의 젖꼭지가 눈에 띄게 뻣뻣해졌습니다.",
+    "{actor}는 {milk}를 마신다. 기분 좋은 통증이 그녀의 가슴을 가득 채운다.",
+    "{actor}는 {milk}를 마신다. 그녀의 가슴이 갑자기 민감해진다.",
+    "{actor}는 {milk}를 마신다. 그녀의 젖꼭지는 한 모금 마실 때마다 따끔거립니다."
+  ],
+  "female_milk": [
+    "{actor}는 {milk}를 마신다. 가슴이 눈에 띄게 무거워진 느낌이다.",
+    "{actor}는 {milk}를 마신다. 그녀의 가슴은 신선한 우유로 부풀어 오른다.",
+    "{actor}: {milk} 한 모금. 따뜻한 모유가 배어 나와 웃옷이 젖는다.",
+    "{actor}는 {milk}를 마신다. 그녀의 가슴은 기분 좋게 가득 차 있습니다.",
+    "{actor}는 {milk}를 마신다. 그녀의 윗부분이 갑자기 조금 더 꽉 조이는 느낌이 듭니다.",
+    "{actor}는 {milk}를 마신다. 그녀의 가슴은 무게가 더해지면서 ​​출렁거린다."
+  ],
+  "female_milk_arousal": [
+    "{actor}는 {milk}를 마신다. 그녀의 무거운 가슴이 간지러워지기 시작한다.",
+    "{actor}는 {milk}를 마신다. 그녀의 가슴이 가득 차면 그녀의 젖꼭지가 펄럭인다.",
+    "{actor}는 {milk}를 마신다. 그녀는 가슴이 부풀어오르면서 젖어든다.",
+    "{actor}는 {milk}를 마신다. 우유가 그녀를 짓누르자 그녀는 몸부림친다.",
+    "{actor}: {milk} 한 모금. 모유가 새어 나오자 얼굴이 발그레해진다.",
+    "{actor}는 {milk}를 마신다. 풍만한 가슴은 따뜻한 설렘을 선사합니다."
+  ],
+  "breastfeeding_male_generic": [
+    "그는 모든 당김을 즐긴다.",
+    "그는 탐욕스럽게 술을 마시고 서두르지 않습니다.",
+    "그는 숨을 쉴 수 있을 만큼만 멈춘다.",
+    "그는 그 마련에 매우 만족한 것 같습니다.",
+    "그는 소스에 확고하게 주의를 집중합니다.",
+    "만족스러운 미소를 지으며 마무리합니다."
+  ],
+  "breastfeeding_male_aroused": [
+    "당길 때마다 그의 호흡은 점점 더 무거워진다.",
+    "사타구니에 온기가 모이자 그는 몸을 움직였다.",
+    "점점 커지는 그의 흥분을 숨기기 어려워진다.",
+    "그는 속도를 늦추지 않고 얼굴을 붉힌다.",
+    "그는 즐거움이 쌓이면서 더 가까이 다가갑니다.",
+    "그가 계속 빨고 있는 동안 그의 바지는 조여졌습니다."
+  ],
+  "breastfeeding_female_generic": [
+    "그녀는 모든 당김을 즐깁니다.",
+    "그녀는 탐욕스럽게 술을 마시고 서두르지 않습니다.",
+    "그녀는 숨을 쉴 수 있을 만큼만 멈춘다.",
+    "그녀는 그 합의에 매우 만족한 것 같습니다.",
+    "그녀는 소스에 확고하게 주의를 집중합니다.",
+    "그녀는 만족스러운 미소를 지으며 마무리합니다."
+  ],
+  "breastfeeding_female_aroused": [
+    "다리 사이에 온기가 퍼지자 그녀는 몸부림쳤다.",
+    "그녀가 계속 빨면서 그녀의 젖꼭지는 뻣뻣해진다.",
+    "기쁨이 쌓이면서 그녀는 더 가까이 다가갑니다.",
+    "당길 때마다 그녀의 호흡이 거칠어진다.",
+    "그녀는 속도를 늦추지 않고 얼굴을 붉힌다.",
+    "그녀는 가슴에 대고 부드럽게 신음한다."
+  ],
+  "breastfeeding_female_milk": [
+    "그녀 자신의 가슴은 나중에 눈에 띄게 무거워집니다.",
+    "신선한 우유가 그녀의 가슴에서 기분 좋게 부풀어 오른다.",
+    "따뜻한 모유가 배어 나와 웃옷이 젖는다.",
+    "그녀의 가슴은 기분 좋게 가득 차 있습니다.",
+    "그녀의 윗부분이 갑자기 조금 더 꽉 조이는 느낌이 듭니다.",
+    "그녀의 가슴은 무게가 더해지면서 출렁거린다."
+  ],
+  "breastfeeding_female_milk_arousal": [
+    "그녀의 무거워진 가슴이 얼얼해지기 시작한다.",
+    "그녀의 가슴이 가득 차면 그녀의 젖꼭지가 펄럭인다.",
+    "그녀는 가슴이 부풀어오르면서 젖어든다.",
+    "신선한 우유가 그녀를 짓누르자 그녀는 꿈틀댔다.",
+    "모유가 새어 나오자 얼굴이 발그레해진다.",
+    "풍만한 가슴은 따뜻한 스릴을 선사합니다."
+  ]
+}

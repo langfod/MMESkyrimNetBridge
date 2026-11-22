@@ -7,7 +7,7 @@ from test_tentacle_tiers import translate
 S=(ROOT/'Source/Scripts/MMEDebug.psc').read_text()
 class EndingEvidence(unittest.TestCase):
  def test_end_outcomes_preserve_cancellation_and_missing_evidence(self):
-  source=S.replace('Event OnSexLabBreastfeedingEnd(', 'Function OnSexLabBreastfeedingEnd(').replace('MMEBreastfeedingSession worker =', 'Actor worker =').replace('WorkerForThread(threadIDText as Int)', 'WorkerForThread(int(threadIDText))')
+  source=S.replace('Event OnSexLabBreastfeedingEnd(', 'Function OnSexLabBreastfeedingEnd(').replace('MMEDebug worker =', 'Actor worker =').replace('OtherSexLabWorker(threadIDText as Int)', 'OtherSexLabWorker(int(threadIDText))')
   start=source.index('Function OnSexLabBreastfeedingEnd(')
   end=source.index('EndEvent',start)
   source=source[:end]+'EndFunction'+source[end+8:]

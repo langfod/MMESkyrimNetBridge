@@ -49,6 +49,17 @@ function cell(tag,text){const node=document.createElement(tag);node.textContent=
 function number(value){return typeof value==='number'&&Number.isFinite(value)?value:null;}
 function formatted(value){return number(value)===null?'N/A':value.toFixed(1);}
 function post(name,payload){hideTooltip();if(typeof window[name]!=='function'){notice.textContent='Controls are not ready yet.';return false;}try{window[name](payload===undefined?session:payload);return true;}catch(error){notice.textContent='Unable to reach the roster controls.';return false;}}
+window.beginRosterRefresh=function(nextSession){
+ hideTooltip();
+ session=String(nextSession);
+ if(window.editorSessionChanged)window.editorSessionChanged(session);
+ rows.textContent='';
+ count.textContent='';
+ notice.textContent='';
+ empty.hidden=false;
+ empty.textContent='Loading Milk Maids…';
+ refresh.disabled=true;
+};
 window.setRoster=function(payload){
  try {
   const data=typeof payload==='string'?JSON.parse(payload):payload;
@@ -81,7 +92,7 @@ window.setRoster=function(payload){
    const modeLabel=mode===2?'Auto':mode===0?'Manual':mode===1?'Off (set in MME)':'Unknown';
    const modeReason=typeof maid.modeReason==='string'?maid.modeReason:'mode data unavailable';
    function actionButton(label,kind,blocked,customDescription){
-    const slot=document.createElement('span'),button=cell('button',kind.startsWith('mode_')?'\u{1f916}':kind==='self'?'\u{1f42e}':'\u{1f95b}');slot.className='action-slot';button.className='icon-button';button.setAttribute('aria-label',label);
+    const slot=document.createElement('span'),button=cell('button',kind.startsWith('mode_')?'\u{1f916}':kind==='self'?'\u{1f42e}':kind==='patron'?'\u{1f465}':'\u{1f95b}');slot.className='action-slot';button.className='icon-button';button.setAttribute('aria-label',label);
     button.disabled=blocked||typeof maid.token!=='string';
     let description=kind==='self'?'Self Milk: start self-milking.':label+': use milk from the player inventory. Lactacid is preferred only for confirmed Milk Maids. If no eligible milk is owned, the Free Jug cheat can supply ordinary milk.';
     if(customDescription)description=customDescription;
@@ -93,13 +104,13 @@ window.setRoster=function(payload){
    const available=maid.available===1||maid.available===true;const player=maid.player===1||maid.player===true;
    actionButton(player?'Drink':'Give Milk','drink',!available);actionButton('Self Milk','self',!available||maid.selfReason!=='');
    const modeButton=actionButton('MME milking mode: '+modeLabel,auto?'mode_manual':'mode_auto',!validMode||modeReason!=='','Original MME milking mode: '+modeLabel+'. Click to set '+(auto?'Manual':'Auto')+'. Mirrors the original MME setting only; Extensions Auto Self-Milking is separate. Updates here without starting a milking action.');
-   if(!player)actionButton('Find a thirsty patron','patron',!available,'Offer a nearby adult patron a fresh milk break.');
+   if(!player)actionButton('Find a Patron','patron',!available,'Find a Patron. Offer milk to a nearby patron.');
    modeButton.className+=' '+(auto?'mode-auto':'mode-manual');modeButton.setAttribute('aria-pressed',String(auto));row.appendChild(actionCell);rows.appendChild(row);
   });
   empty.hidden=data.rows.length>0;empty.textContent=data.message||'No registered Milk Maids.';count.textContent=data.rows.length+' Milk Maid'+(data.rows.length===1?'':'s');notice.textContent=data.message||'Change automatic milking here, or choose a drink/self-milk action to close the panel and begin.';refresh.disabled=false;
  }catch(error){notice.textContent='Unable to display the roster. Try Refresh.';refresh.disabled=false;if(typeof window.mmeRosterError==='function')window.mmeRosterError(String(error&&error.message||error).slice(0,220)+' | payload='+String(payload).slice(0,340));}
 };
-refresh.addEventListener('click',function(){post('mmeRosterRefresh');});
+refresh.addEventListener('click',function(){if(post('mmeRosterRefresh'))window.beginRosterRefresh(session);});
 
 
 })();

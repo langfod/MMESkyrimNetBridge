@@ -1,0 +1,54 @@
+{
+  "_authoring": {
+    "purpose": "AI reactions to becoming a Milk Maid or receiving a milk-related curse.",
+    "player_controls": "How discovery, transformation and curse outcomes are described.",
+    "contains": "Separate conversion, existing-maid curse, chest curse and event-context text.",
+    "perspective": "The affected character owns the change; player reaction routes use private self-comments.",
+    "boundary": "A curse affecting an existing Milk Maid is not another conversion. Text does not cause conversion.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.NarrateMilkmaidCreated",
+      "MMEAlertsSkyrimNet.NarrateForcedMilkMaidConversion",
+      "MMEAlertsSkyrimNet.NarrateMilkMaidCurse",
+      "MMEChestCurseNarration.Publish"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "narrate_milkmaid_created_1": {
+      "template": "{actor}는 밀크 메이드가 되어 이제 우유를 생산할 수 있습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have a newly created Milk Maid react to discovering that she can produce milk."
+      }
+    },
+    "narrate_forced_milk_maid_conversion_1": {
+      "template": "영향을 받는 캐릭터: {actor}. {conversion} 이 변환의 원인은 지정되지 않았습니다. 음료수는 보고되지 않았습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the affected character react to her reported transformation without inventing how it happened."
+      }
+    },
+    "milkmaidCreatedMessage": {
+      "template": "{actor}가 밀크 메이드가 되었습니다! 이제 그녀의 가슴은 기분 좋게 무겁고, 꽉 차고, 희미한 전율을 느낍니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Inform Skyrim.Net that the named character has become a Milk Maid."
+      }
+    },
+    "narrate_milk_maid_curse_1": {
+      "template": "영향을 받는 캐릭터: 기존 밀크 메이드 {actor}. {conversion} 우유가 추가되었습니다. 새로운 전환이나 음료가 발생하지 않았습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have an existing Milk Maid react to a curse adding milk to her breasts; this is not another conversion."
+      }
+    },
+    "narrate_chest_milk_maid_curse_1": {
+      "template": "{chest_kind}의 저주가 {actor}에 영향을 미쳤습니다. {outcome} 상자의 마법에 우유가 추가되었습니다 ({milk_added}); 음료나 전리품은 보고되지 않았습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the affected character react to the reported chest curse and its actual outcome."
+      }
+    }
+  }
+}

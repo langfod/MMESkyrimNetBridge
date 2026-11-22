@@ -89,11 +89,11 @@ class FacadeTests(unittest.TestCase):
         self.assertEqual(self.sources[-1][-1],'NPC')
 
 class InventoryTests(unittest.TestCase):
-    def test_schema_defaults_and_exact_26_bindings(self):
+    def test_schema_defaults_and_exact_27_bindings(self):
         config=json.loads((ROOT/'SKSE/Plugins/StorageUtilData/MMEAlerts/FlavorNotifications.json').read_text(encoding='utf-8'))
         config={key:value for key,value in config.items() if not key.startswith('_')}
         schema=json.loads((ROOT/'tools/flavor-notification-schema.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(config),26)
+        self.assertEqual(len(config),27)
         self.assertEqual(set(config),set(schema))
         self.assertEqual(sum(e['minor'] for e in INVENTORY),17)
         for e in INVENTORY:

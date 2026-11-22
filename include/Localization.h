@@ -51,7 +51,7 @@ namespace MME::Localization {
             if (active.value("schemaVersion", 0) != 1) throw std::runtime_error("Unsupported language configuration schema");
             const auto language = active.at("language").get<std::string>();
             if (language == "en") return data;
-            if (language != "ru" && language != "zh-CN") throw std::runtime_error("Unsupported MME Extensions language: " + language);
+            if (language != "ru" && language != "zh-CN" && language != "ko") throw std::runtime_error("Unsupported MME Extensions language: " + language);
             const auto catalog = Read(root + language + ".json");
             if (catalog.value("schemaVersion", 0) != 1 || !catalog.at("strings").is_object()) throw std::runtime_error("Invalid Localized text catalog");
             for (const auto& [key, value] : catalog.at("strings").items()) {

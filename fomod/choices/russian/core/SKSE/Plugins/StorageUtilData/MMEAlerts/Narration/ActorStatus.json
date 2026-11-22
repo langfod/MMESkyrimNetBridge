@@ -12,28 +12,28 @@
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for empty breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "Their lighter weight feels manageable, though she misses her generous bounty."
+      "template": "Когда грудь легче, двигаться проще, но ей не хватает прежней пышности."
     },
     "below_half": {
       "_authoring": {
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for below half breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "A modest little bounty, with room for more."
+      "template": "Пока совсем немного. Места ещё вдоволь."
     },
     "half_to_full": {
       "_authoring": {
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for half to full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "Her growing bounty carries a delicious, comforting weight."
+      "template": "Молока всё больше. Грудь наливается приятной, успокаивающей тяжестью."
     },
     "full": {
       "_authoring": {
         "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
         "intent": "Brief, playful flavor for full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
-      "template": "A delightfully heavy bounty, ready for sweet relief."
+      "template": "Приятная тяжесть в груди — вот бы теперь стало полегче…"
     }
   }
 }

@@ -62,13 +62,10 @@ Int Function StartBreastfeeding(MilkQUEST milkController, Actor milkSource, Acto
         model.SetScenes(scenes)
         model.SetHook(hookName)
         ActorBase sourceBase = milkSource.GetLeveledActorBase()
-        ActorBase drinkerBase = drinker.GetLeveledActorBase()
-        If sourceBase == None || sourceBase.GetSex() != 1 || StorageUtil.GetIntValue(milkSource, "MMEExtensions.GroupShout.SkipStrip", 1) == 1
+        If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutFemaleStripping", 1) != 1 || sourceBase == None || sourceBase.GetSex() != 1 || StorageUtil.GetIntValue(milkSource, "MMEExtensions.GroupShout.SkipStrip", 1) == 1
             model.SetCustomStrip(milkSource, 0, False, False)
         EndIf
-        If drinkerBase == None || drinkerBase.GetSex() != 1 || StorageUtil.GetIntValue(drinker, "MMEExtensions.GroupShout.SkipStrip", 1) == 1
-            model.SetCustomStrip(drinker, 0, False, False)
-        EndIf
+        model.SetCustomStrip(drinker, 0, False, False)
         SexLabThread owned = model.StartThread()
         If owned == None
             model.Initialize()

@@ -1,4 +1,7 @@
-﻿& python -B (Join-Path $PSScriptRoot "tools/test_patron_preparation.py")
+& python -B (Join-Path $PSScriptRoot 'tools/test_maintenance22.py')
+if ($LASTEXITCODE) { throw 'Maintenance regressions failed' }
+& (Join-Path $PSScriptRoot 'tools/Test-PromptRefreshGate.ps1')
+& python -B (Join-Path $PSScriptRoot "tools/test_patron_preparation.py")
 if ($LASTEXITCODE) { throw "Patron preparation regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_fix_migration.py")
 if ($LASTEXITCODE) { throw "Saved movement settings migration failed" }
@@ -97,6 +100,8 @@ if ($LASTEXITCODE) { throw 'MCM page ownership or layout checks failed' }
 if ($LASTEXITCODE) { throw 'Four-tier Tentacle Effects regressions failed' }
 & (Join-Path $projectRoot "tools\Test-FomodXmlEncoding.ps1")
 & (Join-Path $projectRoot "tools\Test-ActorPrompt.ps1")
+& python -B (Join-Path $projectRoot 'tools/test_auto_relief.py')
+if ($LASTEXITCODE) { throw 'Automatic relief routing regressions failed' }
 $gameRoot = "E:\Steam\steamapps\common\Skyrim Special Edition"
 $compiler = Join-Path $gameRoot "Papyrus Compiler\PapyrusCompiler.exe"
 $flags = Join-Path $gameRoot "Data\Source\Scripts\TESV_Papyrus_Flags.flg"
@@ -122,7 +127,7 @@ Copy-Item -LiteralPath $patronDialogueTemp -Destination $pluginPath -Force
 $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
-$scriptNames += "MMEChestEventPool", "MMETrapChance"
+$scriptNames += "MMEChestEventPool", "MMETrapChance", "MMEAutoRelief"
 $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEPatronEncounterAPI", "MMEPatronEncounterController", "MMEPatronDialogue", "MMEPatronEncounterCoordinator", "MMEPatronFeedingSession", "MMEPatronEncounterLine", "MMEPatronEncounterPlayerAlias", "TIF_MMEExtPatronInvite"
@@ -468,6 +473,11 @@ $shoutCoreOutput = Join-Path $projectRoot 'build/diagnostics/built-in-shout/MMEA
 & dotnet run --project (Join-Path $projectRoot 'tools/shout-core-builder') -- $pluginPath $shoutCoreOutput
 if ($LASTEXITCODE) { throw 'Core shout record build failed' }
 Copy-Item -LiteralPath $shoutCoreOutput -Destination $pluginPath -Force
+$maintenanceOutput = Join-Path $projectRoot 'build/diagnostics/maintenance22/MMEAlert.esp'
+& dotnet run --project (Join-Path $projectRoot 'tools/maintenance-builder') -- $pluginPath (Join-Path $env:LOCALAPPDATA 'ModOrganizer/VortexToMO2/mods/Milk-Mod-Economy-Scripts-20220522.7z/MilkModNEW.esp') $maintenanceOutput
+if ($LASTEXITCODE) { throw 'Maintenance prompt override validation failed' }
+Copy-Item -LiteralPath $maintenanceOutput -Destination $pluginPath -Force
+
 & python -B (Join-Path $projectRoot 'tools/test_group_shout.py')
 if ($LASTEXITCODE) { throw 'Group shout regression checks failed' }
 & python -B (Join-Path $projectRoot 'tools/test_shout_breastfeeding.py')
@@ -709,6 +719,7 @@ if ($missingManifestActions.Count -gt 0 -or $staleManifestActions.Count -gt 0) {
 $skyrimNet25PromptMap = [ordered]@{
     $selfCommentPrompt = "mme_wearer_self_comment.prompt"
     $reactionPrompt = "submodules\system_head\0265_mme_reaction.prompt"
+    (Join-Path $projectRoot "SkyrimNetPrompts\mme_narrator_uuid.prompt") = "mme_narrator_uuid.prompt"
     $dungeonScenePrompt = "submodules\user_final_instructions\0501_mme_dungeon_scene.prompt"
     $milkmaidPrompt = "submodules\character_bio\0260_mme_extensions_milkmaid.prompt"
     $breastfeedingPrompt = "submodules\user_final_instructions\0950_mme_extensions_breastfeeding.prompt"

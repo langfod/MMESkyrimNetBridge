@@ -1,0 +1,31 @@
+{
+  "_authoring": {
+    "purpose": "AI expression of a Milk Maid thought already selected by the mod.",
+    "player_controls": "How a supplied thought is expressed in a character reaction.",
+    "contains": "Prompt wrappers for ordinary and restrained Milk Maid thoughts.",
+    "perspective": "The thought belongs to the named actor; do not transfer her experience to the listener.",
+    "boundary": "Edit the underlying thought wording in Thoughts.json outside this folder; these are the surrounding AI instructions.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.NarrateMilkMaidThought",
+      "MMEAlertsSkyrimNet.NarrateBoundMilkMaidThought"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "narrate_milk_maid_thought_1": {
+      "template": "{actor}의 상황: {thought}",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the AI express the named Milk Maid's supplied thought in character."
+      }
+    },
+    "narrate_bound_milk_maid_thought_1": {
+      "template": "{actor}의 상황: {thought}",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the AI react to the named Milk Maid's supplied thought about restraint and her milk-related predicament."
+      }
+    }
+  }
+}

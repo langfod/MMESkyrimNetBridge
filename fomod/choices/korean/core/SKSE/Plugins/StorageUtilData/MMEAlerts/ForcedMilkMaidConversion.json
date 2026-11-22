@@ -1,0 +1,31 @@
+{
+  "_authoring": {
+    "entries": {
+      "conversionMessages": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor to a Milk Maid conversion or milk curse; the wording may also ground an AI reaction."
+      },
+      "chestCurseStories": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's magical Milk Maid conversion or milk-adding curse as an erotic experience."
+      }
+    }
+  },
+  "openingStory": "A change courses through your body. Your breasts grow warm, and your nipples begin to tingle and harden against your clothes. Heat spreads through you, your mind goes blank, and you can barely remain on your feet. Sudden shock waves race through your body as you collapse.",
+  "closingStory": "%text1 just had a breast-induced orgasm!",
+  "conversionMessages": [
+    "{actor}는 가슴에 이상한 마법이 흐르는 것을 느낍니다!",
+    "{actor}는 가슴에 우유빛 저주가 내려오자 몸을 떨었습니다!",
+    "{actor}는 부자연스러운 마법으로 가슴이 얼얼해지는 것을 느낍니다!",
+    "{actor}는 가슴 깊은 곳에서 깨어나는 낙농 저주를 감지합니다!",
+    "{actor}는 가슴에 마법이 부풀어 오르는 것을 느끼며 젖을 요구합니다!"
+  ],
+  "chestCurseStories": [
+    "신비한 마법의 파도가 {actor}를 덮치며 즐거운 설렘을 남깁니다. 그녀의 멜론은 점점 더 익고, 무거워지며, 긍정적인 가능성으로 가득 차 있습니다! 갑자기 풍요로워진 자산을 움켜쥐고, 그녀는 온몸에 맛있는 전율을 느낀다. 그녀의 입에서 낄낄거리는 웃음소리가 흘러나온다. 어떤 이상한 저주가 그녀를 사로잡았든, 그녀는 수확을 통해 오히려 기뻐했습니다!",
+    "예고도 없이 취하게 만드는 마법의 파도가 {actor}를 감쌉니다. 그녀의 귀중한 멜론은 새로 익어가며 부풀어오르고, 점점 커지는 무게로 인해 그녀는 즉시 주의를 기울여야 합니다! 그녀는 맛있는 전율이 그녀의 척추를 따라 춤을 추는 것을 느끼며 몸을 떨며 엄청난 선물을 받아들입니다. 그녀는 어리 석고 숨이 막힐 정도로 낄낄 웃습니다. 저주 받은? 축복 받은? 대답이 무엇이든, 그녀는 불평하기에는 너무 기뻐하는 것 같습니다!",
+    "보이지 않는 마법이 {actor}를 휩쓸고 그녀를 독특한 따뜻함으로 가득 채웁니다. 그녀의 멜론은 믿을 수 없을 만큼 익었고, 놀랍도록 무겁고, 의심스러울 정도로 열매가 많은 것 같습니다! 그녀는 본능적으로 양손에 새로 발견한 현상금을 모았지만, 어지러울 정도로 맛있는 스릴에 사로잡혔습니다. 그녀의 생각은 낄낄거리는 웃음소리가 터져 나오자 기분 좋게 흐릿해진다. 정말 사악한 작은 저주이고, 너무나 행복한 작은 희생자입니다!",
+    "신비한 마법이 갑자기 쏟아져 {actor}에 전율을 일으키고, 그녀의 소중한 멜론이 틀림없이 무거워집니다. 아, 얼마나 무르익고 열매를 맺었나요! 그녀는 점점 커져가는 보물을 놀라서 움켜쥐지만, 단지 그녀의 놀라움을 아찔한 기쁨으로 바꾸는 맛있는 스릴을 위해서일 뿐입니다. 그녀의 입에서 다소 품위 없는 웃음이 흘러나온다. 어딘가에서 누군가가 그녀를 비난하며 멋진 웃음을 짓고 있을 것입니다!",
+    "{actor} 주위에 무언가 마법 같은 일이 일어나고 있습니다. 하지만 그것이 축복에서 비롯된 것인지, 저주에서 비롯된 것인지, 아니면 유난히 뻔뻔스러운 마법에서 비롯된 것인지는 여전히 수수께끼로 남아 있습니다. 그녀의 멜론은 맛있게 익고 놀라울 정도로 무겁게 자라서 가장 풍성한 수확을 약속합니다! 새롭게 탄생한 자신의 자산을 껴안은 그녀는 황홀한 기쁨의 물결 아래서 몸을 떨었습니다. 그녀의 입술에서 낄낄거리는 웃음소리가 흘러나온다. 무슨 일이 일어났든, 불쌍한 소녀는 자신의 곤경에 긍정적으로 매료된 것 같습니다!"
+  ],
+  "_help": "chestCurseStories is the canonical shared pool for Extensions forced-conversion and curse player stories. Its historical key is preserved for compatibility. openingStory and closingStory are legacy fields, no longer displayed by Extensions; native MME Lactacid stories remain separate."
+}

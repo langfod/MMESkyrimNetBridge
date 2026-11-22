@@ -7,48 +7,48 @@
     "tone": "Silly, cheeky fantasy humor. Playful innuendos and mischievous delight.",
     "entries": {
       "narration.mimic_begin.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and the beginning of milk extraction."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       },
       "notifications.mimic_begin": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe mimic capture and the beginning of milk extraction."
       },
       "narration.mimic_begin_new.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and confirmed first lactation."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       },
       "notifications.mimic_begin_new": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe mimic capture and confirmed first lactation."
       },
       "narration.mimic_complete.template": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       },
       "notifications.mimic_complete": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
       },
       "narration.worm_begin.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       },
       "notifications.worm_begin": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe dungeon worm capture and the beginning of milk extraction."
       },
       "narration.worm_begin_new.template": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and confirmed first lactation."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       },
       "notifications.worm_begin_new": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
         "intent": "Describe dungeon worm capture and confirmed first lactation."
       },
       "narration.worm_complete.template": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       },
       "notifications.worm_complete": {
         "format": "Notification. Maximum 90 characters including literal placeholders.",
@@ -59,89 +59,89 @@
   "schemaVersion": 1,
   "notifications": {
     "mimic_begin": [
-      "A mimic snaps shut on {actor}, eagerly drawing milk from her bountiful girls!",
-      "{actor}'s treasure chest turns hungry, slowly sipping her sweetest bounty!",
-      "The chest gulps {actor} and starts collecting its very unusual milk tax!",
-      "A mimic catches {actor} and begins a scandalously slow nectar harvest!",
-      "{actor} finds a chest with an appetite. Her melons are now on the menu!"
+      "Мимик захлопнулся вокруг {actor} и жадно пьёт парное молоко!",
+      "Сундук {actor} проголодался и не торопясь пьёт её сладкую добычу!",
+      "Сундук проглотил {actor} и взимает весьма необычный налог — молоком!",
+      "Мимик ловит {actor} и начинает собирать нектар — до неприличия неспешно!",
+      "Сундук проголодался. Сегодня в меню дыньки {actor}!"
     ],
     "mimic_begin_new": [
-      "A mimic swallows {actor} and injects sweet venom. Her girls just got hired!",
-      "{actor}'s treasure chest bites back! One milky sting, and her girls awaken!",
-      "A mimic doses {actor} with its secret recipe. Fresh nectar is now brewing!",
-      "The chest gulps {actor}, then sparks her girls' very first milky harvest!",
-      "A mimic injects {actor} with dairy magic. Her melons are suddenly ambitious!"
+      "A mimic grabs {actor} halfway. Her girls just got hired!",
+      "Сундук укусил {actor}! Один укол — и в груди впервые прибывает молоко!",
+      "Мимик угостил {actor} своим секретным снадобьем. Нектар уже на подходе!",
+      "Сундук проглотил {actor}, и её грудь впервые налилась молоком!",
+      "Молочные чары мимика подействовали на {actor}. У её дынек большие планы!"
     ],
     "mimic_complete": [
-      "The mimic spits out {actor}, its sweet venom leaving her giddy and rosy!",
-      "{actor} tumbles free, lighter in milk and dizzy from the chest's love venom!",
-      "The chest releases {actor}; its naughty poison leaves her giggling!",
-      "The mimic's feast ends. {actor} emerges blushing from its wicked love poison!",
-      "{actor} emerges from the mimic, blushing under its deliciously wicked venom!"
+      "Мимик выплюнул {actor}. От сладкого яда она раскраснелась и хихикает!",
+      "{actor} вывалилась наружу. Молока поубавилось, а любовный яд кружит голову!",
+      "Сундук отпускает {actor}. От озорного яда она хихикает!",
+      "Мимик сыт. {actor} выбирается наружу, краснея от его любовного зелья!",
+      "{actor} выбирается из мимика, краснея от его коварно-сладкого яда!"
     ],
     "worm_begin": [
-      "A dungeon worm half-swallows {actor} and begins sipping her milky bounty!",
-      "The worm coils around {actor}, starting a slow, scandalous nectar harvest!",
-      "{actor} lands in a worm's hungry embrace. Her girls are now the dessert!",
-      "A hungry worm starts draining {actor}'s melons. What a wriggly predicament!",
-      "The worm takes {actor} halfway in and begins its cheeky milk collection!"
+      "Червь наполовину заглатывает {actor} и принимается лакомиться её молоком!",
+      "Червь обвился вокруг {actor} и медленно, бесстыдно собирает нектар!",
+      "{actor} угодила в объятия голодного червя. Её дыньки подадут на десерт!",
+      "Червь добрался до дынек {actor}. Вот так извилистый путь к молоку!",
+      "Червь наполовину заглотил {actor} и нахально приступил к сбору молока!"
     ],
     "worm_begin_new": [
-      "A worm half-swallows {actor} and injects sweet venom. Her girls begin to stir!",
-      "The worm gives {actor} a milky sting. Her melons discover a new talent!",
-      "{actor} gets a wriggly dose of venom. Her first nectar is now brewing!",
-      "Halfway into a worm, {actor} feels her girls begin their very first harvest!",
-      "The worm injects {actor} with dairy magic. Her girls clock in unexpectedly!"
+      "Червь заглатывает {actor} наполовину. От сладкого яда грудь оживает!",
+      "Червь ужалил {actor}. Надо же, у её дынек обнаружился молочный талант!",
+      "{actor} досталась порция яда от червя. Первое молоко уже на подходе!",
+      "Червь уже наполовину проглотил {actor}, а в груди впервые прибывает молоко!",
+      "Червь впрыснул {actor} молочные чары. У груди внеплановая смена!"
     ],
     "worm_complete": [
-      "The worm releases {actor}, its aphrodisiac venom leaving her all giggles!",
-      "{actor} wriggles free, her bounty lighter and her cheeks rosy from the venom!",
-      "A satisfied worm lets {actor} go. Its sweet poison leaves her swooning!",
-      "The worm's feast ends; {actor} stumbles free, dizzy with venomous delight!",
-      "{actor} escapes the worm, only to discover its venom has her grinning!"
+      "Червь отпустил {actor}. От его любовного яда она всё ещё хихикает!",
+      "{actor} выскользнула наружу. Грудь легче, а от яда на щеках румянец!",
+      "Сытый червь отпускает {actor}. От сладкого яда у неё кружится голова!",
+      "Червь сыт. {actor} выбирается наружу, пошатываясь от сладостного дурмана!",
+      "{actor} выскользнула из червя, а улыбка от яда всё не сходит с лица!"
     ]
   },
   "narration": {
     "mimic_begin": {
-      "template": "Narrator: A hungry mimic swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
+      "template": "A mimic partly swallowed {actor} for a milk snack. {actor} looks thoroughly delighted, laughing between breathless moans.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and the beginning of milk extraction."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       }
     },
     "mimic_begin_new": {
-      "template": "Narrator: A mimic swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
+      "template": "A mimic partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe mimic capture and confirmed first lactation."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       }
     },
     "mimic_complete": {
-      "template": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
+      "template": "The mimic released {actor}, breathless, utterly happy, and thoroughly satisfied.",
       "_authoring": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the mimic and lingering aphrodisiac flavor."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       }
     },
     "worm_begin": {
-      "template": "Narrator: A hungry dungeon worm partially swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
+      "template": "A dungeon worm partly swallowed {actor} for a milk snack. {actor} looks thoroughly delighted, laughing between breathless moans.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and the beginning of milk extraction."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       }
     },
     "worm_begin_new": {
-      "template": "Narrator: A dungeon worm partially swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
+      "template": "A dungeon worm partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
       "_authoring": {
-        "format": "Narration. Third-person narrator.",
-        "intent": "Describe dungeon worm capture and confirmed first lactation."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       }
     },
     "worm_complete": {
-      "template": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
+      "template": "The dungeon worm released {actor}, breathless, utterly happy, and thoroughly satisfied.",
       "_authoring": {
-        "format": "Narration. Character dialogue.",
-        "intent": "Express the released character’s delighted reaction to the dungeon worm and lingering aphrodisiac flavor."
+        "format": "Narration. Factual scene for a Narrator opening and natural character reactions.",
+        "intent": "Name the affected woman and establish her visible enjoyment. Speech is unrestricted."
       }
     }
   }

@@ -184,6 +184,8 @@ Function RefreshFullnessFlavors() Global
 EndFunction
 
 Function Initialize() Global
+    StorageUtil.FormListClear(None, "MME.Prompt.Retry")
+    StorageUtil.UnsetFloatValue(None, "MME.Prompt.RetryDeadline")
     StorageUtil.AdjustIntValue(None, "MME.Prompt.Epoch", 1)
     StorageUtil.FormListClear(None, "MME.Prompt.Expiring")
     StorageUtil.SetFloatValue(None, "MME.Prompt.NextExpiry", 0.0)
@@ -220,6 +222,57 @@ Function Observe(Actor[] nearby) Global
 EndFunction
 
 Function Refresh(Actor target) Global
+    If target == None
+        Return
+    EndIf
+    Int token = MMEExtensionsNative.BeginActorPromptRefresh(target)
+    If token == 0
+        MMELog.MasterDiagnostic("[MME Actor Prompt] overlapping refresh coalesced | actor=" + target)
+        Return
+    ElseIf token < 0
+        MMELog.MasterDiagnostic("[MME Actor Prompt] refresh deferred | native owner capacity unavailable | actor=" + target)
+        QueueRefreshRetry(target)
+        Return
+    EndIf
+    Int refreshPass = 0
+    Int result = 1
+    While result == 1 && refreshPass < 2
+        refreshPass += 1
+        RefreshOwned(target)
+        result = MMEExtensionsNative.EndActorPromptRefresh(target, token, refreshPass < 2)
+    EndWhile
+    If result == 2
+        QueueRefreshRetry(target)
+    EndIf
+EndFunction
+
+Function QueueRefreshRetry(Actor target) Global
+    StorageUtil.FormListAdd(None, "MME.Prompt.Retry", target, False)
+    StorageUtil.SetFloatValue(None, "MME.Prompt.RetryDeadline", Utility.GetCurrentRealTime() + 0.25)
+    MMEAlertsController controller = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEAlertsController
+    If controller != None
+        controller.ScheduleNextUpdate()
+    EndIf
+EndFunction
+
+Float Function NextRetry() Global
+    Return StorageUtil.GetFloatValue(None, "MME.Prompt.RetryDeadline", 0.0)
+EndFunction
+
+Function DrainRefreshRetries() Global
+    Int remaining = 4
+    While remaining > 0 && StorageUtil.FormListCount(None, "MME.Prompt.Retry") > 0
+        Actor target = StorageUtil.FormListGet(None, "MME.Prompt.Retry", 0) as Actor
+        StorageUtil.FormListRemoveAt(None, "MME.Prompt.Retry", 0)
+        remaining -= 1
+        Refresh(target)
+    EndWhile
+    If StorageUtil.FormListCount(None, "MME.Prompt.Retry") == 0
+        StorageUtil.UnsetFloatValue(None, "MME.Prompt.RetryDeadline")
+    EndIf
+EndFunction
+
+Function RefreshOwned(Actor target) Global
     If target == None
         Return
     EndIf

@@ -1,0 +1,117 @@
+{
+  "_authoring": {
+    "purpose": "AI descriptions of a Milk Maid's milk reserves and fullness events.",
+    "player_controls": "How fullness feels and how characters react to it.",
+    "contains": "Full/half-full reaction prompts, status fragments and retained legacy text.",
+    "perspective": "The named Milk Maid owns the milk state; fullness narration leaves speaker selection to Skyrim.Net.",
+    "boundary": "Does not set capacity, fill breasts or enable leaking.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.NarrateMilkFull",
+      "MMEAlertsSkyrimNet.NarrateMilkHalfFull",
+      "MMEAlertsSkyrimNet.BuildMilkStatus",
+      "MMEPostMilking.RecordFull"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "send_capacity_milestone_1": {
+      "template": "{tag} {actor}에는 우유가 반쯤 채워져 있어 기분 좋게 무거워지고 신난다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Retained legacy wording for a half-full milestone; its old publisher is now a no-op."
+      }
+    },
+    "send_capacity_milestone_2": {
+      "template": "{tag} {actor}는 우유가 가득 들어있어 맛있게 부풀어 오르며 최고의 즐거움을 선사합니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Retained legacy wording for a full milestone; its old publisher is now a no-op."
+      }
+    },
+    "narrate_milk_full_1": {
+      "template": "{actor}는 우유 용량이 가득 차서 우유가 새고 있습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide a reaction to the named Milk Maid reaching full milk capacity."
+      }
+    },
+    "narrate_milk_half_full_1": {
+      "template": "{actor}는 전체 우유 용량의 절반입니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide a reaction to the named Milk Maid reaching half milk capacity."
+      }
+    },
+    "build_restrained_capacity_content_1": {
+      "template": "{actor}는 팔을 묶은 채 우유가 가득 차고 새어 나옵니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Guide a reaction to the affected Milk Maid becoming full while her arms are restrained."
+      }
+    },
+    "build_restrained_capacity_content_2": {
+      "template": "{actor}는 팔을 고정한 채 전체 우유 용량의 절반 정도입니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Guide a reaction to the affected Milk Maid becoming half full while her arms are restrained."
+      }
+    },
+    "build_milk_status_1": {
+      "template": "{actor}는 완전히 가득 차고, 맛있을 정도로 무겁고 가슴 근처에서 즐거움을 음미합니다. 그녀의 팔은 제지되어 우유가 풍부한 가슴을 자유롭게 만지거나 완화할 수 없게 되어 그 충만함을 그녀가 즐기는 장기간의 에로틱한 놀림과 테두리로 바꿉니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI erotic flavor about the named Milk Maid being full with restrained arms."
+      }
+    },
+    "build_milk_status_2": {
+      "template": "{actor}는 절반 이상 채워져 눈에 띄게 무겁고 따뜻한 느낌을 줍니다. 늘어나는 체중으로 인해 그녀는 본능적으로 가슴을 만지고 만지고 싶어하지만, 억제된 팔은 가슴에 닿을 수 없기 때문에 거부된 접촉은 더욱 놀리고 즐겁습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI erotic flavor about the named Milk Maid being over half full with restrained arms."
+      }
+    },
+    "build_milk_status_3": {
+      "template": "{actor}는 절반도 채 안 남았고 기분 좋게 따끔따끔한 느낌이 듭니다. 그녀의 마음은 커져가는 가슴의 예민함에 계속 방황하지만 그녀의 억제된 팔은 가슴에 닿지 않아 유혹을 장난스러운 에로틱한 놀림으로 바꾼다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI erotic flavor about the named Milk Maid being below half full with restrained arms."
+      }
+    },
+    "build_milk_status_4": {
+      "template": "{actor}는 완전히 가득 차고, 맛있을 정도로 무겁고 가슴 근처에서 즐거움을 음미합니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI erotic flavor about the named Milk Maid being full."
+      }
+    },
+    "build_milk_status_5": {
+      "template": "{actor}는 반 이상 채워서 더 무겁고 따뜻한 느낌입니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI erotic flavor about the named Milk Maid being over half full."
+      }
+    },
+    "build_milk_status_6": {
+      "template": "{actor}는 절반도 채 안 남았고 기분 좋게 따끔따끔한 느낌이 듭니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Give the AI erotic flavor about the named Milk Maid being below half full."
+      }
+    },
+    "nearby_status_summary": {
+      "template": "**현재 우유 수준:** {statuses}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Introduce the collected milk-status descriptions; not a standalone spoken reaction."
+      }
+    },
+    "full_event": {
+      "template": "{actor}는 우유 용량이 가득 차고 새기 시작하여 기분 좋게 넘치는 충만감을 즐겼습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Record the character's full-capacity event as context for later narration."
+      }
+    }
+  }
+}

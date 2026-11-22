@@ -46,7 +46,6 @@ Function PlayCastMoan(Int tier) Global
     If !IsEnabled() || tier < 1 || tier > 3
         Return
     EndIf
-    PlayTierMoan(tier)
     Spell wind = Game.GetFormFromFile(0x000B19, "MMEAlert.esp") as Spell
     If wind == None
         Alarm(Game.GetPlayer(), "wind presentation spell missing")
@@ -136,21 +135,8 @@ Function LearnFromMilkDrink(Actor drinker, Int drinkKind) Global
     If !IsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingLearning", 1) != 1
         Return
     EndIf
-    Spell power = Game.GetFormFromFile(0x0009E1, "MMEAlert.esp") as Spell
-    If power == None
-        Alarm(drinker, "missing shout spell")
-        Return
-    EndIf
-    Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
-    If voice != None && !drinker.HasSpell(voice) && GrantShout()
-        If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNotifications", 1) == 1
-            String line = MMETextPool.Pick("MMEAlerts/ShoutBreastfeedingNotifications", "shout_learned", "", drinker, "shout learned")
-            If line != ""
-                Debug.Notification(line)
-            EndIf
-        EndIf
-        MMELog.MasterDiagnostic("[MME Shout BF] player learned shout from milk drink | kind=" + drinkKind)
-    EndIf
+    StorageUtil.SetIntValue(drinker, "MMEExtensions.Shout.DrankMilk", 1)
+    GrantShout(3, True)
 EndFunction
 
 Function Alarm(Actor subject, String reason) Global
@@ -185,16 +171,29 @@ Function MigrateLearnedShout() Global
     Actor playerActor = Game.GetPlayer()
     Spell legacy = Game.GetFormFromFile(0x0009E1, "MMEAlert.esp") as Spell
     Shout voice = Game.GetFormFromFile(0x000B00, "MMEAlert.esp") as Shout
-    If voice == None || (!playerActor.HasSpell(legacy) && !playerActor.HasSpell(voice))
+    If voice == None
         Return
     EndIf
-    GrantShout()
+    If legacy != None && playerActor.HasSpell(legacy)
+        GrantShout(3, False)
+    EndIf
+    SyncLearnedWords()
     If playerActor.HasSpell(voice) && playerActor.HasSpell(legacy)
         playerActor.RemoveSpell(legacy)
     EndIf
 EndFunction
 
-Bool Function GrantShout() Global
+Function SyncLearnedWords() Global
+    If !IsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingLearning", 1) != 1
+        Return
+    EndIf
+    Actor playerActor = Game.GetPlayer()
+    If StorageUtil.GetIntValue(playerActor, "MMEExtensions.Shout.DrankMilk", 0) == 1
+        GrantShout(3, False)
+    EndIf
+EndFunction
+
+Bool Function GrantShout(Int count = 3, Bool notifyPlayer = False) Global
     If !IsEnabled()
         Return False
     EndIf
@@ -206,7 +205,7 @@ Bool Function GrantShout() Global
     Int repairedWords = 0
     Bool alreadyOwned = Game.GetPlayer().HasSpell(voice)
     Int i = 0
-    While i < 3
+    While i < count && i < 3
         WordOfPower word = Game.GetFormFromFile(0x000B01 + i, "MMEAlert.esp") as WordOfPower
         If word == None
             Alarm(Game.GetPlayer(), "shout word missing")
@@ -222,17 +221,32 @@ Bool Function GrantShout() Global
     If !Game.GetPlayer().HasSpell(voice)
         Game.GetPlayer().AddShout(voice)
     EndIf
-    MMELog.MasterDiagnostic("[MME Shout BF] grant checked | repaired words=" + repairedWords + " | already owned=" + alreadyOwned)
+    If repairedWords > 0 && notifyPlayer && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableShoutBreastfeedingNotifications", 1) == 1
+        String line = MMETextPool.Pick("MMEAlerts/ShoutBreastfeedingNotifications", "shout_learned", "", Game.GetPlayer(), "shout learned")
+        If line != ""
+            Debug.Notification(line)
+        EndIf
+    EndIf
+    If repairedWords > 0 || !alreadyOwned
+        MMELog.MasterDiagnostic("[MME Shout BF] grant checked | repaired words=" + repairedWords + " | already owned=" + alreadyOwned)
+    EndIf
     Return Game.GetPlayer().HasSpell(voice)
 EndFunction
 
 ; Release sound follows charge tier; wind remains an independent presentation.
 Function PlayTierMoan(Int tier) Global
+    If tier != 3
+        Return
+    EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) != 1
         MMELog.MasterDiagnostic("[MME Shout BF] tier moan skipped | sound master disabled")
         Return
     EndIf
-    Sound reaction = MMEReactionSounds.Resolve(Game.GetPlayer(), 0x000853 + tier)
+    Int marker = 0x000FAF
+    If MMEReactionSounds.GetMarkerFormID(Game.GetPlayer(), 0x000856) == 0x00089B
+        marker = 0x000FB0
+    EndIf
+    Sound reaction = Game.GetFormFromFile(marker, "MMEAlert.esp") as Sound
     If reaction == None
         Alarm(Game.GetPlayer(), "tier moan marker missing")
         Return
@@ -242,4 +256,64 @@ Function PlayTierMoan(Int tier) Global
         Sound.SetInstanceVolume(instance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
     EndIf
     MMELog.MasterDiagnostic("[MME Shout BF] tier moan | tier=" + tier + " | instance=" + instance)
+EndFunction
+
+String Function NarratorUUIDHex(String decimalID) Global
+    ; RenderTemplate prints an unsigned decimal ID. The UUID APIs parse hex.
+    ; Four 16-bit limbs keep every intermediate within a Papyrus signed Int.
+    Int digitCount = StringUtil.GetLength(decimalID)
+    If digitCount < 1 || digitCount > 20
+        Return ""
+    EndIf
+    Int[] limbs = new Int[4]
+    Int i = 0
+    While i < digitCount
+        Int carry = StringUtil.Find("0123456789", StringUtil.Substring(decimalID, i, 1))
+        If carry < 0
+            Return ""
+        EndIf
+        Int limb = 0
+        While limb < 4
+            Int value = limbs[limb] * 10 + carry
+            limbs[limb] = value % 65536
+            carry = value / 65536
+            limb += 1
+        EndWhile
+        If carry != 0
+            Return ""
+        EndIf
+        i += 1
+    EndWhile
+    String hexID = ""
+    Int part = 3
+    While part >= 0
+        Int divisor = 4096
+        While divisor > 0
+            Int digit = (limbs[part] / divisor) % 16
+            If digit != 0 || hexID != ""
+                hexID += StringUtil.Substring("0123456789ABCDEF", digit, 1)
+            EndIf
+            divisor = divisor / 16
+        EndWhile
+        part -= 1
+    EndWhile
+    Return hexID
+EndFunction
+
+Function NarrateConfirmedPairs(Int castID, String pairs) Global
+    If pairs == "" || !MMEAlertsSkyrimNet.IsShoutPlayerVoiceEnabled()
+        Return
+    EndIf
+    String renderedID = SkyrimNetApi.RenderTemplate("mme_narrator_uuid", "", "")
+    String narrator = NarratorUUIDHex(renderedID)
+    If narrator == "" || !SkyrimNetApi.IsVirtualEntity(narrator)
+        Alarm(Game.GetPlayer(), "Milk Chorus narrator unavailable | rendered=" + renderedID + " | hex=" + narrator)
+        Return
+    EndIf
+    String fact = "[MME Milk Chorus] " + MMEThoughts.ResolveActorName(Game.GetPlayer()) + " used Milk Chorus, a dragon shout." + pairs
+    Int result = SkyrimNetApi.DirectNarrationByUUID(fact, narrator)
+    MMELog.MasterDiagnostic("[MME Group Shout] narrator | cast=" + castID + " | narrator=" + narrator + " | " + fact + " | result=" + result)
+    If result != 0
+        Alarm(Game.GetPlayer(), "Milk Chorus narrator dispatch failed: " + result)
+    EndIf
 EndFunction

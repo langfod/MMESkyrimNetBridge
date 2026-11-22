@@ -1,4 +1,4 @@
-﻿<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
   <moduleName>MME Extensions</moduleName>
   <requiredInstallFiles>
     <folder source="Scripts" destination="Scripts" priority="0" />
@@ -17,10 +17,10 @@
 
     <installStep name="Installation Options">
       <optionalFileGroups order="Explicit">
-        <group name="MAKE SURE MME EXTENSIONS LOADS AFTER THE ORIGINAL MILK MOD ECONOMY&#10;Choose a startup profile" type="SelectExactlyOne">
+        <group name="Starting Settings — Load MME Extensions after Milk Mod Economy" type="SelectExactlyOne">
           <plugins order="Explicit">
-            <plugin name="(Quick Start) Convenience MCM Defaults + Free milk on start">
-              <description>Applies the Convenience MCM defaults once, then leaves your MME settings alone. Grants starter milk and the original MME Milk Cuirass. Extra armor belongs to the separate Dev Quick Start option. If Alternate Perspective is installed, its starting-room chest also qualifies for normal trap rolls; missing optional mods are safely skipped.</description>
+            <plugin name="Quick Start — Settings and Starter Gear">
+              <description>Applies convenience settings once and gives you milk and a Milk Cuirass. With Alternate Perspective, the starting-room chest can roll normal traps.</description>
               <files>
                 <file source="fomod\choices\recommended\Installer.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\Installer.json" priority="0" />
                 <file source="fomod\choices\recommended-quickstart\QuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\QuickStart.json" priority="1" />
@@ -31,8 +31,8 @@
                 <type name="Recommended" />
               </typeDescriptor>
             </plugin>
-            <plugin name="(Convenience) MCM Defaults + No milk on start">
-              <description>Applies the Convenience MCM defaults once, then leaves your MME settings alone. Does not grant starter milk items.</description>
+            <plugin name="Convenience — Settings Only">
+              <description>Applies the convenience settings once. You start without extra gear or milk.</description>
               <files>
                 <file source="fomod\choices\recommended\Installer.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\Installer.json" priority="0" />
               </files>
@@ -40,8 +40,8 @@
                 <type name="Optional" />
               </typeDescriptor>
             </plugin>
-            <plugin name="(Vanilla) Do Not Change MME Settings + No milk on start">
-              <description>Does not change MME settings and does not grant starter milk items.</description>
+            <plugin name="Vanilla — Keep My Settings">
+              <description>Keeps your current MME settings and starting inventory.</description>
               <files>
                 <file source="fomod\choices\standard\Installer.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\Installer.json" priority="0" />
                 <file source="fomod\choices\standard\Scripts\MMEAlertsFlatRateDefaults.pex" destination="Scripts\MMEAlertsFlatRateDefaults.pex" priority="1" />
@@ -65,8 +65,8 @@
                 <type name="Recommended" />
               </typeDescriptor>
             </plugin>
-            <plugin name="All-in-One SexLab P+ Compatibility — READ INSTRUCTIONS CAREFULLY">
-              <description>READ THE SEXLAB P+ INSTRUCTIONS CAREFULLY. Complete SexLab P+ support for MME Extensions and MME breastfeeding. Includes the approved MME script fixes, converted 3jiou breastfeeding animations, SLSB registry, and MME Extensions P+ backend. SexLab P+ itself is still required; the separate MME SLP+ Edit is not. IMPORTANT: rerun FNIS or your compatible behavior generator after installation.</description>
+            <plugin name="SexLab P+">
+              <description>Requires SexLab P+. Includes breastfeeding animations and compatibility fixes. After installation, run FNIS or your compatible behavior generator.</description>
               <files>
                 <folder source="fomod\choices\sexlab-pplus\meshes" destination="meshes" priority="30" />
                 <folder source="fomod\choices\sexlab-pplus\SKSE" destination="SKSE" priority="30" />
@@ -85,8 +85,8 @@
                 <type name="Optional" />
               </typeDescriptor>
             </plugin>
-            <plugin name="OStim-only MME (experimental; new game; no SexLab)">
-              <description>Experimental MME-only replacement for a separate NEW GAME profile. In-game validation is pending. Requires active OStim. Preserves MME FormIDs and milk calculations. Replaces MilkModNEW.esp and isolated scripts; SexLab is not required. Disable SexLab, original Devious Devices, Elsie, JUGS, their patches, SLAnimLoader, and any other plugins that require SexLab before testing. The original DD adapter is disabled in this branch; ZaZ keyword checks are retained but its full SexLab module is not ported. Do not switch an existing SexLab save. Reinstall using Replace to remove stale backend files. Optional SexLab voices/expressions are skipped. Uses OStim no-strip policy and existing MME SOS handling. See Docs/MME OStim-only.md.</description>
+            <plugin name="OStim-only (Experimental — New Game)">
+              <description>Use a separate new-game profile with OStim active. Disable SexLab and plugins that require it, including original Devious Devices, Elsie, JUGS and SLAnimLoader. Reinstall using Replace to clear older backend files. See Docs/MME OStim-only.md.</description>
               <files>
                 <folder source="fomod\choices\ostim-only\Scripts" destination="Scripts" priority="40" />
                 <folder source="fomod\choices\ostim-only\Source\Scripts" destination="Source\Scripts" priority="40" />
@@ -143,8 +143,8 @@
         </group>
         <group name="Optional Milk Maid UI" type="SelectAny">
           <plugins order="Explicit">
-            <plugin name="Milk Maid Roster ? Magelight UI">
-              <description>Optional roster window with milk amounts and fullness percentages. Requires separately installed Magelight UI 1.5.0 or newer; it can be installed later. Open from the General MCM page or assign a keyboard hotkey. Give Milk/Drink uses player inventory and the Free Jug setting. Self Milk starts eligible nearby maids. Enable the included ESL-flagged Maid Roster plugin after MMEAlert.esp.</description>
+            <plugin name="Milk Maid Dashboard (Magelight UI)">
+              <description>Manage your milk maids and see how much milk each has. Requires Magelight UI 1.5.0 or newer. Open the dashboard from General in MCM or assign a hotkey.</description>
               <files>
                 <folder source="fomod/choices/maid-roster-ui" destination="" priority="1" />
               </files><conditionFlags><flag name="mmeRoster">true</flag></conditionFlags>
@@ -157,7 +157,7 @@
         <group name="Development Testing" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Dev Quick Start">
-              <description>Optional test inventory: Mashed Meat Living and Tentacle sets, plus all 12 Hermaeus Mora wearables when their mods are installed. No test spells. Independent of normal Quick Start; grants once per item, including on an existing save. With Alternate Perspective and Dungeon Surprises installed, the starting-room chest also guarantees one worm test when opened. Its fixed items remain intact; missing optional mods are safely skipped. With Dungeon Surprises selected, Pinemoon’s starting boss chest is replaced by a guaranteed loot-bearing mimic.</description>
+              <description>For testing. Grants available test armor once per item, including on existing saves. With Dungeon Surprises, Pinemoon has a guaranteed mimic and the Alternate Perspective starting chest triggers a worm.</description>
               <files><file source="fomod\choices\dev-quickstart\DevQuickStart.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\DevQuickStart.json" priority="1" /></files><conditionFlags><flag name="mmeDeveloperTests">true</flag></conditionFlags>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
@@ -167,10 +167,10 @@
     </installStep>
     <installStep name="Optional Mod Compatibility">
       <optionalFileGroups order="Explicit">
-        <group name="Optional mod compatibility" type="SelectAny">
+        <group name="Compatibility Patches" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Oninus Lactis milk leaking">
-              <description>Optional visual-only fullness leaks and nearby leak tracker. Preselected when OninusLactis.esp is active. Three tapering intensities, clothing-aware sustained gentle leaks. Existing milk-full narration remains unchanged. Preserves external Oninus/DW effects and MME milk amounts. Requires Oninus Lactis NG 2.1 assets. Select Replace when reinstalling without this option.</description>
+              <description>Adds visible leaks as milk maids fill up, including through clothing if enabled. Requires Oninus Lactis NG 2.1 assets. Choose Replace when removing this option.</description>
               <files>
                 <file source="fomod/choices/milk-leaks/MME Extensions - Milk Leaks.esp" destination="MME Extensions - Milk Leaks.esp" priority="60" />
                 <folder source="fomod/choices/milk-leaks/Scripts" destination="Scripts" priority="60" />
@@ -181,7 +181,7 @@
               <typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern><dependencies operator="And"><fileDependency file="OninusLactis.esp" state="Active" /></dependencies><type name="Recommended" /></pattern></patterns></dependencyType></typeDescriptor>
             </plugin>
             <plugin name="Estrus Unified pregnancy support">
-              <description>Optional author-style pregnancy detection for Estrus Unified. Preselected when EstrusUnified.esp is active; you can untick this compatibility option. Requires EstrusUnified.esp and its DLL/API. Recognizes Chaurus, Spider and Dwemer pregnancies without changing MME milk rules or starting scenes. Automatically uses your selected Standard/P+ or OStim backend. Do not enable legacy Estrus plugins alongside Unified. Reinstall using Replace when changing this option to remove stale compatibility scripts.</description>
+              <description>Recognizes Chaurus, Spider and Dwemer pregnancies. Requires Estrus Unified and its DLL. Disable legacy Estrus plugins. Choose Replace when changing this option.</description>
               <files>
                 <file source="fomod/choices/estrus-unified/Scripts/MMEEstrusPregnancyTest.pex" destination="Scripts/MMEEstrusPregnancyTest.pex" priority="60" />
                 <file source="fomod/choices/estrus-unified/Source/Scripts/MMEEstrusPregnancyTest.psc" destination="Source/Scripts/MMEEstrusPregnancyTest.psc" priority="60" />
@@ -206,7 +206,7 @@
               </typeDescriptor>
             </plugin>
             <plugin name="Install OMania compatibility">
-              <description>Detects every implanted OMania pregnancy through OMania's authoritative API and uses MME Extensions' forced animated API to create Milk Maids. Automatically recommended when OMania.esp is active. The Troubleshoot page provides a manual Dragon Egg potion test.</description>
+              <description>Lets implanted OMania pregnancies turn characters into milk maids. Requires OMania. A Dragon Egg potion test is available under Troubleshoot.</description>
               <files>
                 <file source="fomod\choices\omania-compatibility\OManiaCompatibility.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\OManiaCompatibility.json" priority="10" />
               </files>
@@ -226,7 +226,7 @@
               </typeDescriptor>
             </plugin>
             <plugin name="Elsie LaVache 3.4 — Recommended Compatibility Patch">
-              <description>Elsie LaVache is a large erotic Milk Maid mod featuring new quests, characters, dialogue, and breastfeeding mechanics. This recommended patch fixes silent dialogue and broken script behavior, improves stability, and lets Elsie breastfeeding animations provide MME Extensions milk-drinking effects. Requires an active CP_Elsie.esp and is automatically selected when detected.</description>
+              <description>Fixes silent Elsie dialogue and lets her breastfeeding scenes grant MME milk-drinking effects. Requires Elsie LaVache 3.4.</description>
               <files>
                 <file source="fomod\choices\elsie-compatibility\ElsieCompatibility.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\ElsieCompatibility.json" priority="20" />
                 <file source="fomod\choices\elsie-compatibility\MME Extensions - Elsie LaVache Fix.esp" destination="MME Extensions - Elsie LaVache Fix.esp" priority="20" />
@@ -257,7 +257,7 @@
               </typeDescriptor>
             </plugin>
             <plugin name="JUGS — Stability and MME Compatibility Patch">
-              <description>Recommended when JUGS is installed. Adds guarded SexLab scene startup, repairs participant and Soulgem Oven queue handling, and routes JUGS Milk Maid conversion through MME Extensions' supported API. Preselected when Jugs.esp is active; you can untick this optional patch.</description>
+              <description>Improves JUGS scene startup and Soulgem Oven handling. Characters who become milk maids through JUGS are registered with MME Extensions.</description>
               <files>
                 <folder source="fomod\choices\jugs-compatibility\Scripts" destination="Scripts" priority="20" />
                 <folder source="fomod\choices\jugs-compatibility\Source\Scripts" destination="Source\Scripts" priority="20" />
@@ -279,8 +279,13 @@
                 </dependencyType>
               </typeDescriptor>
             </plugin>
-            <plugin name="Trap Treasure Chest with Tentacle Armor">
-              <description>Requires C5Kev's Tentacled Terrors Of Tamriel 3BA and its active plugin, C5Kev's Tentacled Terrors Of Tamriel 3BA.esp. Download: https://www.nexusmods.com/skyrimspecialedition/mods/62644?tab=files. For treasure chests with a more... hands-on surprise. Tentacles included. Personal space not included.</description>
+          </plugins>
+        </group>
+        <group name="Chest Armor Traps" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Tentacle Armor Traps">
+              <description>Adds tentacle armor to eligible treasure chest traps. Requires C5Kev’s Tentacled Terrors of Tamriel 3BA.
+https://www.nexusmods.com/skyrimspecialedition/mods/62644</description>
               <files>
                 <file source="fomod\choices\timed-armor-c5kev\TimedArmor_C5Kev.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\TimedArmor_C5Kev.json" priority="10" />
               </files>
@@ -299,13 +304,15 @@
                 </dependencyType>
               </typeDescriptor>
             </plugin>
-            <plugin name="Trap Treasure Chest with Hermaeus Mora Armor">
-              <description>Requires Nexus49677 No Tomes The Horse (NT) version. Adds both chest cuirasses as Living Armor traps, favored in Solstheim and Apocrypha before Dwemer rolls. Other armor pieces are never trap candidates. https://www.nexusmods.com/skyrimspecialedition/mods/49677</description>
+            <plugin name="Hermaeus Mora Armor Traps">
+              <description>Treasure chests can equip one of two living Mora cuirasses, especially in Solstheim and Apocrypha. Supports C5Kev’s standard, first-person update, NT and ESL editions.
+https://www.nexusmods.com/skyrimspecialedition/mods/49677</description>
               <files><file source="fomod\choices\timed-armor-mora\TimedArmor_Mora.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\TimedArmor_Mora.json" priority="10" /></files>
-              <typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern><dependencies operator="And"><fileDependency file="C5Kev's HM Priestess Armor Legenday 3BA NT.esp" state="Active" /></dependencies><type name="Recommended" /></pattern></patterns></dependencyType></typeDescriptor>
+              <typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern><dependencies operator="Or"><fileDependency file="C5Kev's HM Priestess Armor Legenday 3BA NT.esp" state="Active" /><fileDependency file="C5Kev's Herme Mora Priestess Armor Legenday 3BA.esp" state="Active" /><fileDependency file="C5Kev's Herme Mora Priestess Armor Legenday 3BA.esl" state="Active" /></dependencies><type name="Recommended" /></pattern></patterns></dependencyType></typeDescriptor>
             </plugin>
-            <plugin name="Trap Treasure Chest with Devious Dwemer Armor">
-              <description>Requires Dwarven Devious Cuirass - 3BA SE/AE and its active base plugin, DwarvenDeviousCuirass.esp. Download: https://www.loverslab.com/files/file/23018-dwarven-devious-cuirass-3ba-seae/. The separate Devious Devices add-on ESP is not required. For treasure chests with an ancient Dwemer surprise. Questionable machinery included.</description>
+            <plugin name="Devious Dwemer Armor Traps">
+              <description>Adds Dwemer armor to eligible treasure chest traps. Requires Dwarven Devious Cuirass 3BA. Its Devious Devices add-on is optional.
+https://www.loverslab.com/files/file/23018-dwarven-devious-cuirass-3ba-seae/</description>
               <files>
                 <file source="fomod\choices\timed-armor-dwemer\TimedArmor_Dwemer.json" destination="SKSE\Plugins\StorageUtilData\MMEAlerts\TimedArmor_Dwemer.json" priority="10" />
               </files>
@@ -331,18 +338,19 @@
     <installStep name="Language">
       <optionalFileGroups order="Explicit"><group name="In-game language" type="SelectExactlyOne"><plugins order="Explicit">
         <plugin name="English"><description>Original English text. Animation and compatibility choices are independent of language.</description><conditionFlags><flag name="mmeLanguage">en</flag></conditionFlags><typeDescriptor><type name="Recommended" /></typeDescriptor></plugin>
-        <plugin name="Russian"><description>Russian MCM, messages, stories, Extensions dialogue and Magelight dashboard. Requires Skyrim fonts with Cyrillic support. Personal text and presets remain unchanged. Original MME and other mods need their own translations.</description><files><folder source="fomod/choices/russian/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">ru</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
-        <plugin name="Chinese (Simplified)"><description>Simplified Chinese MCM, messages, stories, Extensions dialogue and Magelight dashboard. Requires Skyrim fonts with Chinese character support. Personal text and presets remain unchanged. Original MME and other mods need their own translations.</description><files><folder source="fomod/choices/chinese/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">zh-CN</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+        <plugin name="Русский (Russian)"><description>Перевод меню MCM, сообщений, историй, диалогов MME Extensions и панели Magelight. Нужен шрифт Skyrim с кириллицей. Ваши тексты и пресеты сохраняются. Для оригинального MME и других модов нужны отдельные переводы.</description><files><folder source="fomod/choices/russian/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">ru</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+        <plugin name="简体中文 (Simplified Chinese)"><description>汉化 MCM 菜单、提示、故事、MME Extensions 对话和 Magelight 面板。需要支持简体中文的 Skyrim 字体。保留自定义文本和预设。原版 MME 和其他模组需另装汉化。</description><files><folder source="fomod/choices/chinese/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">zh-CN</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+        <plugin name="한국어 (Korean)"><description>MCM 메뉴, 알림, 이야기, MME Extensions 대화와 Magelight 관리창을 한국어로 표시합니다. 한글을 지원하는 스카이림 글꼴이 필요합니다. 직접 쓴 문구와 프리셋은 유지됩니다. 원본 MME와 다른 모드는 별도 번역이 필요합니다.</description><files><folder source="fomod/choices/korean/core" destination="" priority="100" /></files><conditionFlags><flag name="mmeLanguage">ko</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
       </plugins></group></optionalFileGroups>
     </installStep>
 
 
-    <installStep name="Optional Addons">
+    <installStep name="Optional Animations">
       <optionalFileGroups order="Explicit">
-        <group name="Optional Addons" type="SelectAny">
+        <group name="Optional Animations" type="SelectAny">
           <plugins>
-            <plugin name="Milk Fullness Idles (OAR 3.2.1+)"><description>Adds naughty idles when your melons are extra ripe.</description><files><folder source="fomod/choices/milk-fullness-idles" destination="" priority="70" /></files><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
-            <plugin name="Dungeon Surprises"><description>Adds hungry mimics and grabby worms. Some treasure bites back!</description><files><folder source="fomod/choices/dungeon-surprises" destination="" priority="70" /></files><conditionFlags><flag name="mmeDungeonResources">true</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+            <plugin name="Milk Fullness Idles"><description>Milk maids can play special idle poses as their breasts fill. Requires Open Animation Replacer 3.2.1 or newer.</description><files><folder source="fomod/choices/milk-fullness-idles" destination="" priority="70" /></files><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
+            <plugin name="Dungeon Surprises — Mimics and Worms"><description>Some treasure bites back. Adds mimic and dungeon worm encounters to eligible chests. After installing, regenerate character behaviors with a generator that supports FNIS animation lists.</description><files><folder source="fomod/choices/dungeon-surprises" destination="" priority="70" /></files><conditionFlags><flag name="mmeDungeonResources">true</flag></conditionFlags><typeDescriptor><type name="Optional" /></typeDescriptor></plugin>
           </plugins>
         </group>
       </optionalFileGroups>
@@ -352,10 +360,13 @@
     <patterns>
       <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="ru" /><flagDependency flag="mmeRoster" value="true" /></dependencies><files><folder source="fomod/choices/russian/roster" destination="" priority="100" /></files></pattern>
       <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="zh-CN" /><flagDependency flag="mmeRoster" value="true" /></dependencies><files><folder source="fomod/choices/chinese/roster" destination="" priority="100" /></files></pattern>
+      <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="ko" /><flagDependency flag="mmeRoster" value="true" /></dependencies><files><folder source="fomod/choices/korean/roster" destination="" priority="100" /></files></pattern>
       <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="ru" /><flagDependency flag="mmeRussianLeaks" value="true" /></dependencies><files><folder source="fomod/choices/russian/leaks" destination="" priority="100" /></files></pattern>
       <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="zh-CN" /><flagDependency flag="mmeRussianLeaks" value="true" /></dependencies><files><folder source="fomod/choices/chinese/leaks" destination="" priority="100" /></files></pattern>
+      <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="ko" /><flagDependency flag="mmeRussianLeaks" value="true" /></dependencies><files><folder source="fomod/choices/korean/leaks" destination="" priority="100" /></files></pattern>
       <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="ru" /><flagDependency flag="mmeRussianElsie" value="true" /></dependencies><files><folder source="fomod/choices/russian/elsie" destination="" priority="100" /></files></pattern>
       <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="zh-CN" /><flagDependency flag="mmeRussianElsie" value="true" /></dependencies><files><folder source="fomod/choices/chinese/elsie" destination="" priority="100" /></files></pattern>
+      <pattern><dependencies operator="And"><flagDependency flag="mmeLanguage" value="ko" /><flagDependency flag="mmeRussianElsie" value="true" /></dependencies><files><folder source="fomod/choices/korean/elsie" destination="" priority="100" /></files></pattern>
 
       <pattern>
         <dependencies operator="And">

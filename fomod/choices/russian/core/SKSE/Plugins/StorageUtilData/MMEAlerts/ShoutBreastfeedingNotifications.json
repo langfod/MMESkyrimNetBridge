@@ -16,20 +16,20 @@
     }
   },
   "player_suckles_npc": [
-    "The shout lands, and {actor}'s girls gain a thirsty admirer. She giggles!",
-    "One Thu'um turns {actor}'s melons into a surprise milk bar. What a treat!",
-    "{actor}'s girls receive a magical suckle. Such scandalous shoutcraft!",
-    "A sudden spell brings eager lips to {actor}'s bounty. She seems delighted!",
-    "Oops! {actor}'s girls are suddenly on the menu, and she looks rather pleased!"
+    "Крик подействовал: у груди {actor} появился жаждущий поклонник. Она хихикает!",
+    "Один ту’ум — и у {actor} открылся молочный бар. Вот это угощение!",
+    "Волшебный глоток из груди {actor}. Вот так озорной ту’ум!",
+    "Чары привлекли жадные губы к груди {actor}. Кажется, она в восторге!",
+    "Ой! Сегодня в меню грудь {actor}. Судя по улыбке, она совсем не против!"
   ],
   "npc_suckles_player": [
-    "The shout draws {actor} to a welcoming pair of melons. What a lucky girl!",
-    "One Thu'um, and {actor} is suckling happily. The girls have a new admirer!",
-    "{actor} discovers a magical milk bar and eagerly samples its treasures!",
-    "A naughty shout gives {actor} a thirst only a pair of girls can satisfy!",
-    "Magic guides {actor} to an unexpected suckling session. Such delicious luck!"
+    "Крик привёл {actor} прямо к паре гостеприимных дынек. Повезло же!",
+    "Всего один ту’ум — и {actor} с удовольствием пьёт молоко прямо из груди!",
+    "{actor} нашла волшебный молочный бар и с охотой пробует угощение!",
+    "Озорной крик пробудил у {actor} жажду. Тут одной кружкой не обойтись!",
+    "Чары привели {actor} к нежданному молочному угощению. Вот это удача!"
   ],
   "shout_learned": [
-    "You instinctively learn the Breastfeeding Shout. Your thirst has found its voice!"
+    "Вы инстинктивно освоили крик кормления грудью. Ваша жажда обрела голос!"
   ]
 }

@@ -70,7 +70,7 @@ Bool Function CatalogContains(String configFile, Armor targetArmor) Global
     Int index = 0
     While index < entries.Length
         String[] parts = StringUtil.Split(entries[index], "|")
-        If parts.Length >= 2 && parts[0] != "" && parts[1] != ""
+        If parts.Length >= 2 && parts[0] != "" && parts[1] != "" && Game.IsPluginInstalled(parts[0])
             Armor configuredArmor = Game.GetFormFromFile(parts[1] as Int, parts[0]) as Armor
             If configuredArmor != None && configuredArmor == targetArmor
                 Return True
@@ -110,7 +110,7 @@ Int Function GetCatalogArmorClass(String configFile, Armor targetArmor) Global
     Int index = 0
     While index < entries.Length
         String[] parts = StringUtil.Split(entries[index], "|")
-        If parts.Length >= 3 && parts[0] != "" && parts[1] != "" \
+        If parts.Length >= 3 && parts[0] != "" && parts[1] != "" && Game.IsPluginInstalled(parts[0]) \
             && Game.GetFormFromFile(parts[1] as Int, parts[0]) == targetArmor
             Int armorClass = parts[2] as Int
             If armorClass >= 1 && armorClass <= 4
@@ -575,7 +575,7 @@ Function AuditCatalog(String configFile) Global
         String[] parts = StringUtil.Split(entries[index], "|")
         If parts.Length < 2 || parts[0] == "" || parts[1] == ""
             Alarm("malformed catalog entry | file=" + configFile + " | index=" + index)
-        ElseIf Game.GetModByName(parts[0]) != 255
+        ElseIf Game.IsPluginInstalled(parts[0])
             Armor configuredArmor = Game.GetFormFromFile(parts[1] as Int, parts[0]) as Armor
             If configuredArmor == None || !IsSlot32Armor(configuredArmor)
                 Alarm("installed catalog armor is missing or not slot 32 | " + entries[index])

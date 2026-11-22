@@ -4,7 +4,7 @@ The three-stage shout is part of MME Extensions. Shadowman and a separate shout 
 
 Standing makes the NPC the milk source; sneaking makes the player the source. The shout accepts adult women whether or not they are MME Milk Maids, and also works with empty sources. Existing Milk Maid sources remain supported. Ordinary women are not converted and do not supply MME milk bonuses. Casting starts MME breastfeeding through enabled OStim (7.2+) or the installed standard SexLab/P+ backend. The framework owns animation and cleanup. Scenes use the existing duration setting (20 seconds by default, bounded to 5â€“60 seconds), including when SexLab auto-advance is disabled.
 
-Normal MME Mode 4 consumes source milk and supplies its existing random Hot start moan. Existing sound and volume preferences apply. Every enabled cast also plays a tier-matched random player moan from the existing sex-aware pool, including a missed or rejected cast; reaction sound and volume settings apply. This cast cue is independent of any existing MME scene sounds. No custom paired FNIS scene, health restoration, Space ending or teleport is added. Female stripping uses framework protection rules. Locked armor protection is checked before framework startup.
+Normal MME Mode 4 consumes source milk and supplies its existing random Hot start moan. Existing sound and volume preferences apply. Full charge ends with a high player moan from the existing sex-aware pool; reaction sound and volume settings apply. This cast cue is independent of any existing MME scene sounds. No custom paired FNIS scene, health restoration, Space ending or teleport is added. Female stripping uses framework protection rules. Locked armor protection is checked before framework startup.
 
 Milk Drinking â†’ Shout Breastfeeding controls the power, effects, notifications, narration and automatic learning. All optional shout preferences default on; existing off values are retained. Disabling integration blocks casting requests. Male or female players learn the shout after drinking recognized MME or Hearthfire milk, without needing to be a Milk Maid. Lactacid and synthetic breastfeeding equips do not count. Loading, becoming a Milk Maid or enabling the toggle does not grant it. Disabling learning does not remove a learned power. Text is editable in Magelight.
 
@@ -34,9 +34,7 @@ NPC feeder reactions now use one explicit DirectNarration request after confirme
 ## Three-stage Milk Chorus
 
 Three custom words select independent script-only spells. No vanilla Unrelenting
-Force damage, stagger or knockback effects are copied. Custom words have no
-vanilla spoken-word links; existing sex-aware mild/medium/high moans play on
-release from the selected tier effect, rather than relying on shout event identity. Charge/audio presentation needs in-game acceptance. Cooldowns: 5/10/15
+Force damage, stagger or knockback effects are copied. One qualifying milk drink teaches all three words to any player. The voice uses Skyrim’s Fus and Ro recordings; full charge adds the caster’s high moan. Cooldowns: 5/10/15
 seconds. Milk learning unlocks all words. Existing lesser-power owners migrate
 on load; unlearned players get no automatic grant.
 

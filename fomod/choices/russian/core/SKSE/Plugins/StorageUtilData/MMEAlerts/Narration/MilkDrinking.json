@@ -23,63 +23,63 @@
       }
     },
     "narrate_chest_milk_drink_2": {
-      "template": "Affected character: {actor}. {situation} Milk is familiar; its origin and any additional effects are unspecified.",
+      "template": "Событие затронуло {actor}. {situation} Молоко знакомо, но его происхождение и дополнительные эффекты не указаны.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the chest-forced drink without inventing extra effects or a milk source."
       }
     },
     "narrate_n_p_c_milk_drink_1": {
-      "template": "Affected character: {actor}. {reaction} Milk is familiar.",
+      "template": "Событие затронуло {actor}. {reaction} Вкус молока знаком.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the AI react to the NPC drinker's reported taste and effects."
       }
     },
     "narrate_n_p_c_milk_drink_2": {
-      "template": " {actor}'s arms are also restrained.",
+      "template": " У {actor} также связаны руки.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Account for the NPC drinker's verified arm restraints in the reaction."
       }
     },
     "narrate_n_p_c_milk_drink_3": {
-      "template": " Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation.",
+      "template": " Факты: {actor} не доярка. Напиток не вызвал лактацию, прилив молока, тяжесть, набухание, рост груди или подтекание.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Keep an ordinary drinker's reaction from inventing lactation, breast milk or growth."
       }
     },
     "narrate_n_p_c_milk_drink_4": {
-      "template": " {actor} is an established Milk Maid. Only the reported effects occurred.",
+      "template": " {actor} уже была дояркой. Учитывай только указанные эффекты.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Identify the drinker as an established Milk Maid while limiting the reaction to reported effects."
       }
     },
     "narrate_player_milk_drink_1": {
-      "template": "The player drank {milkName}; their breasts are becoming heavier and more sensitive. Milk is familiar.",
+      "template": "Персонаж игрока выпил {milkName}. Грудь тяжелеет и становится чувствительнее. Вкус молока знаком.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a nearby character react to the supplied player-drink situation."
       }
     },
     "narrate_player_milk_drink_2": {
-      "template": "{reaction} This describes the player's drink experience. Milk is familiar.",
+      "template": "{reaction} Речь о том, как персонаж игрока пережил этот глоток. Вкус молока знаком.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a nearby character react to the player's reported drink effects."
       }
     },
     "narrate_player_milk_drink_3": {
-      "template": " The player's arms are also restrained.",
+      "template": " Руки персонажа игрока тоже связаны.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Account for the player drinker's verified arm restraints in the reaction."
       }
     },
     "build_restrained_player_drink_content_1": {
-      "template": "The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Milk is familiar.",
+      "template": "Персонаж игрока выпил {milkName} со связанными руками. Грудь тяжелеет и становится чувствительнее. Вкус молока знаком.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the player drinking milk while her arms are restrained for a nearby character's reaction."

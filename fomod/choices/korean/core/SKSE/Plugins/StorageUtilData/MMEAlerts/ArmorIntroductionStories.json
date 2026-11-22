@@ -1,0 +1,125 @@
+{
+  "_authoring": {
+    "entries": {
+      "stringList.milking_first_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of first wearing milking armor."
+      },
+      "stringList.living_first_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of first wearing living armor."
+      },
+      "stringList.parasite_first_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of first wearing parasite armor."
+      },
+      "stringList.dwemer_first_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of first wearing Dwemer armor."
+      },
+      "stringList.living_trap_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of being unexpectedly fitted with living armor by a trap."
+      },
+      "stringList.parasite_trap_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of being unexpectedly fitted with parasite armor by a trap."
+      },
+      "stringList.dwemer_trap_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of being unexpectedly fitted with Dwemer armor by a trap."
+      },
+      "stringList.milking_repeat_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of putting milking armor back on."
+      },
+      "stringList.living_repeat_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of putting living armor back on."
+      },
+      "stringList.parasite_repeat_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of putting parasite armor back on."
+      },
+      "stringList.dwemer_repeat_equip": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe the player's erotic experience of putting Dwemer armor back on."
+      },
+      "stringList.living_attachment": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe a chest installing a hidden living attachment beneath the affected character's current armor. Do not claim conversion or milk extraction."
+      },
+      "stringList.parasite_attachment": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe a chest installing a hidden parasite attachment beneath the affected character's current armor. Do not claim conversion or milk extraction."
+      },
+      "stringList.dwemer_attachment": {
+        "format": "Story. An on-screen paragraph.",
+        "intent": "Describe a chest installing a hidden dwemer attachment beneath the affected character's current armor. Do not claim conversion or milk extraction."
+      }
+    }
+  },
+  "stringList": {
+    "milking_first_equip": [
+      "착유 갑옷은 {ActorName}의 가슴 주위에 꼭 맞으며 마법이 부여된 컵이 그녀의 피부에 즉시 따뜻해집니다. 부드러운 진동이 리드미컬한 마사지로 꽃피우고, 그녀의 입술에서 놀란 작은 신음소리가 나옵니다. 그녀는 얼굴을 붉혔다가 갑옷이 유쾌하게 첫 번째 놀림 루틴을 시작하자 낄낄 웃었습니다.",
+      "{ActorName}가 착유 갑옷에 들어가면서 부드러운 안감이 그녀의 곡선에 완벽하게 맞춰집니다. 컵은 장난스럽게 쥐어짜는 소리와 함께 조여지고, 이어서 진정되고 따끔거리는 윙윙거리는 소리가 들립니다. 그녀는 숨을 헐떡이며 무릎을 잠시 흔들다가 기쁜 미소가 그녀의 얼굴에 떠올랐습니다. 이것은 그녀가 가장 좋아하는 장비가 될 수도 있습니다.",
+      "{ActorName}가 마지막 스트랩을 고정하는 순간 착유 갑옷이 활기차게 튀어 나옵니다. 컵이 따뜻하고 꾸준한 리듬으로 고동치기 시작하자 그녀는 완전히 당황하게 되었습니다. \"음!\" 그녀는 장치가 또 다른 열정적인 압박을 가하자 흥얼거리며 웃음을 참았습니다. 분명히 디자인에는 겸손이 포함되지 않았습니다."
+    ],
+    "living_first_equip": [
+      "갑옷이 경련을 일으키다가 펼쳐집니다. 살아있는 덩굴손이 가슴과 엉덩이를 감싸고, 가슴을 쥐어짜고, 젖꼭지를 애타게 합니다. 덩굴손 하나가 허벅지 사이에 말려 최음제로 매끄럽게 변하고 게으른 원을 그리며 음핵을 쓰다듬습니다. 당신은 그것이 더 깊이 밀어붙일 때 신음하며 당신을 열로 채우고, 다른 덩굴손은 당신을 꽉 붙잡고 느리고 맥동하는 파도로 당신의 즐거움을 짜냅니다."
+    ],
+    "parasite_first_equip": [
+      "기생충이 맥박을 뛰다가 터져 나옵니다. 촉수가 튀어 나와 허리를 묶고 가슴을 감싸줍니다. 당신은 다리 사이로 미끄럽고 열성적으로 미끄러질 때 소리를 질렀습니다. 음핵을 애타게 한 다음 안쪽으로 밀어 넣어 얼얼한 최음제를 배 깊숙이 펌핑합니다. 덩굴손은 당신이 물이 뚝뚝 떨어지고 필사적이 될 때까지 숨을 쉴 때마다 당신의 몸에 젖을 짜냅니다."
+    ],
+    "dwemer_first_equip": [
+      "Dwemer 장치는 가슴과 허리에 딱 맞습니다. 차가운 금속이 가슴을 감싸고 젖꼭지를 애타게 만들자 숨이 막힙니다. 따뜻한 윙윙거리는 소리가 음핵에 진동하고 얇은 바늘이 허벅지 속으로 미끄러져 들어가 최음제를 혈액 속으로 직접 펌핑합니다. 당신은 신음하며, 기계가 느리고 전문적인 스트로크로 당신의 보지를 착유하는 동안 힘없이 갈고 닦습니다."
+    ],
+    "living_trap_equip": [
+      "갑옷이 경련을 일으키다가 펼쳐집니다. 살아있는 덩굴손이 {ActorName}의 가슴과 엉덩이를 감싸며 {ActorName}의 가슴을 쥐어짜고 {ActorName}의 젖꼭지를 놀립니다. 매끄러운 덩굴손 하나가 {ActorName}의 허벅지 사이를 휘감고 {ActorName}의 음핵을 게으른 원으로 쓰다듬은 다음 최음의 열기로 더 깊이 밀고 나머지는 느리고 맥동하는 파도로 {ActorName}의 즐거움을 짜냅니다.",
+      "갑옷 판은 덩굴 모양으로 부드러워져 {ActorName}의 갈비뼈와 허벅지를 감쌉니다. 빨아들이는 새싹은 {ActorName}의 가슴을 컵으로 덮고 {ActorName}의 젖꼭지를 잡아당깁니다. 아래쪽 덩굴손은 안쪽으로 미끄러지기 전에 최음제로 {ActorName}의 음핵을 칠합니다. 매 펄스마다 덩굴이 팽팽해지며 {ActorName}의 엉덩이가 갑자기 움직일 때까지 {ActorName}의 몸을 롤링 수축으로 반죽합니다.",
+      "가슴 부분은 액화되어 {ActorName}의 몸통 아래로 나선형으로 내려가 {ActorName}의 허리를 따뜻한 밴드로 고정합니다. 덩굴손으로 {ActorName}의 가슴을 컵으로 잡고 {ActorName}의 젖꼭지를 가볍게 치고, 하나는 {ActorName}의 음핵 주위를 감아 미끄러뜨리며 밀어 넣습니다. 리드미컬한 쥐어짜기 동작이 {ActorName}의 허벅지에서 {ActorName}의 배까지 이동하여 꾸준하고 신중한 스트로크로 {ActorName}의 젖을 짜냅니다."
+    ],
+    "parasite_trap_equip": [
+      "기생충이 맥박을 뛰다가 터지고 촉수가 튀어 나와 {ActorName}의 허리를 묶고 {ActorName}의 가슴을 감싸줍니다. {ActorName}는 {ActorName}의 다리 사이로 미끄럽고 열정적으로 미끄러지듯 비명을 지릅니다. 그것은 {ActorName}의 음핵을 놀린 다음 안쪽으로 밀어 넣어 {ActorName}의 배 깊숙이 얼얼한 최음제를 펌핑합니다. 덩굴손은 {ActorName}가 물이 뚝뚝 떨어지고 필사적일 때까지 숨을 쉴 때마다 {ActorName}의 몸을 우유로 만듭니다.",
+      "기생충이 {ActorName}의 척추 위로 기어올라 {ActorName}의 갈비뼈에서 덩굴손으로 갈라집니다. 흡입 컵은 {ActorName}의 가슴 주위를 고정하여 {ActorName}의 젖꼭지를 당기고, 아래쪽 덩굴손은 시원하고 따끔거리는 분비물로 {ActorName}의 음핵을 두드립니다. 느린 코르크 마개 뽑이를 통해 {ActorName}에 들어가고, 기생충은 {ActorName}의 맥박에 맞춰 수축하여 내부에서 {ActorName}를 착유합니다.",
+      "기생충은 {ActorName}의 배꼽에서 부풀어 오른 다음 {ActorName}의 허리와 허벅지 주변의 덩굴손 우리로 분출합니다. 하나의 덩굴손은 {ActorName}의 가슴을 감싸고, 다른 하나는 {ActorName}의 젖꼭지에 걸쇠를 걸고, 세 번째 덩굴손은 {ActorName}의 접힌 부분을 잡아 {ActorName}의 음핵을 놀립니다. 그것은 최음제의 따뜻한 홍수로 밀어 넣은 다음 {ActorName}가 갈고 넘치게 만드는 리드미컬한 파동으로 깊게 맥동합니다."
+    ],
+    "dwemer_trap_equip": [
+      "Dwemer 장치는 {ActorName}의 가슴과 허리에 고정됩니다. 차가운 금속 컵 {ActorName}의 가슴은 {ActorName}의 젖꼭지를 놀리고, 따뜻한 웅웅거리는 소리가 {ActorName}의 음핵에 진동합니다. 얇은 바늘이 {ActorName}의 허벅지로 미끄러져 들어가 최음제를 {ActorName}의 혈액으로 직접 펌핑합니다. 메커니즘이 느리고 전문적인 스트로크로 {ActorName}의 성기를 착유하는 동안 {ActorName}는 신음하며 힘없이 갈기갈기 찢습니다.",
+      "브라스 밴드는 {ActorName}의 갈비뼈와 엉덩이를 조이고 관절식 컵은 {ActorName}의 가슴을 반죽합니다. 작은 피스톤이 {ActorName}의 젖꼭지를 애타게 하고, 진동판이 {ActorName}의 음핵에 고정되고, 미세바늘이 최음제 열을 퍼뜨려 {ActorName}의 허벅지를 관통합니다. 내부 슬리브는 기계적 인내심을 가지고 측정된 롤링 흡입, 착유 {ActorName}를 시작합니다.",
+      "Dwemer 하네스는 {ActorName}의 몸통 주위를 잠그고, 금속 꽃잎은 {ActorName}의 가슴을 감싸고 {ActorName}의 젖꼭지를 흡입합니다. 바늘이 {ActorName}의 허벅지에 가라앉고 {ActorName}의 혈액에 최음제를 펌핑하는 동안 낮은 윙윙거리는 소리가 {ActorName}의 음핵에 고동칩니다. 하부 메커니즘 피스톤은 전문적인 리듬으로 {ActorName}의 성기로 들어가 {ActorName}의 다리가 흔들릴 때까지 조였다 풀었습니다."
+    ],
+    "milking_repeat_equip": [
+      "착유 갑옷은 {ActorName}의 가슴 주위에 꼭 맞으며 마법이 부여된 컵이 그녀의 피부에 즉시 따뜻해집니다. 부드러운 진동이 리드미컬한 마사지로 꽃피우고, 그녀의 입술에서 놀란 작은 신음소리가 나옵니다. 그녀는 얼굴을 붉혔다가 갑옷이 유쾌하게 첫 번째 놀림 루틴을 시작하자 낄낄 웃었습니다.",
+      "{ActorName}가 착유 갑옷에 들어가면서 부드러운 안감이 그녀의 곡선에 완벽하게 맞춰집니다. 컵은 장난스럽게 쥐어짜는 소리와 함께 조여지고, 이어서 진정되고 따끔거리는 윙윙거리는 소리가 들립니다. 그녀는 숨을 헐떡이며 무릎을 잠시 흔들다가 기쁜 미소가 그녀의 얼굴에 떠올랐습니다. 이것은 그녀가 가장 좋아하는 장비가 될 수도 있습니다.",
+      "{ActorName}가 마지막 스트랩을 고정하는 순간 착유 갑옷이 활기차게 튀어 나옵니다. 컵이 따뜻하고 꾸준한 리듬으로 고동치기 시작하자 그녀는 완전히 당황하게 되었습니다. \"음!\" 그녀는 장치가 또 다른 열정적인 압박을 가하자 흥얼거리며 웃음을 참았습니다. 분명히 디자인에는 겸손이 포함되지 않았습니다."
+    ],
+    "living_repeat_equip": [
+      "갑옷이 경련을 일으키다가 펼쳐집니다. 살아있는 덩굴손이 {ActorName}의 가슴과 엉덩이를 감싸며 {ActorName}의 가슴을 쥐어짜고 {ActorName}의 젖꼭지를 놀립니다. 매끄러운 덩굴손 하나가 {ActorName}의 허벅지 사이를 휘감고 {ActorName}의 음핵을 게으른 원으로 쓰다듬은 다음 최음의 열기로 더 깊이 밀고 나머지는 느리고 맥동하는 파도로 {ActorName}의 즐거움을 짜냅니다.",
+      "갑옷 판은 덩굴 모양으로 부드러워져 {ActorName}의 갈비뼈와 허벅지를 감쌉니다. 빨아들이는 새싹은 {ActorName}의 가슴을 컵으로 덮고 {ActorName}의 젖꼭지를 잡아당깁니다. 아래쪽 덩굴손은 안쪽으로 미끄러지기 전에 최음제로 {ActorName}의 음핵을 칠합니다. 매 펄스마다 덩굴이 팽팽해지며 {ActorName}의 엉덩이가 갑자기 움직일 때까지 {ActorName}의 몸을 롤링 수축으로 반죽합니다.",
+      "가슴 부분은 액화되어 {ActorName}의 몸통 아래로 나선형으로 내려가 {ActorName}의 허리를 따뜻한 밴드로 고정합니다. 덩굴손으로 {ActorName}의 가슴을 컵으로 잡고 {ActorName}의 젖꼭지를 가볍게 치고, 하나는 {ActorName}의 음핵 주위를 감아 미끄러뜨리며 밀어 넣습니다. 리드미컬한 쥐어짜기 동작이 {ActorName}의 허벅지에서 {ActorName}의 배까지 이동하여 꾸준하고 신중한 스트로크로 {ActorName}의 젖을 짜냅니다."
+    ],
+    "parasite_repeat_equip": [
+      "기생충이 맥박을 뛰다가 터지고 촉수가 튀어 나와 {ActorName}의 허리를 묶고 {ActorName}의 가슴을 감싸줍니다. {ActorName}는 {ActorName}의 다리 사이로 미끄럽고 열정적으로 미끄러지듯 비명을 지릅니다. 그것은 {ActorName}의 음핵을 놀린 다음 안쪽으로 밀어 넣어 {ActorName}의 배 깊숙이 얼얼한 최음제를 펌핑합니다. 덩굴손은 {ActorName}가 물이 뚝뚝 떨어지고 필사적일 때까지 숨을 쉴 때마다 {ActorName}의 몸을 우유로 만듭니다.",
+      "기생충이 {ActorName}의 척추 위로 기어올라 {ActorName}의 갈비뼈에서 덩굴손으로 갈라집니다. 흡입 컵은 {ActorName}의 가슴 주위를 고정하여 {ActorName}의 젖꼭지를 당기고, 아래쪽 덩굴손은 시원하고 따끔거리는 분비물로 {ActorName}의 음핵을 두드립니다. 느린 코르크 마개 뽑이를 통해 {ActorName}에 들어가고, 기생충은 {ActorName}의 맥박에 맞춰 수축하여 내부에서 {ActorName}를 착유합니다.",
+      "기생충은 {ActorName}의 배꼽에서 부풀어 오른 다음 {ActorName}의 허리와 허벅지 주변의 덩굴손 우리로 분출합니다. 하나의 덩굴손은 {ActorName}의 가슴을 감싸고, 다른 하나는 {ActorName}의 젖꼭지에 걸쇠를 걸고, 세 번째 덩굴손은 {ActorName}의 접힌 부분을 잡아 {ActorName}의 음핵을 놀립니다. 그것은 최음제의 따뜻한 홍수로 밀어 넣은 다음 {ActorName}가 갈고 넘치게 만드는 리드미컬한 파동으로 깊게 맥동합니다."
+    ],
+    "dwemer_repeat_equip": [
+      "Dwemer 장치는 {ActorName}의 가슴과 허리에 고정됩니다. 차가운 금속 컵 {ActorName}의 가슴은 {ActorName}의 젖꼭지를 놀리고, 따뜻한 웅웅거리는 소리가 {ActorName}의 음핵에 진동합니다. 얇은 바늘이 {ActorName}의 허벅지로 미끄러져 들어가 최음제를 {ActorName}의 혈액으로 직접 펌핑합니다. 메커니즘이 느리고 전문적인 스트로크로 {ActorName}의 성기를 착유하는 동안 {ActorName}는 신음하며 힘없이 갈기갈기 찢습니다.",
+      "브라스 밴드는 {ActorName}의 갈비뼈와 엉덩이를 조이고 관절식 컵은 {ActorName}의 가슴을 반죽합니다. 작은 피스톤이 {ActorName}의 젖꼭지를 애타게 하고, 진동판이 {ActorName}의 음핵에 고정되고, 미세바늘이 최음제 열을 퍼뜨려 {ActorName}의 허벅지를 관통합니다. 내부 슬리브는 기계적 인내심을 가지고 측정된 롤링 흡입, 착유 {ActorName}를 시작합니다.",
+      "Dwemer 하네스는 {ActorName}의 몸통 주위를 잠그고, 금속 꽃잎은 {ActorName}의 가슴을 감싸고 {ActorName}의 젖꼭지를 흡입합니다. 바늘이 {ActorName}의 허벅지에 가라앉고 {ActorName}의 혈액에 최음제를 펌핑하는 동안 낮은 윙윙거리는 소리가 {ActorName}의 음핵에 고동칩니다. 하부 메커니즘 피스톤은 전문적인 리듬으로 {ActorName}의 성기로 들어가 {ActorName}의 다리가 흔들릴 때까지 조였다 풀었습니다."
+    ],
+    "living_attachment": [
+      "{ActorName}'s cuirass acquires a warm, clingy lining. The chest has supplied a wardrobe companion with terrible boundaries.",
+      "Soft tendrils settle beneath {ActorName}'s armor, fitting themselves with suspicious enthusiasm. Her outfit has developed opinions about personal space."
+    ],
+    "parasite_attachment": [
+      "A hungry little stowaway settles beneath {ActorName}'s armor. Apparently, the treasure chest thought her outfit needed company.",
+      "{ActorName} discovers that her latest treasure has moved into her cuirass. The clingy tenant seems delighted; rent negotiations will have to wait."
+    ],
+    "dwemer_attachment": [
+      "Concealed Dwemer fittings click into place beneath {ActorName}'s cuirass. Impressive engineering; questionable manners.",
+      "A neat series of clicks announces a hidden upgrade to {ActorName}'s armor. Ancient craftsmanship, a snug fit, and absolutely no instruction manual."
+    ]
+  }
+}

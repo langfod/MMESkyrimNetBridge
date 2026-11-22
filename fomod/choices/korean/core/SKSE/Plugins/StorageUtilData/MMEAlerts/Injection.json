@@ -1,0 +1,39 @@
+{
+  "_authoring": {
+    "entries": {
+      "lines": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Provide the shared default erotic notification after a successful living or parasite armor effect."
+      },
+      "tiers.low.lines": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add low-tier erotic flavor after a successful living or parasite armor effect."
+      },
+      "tiers.medium.lines": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add medium-tier erotic flavor after a successful living or parasite armor effect."
+      },
+      "tiers.high.lines": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add high-tier erotic flavor after a successful living or parasite armor effect."
+      },
+      "tiers.extreme.lines": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add extreme-tier erotic flavor after a successful living or parasite armor effect."
+      }
+    }
+  },
+  "tiers": {
+    "low": {},
+    "medium": {},
+    "high": {},
+    "extreme": {}
+  },
+  "lines": [
+    "{actor}는 덩굴손이 젖꼭지를 찌르고 내부에 따뜻한 무언가를 펌핑하자 숨이 막힙니다.",
+    "촉수는 {actor}의 젖꼭지를 찌르고 그녀의 가슴에 따뜻한 자극제를 주입합니다.",
+    "{actor}는 덩굴손이 젖꼭지를 뚫고 펌핑을 시작하자 몸을 떨었습니다.",
+    "덩굴손이 {actor}의 젖꼭지를 각각 찌르고 가슴이 따뜻하고 무거워집니다.",
+    "{actor}의 젖꼭지는 촉수가 그녀의 가슴에 강력한 무언가를 주입하면서 꿈틀거립니다."
+  ]
+}

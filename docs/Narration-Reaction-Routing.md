@@ -22,3 +22,5 @@ Validated with scoped template previews and executable routing/composition tests
 Actual post-install speech and behavior in third-party prompt overrides require
 in-game acceptance. Prompt separation reduces instruction leakage; it is not a
 guarantee that every model follows the requested format.
+
+Private player self-comments request the configured SkyrimNet default model (empty API variant). First-time player conversion chooses surprise, curiosity, or amusement and addresses the player herself. Previous wording is available only when the player has a stored prior line in the loaded save. NPC conversion goes directly to SkyrimNet with the affected NPC speaking to the player. Master Papyrus logging records the route and player cue.

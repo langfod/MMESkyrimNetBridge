@@ -21,7 +21,7 @@
       }
     },
     "build_tentacle_effect_narration_1": {
-      "template": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
+      "template": "{actor}：{content}。活体或寄生护甲带来的感觉愉悦、俏皮又荒唐，角色并不害怕。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Keep the wearer's reaction focused on the reported living or parasite armor effect, with playful erotic flavor."

@@ -64,8 +64,8 @@ Assert-Match $api 'Function RegisterTimedArmor' "Public registration facade is m
 Assert-Match $api 'Function ReleaseTimedArmor' "Public release facade is missing."
 Assert-Match $fomod "C5Kev's Tentacled Terrors Of Tamriel 3BA\.esp" "FOMOD C5Kev auto-detection is missing."
 Assert-Match $fomod 'DwarvenDeviousCuirass\.esp' "FOMOD Dwemer auto-detection is missing."
-Assert-Match $fomod 'Trap Treasure Chest with Tentacle Armor' "Requested Tentacle Armor FOMOD label is missing."
-Assert-Match $fomod 'Trap Treasure Chest with Devious Dwemer Armor' "Requested Dwemer Armor FOMOD label is missing."
+Assert-Match $fomod 'Tentacle Armor Traps' "Requested Tentacle Armor FOMOD label is missing."
+Assert-Match $fomod 'Devious Dwemer Armor Traps' "Requested Dwemer Armor FOMOD label is missing."
 if ($notifications.stringList.unequip_resisted.Count -lt 4) { throw "Timed armor needs at least four playful removal messages." }
 Assert-Match $build 'TimedArmorNotifications\.json' "Build must package the editable timed-armor notification pool."
 Assert-Match $dialogue 'GetRegisteredArmorClass\(lockedArmor\)' "Vendor removal must classify the exact registered locked armor."

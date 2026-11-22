@@ -15,35 +15,35 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_armor_equip_1": {
-      "template": "{actor} equipped milking armor; its suction cups attached to her breasts.",
+      "template": "{actor}穿上挤奶护甲，吸奶罩已贴上乳房。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add erotic flavor to a reaction when a character equips milking armor."
       }
     },
     "narrate_armor_equip_2": {
-      "template": "Living armor wraps around {actor}, moving against her.",
+      "template": "活体护甲缠住{actor}，贴着她的身体蠕动。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add playful erotic flavor when a character equips living armor."
       }
     },
     "narrate_armor_equip_3": {
-      "template": "Living Parasite armor attaches to {actor}, moving against her.",
+      "template": "活体寄生护甲附上{actor}，贴着她的身体蠕动。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Add erotic flavor when a character equips parasite armor."
       }
     },
     "narrate_armor_equip_4": {
-      "template": " This armor sprang from a trapped treasure chest and unexpectedly wrapped around {actor}.",
+      "template": " 这套护甲从设有陷阱的宝箱里弹出，冷不丁缠住了{actor}。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Describe the surprise of armor being forced onto the affected character by a trap."
       }
     },
     "narrate_armor_strip_1": {
-      "template": "{actor}'s {armorName} came off because of her milk-swollen breasts.",
+      "template": "{actor}的乳房被奶水撑得太满，{armorName}从身上脱落了。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a character react to armor coming off as milk-heavy breasts outgrow it."

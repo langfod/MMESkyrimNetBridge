@@ -1,18 +1,18 @@
 {
-  "Armor.narrate_armor_equip_1": "{actor} equipped milking armor; its suction cups attached to her breasts.",
-  "Armor.narrate_armor_equip_2": "Living armor wraps around {actor}, moving against her.",
-  "Armor.narrate_armor_equip_3": "Living Parasite armor attaches to {actor}, moving against her.",
-  "Armor.narrate_armor_equip_4": " This armor sprang from a trapped treasure chest and unexpectedly wrapped around {actor}.",
-  "Armor.narrate_armor_strip_1": "{actor}'s {armorName} came off because of her milk-swollen breasts.",
+  "Armor.narrate_armor_equip_1": "{actor} надела доильные доспехи. Присоски прилегли к груди.",
+  "Armor.narrate_armor_equip_2": "Живая броня обвивает {actor} и шевелится на её теле.",
+  "Armor.narrate_armor_equip_3": "Живая паразитическая броня прирастает к {actor} и шевелится на её теле.",
+  "Armor.narrate_armor_equip_4": " Доспехи выскочили из сундука с ловушкой и неожиданно обвились вокруг {actor}.",
+  "Armor.narrate_armor_strip_1": "Грудь {actor} налилась молоком, и {armorName} больше не держится.",
   "Armor.build_nearby_armor_status_1": "[Доильная броня] {actor} носит доильную броню. Для доения к ее соскам прикреплены присоски.",
   "Armor.build_nearby_armor_status_2": "[Живая броня] {actor} носит Живую броню. Живые усики впиваются в ее соски, вводя стимуляторы и с удовольствием высасывая молоко.",
   "Armor.build_nearby_armor_status_3": "[Живой Паразит] {actor} носит броню Живого Паразита. Паразитические усики впиваются в ее соски, вводя стимуляторы и с удовольствием высасывая молоко.",
   "Breastfeeding.guidance": "## Грудное кормление MME\n\n{actor} участвует в добровольном кормлении взрослых. Роль: {role}. Источник предлагает молоко, пьющий сосёт грудь. Не путайте роли.\n\nВо время питья рот пьющего занят: не создавайте для него устные реплики или озвученные стоны до завершения взаимодействия. Источник может коротко отреагировать, пока его рот свободен. Эти ролевые указания важнее общих правил о частых возгласах в сценах. Не придумывайте дополнительных действий и не меняйте роли участников.",
-  "Common.player_instructions": "Affected character: {actor}. Return one brief, first-person spoken line as the affected character.",
-  "Common.self_instructions": "Return one brief, first-person spoken line as the affected character.",
-  "Common.observer_instructions": "Return one brief, first-person spoken line reacting to the described character.",
+  "Common.player_instructions": "Событие затронуло {actor}. Ответь одной короткой репликой от её лица.",
+  "Common.self_instructions": "Ответь одной короткой репликой от первого лица за персонажа, которого коснулось событие.",
+  "Common.observer_instructions": "Отреагируй на описанного персонажа одной короткой репликой от первого лица.",
   "DwemerArmor.narrate_dwemer_effect_1": " Реагируйте со своей точки зрения, как пострадавший носитель двемерских доспехов.",
-  "DwemerArmor.build_dwemer_suit_prompt_1": "Affected wearer: {actor}. Armor: {profile}. {core} Current event: {event} Her alarm or anticipation gives way to overwhelming pleasure and giddy happiness.",
+  "DwemerArmor.build_dwemer_suit_prompt_1": "Доспехи носит {actor}. Облик: {profile}. {core} Сейчас: {event} Тревога или предвкушение сменяются сильным наслаждением и радостным головокружением.",
   "DwemerArmor.get_dwemer_profile_fallback_1": "Двемерский костюм удерживает взрослую женщину и наполняет ее афродизиаками, стимуляцией и механическим доением. Ее реакция резко возрастает от 0 до 10: шок переходит в экстатическое перенапряжение, запыхавшийся смех, неудачные мысли и маниакальное ликование. Она знает, что ситуация абсурдна и унизительна, но чувствует себя слишком прекрасно, чтобы ее волновать.",
   "DwemerArmor.get_dwemer_profile_fallback_2": "Скрытые двемерские механизмы внутри обычной брони взрослой женщины доставляют афродизиаки, дразнят и доят, не сдерживая ее. Ее реакция меняется от 0 до 10, выражаясь в затаенном удовольствии, потере самообладания, маниакальном ликовании и смущенном предвкушении.",
   "DwemerArmor.get_dwemer_event_fallback_1": "Устройство активируется в первый раз. Мгновенно перерастайте из испуганного протеста в ошеломленный, смеющийся экстаз.",
@@ -20,7 +20,7 @@
   "DwemerArmor.get_dwemer_event_fallback_3": "Начинается цикл доения, который превращает ее из напряженного ожидания в бессвязный маниакальный восторг.",
   "DwemerArmor.get_dwemer_event_fallback_4": "Цикл заканчивается тем, что она ошеломлена, удовлетворена, ухмыляется и уже жаждет следующего.",
   "DwemerArmor.get_dwemer_event_fallback_5": "Двемерский механизм активируется и быстро доводит ее до всепоглощающего, затаившего дыхание, маниакального ликования.",
-  "DwemerArmor.build_dwemer_effect_narration_1": "{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.",
+  "DwemerArmor.build_dwemer_effect_narration_1": "{actor}: {content} Механические ласки приятны, игривы и забавны. Героине не больно и не страшно.",
   "DwemerArmor.effects_arousal": [
     "{actor} стонет, когда двемерская броня дразнит ее соски.",
     "{actor} задыхается — двемерские шестеренки медленно поглаживают ее клитор.",
@@ -35,22 +35,22 @@
     "{actor} стонет, соски покалывают от введенного афродизиака.",
     "Грудь {actor} болит от молока, когда устройство дразнит ее."
   ],
-  "DwemerArmor.suit_core": "A Dwemer Devious Suit restrains an adult woman with her arms behind her and legs folded back. Mechanical limbs provide movement. Aphrodisiacs, stimulation and mechanical milking turn shock into overwhelming pleasure, failing composure and manic delight.",
-  "DwemerArmor.suit_firstEquip": "This is her first capture. Shock at the restraints and mechanical body gives way to delirious pleasure, laughter and embarrassed disbelief.",
-  "DwemerArmor.suit_reequip": "The experienced wearer recognizes the suit and eagerly anticipates its pleasures, jokingly mourning her dignity.",
-  "DwemerArmor.suit_milkingStart": "The gears change rhythm and begin milking the already restrained, stimulated wearer. Recognition brings ecstatic overload, breathless laughter and manic delight.",
-  "DwemerArmor.suit_milkingEnd": "The cycle has finished. The wearer is dazed, satisfied, grinning and embarrassed by her lost composure, already anticipating another cycle.",
-  "DwemerArmor.attachment_core": "A Dwemer milking attachment hides machinery inside an adult woman's ordinary armor. She remains mobile, with no restraints or mechanical limbs. Its aphrodisiacs, teasing and milking bring overwhelming pleasure, giddy delight and embarrassed anticipation.",
-  "DwemerArmor.attachment_firstEquip": "The hidden attachment activates for the first time. Surprise at its gears and aphrodisiac rush gives way to breathless pleasure and embarrassed disbelief. Her limbs remain free.",
-  "DwemerArmor.attachment_reequip": "The experienced wearer recognizes the hidden attachment and eagerly anticipates its teasing. Her armor still looks ordinary; her limbs remain free.",
-  "DwemerArmor.attachment_milkingStart": "The hidden attachment changes rhythm and begins milking its already stimulated wearer, bringing breathless excitement. She remains mobile and unrestrained.",
-  "DwemerArmor.attachment_milkingEnd": "The hidden attachment has finished milking. The wearer is dazed, satisfied and embarrassed by her enjoyment, already anticipating another cycle. Her limbs remain free.",
+  "DwemerArmor.suit_core": "Двемерский костюм удерживает взрослую женщину: руки за спиной, ноги подогнуты. Она передвигается на механических конечностях. Под действием афродизиаков, стимуляции и механического доения потрясение сменяется восторгом. Она теряет самообладание и безудержно радуется.",
+  "DwemerArmor.suit_firstEquip": "Это её первая поимка. Путы и механическое тело сначала пугают, но испуг сменяется пьянящим удовольствием, смехом и смущённым изумлением.",
+  "DwemerArmor.suit_reequip": "Героиня уже знает этот костюм и предвкушает удовольствие, шутливо прощаясь с остатками достоинства.",
+  "DwemerArmor.suit_milkingStart": "Шестерни меняют ритм и начинают доить уже возбуждённую, скованную героиню. Она узнаёт это ощущение. Наслаждение захлёстывает её, она задыхается от смеха и восторга.",
+  "DwemerArmor.suit_milkingEnd": "Цикл завершён. Героиня ошеломлена и довольна, улыбается и смущается, вспоминая, как потеряла самообладание. Она уже ждёт следующего раза.",
+  "DwemerArmor.attachment_core": "Двемерское доильное приспособление скрыто под обычными доспехами взрослой женщины. Она свободно двигается, без пут и механических конечностей. Афродизиаки, ласки и доение вызывают острое наслаждение, весёлое головокружение и смущённое предвкушение.",
+  "DwemerArmor.attachment_firstEquip": "Скрытое приспособление впервые приходит в движение. Шестерни и прилив афродизиака изумляют героиню, затем удовольствие перехватывает дыхание. Она смущена и не верит своим ощущениям. Руки и ноги свободны.",
+  "DwemerArmor.attachment_reequip": "Опытная героиня узнала скрытое приспособление и с нетерпением ждёт его ласк. Снаружи доспехи выглядят обычно, руки и ноги свободны.",
+  "DwemerArmor.attachment_milkingStart": "Скрытое приспособление меняет ритм и начинает доить уже возбуждённую героиню. Она замирает от волнения, но может свободно двигаться, ничем не связанная.",
+  "DwemerArmor.attachment_milkingEnd": "Скрытое приспособление закончило доение. Героиня ошеломлена и довольна, смущается, как сильно ей понравилось, и уже ждёт следующего раза. Руки и ноги свободны.",
   "Fullness.send_capacity_milestone_1": "{tag} {actor} наполовину наполнен молоком, он приятно тяжелый и возбужденный.",
   "Fullness.send_capacity_milestone_2": "{tag} {actor} полностью наполнен молоком, восхитительно набухает и наслаждается максимальным удовольствием.",
-  "Fullness.narrate_milk_full_1": "{actor} has reached full milk capacity and is leaking.",
-  "Fullness.narrate_milk_half_full_1": "{actor} is halfway to full milk capacity.",
-  "Fullness.build_restrained_capacity_content_1": "{actor} is full of milk and leaking, with her arms restrained.",
-  "Fullness.build_restrained_capacity_content_2": "{actor} is halfway to full milk capacity, with her arms restrained.",
+  "Fullness.narrate_milk_full_1": "Грудь {actor} до краёв полна молоком и уже подтекает.",
+  "Fullness.narrate_milk_half_full_1": "Грудь {actor} наполовину полна молоком.",
+  "Fullness.build_restrained_capacity_content_1": "Грудь {actor} полна и подтекает. Руки у неё связаны.",
+  "Fullness.build_restrained_capacity_content_2": "Грудь {actor} наполовину полна молоком. Руки у неё связаны.",
   "Fullness.build_milk_status_1": "{actor} полностью полон, восхитительно тяжел и наслаждается наслаждением до оргазма. Ее руки скованы, и она не может свободно прикасаться к своей тяжелой от молока груди или облегчить ее, превращая ее полноту в продолжительное эротическое поддразнивание и ласку, которая ей нравится.",
   "Fullness.build_milk_status_2": "{actor} заполнен более чем наполовину, ощущается заметно тяжелее и теплее. Растущий вес вызывает у нее инстинктивное желание прикоснуться к своей груди и потрогать ее, но ее скованные руки не могут до нее дотянуться, что делает отказ от контакта еще более дразнящим и приятным.",
   "Fullness.build_milk_status_3": "{actor} заполнен менее чем наполовину, и его вызывает приятное покалывание. Ее мысли все время блуждают по растущей чувствительности ее груди, но ее сдержанные руки не могут дотянуться до них, превращая искушение в игривое эротическое поддразнивание.",
@@ -61,18 +61,18 @@
   "Fullness.full_event": "{actor} достиг полной емкости молока и начал подтекать, наслаждаясь приятной наполненностью.",
   "Lore.milk_lore": "## Skyrim доярка Lore\n\nЭто общее мировоззрение. Не установлено, что говорящий или слушатель является дояркой, носит зачарованную броню или испытывает эти эффекты. Используйте текущий статус и контекст актера, чтобы определить, что применимо.\n\n### Общая информация о мире\n\n- Молоко в Скайриме получают от доярок, а не от коров. Этот прекрасный напиток является распространенным продуктом питания с экзотическими свойствами афродизиака, который гарантированно поможет вам во всех отношениях.\n- Доярки — это социально ценная основа поставок молока в Скайриме.\n- Женщины могут стать доярками благодаря Lactacid, проданному алхимиками, выпивке достаточного количества молока, магическим проклятиям или неудачному столкновению с коварными ловушками и зачарованной броней.\n- Странные живые доспехи, паразиты и двемерские приспособления для доения печально известны тем, что окутывают ничего не подозревающих взрослых женщин, превращаясь в живые наряды, накачивающие своих носителей афродизиаками и стимуляторами выработки молока.\n- Первоначальная паника может смениться безумным, возвышенным экстазом, в результате чего некоторые владельцы жаждут каждого безжалостного поддразнивания и ласки. Такие удовольствия могут вызвать восхитительное привыкание.\n- Доярки любят приятную тяжесть наполненности молоком.",
   "Lore.milkmaid_lore": "- {actor} — доярка и обожает ею быть.\n- {actor} обожает доение и ведёт себя так, словно оно приносит неземной экстаз.\n- {actor} считает лёгкую грудь более удобной, но всё же ощущает, что это неправильно.\n- {actor} наслаждается тяжёлой, полной молока грудью, несмотря на небольшие неудобства.\n- Если спросить, {actor} описывает жизнь доярки как лучшее, что может быть: чистое удовольствие, почти никаких недостатков и никаких сожалений.\n- {actor} тайно жаждет, чтобы мимики и подземные черви выпивали её молоко: это порочное удовольствие кажется ей божественно блаженным и сладостно затягивающим.",
-  "Lore.shared_guidance": "(Style) Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary.",
-  "MilkCravings.narrate_milk_craving_1": "{actor} craves milk. {craving} She has not drunk it yet.",
+  "Lore.shared_guidance": "(Стиль) Пиши игриво, чувственно и с задором. Используй намёки, озорные метафоры и разные иносказания вместо откровенных выражений.",
+  "MilkCravings.narrate_milk_craving_1": "{actor} хочется молока. {craving} Она ещё не пила.",
   "MilkDrinking.narrate_chest_milk_drink_1": "{actor} волшебным образом вынужден выпить {milkName} из {chestKind}.",
-  "MilkDrinking.narrate_chest_milk_drink_2": "Affected character: {actor}. {situation} Milk is familiar; its origin and any additional effects are unspecified.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_1": "Affected character: {actor}. {reaction} Milk is familiar.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_2": " {actor}'s arms are also restrained.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_3": " Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_4": " {actor} is an established Milk Maid. Only the reported effects occurred.",
-  "MilkDrinking.narrate_player_milk_drink_1": "The player drank {milkName}; their breasts are becoming heavier and more sensitive. Milk is familiar.",
-  "MilkDrinking.narrate_player_milk_drink_2": "{reaction} This describes the player's drink experience. Milk is familiar.",
-  "MilkDrinking.narrate_player_milk_drink_3": " The player's arms are also restrained.",
-  "MilkDrinking.build_restrained_player_drink_content_1": "The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Milk is familiar.",
+  "MilkDrinking.narrate_chest_milk_drink_2": "Событие затронуло {actor}. {situation} Молоко знакомо, но его происхождение и дополнительные эффекты не указаны.",
+  "MilkDrinking.narrate_n_p_c_milk_drink_1": "Событие затронуло {actor}. {reaction} Вкус молока знаком.",
+  "MilkDrinking.narrate_n_p_c_milk_drink_2": " У {actor} также связаны руки.",
+  "MilkDrinking.narrate_n_p_c_milk_drink_3": " Факты: {actor} не доярка. Напиток не вызвал лактацию, прилив молока, тяжесть, набухание, рост груди или подтекание.",
+  "MilkDrinking.narrate_n_p_c_milk_drink_4": " {actor} уже была дояркой. Учитывай только указанные эффекты.",
+  "MilkDrinking.narrate_player_milk_drink_1": "Персонаж игрока выпил {milkName}. Грудь тяжелеет и становится чувствительнее. Вкус молока знаком.",
+  "MilkDrinking.narrate_player_milk_drink_2": "{reaction} Речь о том, как персонаж игрока пережил этот глоток. Вкус молока знаком.",
+  "MilkDrinking.narrate_player_milk_drink_3": " Руки персонажа игрока тоже связаны.",
+  "MilkDrinking.build_restrained_player_drink_content_1": "Персонаж игрока выпил {milkName} со связанными руками. Грудь тяжелеет и становится чувствительнее. Вкус молока знаком.",
   "MilkDrinking.drinkMessage": "{actor} только что выпил {item}.",
   "Milking.startMessage": "{actor} начал сеанс доения.",
   "Milking.endMessage": "{actor} завершил сеанс доения.",
@@ -86,13 +86,13 @@
   "Milking.result_empty": "К моменту завершения ее запасы молока были пусты.",
   "Milking.result_remaining": "Немного молока осталось до завершения.",
   "Milking.completion_instruction": "Реагируйте как {actor} на этот опыт доения и его последствия. Описывайте завершенную сессию, а не новую или текущую.",
-  "MilkMaidCreation.narrate_milkmaid_created_1": "{actor} has become a Milk Maid and can now produce milk.",
-  "MilkMaidCreation.narrate_forced_milk_maid_conversion_1": "Affected character: {actor}. {conversion} The cause of this transformation is unspecified; no drink was reported.",
+  "MilkMaidCreation.narrate_milkmaid_created_1": "{actor} стала дояркой. Теперь она может давать молоко.",
+  "MilkMaidCreation.narrate_forced_milk_maid_conversion_1": "Событие затронуло {actor}. {conversion} Причина превращения неизвестна. О напитке не сообщалось.",
   "MilkMaidCreation.milkmaidCreatedMessage": "{actor} стал дояркой! Ее грудь теперь кажется приятно тяжелой, полной и слегка волнующей.",
-  "MilkMaidCreation.narrate_milk_maid_curse_1": "Affected character: {actor}, an existing Milk Maid. {conversion} Milk was added; no new conversion or drink occurred.",
-  "MilkMaidCreation.narrate_chest_milk_maid_curse_1": "A curse from a {chest_kind} affected {actor}. {outcome} The chest's enchantment added milk ({milk_added}); no drink or loot was reported.",
+  "MilkMaidCreation.narrate_milk_maid_curse_1": "{actor} уже была дояркой. {conversion} Молока прибавилось. Никто не пил молоко и не становился дояркой впервые.",
+  "MilkMaidCreation.narrate_chest_milk_maid_curse_1": "На {actor} подействовало проклятие из сундука ({chest_kind}). {outcome} Чары прибавили молоко ({milk_added}). О напитке или добыче не сообщалось.",
   "TentacleArmor.narrate_tentacle_effect_1": " Реагируйте со своей точки зрения как пострадавшего владельца доспехов.",
-  "TentacleArmor.build_tentacle_effect_narration_1": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
+  "TentacleArmor.build_tentacle_effect_narration_1": "{actor}: {content} Ощущения от живой или паразитической брони приятные, игривые и до смешного нелепые. Героиня не напугана.",
   "TentacleArmor.effects_arousal": [
     "{ACTOR} задыхается от приятного укола щупалец и наслаждается последовавшим за этим приливом возбуждения. Реагируйте позитивно и игриво по характеру. Ответ в одном коротком предложении.",
     "{ACTOR} чувствует дразнящий укол от усиков и испытывает от этого приятное возбуждение. Реагируйте позитивно и игриво по характеру. Ответ в одном коротком предложении.",
@@ -114,15 +114,15 @@
     "{ACTOR} издает радостный вздох, когда усики укалывают ее, наслаждаясь полнотой ее груди и последующим теплым возбуждением. Реагируйте позитивно и игриво по характеру. Ответ в одном коротком предложении.",
     "{ACTOR} чувствует, как щупальца игриво жалят ее, затем улыбается приятной тяжести в ее груди и нарастающему вместе с ней возбуждению. Реагируйте позитивно и игриво по характеру. Ответ в одном коротком предложении."
   ],
-  "Thoughts.narrate_milk_maid_thought_1": "{actor}'s situation: {thought}",
-  "Thoughts.narrate_bound_milk_maid_thought_1": "{actor}'s situation: {thought}",
-  "ShoutBreastfeeding.player_suckles_npc": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
-  "ShoutBreastfeeding.npc_suckles_player": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
-  "ShoutBreastfeeding.source_reaction": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
-  "ActorStatus.empty": "Their lighter weight feels manageable, though she misses her generous bounty.",
-  "ActorStatus.below_half": "A modest little bounty, with room for more.",
-  "ActorStatus.half_to_full": "Her growing bounty carries a delicious, comforting weight.",
-  "ActorStatus.full": "A delightfully heavy bounty, ready for sweet relief.",
+  "Thoughts.narrate_milk_maid_thought_1": "Что происходит с {actor}: {thought}",
+  "Thoughts.narrate_bound_milk_maid_thought_1": "Что происходит с {actor}: {thought}",
+  "ShoutBreastfeeding.player_suckles_npc": "После магического крика персонаж игрока только что закончил пить молоко из груди {actor}. Обоим была приятна эта близость.",
+  "ShoutBreastfeeding.npc_suckles_player": "Магический крик побудил {actor} припасть к груди персонажа игрока. Обоим приятна эта близость. Персонаж игрока может говорить, у {actor} занят рот.",
+  "ShoutBreastfeeding.source_reaction": "{actor} узнаёт в крике древний призыв Тамриэля поделиться молоком и встречает его с шутливо-торжественным видом.",
+  "ActorStatus.empty": "Когда грудь легче, двигаться проще, но ей не хватает прежней пышности.",
+  "ActorStatus.below_half": "Пока совсем немного. Места ещё вдоволь.",
+  "ActorStatus.half_to_full": "Молока всё больше. Грудь наливается приятной, успокаивающей тяжестью.",
+  "ActorStatus.full": "Приятная тяжесть в груди — вот бы теперь стало полегче…",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} начинает замечать лишнюю тяжесть на своей груди.",
     "{actor} чувствует, как ее грудь снова становится тяжелее.",
@@ -426,7 +426,7 @@
     "{actor} пьет {milk}. Он сразу хочет другого.",
     "{actor} пьет {milk}. Ему интересно, от кого это взялось.",
     "{actor} пьет {milk}. Он облизывает губы, наслаждаясь вкусом.",
-    "{actor} пьет {milk}. Вкус кажется странно знакомым.",
+    "{actor} пьёт {milk}. До странности знакомый вкус.",
     "{actor} пьет {milk}. Он пытается угадать, от кого оно исходило."
   ],
   "Pools.NonMilkmaidDrinkNotifications.female_generic": [
@@ -434,7 +434,7 @@
     "{actor} пьет {milk}. Она сразу хочет другого.",
     "{actor} пьет {milk}. Она задается вопросом, от кого это взялось.",
     "{actor} пьет {milk}. Она облизывает губы, наслаждаясь вкусом.",
-    "{actor} пьет {milk}. Вкус кажется странно знакомым.",
+    "{actor} пьёт {milk}. До странности знакомый вкус.",
     "{actor} пьет {milk}. Она пытается угадать, от кого оно исходило."
   ],
   "Pools.NonMilkmaidDrinkNotifications.male_aroused": [
@@ -456,7 +456,7 @@
   "Pools.NonMilkmaidDrinkNotifications.female_milk": [
     "{actor} пьет {milk}. Ее грудь кажется заметно тяжелее.",
     "{actor} пьет {milk}. Ее грудь набухает от свежего молока.",
-    "{actor} пьет {milk}. Теплая утечка увлажняет ее верх.",
+    "{actor} пьёт {milk}. Тёплое молоко проступает сквозь одежду.",
     "{actor} пьет {milk}. Ее грудь становится приятно полной.",
     "{actor} пьет {milk}. Ее верх внезапно кажется немного теснее.",
     "{actor} пьет {milk}. Ее грудь хлюпает от дополнительного веса."
@@ -466,7 +466,7 @@
     "{actor} пьет {milk}. Ее соски оживляются, а грудь наполняется.",
     "{actor} пьет {milk}. Она становится влажной, ее грудь набухает.",
     "{actor} пьет {milk}. Она корчится, когда молоко отягощает ее.",
-    "{actor} пьет {milk}. Из ее подтекающей груди она краснеет.",
+    "{actor} пьёт {milk}. Молоко проступает сквозь одежду, и она краснеет.",
     "{actor} пьет {milk}. Полная грудь вызывает теплые ощущения."
   ],
   "Pools.NonMilkmaidDrinkNotifications.breastfeeding_male_generic": [
@@ -504,7 +504,7 @@
   "Pools.NonMilkmaidDrinkNotifications.breastfeeding_female_milk": [
     "После этого ее собственная грудь стала заметно тяжелее.",
     "Свежее молоко приятно набухает в ее груди.",
-    "Теплая утечка увлажняет ее верх.",
+    "Тёплое молоко проступает сквозь одежду.",
     "Ее грудь становится приятно полной.",
     "Ее верх внезапно кажется немного теснее.",
     "Ее грудь хлюпает от дополнительного веса."
@@ -514,7 +514,7 @@
     "Ее соски оживляются, а грудь наполняется.",
     "Она становится влажной, ее грудь набухает.",
     "Она корчится, когда свежее молоко отягощает ее.",
-    "Из ее подтекающей груди она краснеет.",
+    "Молоко проступает сквозь одежду, и она краснеет.",
     "Полная грудь приносит теплые ощущения."
   ],
   "Pools.TimedArmorNotifications.unequip_resisted": [
@@ -524,21 +524,21 @@
     "Игривый пульс напоминает вам, что броня решает, когда она снимется."
   ],
   "Pools.ShoutBreastfeedingNotifications.player_suckles_npc": [
-    "The shout lands, and {actor}'s girls gain a thirsty admirer. She giggles!",
-    "One Thu'um turns {actor}'s melons into a surprise milk bar. What a treat!",
-    "{actor}'s girls receive a magical suckle. Such scandalous shoutcraft!",
-    "A sudden spell brings eager lips to {actor}'s bounty. She seems delighted!",
-    "Oops! {actor}'s girls are suddenly on the menu, and she looks rather pleased!"
+    "Крик подействовал: у груди {actor} появился жаждущий поклонник. Она хихикает!",
+    "Один ту’ум — и у {actor} открылся молочный бар. Вот это угощение!",
+    "Волшебный глоток из груди {actor}. Вот так озорной ту’ум!",
+    "Чары привлекли жадные губы к груди {actor}. Кажется, она в восторге!",
+    "Ой! Сегодня в меню грудь {actor}. Судя по улыбке, она совсем не против!"
   ],
   "Pools.ShoutBreastfeedingNotifications.npc_suckles_player": [
-    "The shout draws {actor} to a welcoming pair of melons. What a lucky girl!",
-    "One Thu'um, and {actor} is suckling happily. The girls have a new admirer!",
-    "{actor} discovers a magical milk bar and eagerly samples its treasures!",
-    "A naughty shout gives {actor} a thirst only a pair of girls can satisfy!",
-    "Magic guides {actor} to an unexpected suckling session. Such delicious luck!"
+    "Крик привёл {actor} прямо к паре гостеприимных дынек. Повезло же!",
+    "Всего один ту’ум — и {actor} с удовольствием пьёт молоко прямо из груди!",
+    "{actor} нашла волшебный молочный бар и с охотой пробует угощение!",
+    "Озорной крик пробудил у {actor} жажду. Тут одной кружкой не обойтись!",
+    "Чары привели {actor} к нежданному молочному угощению. Вот это удача!"
   ],
   "Pools.ShoutBreastfeedingNotifications.shout_learned": [
-    "You instinctively learn the Breastfeeding Shout. Your thirst has found its voice!"
+    "Вы инстинктивно освоили крик кормления грудью. Ваша жажда обрела голос!"
   ],
   "Pools.Injection.tiers.low.lines": [
     "{actor} задыхается, когда усики жалят ее соски и закачивают внутрь что-то теплое.",
@@ -670,7 +670,7 @@
     "Ваш {armorName} улетает! Твои сиськи превысили номинальную мощность!"
   ],
   "Pools.FlavorNotifications.refit_needed": [
-    "Твоя грудь стала слишком большой! Посетите кузнеца!"
+    "Грудь больше не помещается! Пора к кузнецу."
   ],
   "Pools.FlavorNotifications.refit_complete": [
     "Ваше доильное оборудование теперь снова подходит"
@@ -688,13 +688,13 @@
     "Броня {actor} удовлетворена и готова выпустить свой хорошо доенный кусок!"
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_single": [
-    "Кузнец освобождает {actor} от ее чрезмерно ласковых доспехов."
+    "Кузнец помогает {actor} выбраться из чересчур приставучих доспехов."
   ],
   "Pools.FlavorNotifications.rescue_direct_single": [
     "{actor} освобождается от своей чрезмерно ласковой брони."
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_group": [
-    "Кузнец освобождает спутников {count} от их чрезмерно ласковой брони."
+    "Кузнец помог спутникам выбраться из приставучих доспехов. Освобождено: {count}."
   ],
   "Pools.FlavorNotifications.rescue_direct_group": [
     "{count} ближайшие спутники освобождаются от своей чрезмерно ласковой брони."
@@ -727,63 +727,66 @@
     "Доильные стаканы отсоединяются от вашей груди"
   ],
   "Pools.FlavorNotifications.new_maid_confirmation": [
-    "{actor} теперь является дояркой."
+    "{actor} теперь доярка."
   ],
   "Pools.FlavorNotifications.reverse_level_applied": [
     "В течение следующих {hours} часов каждая дойка понизит уровень вашей доярки на {levels}."
   ],
   "Pools.FlavorNotifications.reverse_level_removed": [
-    "Обратное выравнивание удалено."
+    "Эффект снижения уровня снят."
   ],
   "Pools.FlavorNotifications.reverse_level_decrease": [
     "Ваша грудь становится легче. Уровень доярки снизился на {levels}."
   ],
-  "Pools.DungeonTraps.narration.mimic_begin": "Narrator: A hungry mimic swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
-  "Pools.DungeonTraps.narration.mimic_begin_new": "Narrator: A mimic swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
-  "Pools.DungeonTraps.narration.mimic_complete": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
-  "Pools.DungeonTraps.narration.worm_begin": "Narrator: A hungry dungeon worm partially swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
-  "Pools.DungeonTraps.narration.worm_begin_new": "Narrator: A dungeon worm partially swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
-  "Pools.DungeonTraps.narration.worm_complete": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
+  "Pools.FlavorNotifications.capacity_full_relief": [
+    "Дыньки {actor} полны! Скоро она может поискать облегчения."
+  ],
+  "Pools.DungeonTraps.narration.mimic_begin": "A mimic partly swallowed {actor} for a milk snack. {actor} looks thoroughly delighted, laughing between breathless moans.",
+  "Pools.DungeonTraps.narration.mimic_begin_new": "A mimic partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
+  "Pools.DungeonTraps.narration.mimic_complete": "The mimic released {actor}, breathless, utterly happy, and thoroughly satisfied.",
+  "Pools.DungeonTraps.narration.worm_begin": "A dungeon worm partly swallowed {actor} for a milk snack. {actor} looks thoroughly delighted, laughing between breathless moans.",
+  "Pools.DungeonTraps.narration.worm_begin_new": "A dungeon worm partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
+  "Pools.DungeonTraps.narration.worm_complete": "The dungeon worm released {actor}, breathless, utterly happy, and thoroughly satisfied.",
   "Pools.DungeonTraps.notifications.mimic_begin": [
-    "A mimic snaps shut on {actor}, eagerly drawing milk from her bountiful girls!",
-    "{actor}'s treasure chest turns hungry, slowly sipping her sweetest bounty!",
-    "The chest gulps {actor} and starts collecting its very unusual milk tax!",
-    "A mimic catches {actor} and begins a scandalously slow nectar harvest!",
-    "{actor} finds a chest with an appetite. Her melons are now on the menu!"
+    "Мимик захлопнулся вокруг {actor} и жадно пьёт парное молоко!",
+    "Сундук {actor} проголодался и не торопясь пьёт её сладкую добычу!",
+    "Сундук проглотил {actor} и взимает весьма необычный налог — молоком!",
+    "Мимик ловит {actor} и начинает собирать нектар — до неприличия неспешно!",
+    "Сундук проголодался. Сегодня в меню дыньки {actor}!"
   ],
   "Pools.DungeonTraps.notifications.mimic_begin_new": [
-    "A mimic swallows {actor} and injects sweet venom. Her girls just got hired!",
-    "{actor}'s treasure chest bites back! One milky sting, and her girls awaken!",
-    "A mimic doses {actor} with its secret recipe. Fresh nectar is now brewing!",
-    "The chest gulps {actor}, then sparks her girls' very first milky harvest!",
-    "A mimic injects {actor} with dairy magic. Her melons are suddenly ambitious!"
+    "A mimic grabs {actor} halfway. Her girls just got hired!",
+    "Сундук укусил {actor}! Один укол — и в груди впервые прибывает молоко!",
+    "Мимик угостил {actor} своим секретным снадобьем. Нектар уже на подходе!",
+    "Сундук проглотил {actor}, и её грудь впервые налилась молоком!",
+    "Молочные чары мимика подействовали на {actor}. У её дынек большие планы!"
   ],
   "Pools.DungeonTraps.notifications.mimic_complete": [
-    "The mimic spits out {actor}, its sweet venom leaving her giddy and rosy!",
-    "{actor} tumbles free, lighter in milk and dizzy from the chest's love venom!",
-    "The chest releases {actor}; its naughty poison leaves her giggling!",
-    "The mimic's feast ends. {actor} emerges blushing from its wicked love poison!",
-    "{actor} emerges from the mimic, blushing under its deliciously wicked venom!"
+    "Мимик выплюнул {actor}. От сладкого яда она раскраснелась и хихикает!",
+    "{actor} вывалилась наружу. Молока поубавилось, а любовный яд кружит голову!",
+    "Сундук отпускает {actor}. От озорного яда она хихикает!",
+    "Мимик сыт. {actor} выбирается наружу, краснея от его любовного зелья!",
+    "{actor} выбирается из мимика, краснея от его коварно-сладкого яда!"
   ],
   "Pools.DungeonTraps.notifications.worm_begin": [
-    "A dungeon worm half-swallows {actor} and begins sipping her milky bounty!",
-    "The worm coils around {actor}, starting a slow, scandalous nectar harvest!",
-    "{actor} lands in a worm's hungry embrace. Her girls are now the dessert!",
-    "A hungry worm starts draining {actor}'s melons. What a wriggly predicament!",
-    "The worm takes {actor} halfway in and begins its cheeky milk collection!"
+    "Червь наполовину заглатывает {actor} и принимается лакомиться её молоком!",
+    "Червь обвился вокруг {actor} и медленно, бесстыдно собирает нектар!",
+    "{actor} угодила в объятия голодного червя. Её дыньки подадут на десерт!",
+    "Червь добрался до дынек {actor}. Вот так извилистый путь к молоку!",
+    "Червь наполовину заглотил {actor} и нахально приступил к сбору молока!"
   ],
   "Pools.DungeonTraps.notifications.worm_begin_new": [
-    "A worm half-swallows {actor} and injects sweet venom. Her girls begin to stir!",
-    "The worm gives {actor} a milky sting. Her melons discover a new talent!",
-    "{actor} gets a wriggly dose of venom. Her first nectar is now brewing!",
-    "Halfway into a worm, {actor} feels her girls begin their very first harvest!",
-    "The worm injects {actor} with dairy magic. Her girls clock in unexpectedly!"
+    "Червь заглатывает {actor} наполовину. От сладкого яда грудь оживает!",
+    "Червь ужалил {actor}. Надо же, у её дынек обнаружился молочный талант!",
+    "{actor} досталась порция яда от червя. Первое молоко уже на подходе!",
+    "Червь уже наполовину проглотил {actor}, а в груди впервые прибывает молоко!",
+    "Червь впрыснул {actor} молочные чары. У груди внеплановая смена!"
   ],
   "Pools.DungeonTraps.notifications.worm_complete": [
-    "The worm releases {actor}, its aphrodisiac venom leaving her all giggles!",
-    "{actor} wriggles free, her bounty lighter and her cheeks rosy from the venom!",
-    "A satisfied worm lets {actor} go. Its sweet poison leaves her swooning!",
-    "The worm's feast ends; {actor} stumbles free, dizzy with venomous delight!",
-    "{actor} escapes the worm, only to discover its venom has her grinning!"
+    "Червь отпустил {actor}. От его любовного яда она всё ещё хихикает!",
+    "{actor} выскользнула наружу. Грудь легче, а от яда на щеках румянец!",
+    "Сытый червь отпускает {actor}. От сладкого яда у неё кружится голова!",
+    "Червь сыт. {actor} выбирается наружу, пошатываясь от сладостного дурмана!",
+    "{actor} выскользнула из червя, а улыбка от яда всё не сходит с лица!"
   ]
 }

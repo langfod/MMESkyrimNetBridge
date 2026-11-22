@@ -31,6 +31,9 @@ Bool PoseHeld = False
 Bool PatronHeld = False
 Bool RequestBusy = False
 Bool DispatchBusy = False
+Int AutoEpisode = 0
+Int AutoEpoch = 0
+Bool AutoFeedingObserved = False
 
 Int Function Dispatch(Actor source, Actor receiver, Int mode)
     If DispatchBusy
@@ -44,6 +47,48 @@ Int Function Dispatch(Actor source, Actor receiver, Int mode)
     EndIf
     DispatchBusy = False
     Return token
+EndFunction
+Int Function DispatchAutomatic(Actor source, Int episode, Int clientRuntime)
+    If DispatchBusy
+        Return 0
+    EndIf
+    DispatchBusy = True
+    MMEPatronEncounterController worker = MMEPatronEncounterCoordinator.Available()
+    Int token = 0
+    If worker != None
+        token = worker.RequestAutomatic(source, episode, clientRuntime)
+    EndIf
+    DispatchBusy = False
+    Return token
+EndFunction
+Int Function RequestAutomatic(Actor source, Int episode, Int clientRuntime)
+    If RequestBusy || Cleaning || episode <= 0 || clientRuntime != MMEExtensionsNative.GetMovementSlapSession() || source == Game.GetPlayer()
+        Return 0
+    EndIf
+    RequestBusy = True
+    Int result = RequestInternal(source, None, 0, episode, clientRuntime)
+    RequestBusy = False
+    Return result
+EndFunction
+Function PublishAutomatic(Actor source, Int episode, Int clientRuntime, Int token, String outcome, Bool observed, String reason)
+    If source == None || episode <= 0
+        Return
+    EndIf
+    Int handle = ModEvent.Create("MMEExtensions_AutoPatronOutcome")
+    If handle == 0
+        Alarm("automatic outcome event allocation failed")
+        Return
+    EndIf
+    ModEvent.PushForm(handle, source)
+    ModEvent.PushInt(handle, episode)
+    ModEvent.PushInt(handle, clientRuntime)
+    ModEvent.PushInt(handle, token)
+    ModEvent.PushString(handle, outcome)
+    ModEvent.PushBool(handle, observed)
+    ModEvent.PushString(handle, reason)
+    If !ModEvent.Send(handle)
+        Alarm("automatic outcome event delivery failed")
+    EndIf
 EndFunction
 Bool PreparationHeld = False
 Bool PlayerSource = False
@@ -183,7 +228,7 @@ Int Function Reject(String reason, String notificationText)
     Debug.Notification(notificationText)
     Return 0
 EndFunction
-Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode)
+Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int autoClientEpisode = 0, Int autoClientEpoch = 0)
     Float enteredAt = Utility.GetCurrentRealTime()
     Trace("request | source=" + source + " | explicit=" + explicitPatron + " | mode=" + mode)
     If mode != 0 && mode != 2
@@ -273,6 +318,9 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode)
     If PrivateBackend != None
         Current += 1
     EndIf
+    AutoEpisode = autoClientEpisode
+    AutoEpoch = autoClientEpoch
+    AutoFeedingObserved = False
     RequestedAt = enteredAt
     Epoch = MMEExtensionsNative.GetMovementSlapSession()
     Maid = source
@@ -842,6 +890,26 @@ Event OnUpdate()
         Return
     EndIf
     MMEDebug feed = FeedingService()
+    If AutoEpisode > 0 && !AutoFeedingObserved
+        Bool alreadyStarted = False
+        If FeedRequest > 0 && feed != None
+            String currentFeed = feed.GetBreastfeedingRequestState(FeedRequest)
+            alreadyStarted = currentFeed == "started" || currentFeed == "completed"
+        EndIf
+        If !alreadyStarted
+            If !MMESelfMilking.IsAutoEnabled()
+                Finish(False, "automatic relief disabled")
+                Return
+            EndIf
+            If FeedRequest <= 0
+                String unavailable = MMESelfMilking.GetInvalidReason(Maid, False, True, True)
+                If unavailable != ""
+                    Finish(False, "automatic source changed: " + unavailable)
+                    Return
+                EndIf
+            EndIf
+        EndIf
+    EndIf
     Scene travel = GetTravelScene()
     Scene reply = GetReplyScene()
     If Phase == "retrying"
@@ -987,8 +1055,16 @@ Event OnUpdate()
                 Phase = "feeding"
                 Deadline = Utility.GetCurrentRealTime() + 600.0
                 Trace("feeding confirmed")
+                If AutoEpisode > 0 && !AutoFeedingObserved
+                    AutoFeedingObserved = True
+                    PublishAutomatic(Maid, AutoEpisode, AutoEpoch, Current, "started", True, "backend confirmed")
+                EndIf
             EndIf
         ElseIf feedState == "completed"
+            If AutoEpisode > 0 && !AutoFeedingObserved
+                AutoFeedingObserved = True
+                PublishAutomatic(Maid, AutoEpisode, AutoEpoch, Current, "started", True, "completion proves feeding")
+            EndIf
             If PlayerSource || PlayerReceives
                 Finish(True, "player encounter completed")
                 Return
@@ -1030,6 +1106,11 @@ Function Finish(Bool success, String reason)
         Return
     EndIf
     Cleaning = True
+    Actor automaticSource = Maid
+    Int clientEpisode = AutoEpisode
+    Int clientEpoch = AutoEpoch
+    Int automaticToken = Current
+    Bool feedingObserved = AutoFeedingObserved
     EndTravelTiming(reason)
     CancelRequested = False
     String oldPhase = Phase
@@ -1099,7 +1180,16 @@ Function Finish(Bool success, String reason)
     Patron = None
     RetryPatron = None
     Owner = ""
+    AutoEpisode = 0
+    AutoEpoch = 0
+    AutoFeedingObserved = False
     Cleaning = False
+    String outcome = "cancelled"
+    If success
+        outcome = "completed"
+    EndIf
+    ; Notify only AFTER our holds/scenes/aliases have been released.
+    PublishAutomatic(automaticSource, clientEpisode, clientEpoch, automaticToken, outcome, feedingObserved, reason)
 EndFunction
 Function Recover()
     ; Remove the legacy listener on existing saves before recovering the new queue.

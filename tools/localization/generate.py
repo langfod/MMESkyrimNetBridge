@@ -4,7 +4,7 @@ from inventory import catalog
 import hashlib
 
 BASE=ROOT/'SKSE/Plugins/StorageUtilData/MMEAlerts'
-LANGUAGES={'ru':'russian','zh-CN':'chinese'}
+LANGUAGES={'ru':'russian','zh-CN':'chinese','ko':'korean'}
 def write(path,obj):
  path.parent.mkdir(parents=True,exist_ok=True)
  path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -36,7 +36,7 @@ def generate(language,folder):
   node[meta['path'][-1]]=value
  for file,document in documents.items():write(OUT/'core'/'SKSE/Plugins/StorageUtilData/MMEAlerts'/file,document)
  write(OUT/'core'/loc/(language+'.catalog.json'),defaults)
- plugins=[('MMEAlert.esp','core'),('fomod/choices/maid-roster-ui/MME Extensions - Maid Roster.esp','roster'),('fomod/choices/milk-leaks/MME Extensions - Milk Leaks.esp','leaks'),('fomod/choices/elsie-compatibility/MME Extensions - Elsie LaVache Fix.esp','elsie')]
+ plugins=[('MMEAlert.esp','core'),('MME Extensions - Patron Encounters.esp','core'),('fomod/choices/maid-roster-ui/MME Extensions - Maid Roster.esp','roster'),('fomod/choices/milk-leaks/MME Extensions - Milk Leaks.esp','leaks'),('fomod/choices/elsie-compatibility/MME Extensions - Elsie LaVache Fix.esp','elsie')]
  for path,group in plugins:
   p=ROOT/path;out=OUT/group/p.name;out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(translate_plugin(p.read_bytes(),tr))
  view=Path('Magelight/mmeextensions/views/roster')

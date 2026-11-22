@@ -16,6 +16,11 @@ window.setRoster(JSON.stringify({session:'4',message:'',rows:[{name:'<img src=x 
 assert.equal(elements.rows.children.length,2);const first=elements.rows.children[0];assert(first.children[0].textContent.startsWith('<img src=x'));assert.equal(first.children[0].children.length,1);assert.equal(first.children[1].firstChild.children[0].textContent,'24.0 / 20.0');assert.equal(first.children[1].firstChild.children[1].children[0].textContent,'120.0%');assert.equal(first.children[1].firstChild.children[1].children[1].children[0].style.width,'100%');assert(first.children[2].firstChild.firstChild.firstChild.disabled);assert.equal(elements.rows.children[1].children[1].firstChild.children[0].textContent,'0.0 / N/A');assert.equal(elements.rows.children[1].children[1].firstChild.children[1].firstChild.textContent,'N/A');
 const playerAction=elements.rows.children[1].children[2].firstChild;assert.equal(playerAction.children[0].firstChild['aria-label'],'Drink');assert.equal(playerAction.children[0].firstChild.disabled,false);assert.equal(playerAction.children[1].firstChild.disabled,true);playerAction.children[0].firstChild.listeners.click();assert.deepEqual(calls.pop(),['action','4|1:1|drink']);assert(playerAction.children[0].firstChild.disabled);playerAction.children[0].firstChild.listeners.click();assert.equal(calls.filter(c=>c[0]==='action').length,0);
 elements.refresh.listeners.click();assert.deepEqual(calls.pop(),['refresh','4']);
+assert.equal(elements.rows.children.length,0);assert(elements.refresh.disabled);
+window.beginRosterRefresh('6');assert.equal(elements.rows.children.length,0);
+window.setRoster({session:'6',rows:[{name:'Hulda',milk:0,token:'8:0',player:0,available:1,selfReason:''}]});
+const reopenedPatronButton=elements.rows.children[0].children[2].firstChild.children[3].firstChild;
+assert.equal(reopenedPatronButton['aria-label'],'Find a Patron');reopenedPatronButton.listeners.click();assert.deepEqual(calls.pop(),['action','6|8:0|patron']);
 window.setRoster({session:'6',rows:[{name:'Hulda',milk:3,capacity:4,percent:75,token:'9:0',player:0,available:1,selfReason:''}]});const npcActions=elements.rows.children[0].children[2].firstChild;assert.equal(npcActions.children[0].firstChild['aria-label'],'Give Milk');assert.equal(npcActions.children[1].firstChild.disabled,false);npcActions.children[1].firstChild.listeners.click();assert.deepEqual(calls.pop(),['action','6|9:0|self']);assert(npcActions.children[0].firstChild.disabled);
 window.setRoster({session:'5',rows:[]});assert.equal(elements.rows.children.length,0);assert.equal(elements.empty.textContent,'No registered Milk Maids.');assert.equal(elements.empty.hidden,false);
 window.setRoster('{bad');assert(elements.notice.textContent.includes('Unable to display'));assert.equal(calls.pop()[0],'error');assert.equal(elements.refresh.disabled,false);
@@ -126,8 +131,11 @@ console.log('PASS: missing numeric fields preserve roster/editor session; real z
 
 calls.length=0;window.setRoster(JSON.stringify({session:"90",rows:[{token:'90:0',player:false,available:true,milkingMode:0,modeReason:'',selfReason:'',name:'Maid',milk:3,capacity:3,percent:100,status:'full'},{token:'90:1',player:true,available:true,milkingMode:0,modeReason:'',selfReason:'',name:'Player',milk:3,capacity:3,percent:100,status:'full'}]}));
 const patronActions=elements.rows.children[0].children[2].firstChild;
-const patronButton=patronActions.children.find(x=>x.firstChild['aria-label']==='Find a thirsty patron').firstChild;
-assert(!elements.rows.children[1].children[2].firstChild.children.some(x=>x.firstChild['aria-label']==='Find a thirsty patron'));
+const patronButton=patronActions.children.find(x=>x.firstChild['aria-label']==='Find a Patron').firstChild;
+const giveMilkButton=patronActions.children.find(x=>x.firstChild['aria-label']==='Give Milk').firstChild;
+assert.equal(patronButton.textContent,'👥');
+assert.equal(giveMilkButton.textContent,'🥛');
+assert(!elements.rows.children[1].children[2].firstChild.children.some(x=>x.firstChild['aria-label']==='Find a Patron'));
 patronButton.listeners.click();assert.deepEqual(calls.pop(),['action','90|90:0|patron']);
 patronButton.listeners.click();assert(!calls.some(x=>x[0]==='action'));
-console.log('PASS: NPC-only patron button, exact selected-Maid token and duplicate-click guard');
+console.log('PASS: NPC patron button and absence of player patron button, exact selected-Maid tokens and duplicate-click guard');

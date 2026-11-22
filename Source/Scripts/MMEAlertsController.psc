@@ -132,6 +132,9 @@ Function InitializeController(Bool reportStatus = False)
     MMEMovementSounds.MigrateFullRoutes()
     MMEExhaustion.Recover()
     MMEDungeonTrapEquipment.Recover()
+    MMEAutoRelief.Recover()
+    RegisterForModEvent("MMEExtensions_AutoPatronOutcome", "OnAutoPatronOutcome")
+    RegisterForModEvent("MMEExtensions_BreastfeedingStarted", "OnAutomaticBreastfeedingStarted")
     RegisterDeveloperChestEvent()
     If IsExtensionsEnabled()
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
@@ -921,6 +924,7 @@ Function RemoveAutoSelfMilkingRequest(Actor candidate)
 EndFunction
 
 Function ClearAutoSelfMilkingQueue(String reason = "cleared")
+    MMEAutoRelief.Reset(reason)
     Int count = StorageUtil.FormListCount(None, AutoSelfMilkingPendingKey)
     Int i = count - 1
     While i >= 0
@@ -993,6 +997,8 @@ Function ResolveDueAutoSelfMilking(Float now)
                 Else
                     ReportAutoSelfMilking("request canceled | actor=" + actorName + " | reason=" + invalidReason)
                 EndIf
+            ElseIf candidate != Game.GetPlayer()
+                MMEAutoRelief.Begin(candidate)
             Else
                 ReportAutoSelfMilking("delay expired | actor=" + actorName + " | validation=passed")
                 StorageUtil.SetIntValue(candidate, AutoSelfMilkingDispatchKey, 1)
@@ -1008,7 +1014,21 @@ Function ResolveDueAutoSelfMilking(Float now)
         i -= 1
     EndWhile
     RestoreAutoSelfMilkingScheduling(now)
+    ScheduleNextUpdate()
 EndFunction
+
+Event OnAutoPatronOutcome(Form source, Int episode, Int epoch, Int token, String outcome, Bool feedingObserved, String reason)
+    Actor target = source as Actor
+    MMEAutoRelief.Outcome(target, episode, epoch, token, outcome, feedingObserved, reason)
+    ScheduleNextUpdate()
+EndEvent
+Event OnAutomaticBreastfeedingStarted(Form source, Form drinker, String backend, Int requestID)
+    Actor target = source as Actor
+    If target != None && requestID > 0
+        ; Published only after a confirmed backend start, never request acceptance.
+        ConfirmOrCancelAutoSelfMilking(target)
+    EndIf
+EndEvent
 
 Function ConfirmOrCancelAutoSelfMilking(Actor candidate)
     If candidate == None
@@ -1647,6 +1667,11 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
     EndIf
     If reason == "load"
+        ; Existing saves do not reliably rerun quest/effect initialization.
+        MMEAutoRelief.Recover()
+        RegisterForModEvent("MMEExtensions_AutoPatronOutcome", "OnAutoPatronOutcome")
+        RegisterForModEvent("MMEExtensions_BreastfeedingStarted", "OnAutomaticBreastfeedingStarted")
+        MMELog.MasterDiagnostic("[MME Auto Relief] load recovery | outcome listeners restored")
         RegisterDeveloperChestEvent()
         MMEDungeonSurprise activeTrap = StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") as MMEDungeonSurprise
         If activeTrap != None
@@ -2027,12 +2052,22 @@ Function ScheduleNextUpdate()
     Float now = Utility.GetCurrentRealTime()
     Float delay = 0.0
     Float candidate = 0.0
+    Float autoReliefDeadline = MMEAutoRelief.NextDeadline()
+    If autoReliefDeadline > 0.0
+        delay = autoReliefDeadline - now
+        If delay < 0.01
+            delay = 0.01
+        EndIf
+    EndIf
     Float tentacleDeadline = MMETentacleTiers.NextCompletion()
     If MMETentacleEffects.IsEnabled() && NextTentacleDiscovery <= 0.0
         NextTentacleDiscovery = now + 15.0
     EndIf
     If NextTentacleDiscovery > 0.0
-        delay = NextTentacleDiscovery - now
+        candidate = NextTentacleDiscovery - now
+        If delay <= 0.0 || candidate < delay
+            delay = candidate
+        EndIf
         If delay < 0.01
             delay = 0.01
         EndIf
@@ -2177,6 +2212,16 @@ Function ScheduleNextUpdate()
             delay = candidate
         EndIf
     EndIf
+    Float promptRetry = MMEActorPromptState.NextRetry()
+    If promptRetry > 0.0
+        candidate = promptRetry - now
+        If candidate < 0.01
+            candidate = 0.01
+        EndIf
+        If delay <= 0.0 || candidate < delay
+            delay = candidate
+        EndIf
+    EndIf
     Float promptExpiry = MMEActorPromptState.NextExpiry()
     If promptExpiry > 0.0
         candidate = promptExpiry - now
@@ -2216,8 +2261,10 @@ EndFunction
 
 ; Services independent local-capacity and SkyrimNet status schedules.
 Event OnUpdate()
+    MMEAutoRelief.Tick()
     MMEExhaustion.Tick()
     MMEActorPromptState.ExpireRecent()
+    MMEActorPromptState.DrainRefreshRetries()
     If !IsExtensionsEnabled()
         MMEFullnessState.Reset()
     StopMovementSlap("Extensions disabled")
@@ -2517,7 +2564,9 @@ Int Function ProcessActor(Actor candidate, Actor[] reactionActors, Int[] reactio
         reactionKinds[slot] = crossing
     EndIf
     If JsonUtil.GetIntValue(SettingsFile, "enableCapacityNotifications", 1) == 1
-        If crossing == 2
+        If crossing == 2 && candidate != Game.GetPlayer()
+            Debug.Notification(MMEAutoRelief.FullNotification(candidate))
+        ElseIf crossing == 2
             Debug.Notification(MMEFlavorText.Text("capacity_full", GetActorName(candidate) + "'s tits are full! Watch out for those watermelons!", candidate, "actor", GetActorName(candidate)))
         Else
             Debug.Notification(MMEFlavorText.Text("capacity_half", GetActorName(candidate) + "'s tits are half-full! Walking normally is optional.", candidate, "actor", GetActorName(candidate)))

@@ -121,6 +121,14 @@ EndFunction
 
 
 Int Function ServiceState(Actor wearer, Int armorClass) Global
+    Return ResolveServiceState(wearer, armorClass, False)
+EndFunction
+
+Int Function ServicePreviewState(Actor wearer, Int armorClass) Global
+    Return ResolveServiceState(wearer, armorClass, True)
+EndFunction
+
+Int Function ResolveServiceState(Actor wearer, Int armorClass, Bool preview) Global
     If wearer == None || armorClass < 1 || armorClass > 4 || !MMEAlertsController.IsExtensionsEnabled()
         Return 0
     EndIf
@@ -137,13 +145,22 @@ Int Function ServiceState(Actor wearer, Int armorClass) Global
     If MMETimedArmorLock.IsLocked(wearer)
         Return 3
     EndIf
-    Int current = GetClass(wearer, item)
+    Int current = 0
+    If preview
+        current = MMEExtensionsNative.GetWornItemAttachmentClass(wearer, item)
+    Else
+        current = GetClass(wearer, item)
+    EndIf
     If current == armorClass
         Return 2
     ElseIf current > 0
         Return 3
     EndIf
-    If MMEArmorScript.GetMMEArmorProtectionReason(milkController, item, "instance-service", wearer) != ""
+    Actor protectionContext = wearer
+    If preview
+        protectionContext = None
+    EndIf
+    If MMEArmorScript.GetMMEArmorProtectionReason(milkController, item, "instance-service", protectionContext) != ""
         Return 3
     EndIf
     Return 1

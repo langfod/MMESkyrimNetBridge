@@ -85,7 +85,7 @@ class MenuPersistence(unittest.TestCase):
   class IDs(list):
    def Find(self,value):return self.index(value) if value in self else -1
   saved=[];labels=[]
-  ns=dict(MovementOptionRoute=lambda *a:6,MMEExtensionsNative=NS(GetMovementSoundIDs=lambda:IDs([0,9,7,8,1])),JsonUtil=NS(SetIntValue=lambda *a:saved.append(a),Save=lambda *a:None),SettingsFile='settings',MMEMovementSounds=NS(Key=lambda *a:'movementSound6Selection',Name=lambda i:str(i)),SetMenuOptionValue=lambda *a:labels.append(a),RefreshMovementSlapSettings=lambda:None,Noop=lambda:None)
+  ns=dict(MovementOptionRoute=lambda *a:6,MMEExtensionsNative=NS(GetMovementSoundIDsForPace=lambda pace:IDs([0,9,7,8,1])),JsonUtil=NS(SetIntValue=lambda *a:saved.append(a),Save=lambda *a:None),SettingsFile='settings',MMEMovementSounds=NS(RoutePace=lambda route:0,Key=lambda *a:'movementSound6Selection',Name=lambda i:str(i)),SetMenuOptionValue=lambda *a:labels.append(a),RefreshMovementSlapSettings=lambda:None,Noop=lambda:None)
   exec(translate('OnOptionMenuAccept','option,index',fragment),ns)
   ns['OnOptionMenuAccept'](1,1)
   self.assertEqual(saved[0][-1],9);self.assertEqual(labels,[(1,'9')])

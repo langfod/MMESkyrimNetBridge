@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 import re,unittest
 from test_tentacle_tiers import translate,Memory
 R=Path(__file__).resolve().parents[1]
-SOURCE=(R/'Source/Scripts/MMEActorPromptState.psc').read_text()
+SOURCE=(R/'Source/Scripts/MMEActorPromptState.psc').read_text().replace('Function Refresh(Actor target) Global','Function RefreshWrapper(Actor target) Global').replace('Function RefreshOwned(Actor target) Global','Function Refresh(Actor target) Global')
 class Store(Memory):
  GetStringValue=Memory.GetFloatValue
  SetStringValue=Memory.SetFloatValue

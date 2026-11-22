@@ -3236,6 +3236,22 @@
       "note": "Third person about the affected character. Keep it brief and consistent with fullness; do not invent leaking, milking, growth, or a need for immediate attention.",
       "tokenHelp": {},
       "formatBadge": "Actor status"
+    },
+    "Pools.FlavorNotifications.capacity_full_relief": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Milking & Fullness",
+      "order": 203,
+      "title": "When an NPC Milk Maid May Seek Relief",
+      "description": "Short fullness message for NPC Milk Maids awaiting automatic relief.",
+      "badge": "On-Screen Message",
+      "shared": false,
+      "minor": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Name of the affected character."
+      },
+      "formatBadge": "Notification"
     }
   }
 }

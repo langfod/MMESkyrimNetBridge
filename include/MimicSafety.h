@@ -25,7 +25,8 @@ inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool develop
     if (!worm && !developerRef && (!model || _stricmp(model, "Clutter\\Ruins\\Ruins_LargeChest.nif") != 0)) return false;
     if (auto* aliases = chest->extraList.GetByType<RE::ExtraAliasInstanceArray>()) {
         RE::BSReadLockGuard guard(aliases->lock);
-        if (!aliases->aliases.empty()) return rejected("runtime quest alias");
+        // AP owns this exact test chest through a quest alias; the worm leaves it intact.
+        if (!starter && !aliases->aliases.empty()) return rejected("runtime quest alias");
     }
     auto* vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
     auto* policy = vm ? vm->GetObjectHandlePolicy() : nullptr;
@@ -286,7 +287,7 @@ inline std::string WormReason(RE::StaticFunctionTag* tag, RE::TESObjectREFR* che
     const bool starter = developer && ap && chest == ap;
     std::string reason;
     if (!Check(tag, chest, false, tracing, true, starter, &reason)) return reason;
-    // The exact optional fixture bypasses only ownership and location/catalog.
+    // The exact optional fixture bypasses only ownership, its AP quest alias and location/catalog.
     // Common deletion/type/script/quest checks above still apply.
     if (starter) return "";
     if (!ApprovedWormReference(chest)) return "reference not in reviewed worm catalog";

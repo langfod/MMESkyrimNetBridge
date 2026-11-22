@@ -2522,7 +2522,7 @@ Event OnOptionHighlight(Int option)
     If option == masterEnableOption
         SetInfoText(MMELocalization.Text("Turn MME Extensions on or off."))
     ElseIf option == soundsOption
-        SetInfoText(MMELocalization.Text("Play reaction sounds for milking and milk drinking."))
+        SetInfoText(MMELocalization.Text("Controls milking and milk-drinking sounds, and enables the movement sounds configured on the Body page."))
     ElseIf option == volumeOption
         SetInfoText(MMELocalization.Text("Set the reaction sound volume."))
     ElseIf option == drinkMoansOption
@@ -3049,12 +3049,7 @@ Event OnOptionSelect(Int option)
         Int patronEnabled = 1 - JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1)
         JsonUtil.SetIntValue(SettingsFile, "enablePatronEncounters", patronEnabled)
         JsonUtil.Save(SettingsFile, False)
-        If patronEnabled == 0
-            MMEPatronEncounterController patronService = MMEPatronEncounterAPI.Get()
-            If patronService != None
-                patronService.Recover()
-            EndIf
-        EndIf
+        ; Both active quests observe the setting on their next bounded update.
         ForcePageReset()
         Return
     ElseIf option == rosterEnabledOption
@@ -5702,6 +5697,10 @@ Function DrawBodyPage()
     SetCursorPosition(78)
     movementSlapNotificationCooldownOption = AddSliderOption(MMELocalization.Text("Notification Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "movementSlapNotificationCooldownHours", 8.0), MMELocalization.Text("{0} game hours"), movementNotificationFlags)
 
+    SetCursorPosition(108)
+    AddHeaderOption(MMELocalization.Text("Reverse Milk Maid Leveling"))
+    reverseDurationOption = AddSliderOption(MMELocalization.Text("Reverse Leveling Duration"), MMEReverseLevel.GetDuration(), MMELocalization.Text("{0} game hours"))
+    reversePlayerLevelOption = AddSliderOption(MMELocalization.Text("Minimum Milk Maid Level"), MMEReverseLevel.GetRequiredLevel(), "{0}")
 EndFunction
 
 Function EnsureMoraDefaults()
@@ -5890,6 +5889,9 @@ Int Function TrapMixIndex(Int option)
 EndFunction
 
 Function DrawMilkDrinkingPage()
+    If !JsonUtil.HasIntValue(SettingsFile, "autoSelfMilkingPatronChance")
+        JsonUtil.SetIntValue(SettingsFile, "autoSelfMilkingPatronChance", 50)
+    EndIf
     AddHeaderOption(MMELocalization.Text("Inn and Palace Drinking"))
     innPalaceMilkDrinkingOption = AddToggleOption(MMELocalization.Text("Enable Inn and Palace Drinking"), JsonUtil.GetIntValue(SettingsFile, "enableInnPalaceMilkDrinking", 1) == 1)
     Int innPalaceFlags = OPTION_FLAG_NONE
@@ -5939,6 +5941,11 @@ Function DrawMilkDrinkingPage()
         autoSelfMilkingFlags = OPTION_FLAG_DISABLED
     EndIf
     autoSelfMilkingDelayOption = AddSliderOption(MMELocalization.Text("Self-Milking Delay"), JsonUtil.GetFloatValue(SettingsFile, "autoSelfMilkingDelayHours", 1.0), MMELocalization.Text("{0} game hours"), autoSelfMilkingFlags)
+    Int autoPatronFlags = autoSelfMilkingFlags
+    If !MMEAutoRelief.Available()
+        autoPatronFlags = OPTION_FLAG_DISABLED
+    EndIf
+    AddSliderOptionST("AutoPatronChance", MMELocalization.Text("Offer Patron Instead"), JsonUtil.GetIntValue(SettingsFile, "autoSelfMilkingPatronChance", 50), "{0}%", autoPatronFlags)
     milkingMoansOption = AddToggleOption(MMELocalization.Text("Milking Start/End Moans"), JsonUtil.GetIntValue(SettingsFile, "enableMilkingMoans", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Milk Gain Per Drink"))
     milkmaidLevelBonusOption = AddToggleOption(MMELocalization.Text("MME Level Bonus"), JsonUtil.GetIntValue(SettingsFile, "enableMilkmaidLevelBonus", 1) == 1)
@@ -6382,35 +6389,35 @@ Function DrawDebugPage()
 EndFunction
 
 Function DrawGeneralPage()
-    AddHeaderOption(MMELocalization.Text("Reverse Milk Maid Leveling"))
-    reverseDurationOption = AddSliderOption(MMELocalization.Text("Reverse Leveling Duration"), MMEReverseLevel.GetDuration(), MMELocalization.Text("{0} game hours"))
-    reversePlayerLevelOption = AddSliderOption(MMELocalization.Text("Minimum Milk Maid Level"), MMEReverseLevel.GetRequiredLevel(), "{0}")
-    AddHeaderOption(MMELocalization.Text("Framework & Integration"))
-    installedBackendOption = AddTextOption(MMELocalization.Text("Installed Backend"), InstalledBackendLabel(), OPTION_FLAG_DISABLED)
-    Bool ostimAvailable = MMEOStimBreastfeeding.IsOStimDetected()
-    Int ostimFlags = OPTION_FLAG_DISABLED
-    If ostimAvailable
-        ostimFlags = OPTION_FLAG_NONE
-    EndIf
-    ostimStatusOption = AddToggleOption(MMELocalization.Text("OStim Detected"), ostimAvailable, OPTION_FLAG_DISABLED)
-    ostimBreastfeedingOption = AddToggleOption(MMELocalization.Text("Use OStim Breastfeeding"), JsonUtil.GetIntValue(SettingsFile, "enableOStimBreastfeeding", 0) == 1, ostimFlags)
-    SetCursorPosition(1)
     AddHeaderOption(MMELocalization.Text("MME Extensions"))
     masterEnableOption = AddToggleOption(MMELocalization.Text("Enable MME Extensions"), JsonUtil.GetIntValue(SettingsFile, "enableMMEExtensions", 1) == 1)
-    AddHeaderOption(MMELocalization.Text("Global Audio"))
-    soundsOption = AddToggleOption(MMELocalization.Text("Enable Moaning Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) == 1)
-    volumeOption = AddSliderOption(MMELocalization.Text("Moaning Sound Volume"), JsonUtil.GetFloatValue(SettingsFile, "reactionSoundVolume", 100.0), "{0}%")
-    newMilkMaidMoansOption = AddToggleOption(MMELocalization.Text("New Milk Maid Moans"), JsonUtil.GetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1) == 1)
-    MMEOriginalSettings.DrawGeneralAt(Self, 7)
-    AddHeaderOption(MMELocalization.Text("Milk Maid Roster"))
-    patronEncounterOption = AddToggleOption(MMELocalization.Text("Milk Maid Patron Offers"), JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1) == 1)
-    rosterEnabledOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Roster"), JsonUtil.GetIntValue(SettingsFile, "maidRosterUiEnabled", 1) == 1)
+    AddHeaderOption(MMELocalization.Text("Framework & Integration"))
+    installedBackendOption = AddTextOption(MMELocalization.Text("Animation Framework"), InstalledBackendLabel(), OPTION_FLAG_DISABLED)
+    Bool ostimAvailable = MMEOStimBreastfeeding.IsOStimDetected()
+    Int ostimFlags = OPTION_FLAG_DISABLED
+    String ostimStatus = MMELocalization.Text("Unavailable")
+    If ostimAvailable
+        ostimStatus = MMELocalization.Text("Installed")
+        ostimFlags = OPTION_FLAG_NONE
+    EndIf
+    ostimStatusOption = AddTextOption("OStim", ostimStatus, OPTION_FLAG_DISABLED)
+    ostimBreastfeedingOption = AddToggleOption(MMELocalization.Text("Use OStim Breastfeeding"), JsonUtil.GetIntValue(SettingsFile, "enableOStimBreastfeeding", 0) == 1, ostimFlags)
+    AddHeaderOption(MMELocalization.Text("Patron Encounters"))
+    patronEncounterOption = AddToggleOption(MMELocalization.Text("Allow Milk Maids to Find Patrons"), JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1) == 1)
+    SetCursorPosition(1)
+    AddHeaderOption(MMELocalization.Text("Milk Maid Dashboard"))
+    rosterEnabledOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Dashboard"), JsonUtil.GetIntValue(SettingsFile, "maidRosterUiEnabled", 1) == 1)
     Int rosterFlags = OPTION_FLAG_NONE
     If !RosterUiAvailable() || JsonUtil.GetIntValue(SettingsFile, "maidRosterUiEnabled", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableMMEExtensions", 1) != 1
         rosterFlags = OPTION_FLAG_DISABLED
     EndIf
-    rosterOpenOption = AddTextOption(MMELocalization.Text("Open Milk Maid Roster"), MMELocalization.Text("OPEN"), rosterFlags)
-    rosterKeyOption = AddKeyMapOption(MMELocalization.Text("Milk Maid Roster Hotkey"), JsonUtil.GetIntValue(SettingsFile, "maidRosterHotkey", -1))
+    rosterOpenOption = AddTextOption(MMELocalization.Text("Open Milk Maid Dashboard"), MMELocalization.Text("OPEN"), rosterFlags)
+    rosterKeyOption = AddKeyMapOption(MMELocalization.Text("Milk Maid Dashboard Hotkey"), JsonUtil.GetIntValue(SettingsFile, "maidRosterHotkey", -1))
+    AddHeaderOption(MMELocalization.Text("Sound Effects"))
+    soundsOption = AddToggleOption(MMELocalization.Text("Enable Reaction and Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) == 1)
+    volumeOption = AddSliderOption(MMELocalization.Text("Moaning Sound Volume"), JsonUtil.GetFloatValue(SettingsFile, "reactionSoundVolume", 100.0), "{0}%")
+    newMilkMaidMoansOption = AddToggleOption(MMELocalization.Text("New Milk Maid Moans"), JsonUtil.GetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1) == 1)
+    MMEOriginalSettings.DrawGeneralAt(Self, 9)
 EndFunction
 
 String Function InstalledBackendLabel()
@@ -6547,22 +6554,35 @@ Event OnOptionMenuOpen(Int option)
     If route < 0
         Return
     EndIf
-    String[] choices = MMEExtensionsNative.GetMovementSoundNames()
+    Int pace = MMEMovementSounds.RoutePace(route)
+    Int[] soundIDs = MMEExtensionsNative.GetMovementSoundIDsForPace(pace)
+    String[] choices = Utility.CreateStringArray(soundIDs.Length)
     Int i = 0
     While i < choices.Length
-        choices[i] = MMELocalization.Text(choices[i])
+        choices[i] = MMEMovementSounds.Name(soundIDs[i])
         i += 1
     EndWhile
     SetMenuDialogOptions(choices)
-    MMELog.MasterDiagnostic("[MME Movement MCM] choices supplied | actor=N/A | route=" + route + " | count=" + choices.Length)
-    SetMenuDialogStartIndex(MMEMovementSounds.MenuIndex(MMEMovementSounds.Selection(route)))
-    SetMenuDialogDefaultIndex(MMEMovementSounds.MenuIndex(MMEMovementSounds.DefaultSelection(route)))
+    MMELog.MasterDiagnostic("[MME Movement MCM] choices supplied | route=" + route + " | pace=" + pace + " | count=" + choices.Length)
+    Int defaultIndex = soundIDs.Find(MMEMovementSounds.DefaultSelection(route))
+    If defaultIndex < 0
+        defaultIndex = 0
+    EndIf
+    Int currentIndex = soundIDs.Find(MMEMovementSounds.Selection(route))
+    If currentIndex < 0
+        currentIndex = defaultIndex
+    EndIf
+    SetMenuDialogStartIndex(currentIndex)
+    SetMenuDialogDefaultIndex(defaultIndex)
 EndEvent
 
 Event OnOptionMenuAccept(Int option, Int index)
     Int route = MovementOptionRoute(option, True)
-    Int[] soundIDs = MMEExtensionsNative.GetMovementSoundIDs()
-    If route < 0 || index < 0 || index >= soundIDs.Length
+    If route < 0 || index < 0
+        Return
+    EndIf
+    Int[] soundIDs = MMEExtensionsNative.GetMovementSoundIDsForPace(MMEMovementSounds.RoutePace(route))
+    If index >= soundIDs.Length
         Return
     EndIf
     Int soundID = soundIDs[index]
@@ -6938,6 +6958,34 @@ State HiddenDwemer
     EndEvent
     Event OnHighlightST()
         SetInfoText(MMELocalization.Text("A clingy surprise under your cuirass. Available armor outcomes share equally; full rosters keep the fun, skip the milk mechanics."))
+    EndEvent
+EndState
+
+State AutoPatronChance
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "autoSelfMilkingPatronChance", 50))
+        SetSliderDialogDefaultValue(50.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        Int chanceValue = value as Int
+        If chanceValue < 0
+            chanceValue = 0
+        ElseIf chanceValue > 100
+            chanceValue = 100
+        EndIf
+        JsonUtil.SetIntValue(SettingsFile, "autoSelfMilkingPatronChance", chanceValue)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(chanceValue, "{0}%")
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "autoSelfMilkingPatronChance", 50)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(50.0, "{0}%")
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("After the self-milking delay, a still-full NPC Milk Maid may seek a patron instead. Default 50%; 0% keeps self-milking, 100% always tries a patron first. No available patron means compatible self-milking. Player behavior is unchanged. Requires Milk Maid Patron Offers."))
     EndEvent
 EndState
 

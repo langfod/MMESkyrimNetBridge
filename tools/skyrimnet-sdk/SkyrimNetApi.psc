@@ -22,3 +22,7 @@ Bool Function IsEventTypeRegistered(String eventType) Global Native
 Int Function TriggerPlayerTTS(String dialogue) Global Native
 
 Bool Function IsPlayerTTSFinished() Global Native
+
+String Function RenderTemplate(String templateName, String variableName, String variableValue) Global Native
+Bool Function IsVirtualEntity(String entityUuid) Global Native
+Int Function DirectNarrationByUUID(String content, String originatorUuid, String targetUuid = "") Global Native

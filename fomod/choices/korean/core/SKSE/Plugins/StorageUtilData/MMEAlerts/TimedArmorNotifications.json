@@ -1,0 +1,18 @@
+{
+  "_authoring": {
+    "entries": {
+      "stringList.unequip_resisted": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick flavor when locked armor resists a removal attempt."
+      }
+    }
+  },
+  "stringList": {
+    "unequip_resisted": [
+      "갑옷은 당신을 놀리듯 쥐어짜고 놓기를 거부합니다.",
+      "장치가 윙윙거리는 소리를 냅니다. 쉽게 탈출할 수는 없습니다.",
+      "갑옷이 당신의 몸을 조여주는데, 분명히 그 시도에 재미있어한 것 같습니다.",
+      "장난스러운 펄스는 갑옷이 벗겨지는 시기를 결정한다는 것을 상기시켜줍니다."
+    ]
+  }
+}

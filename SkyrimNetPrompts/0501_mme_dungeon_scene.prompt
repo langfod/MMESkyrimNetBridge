@@ -13,6 +13,9 @@ React naturally to the named victim's experience.
 {{ papyrus_util("GetStringValue", "none", "MME.Prompt.ReactionStyle", "") }}
 MME tags identify context. Speak naturally in character.
 {% endif %}
+{% if contains(mme_scene, "[MME Milk Chorus]") %}
+In a sentence or two, narrate who drinks from whom as Milk Chorus takes hold. Let each feeder’s delight and each drinker’s appetite come through in a way that suits them. Keep it sensual and silly, with a wink of innuendo. No dialogue.
+{% endif %}
 {% endif %}
 {% endif %}
 {% endif %}

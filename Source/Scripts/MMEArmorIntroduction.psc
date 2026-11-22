@@ -247,6 +247,9 @@ Bool Function TryPresentationContext(Actor target, Armor equippedArmor, String s
             dwemerEvent = "reequip"
         EndIf
         MMEAlertsSkyrimNet.NarrateDwemerSuitEvent(target, equippedArmor, dwemerEvent)
+    ElseIf !alreadySeen
+        Int narrationResult = MMEAlertsSkyrimNet.NarrateArmorEquip(target, equippedArmor)
+        Report("first-equip narration result=" + narrationResult + " | actor=" + GetActorName(target) + " | class=" + armorType)
     EndIf
 
     If !alreadySeen

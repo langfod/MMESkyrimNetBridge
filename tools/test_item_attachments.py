@@ -23,7 +23,7 @@ class Shared(unittest.TestCase):
   self.native=Backend();self.actor=Wearer('Player');self.enabled=True;self.locked=False;self.protected='';self.wornLiving=False;self.effects=[];self.alarms=[];self.store=Store()
   self.q=NS(MilkForSprigganPassive='passive');self.busy=''
   self.ns={'MMEExtensionsNative':self.native,'MMEAlertsController':NS(IsExtensionsEnabled=lambda:self.enabled),'JsonUtil':NS(GetIntValue=lambda *a:1),'MMELog':NS(MasterDiagnostic=lambda *a:None,Alarm=self.alarms.append),'Utility':NS(WaitMenuMode=lambda *a:None),'StorageUtil':self.store,'Armor':NS(GetMaskForSlot=lambda _:4),'StringUtil':NS(Find=lambda s,k:s.find(k),Substring=lambda s,i:s[i:]),'MME_Storage':NS(getMaidLevel=lambda _:4),'Quest':NS(GetQuest=lambda _:self.q),'Game':NS(GetPlayer=lambda:self.actor),'MMETimedArmorLock':NS(IsLocked=lambda _:self.locked),'MMEAnimationSafety':NS(GetStartBlockReason=lambda *a:self.busy),'MMEArmorScript':NS(GetMMEArmorProtectionReason=lambda *a:self.protected,IsMMEMilkMaid=lambda *a:True),'MMECustomArmorRegistry':NS(HandleCustomArmorEquipped=lambda *a:self.effects.append('equip'),HasWornLivingArmor=lambda *a:self.wornLiving),'MMEExtensionsAPI':NS(TryRepeatArmorEquipStory=lambda *a:self.effects.append('story')),'MMEArmorIntroduction':NS(TryIntroduction=lambda *a:self.effects.append('first-story'))}
-  functions=[('Request','wearer,item,operation,expected="",fittedLevel=0,armorClass=4'),('Identity','wearer,item'),('GetClass','wearer,item'),('GetClassFast','wearer,item'),('Has','wearer,item'),('Capture','wearer,item'),('Install','wearer,item,identity,armorClass=4'),('Remove','wearer,item,identity,armorClass=4'),('Tag','wearer,item'),('NeedsRefit','wearer,item'),('Refit','wearer,item'),('ServiceState','wearer,armorClass'),('ApplyService','wearer,armorClass,adding'),('ToggleWorn','wearer,armorClass'),('Cleanup','wearer'),('Reconcile','wearer')]
+  functions=[('Request','wearer,item,operation,expected="",fittedLevel=0,armorClass=4'),('Identity','wearer,item'),('GetClass','wearer,item'),('GetClassFast','wearer,item'),('Has','wearer,item'),('Capture','wearer,item'),('Install','wearer,item,identity,armorClass=4'),('Remove','wearer,item,identity,armorClass=4'),('Tag','wearer,item'),('NeedsRefit','wearer,item'),('Refit','wearer,item'),('ResolveServiceState','wearer,armorClass,preview'),('ServiceState','wearer,armorClass'),('ServicePreviewState','wearer,armorClass'),('ApplyService','wearer,armorClass,adding'),('ToggleWorn','wearer,armorClass'),('Cleanup','wearer'),('Reconcile','wearer')]
   for name,args in functions:
    source=re.sub(r'(?m)^(\s*)Armor (\w+) =',r'\1Actor \2 =',SOURCE.replace('+ operation','+ str(operation)').replace('+ armorClass','+ str(armorClass)').replace('+ adding','+ str(adding)'))
    exec(translate(name,args,source),self.ns)
@@ -34,6 +34,16 @@ class Shared(unittest.TestCase):
  def test_class_specific_service_menu(self):
   for category in range(1,5):
    self.native.category=category;self.assertEqual(self.ns['ServiceState'](self.actor,category),2);self.assertEqual(self.ns['ServiceState'](self.actor,category%4+1),3)
+ def test_menu_preview_never_starts_item_resolution(self):
+  def forbidden(*args):raise AssertionError('preview entered latent item resolver')
+  self.ns['GetClass']=forbidden
+  for category in range(1,5):
+   self.native.category=category
+   self.assertEqual(2,self.ns['ServicePreviewState'](self.actor,category))
+  self.assertEqual([],self.native.calls)
+ def test_menu_preview_still_honors_scene_and_lock_guards(self):
+  self.busy='scene active';self.assertEqual(0,self.ns['ServicePreviewState'](self.actor,4))
+  self.busy='';self.locked=True;self.assertEqual(3,self.ns['ServicePreviewState'](self.actor,4))
  def test_no_attachment_and_protected_or_locked(self):
   self.assertEqual(self.ns['ServiceState'](self.actor,1),1);self.locked=True;self.assertEqual(self.ns['ServiceState'](self.actor,1),3)
   self.locked=False;self.protected='dedicated suit';self.assertEqual(self.ns['ServiceState'](self.actor,1),3)

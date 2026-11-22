@@ -40,6 +40,10 @@
       "sha256": "0b4fc5a141c5175963a1bd5f4281d125f52ea3fb6bd17f6cb35ae00abc20cdb6"
     },
     {
+      "path": "meshes/actors/character/behaviors/FNIS_MMETraps_Behavior.hkx",
+      "sha256": "a9bc1349e7fca52de1e64a7e54057c1eab5c7f33c4d29209a95e66ec437d3311"
+    },
+    {
       "path": "meshes/traps/DeathWorm/DeathWormTrap.nif",
       "sha256": "86a594ef7f9614aeee4c686225631fe9d7047a4a93dceda2d76f3f1fd0d118ff"
     },
@@ -300,10 +304,6 @@
     {
       "path": "meshes/MMETraps/DeathWorm/DeathWormVoreTrapNormal.nif",
       "sha256": "148cb7e9cfb01b73e576d344cad0f557b0c4e002ee1117512628195a8c1e14ca"
-    },
-    {
-      "path": "meshes/actors/character/behaviors/FNIS_MMETraps_Behavior.hkx",
-      "sha256": "a9bc1349e7fca52de1e64a7e54057c1eab5c7f33c4d29209a95e66ec437d3311"
     },
     {
       "path": "meshes/MMETraps/DeathWorm/DeathWormVoreTrap.nif",

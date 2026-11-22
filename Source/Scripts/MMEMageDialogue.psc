@@ -27,7 +27,7 @@ Int Function GetLiveServiceState(Actor mage) Global
     If !ValidateParticipants(mage, playerActor, milkController)
         Return 0
     EndIf
-    Return MMEItemAttachments.ServiceState(playerActor, 3)
+    Return MMEItemAttachments.ServicePreviewState(playerActor, 3)
 EndFunction
 
 Bool Function TryAddParasiteArmor(Actor mage, GlobalVariable stateGlobal) Global

@@ -188,5 +188,13 @@
     "allowed": [
       "levels"
     ]
+  },
+  "capacity_full_relief": {
+    "required": [
+      "actor"
+    ],
+    "allowed": [
+      "actor"
+    ]
   }
 }

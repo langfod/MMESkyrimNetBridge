@@ -15,19 +15,37 @@ Function Grant(Actor target) Global
     GrantItem(target, tentacle, 0x00131F)
     GrantItem(target, tentacle, 0x001320)
     GrantItem(target, tentacle, 0x001321)
-    String mora = "C5Kev's HM Priestess Armor Legenday 3BA NT.esp"
-    GrantItem(target, mora, 0x054BF6)
-    GrantItem(target, mora, 0x054BF7)
-    GrantItem(target, mora, 0x054BF8)
-    GrantItem(target, mora, 0x054BFA)
-    GrantItem(target, mora, 0x054BFB)
-    GrantItem(target, mora, 0x054BFC)
-    GrantItem(target, mora, 0x054BFD)
-    GrantItem(target, mora, 0x054BFE)
-    GrantItem(target, mora, 0x054C20)
-    GrantItem(target, mora, 0x054C21)
-    GrantItem(target, mora, 0x054C22)
-    GrantItem(target, mora, 0x060CB9)
+    String mora = MMEChestArmorTrap.MoraPlugin()
+    If mora == ""
+        Return
+    EndIf
+    If mora == "C5Kev's Herme Mora Priestess Armor Legenday 3BA.esl"
+        GrantItem(target, mora, 0x810)
+        GrantItem(target, mora, 0x811)
+        GrantItem(target, mora, 0x812)
+        GrantItem(target, mora, 0x813)
+        GrantItem(target, mora, 0x814)
+        GrantItem(target, mora, 0x815)
+        GrantItem(target, mora, 0x816)
+        GrantItem(target, mora, 0x817)
+        GrantItem(target, mora, 0x82d)
+        GrantItem(target, mora, 0x82e)
+        GrantItem(target, mora, 0x82f)
+        GrantItem(target, mora, 0x83d)
+    Else
+        GrantItem(target, mora, 0x054BF6)
+        GrantItem(target, mora, 0x054BF7)
+        GrantItem(target, mora, 0x054BF8)
+        GrantItem(target, mora, 0x054BFA)
+        GrantItem(target, mora, 0x054BFB)
+        GrantItem(target, mora, 0x054BFC)
+        GrantItem(target, mora, 0x054BFD)
+        GrantItem(target, mora, 0x054BFE)
+        GrantItem(target, mora, 0x054C20)
+        GrantItem(target, mora, 0x054C21)
+        GrantItem(target, mora, 0x054C22)
+        GrantItem(target, mora, 0x060CB9)
+    EndIf
 EndFunction
 
 Function GrantItem(Actor target, String pluginName, Int localID) Global
@@ -35,7 +53,7 @@ Function GrantItem(Actor target, String pluginName, Int localID) Global
     If StorageUtil.GetIntValue(None, grantKey, 0) != 0
         Return
     EndIf
-    If Game.GetModByName(pluginName) == 255
+    If !Game.IsPluginInstalled(pluginName)
         MMELog.MasterDiagnostic("[MME Extensions Dev QuickStart] skip | missing optional plugin=" + pluginName)
         Return
     EndIf

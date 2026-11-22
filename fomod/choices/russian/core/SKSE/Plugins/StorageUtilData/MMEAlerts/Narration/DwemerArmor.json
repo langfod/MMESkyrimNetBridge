@@ -22,7 +22,7 @@
       }
     },
     "build_dwemer_suit_prompt_1": {
-      "template": "Affected wearer: {actor}. Armor: {profile}. {core} Current event: {event} Her alarm or anticipation gives way to overwhelming pleasure and giddy happiness.",
+      "template": "Доспехи носит {actor}. Облик: {profile}. {core} Сейчас: {event} Тревога или предвкушение сменяются сильным наслаждением и радостным головокружением.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Combine device background and the current event into a wearer-focused Dwemer reaction prompt."
@@ -78,7 +78,7 @@
       }
     },
     "build_dwemer_effect_narration_1": {
-      "template": "{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.",
+      "template": "{actor}: {content} Механические ласки приятны, игривы и забавны. Героине не больно и не страшно.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Keep the wearer's reaction focused on the reported Dwemer effect, with playful erotic flavor."
@@ -117,70 +117,70 @@
       }
     },
     "suit_core": {
-      "template": "A Dwemer Devious Suit restrains an adult woman with her arms behind her and legs folded back. Mechanical limbs provide movement. Aphrodisiacs, stimulation and mechanical milking turn shock into overwhelming pleasure, failing composure and manic delight.",
+      "template": "Двемерский костюм удерживает взрослую женщину: руки за спиной, ноги подогнуты. Она передвигается на механических конечностях. Под действием афродизиаков, стимуляции и механического доения потрясение сменяется восторгом. Она теряет самообладание и безудержно радуется.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Explain a full Dwemer suit to the AI."
       }
     },
     "suit_firstEquip": {
-      "template": "This is her first capture. Shock at the restraints and mechanical body gives way to delirious pleasure, laughter and embarrassed disbelief.",
+      "template": "Это её первая поимка. Путы и механическое тело сначала пугают, но испуг сменяется пьянящим удовольствием, смехом и смущённым изумлением.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer's first fitting with a full Dwemer suit."
       }
     },
     "suit_reequip": {
-      "template": "The experienced wearer recognizes the suit and eagerly anticipates its pleasures, jokingly mourning her dignity.",
+      "template": "Героиня уже знает этот костюм и предвкушает удовольствие, шутливо прощаясь с остатками достоинства.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer putting a full Dwemer suit back on."
       }
     },
     "suit_milkingStart": {
-      "template": "The gears change rhythm and begin milking the already restrained, stimulated wearer. Recognition brings ecstatic overload, breathless laughter and manic delight.",
+      "template": "Шестерни меняют ритм и начинают доить уже возбуждённую, скованную героиню. Она узнаёт это ощущение. Наслаждение захлёстывает её, она задыхается от смеха и восторга.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a full Dwemer suit beginning to milk its wearer."
       }
     },
     "suit_milkingEnd": {
-      "template": "The cycle has finished. The wearer is dazed, satisfied, grinning and embarrassed by her lost composure, already anticipating another cycle.",
+      "template": "Цикл завершён. Героиня ошеломлена и довольна, улыбается и смущается, вспоминая, как потеряла самообладание. Она уже ждёт следующего раза.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a full Dwemer suit finishing milking its wearer."
       }
     },
     "attachment_core": {
-      "template": "A Dwemer milking attachment hides machinery inside an adult woman's ordinary armor. She remains mobile, with no restraints or mechanical limbs. Its aphrodisiacs, teasing and milking bring overwhelming pleasure, giddy delight and embarrassed anticipation.",
+      "template": "Двемерское доильное приспособление скрыто под обычными доспехами взрослой женщины. Она свободно двигается, без пут и механических конечностей. Афродизиаки, ласки и доение вызывают острое наслаждение, весёлое головокружение и смущённое предвкушение.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Explain a Dwemer attachment to the AI."
       }
     },
     "attachment_firstEquip": {
-      "template": "The hidden attachment activates for the first time. Surprise at its gears and aphrodisiac rush gives way to breathless pleasure and embarrassed disbelief. Her limbs remain free.",
+      "template": "Скрытое приспособление впервые приходит в движение. Шестерни и прилив афродизиака изумляют героиню, затем удовольствие перехватывает дыхание. Она смущена и не верит своим ощущениям. Руки и ноги свободны.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer's first fitting with a Dwemer attachment."
       }
     },
     "attachment_reequip": {
-      "template": "The experienced wearer recognizes the hidden attachment and eagerly anticipates its teasing. Her armor still looks ordinary; her limbs remain free.",
+      "template": "Опытная героиня узнала скрытое приспособление и с нетерпением ждёт его ласк. Снаружи доспехи выглядят обычно, руки и ноги свободны.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer putting a Dwemer attachment back on."
       }
     },
     "attachment_milkingStart": {
-      "template": "The hidden attachment changes rhythm and begins milking its already stimulated wearer, bringing breathless excitement. She remains mobile and unrestrained.",
+      "template": "Скрытое приспособление меняет ритм и начинает доить уже возбуждённую героиню. Она замирает от волнения, но может свободно двигаться, ничем не связанная.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a Dwemer attachment beginning to milk its wearer."
       }
     },
     "attachment_milkingEnd": {
-      "template": "The hidden attachment has finished milking. The wearer is dazed, satisfied and embarrassed by her enjoyment, already anticipating another cycle. Her limbs remain free.",
+      "template": "Скрытое приспособление закончило доение. Героиня ошеломлена и довольна, смущается, как сильно ей понравилось, и уже ждёт следующего раза. Руки и ноги свободны.",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a Dwemer attachment finishing milking its wearer."

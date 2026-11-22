@@ -7,21 +7,21 @@
   },
   "routes": {
     "player_suckles_npc": {
-      "template": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
+      "template": "После магического крика персонаж игрока только что закончил пить молоко из груди {actor}. Обоим была приятна эта близость.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "npc_suckles_player": {
-      "template": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
+      "template": "Магический крик побудил {actor} припасть к груди персонажа игрока. Обоим приятна эта близость. Персонаж игрока может говорить, у {actor} занят рот.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
       }
     },
     "source_reaction": {
-      "template": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
+      "template": "{actor} узнаёт в крике древний призыв Тамриэля поделиться молоком и встречает его с шутливо-торжественным видом.",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."

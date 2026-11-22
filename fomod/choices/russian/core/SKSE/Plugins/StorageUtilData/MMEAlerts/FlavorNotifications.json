@@ -104,6 +104,10 @@
       "reverse_level_decrease": {
         "format": "Notification. Quick flavor text; maximum 90 characters.",
         "intent": "Add relief and flavor when a Milk Maid loses a level and her breasts feel lighter."
+      },
+      "capacity_full_relief": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Gently announce that a full NPC Milk Maid may seek relief. This is not proof that a patron was chosen or feeding started."
       }
     }
   },
@@ -125,7 +129,7 @@
     "Ваш {armorName} улетает! Твои сиськи превысили номинальную мощность!"
   ],
   "refit_needed": [
-    "Твоя грудь стала слишком большой! Посетите кузнеца!"
+    "Грудь больше не помещается! Пора к кузнецу."
   ],
   "refit_complete": [
     "Ваше доильное оборудование теперь снова подходит"
@@ -143,13 +147,13 @@
     "Броня {actor} удовлетворена и готова выпустить свой хорошо доенный кусок!"
   ],
   "rescue_blacksmith_single": [
-    "Кузнец освобождает {actor} от ее чрезмерно ласковых доспехов."
+    "Кузнец помогает {actor} выбраться из чересчур приставучих доспехов."
   ],
   "rescue_direct_single": [
     "{actor} освобождается от своей чрезмерно ласковой брони."
   ],
   "rescue_blacksmith_group": [
-    "Кузнец освобождает спутников {count} от их чрезмерно ласковой брони."
+    "Кузнец помог спутникам выбраться из приставучих доспехов. Освобождено: {count}."
   ],
   "rescue_direct_group": [
     "{count} ближайшие спутники освобождаются от своей чрезмерно ласковой брони."
@@ -182,15 +186,18 @@
     "Доильные стаканы отсоединяются от вашей груди"
   ],
   "new_maid_confirmation": [
-    "{actor} теперь является дояркой."
+    "{actor} теперь доярка."
   ],
   "reverse_level_applied": [
     "В течение следующих {hours} часов каждая дойка понизит уровень вашей доярки на {levels}."
   ],
   "reverse_level_removed": [
-    "Обратное выравнивание удалено."
+    "Эффект снижения уровня снят."
   ],
   "reverse_level_decrease": [
     "Ваша грудь становится легче. Уровень доярки снизился на {levels}."
+  ],
+  "capacity_full_relief": [
+    "Дыньки {actor} полны! Скоро она может поискать облегчения."
   ]
 }

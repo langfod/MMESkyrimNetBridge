@@ -8,7 +8,7 @@ Int Function GetLiveServiceState(Actor alchemist) Global
     If !ValidateParticipants(alchemist, playerActor, milkController)
         Return 0
     EndIf
-    Return MMEItemAttachments.ServiceState(playerActor, 2)
+    Return MMEItemAttachments.ServicePreviewState(playerActor, 2)
 EndFunction
 
 Bool Function TryAddLivingArmor(Actor alchemist, GlobalVariable stateGlobal) Global

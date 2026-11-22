@@ -1,0 +1,35 @@
+{
+  "_authoring": {
+    "entries": {
+      "player_suckles_npc": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "A dragon shout magically causes the player to suckle an NPC's breasts. Both welcome the sudden, silly intimacy."
+      },
+      "npc_suckles_player": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "A dragon shout magically causes an NPC to suckle the player's breasts. Both welcome the sudden, silly intimacy."
+      },
+      "shout_learned": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "The player has just learned the Breastfeeding Shout after drinking milk, regardless of gender or Milk Maid status."
+      }
+    }
+  },
+  "player_suckles_npc": [
+    "외침이 울리고 {actor}의 소녀들은 목마른 추종자를 얻습니다. 그녀는 낄낄거린다!",
+    "One Thu'um은 {actor}의 멜론을 깜짝 밀크바로 바꿔줍니다. 정말 좋은 대접입니다!",
+    "{actor}의 소녀들은 마법의 젖을 먹습니다. 이런 추악한 외침이라니!",
+    "갑작스런 주문으로 인해 {actor}의 현상금에 열성적인 입술이 생깁니다. 그녀는 기뻐하는 것 같습니다!",
+    "이런! {actor}의 소녀들이 갑자기 메뉴에 등장했고, 그녀는 꽤 기뻐 보였습니다!"
+  ],
+  "npc_suckles_player": [
+    "외침은 {actor}를 환영하는 멜론 쌍으로 끌어들입니다. 정말 운이 좋은 소녀입니다!",
+    "하나의 Thu'um과 {actor}가 행복하게 젖을 빨고 있습니다. 소녀들에게 새로운 추종자가 생겼다!",
+    "{actor}는 마법의 밀크바를 발견하고 그 보물을 열심히 맛봅니다!",
+    "장난스러운 외침은 {actor}에게 한 쌍의 소녀만이 만족할 수 있는 갈증을 안겨줍니다!",
+    "매직은 {actor}를 예상치 못한 빨기 세션으로 안내합니다. 정말 맛있는 행운을 빕니다!"
+  ],
+  "shout_learned": [
+    "당신은 본능적으로 모유수유 외침을 배웁니다. 당신의 갈증이 그 목소리를 찾았습니다!"
+  ]
+}

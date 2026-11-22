@@ -1,0 +1,28 @@
+{
+  "_authoring": {
+    "entries": {
+      "craving": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Add quick erotic flavor when a character starts craving milk; the same wording may ground an AI reaction."
+      },
+      "give_in": {
+        "format": "Notification. Quick flavor text; maximum 90 characters.",
+        "intent": "Announce that the character gives in to her craving before the separate drink reaction."
+      }
+    }
+  },
+  "craving": [
+    "{ActorName}는 우유 마시는 생각을 멈출 수 없습니다.",
+    "{ActorName}의 우유 갈망은 점점 무시하기 어려워지고 있습니다.",
+    "{ActorName}는 당황스러울 정도로 우유를 갈망하고 있습니다.",
+    "{ActorName}는 우유의 또 다른 맛을 맛보기 위해 계속 고민합니다.",
+    "{ActorName}는 우유에 대해 생각하지 않으려고 매우 열심히 노력하고 있습니다."
+  ],
+  "give_in": [
+    "{ActorName}가 포기합니다. 지금 우유가 필요합니다.",
+    "{ActorName}는 더 이상 우유 갈망을 참을 수 없습니다.",
+    "{ActorName}의 의지력은 마침내 우유에게 졌습니다.",
+    "{ActorName} 동굴에 들어가 우유를 찾으러 갑니다.",
+    "{ActorName}는 우유를 충분히 기다렸다고 판단합니다."
+  ]
+}

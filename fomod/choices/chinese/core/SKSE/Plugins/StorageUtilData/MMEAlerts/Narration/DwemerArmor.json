@@ -22,7 +22,7 @@
       }
     },
     "build_dwemer_suit_prompt_1": {
-      "template": "Affected wearer: {actor}. Armor: {profile}. {core} Current event: {event} Her alarm or anticipation gives way to overwhelming pleasure and giddy happiness.",
+      "template": "穿戴者是{actor}。护甲样式：{profile}。{core}当前事件：{event}。她原先的不安或期待化作强烈的欢愉，喜悦得有些晕乎乎的。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Combine device background and the current event into a wearer-focused Dwemer reaction prompt."
@@ -78,7 +78,7 @@
       }
     },
     "build_dwemer_effect_narration_1": {
-      "template": "{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.",
+      "template": "{actor}：{content}。机关的逗弄愉悦、俏皮又好笑，没有疼痛或恐惧。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Keep the wearer's reaction focused on the reported Dwemer effect, with playful erotic flavor."
@@ -117,70 +117,70 @@
       }
     },
     "suit_core": {
-      "template": "A Dwemer Devious Suit restrains an adult woman with her arms behind her and legs folded back. Mechanical limbs provide movement. Aphrodisiacs, stimulation and mechanical milking turn shock into overwhelming pleasure, failing composure and manic delight.",
+      "template": "锻莫机关服将成年女性的双臂固定在背后，双腿向后折起，由机械肢体代步。起初的惊愕在催情剂、刺激和机械挤奶的作用下化为强烈的欢愉，她渐渐失态，欣喜若狂。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Explain a full Dwemer suit to the AI."
       }
     },
     "suit_firstEquip": {
-      "template": "This is her first capture. Shock at the restraints and mechanical body gives way to delirious pleasure, laughter and embarrassed disbelief.",
+      "template": "这是她第一次被捕。束缚和机械身躯起初令她震惊，随后却只觉陶醉，笑出声来，又羞又不敢置信。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer's first fitting with a full Dwemer suit."
       }
     },
     "suit_reequip": {
-      "template": "The experienced wearer recognizes the suit and eagerly anticipates its pleasures, jokingly mourning her dignity.",
+      "template": "穿戴者认得这套机关服，一面期待它带来的欢愉，一面笑叹自己又要丢脸了。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer putting a full Dwemer suit back on."
       }
     },
     "suit_milkingStart": {
-      "template": "The gears change rhythm and begin milking the already restrained, stimulated wearer. Recognition brings ecstatic overload, breathless laughter and manic delight.",
+      "template": "齿轮变换节奏，开始为已被束缚、备受撩拨的穿戴者挤奶。熟悉的感觉带来一阵又一阵欢愉，她笑得喘不过气，欣喜若狂。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a full Dwemer suit beginning to milk its wearer."
       }
     },
     "suit_milkingEnd": {
-      "template": "The cycle has finished. The wearer is dazed, satisfied, grinning and embarrassed by her lost composure, already anticipating another cycle.",
+      "template": "这一轮结束了。穿戴者陶醉而满足，忍不住咧嘴笑，又为刚才的失态害羞，心里已经开始期待下一轮。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a full Dwemer suit finishing milking its wearer."
       }
     },
     "attachment_core": {
-      "template": "A Dwemer milking attachment hides machinery inside an adult woman's ordinary armor. She remains mobile, with no restraints or mechanical limbs. Its aphrodisiacs, teasing and milking bring overwhelming pleasure, giddy delight and embarrassed anticipation.",
+      "template": "锻莫挤奶机关藏在成年女性的普通护甲里。她可以自由活动，没有束缚，也没有机械肢体。催情剂、逗弄和挤奶让她沉浸在强烈的欢愉中，既陶醉，又带着羞意期待下一刻。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Explain a Dwemer attachment to the AI."
       }
     },
     "attachment_firstEquip": {
-      "template": "The hidden attachment activates for the first time. Surprise at its gears and aphrodisiac rush gives way to breathless pleasure and embarrassed disbelief. Her limbs remain free.",
+      "template": "暗藏的附件首次启动。齿轮转动，催情剂的效力随之涌来。穿戴者从惊讶转为欢愉，几乎喘不过气，又羞又不敢置信。她的手脚仍然自由。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer's first fitting with a Dwemer attachment."
       }
     },
     "attachment_reequip": {
-      "template": "The experienced wearer recognizes the hidden attachment and eagerly anticipates its teasing. Her armor still looks ordinary; her limbs remain free.",
+      "template": "穿戴者凭经验认出了暗藏的附件，期待着它的逗弄。护甲外观依旧普通，手脚也活动自如。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the wearer putting a Dwemer attachment back on."
       }
     },
     "attachment_milkingStart": {
-      "template": "The hidden attachment changes rhythm and begins milking its already stimulated wearer, bringing breathless excitement. She remains mobile and unrestrained.",
+      "template": "暗藏的附件变换节奏，开始给已被撩拨的穿戴者挤奶，令她兴奋得屏息。她依然可以自由活动，身上没有束缚。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a Dwemer attachment beginning to milk its wearer."
       }
     },
     "attachment_milkingEnd": {
-      "template": "The hidden attachment has finished milking. The wearer is dazed, satisfied and embarrassed by her enjoyment, already anticipating another cycle. Her limbs remain free.",
+      "template": "暗藏的附件结束了挤奶。穿戴者晕乎乎的，却十分满足，既为自己的享受而脸红，又开始期待下一轮。手脚依然自由。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe a Dwemer attachment finishing milking its wearer."

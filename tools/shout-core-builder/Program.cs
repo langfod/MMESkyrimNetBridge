@@ -43,7 +43,7 @@ for(int i=0;i<3;i++) {
  Check(wordID,"MMEExt_ShoutWord"+(i+1)); Check(spellID,"MMEExt_GroupShoutTier"+(i+1)); Check(effectID,"MMEExt_GroupShoutEffect"+(i+1));
  var word=mod.WordsOfPower.SingleOrDefault(x=>x.FormKey==Key(wordID));
  if(word==null){word=new WordOfPower(Key(wordID),SkyrimRelease.SkyrimSE);mod.WordsOfPower.Add(word);}
- word.EditorID="MMEExt_ShoutWord"+(i+1); word.Name=new[]{"Suck","My","Melons"}[i];word.Translation=new[]{"Suck","My","Melons"}[i];
+ word.EditorID="MMEExt_ShoutWord"+(i+1); word.Name=new[]{"Fus","Ro","Ahhh"}[i];word.Translation=new[]{"Fus","Ro","Ahhh"}[i];
  var fx=mod.MagicEffects.SingleOrDefault(x=>x.FormKey==Key(effectID));
  if(fx==null){fx=new MagicEffect(Key(effectID),SkyrimRelease.SkyrimSE);mod.MagicEffects.Add(fx);}
  fx.EditorID="MMEExt_GroupShoutEffect"+(i+1); fx.Name="Milk Chorus";
@@ -63,7 +63,7 @@ for(int i=0;i<3;i++) {
 Check(0xB00,"MMEExt_MilkChorus");
 var shout=mod.Shouts.SingleOrDefault(x=>x.FormKey==Key(0xB00));
 if(shout==null){shout=new Shout(Key(0xB00),SkyrimRelease.SkyrimSE);mod.Shouts.Add(shout);}
-shout.EditorID="MMEExt_MilkChorus";shout.Name="Breastfeeding Shout";
+shout.EditorID="MMEExt_MilkChorus";shout.Name="Milk Chorus";
 shout.Description="Release a little invitation for your target, a chorus for two pairs, or a forward invitation for four pairs. Stand to drink; sneak to offer.";
 shout.WordsOfPower.Clear();
 for(int i=0;i<3;i++)shout.WordsOfPower.Add(new ShoutWord{Word=new FormLink<IWordOfPowerGetter>(Key((uint)(0xB01+i))),Spell=new FormLink<ISpellGetter>(Key((uint)(0xB04+i))),RecoveryTime=new[]{5f,10f,15f}[i]});
@@ -86,41 +86,90 @@ if(!mod.Packages.Any(x=>x.FormKey==Key(0xB16))) {
  hold.EditorID="MMEExt_ShoutPreparationHold";hold.Flags=0;
  mod.Packages.Add(hold);
 }
-// Visual/audio-only Fus presentation, independent of scene selection.
-// Retain vanilla cone mesh and wind sound, never the vanilla combat effects.
+// Shared calming wind is independent of scene selection.
+// Retain vanilla cone mesh and wind sound, without vanilla damage or knockback.
+// Private descriptors retain the original randomization, mixer and volume settings.
+foreach(var (descriptor, marker, newDescriptor, newMarker) in new[]{
+ (0x851u,0x856u,0xFADu,0xFAFu),(0x898u,0x89Bu,0xFAEu,0xFB0u)}) {
+ string suffix=marker==0x856u?"Female":"Male";
+ string poolID="MMEExt_ChorusFinishPool"+suffix, markerID="MMEExt_ChorusFinish"+suffix;
+ Check(newDescriptor,poolID);Check(newMarker,markerID);
+ var pool=mod.SoundDescriptors.Single(x=>x.FormKey==Key(descriptor)).Duplicate(Key(newDescriptor));
+ pool.EditorID=poolID;
+ var files=pool.SoundFiles.Select(f=>Path.GetFileName(f.GivenPath)).ToArray();
+ pool.SoundFiles.Clear();
+ foreach(var file in files)pool.SoundFiles.Add(new Mutagen.Bethesda.Plugins.Assets.AssetLink<Mutagen.Bethesda.Skyrim.Assets.SkyrimSoundAssetType>(@"fx\MMESkyrimNetBridge\Chorus Finish\"+suffix+@"\"+file));
+ var sound=mod.SoundMarkers.Single(x=>x.FormKey==Key(marker)).Duplicate(Key(newMarker));
+ sound.EditorID=markerID;sound.SoundDescriptor.SetTo(pool.FormKey);
+ mod.SoundDescriptors.Remove(pool.FormKey);mod.SoundDescriptors.Add(pool);
+ mod.SoundMarkers.Remove(sound.FormKey);mod.SoundMarkers.Add(sound);
+}
 Check(0xB17,"MMEExt_ShoutWindProjectile");
 Check(0xB18,"MMEExt_ShoutWindEffect");
 Check(0xB19,"MMEExt_ShoutWindSpell");
 using (var vanilla=SkyrimMod.CreateFromBinaryOverlay(@"E:\Steam\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm",SkyrimRelease.SkyrimSE)) {
+ // Reuse Skyrim's four voice-power delivery slots and shipped voice recordings.
+ // The long ending borrows the two-word release ("Ro"), leaving the last beat for MME.
+ uint[] topics={0x13E01,0x13E00,0x13DFF,0x13DFE};
+ uint[] lines={0x13E03,0x13E04,0x13E05,0x13E05};
+ for(int i=0;i<topics.Length;i++){
+  uint topicId=(uint)(0xFA5+i), infoId=(uint)(0xFA9+i);
+  string editor="MMEExt_ShoutVoice"+i;
+  Check(topicId,editor);
+  var template=vanilla.DialogTopics.Single(t=>t.FormKey.ID==topics[i]);
+  var topic=template.Duplicate(Key(topicId));
+  topic.EditorID=editor;
+  topic.Name=null;
+  topic.Responses.Clear();
+  var oldInfo=mod.DialogTopics.SingleOrDefault(t=>t.FormKey==Key(topicId))?.Responses.SingleOrDefault();
+  if(original.ContainsKey(Key(infoId)) && oldInfo?.FormKey!=Key(infoId))throw new Exception("Occupied shout INFO "+Key(infoId));
+  var info=new DialogResponses(Key(infoId),SkyrimRelease.SkyrimSE);
+  info.ResponseData.SetTo(new FormKey(vanilla.ModKey,lines[i]));
+  info.Topic.SetTo(topic.FormKey);
+  var equipped=new GetEquippedShoutConditionData();
+  equipped.Shout.Link.SetTo(Key(0xB00));
+  info.Conditions.Add(new ConditionFloat{ComparisonValue=1,Data=equipped});
+  topic.Responses.Add(info);
+  mod.DialogTopics.Remove(topic.FormKey);mod.DialogTopics.Add(topic);
+ }
+ Check(0xFA4,"MMEExt_SelectedPairPink");
+ var cue=vanilla.EffectShaders.Single(x=>x.FormKey.ID==0xFE68C).Duplicate(Key(0xFA4));
+ cue.EditorID="MMEExt_SelectedPairPink";
+ var pink=System.Drawing.Color.FromArgb(255,255,112,178);
+ cue.EdgeColor=cue.EdgeEffectColor=pink;
+ cue.FillColorKey1=cue.FillColorKey2=cue.FillColorKey3=pink;
+ cue.ColorKey1=cue.ColorKey2=cue.ColorKey3=pink;
+ mod.EffectShaders.Remove(cue.FormKey);
+ mod.EffectShaders.Add(cue);
  var wind=vanilla.Projectiles.Single(x=>x.FormKey.ID==0x14000).Duplicate(Key(0xB17));
  wind.EditorID="MMEExt_ShoutWindProjectile";wind.ImpactForce=0;wind.Range=2000;wind.ConeSpread=15;wind.Explosion.Clear();
  mod.Projectiles.Remove(Key(0xB17));mod.Projectiles.Add(wind);
  var fx=new MagicEffect(Key(0xB18),SkyrimRelease.SkyrimSE) {
   EditorID="MMEExt_ShoutWindEffect",Name="Ceremonial Wind",CastType=CastType.FireAndForget,TargetType=TargetType.Aimed,
-  Archetype=new MagicEffectArchetype {Type=MagicEffectArchetype.TypeEnum.Script,ActorValue=ActorValue.None},
+  Archetype=new MagicEffectArchetype {Type=MagicEffectArchetype.TypeEnum.Calm,ActorValue=ActorValue.Aggression},
   MagicSkill=ActorValue.None,ResistValue=ActorValue.None,BaseCost=0,
-  Flags=MagicEffect.Flag.NoHitEvent|MagicEffect.Flag.NoMagnitude|MagicEffect.Flag.NoArea|MagicEffect.Flag.HideInUI
+  Flags=MagicEffect.Flag.NoHitEvent|MagicEffect.Flag.NoArea|MagicEffect.Flag.HideInUI
  };
  fx.Projectile.SetTo(wind.FormKey);
  fx.Sounds = new();
  foreach(var sound in vanilla.MagicEffects.Single(x=>x.FormKey.ID==0x7F82F).Sounds ?? throw new Exception("Vanilla Fus wind sound missing"))fx.Sounds.Add(sound.DeepCopy());
  mod.MagicEffects.Remove(Key(0xB18));mod.MagicEffects.Add(fx);
  var visual=new Spell(Key(0xB19),SkyrimRelease.SkyrimSE) {EditorID="MMEExt_ShoutWindSpell",Name="Ceremonial Wind",Type=SpellType.Spell,CastType=CastType.FireAndForget,TargetType=TargetType.Aimed,BaseCost=0,Flags=SpellDataFlag.ManualCostCalc};
- visual.Effects.Add(new Effect {BaseEffect=new FormLinkNullable<IMagicEffectGetter>(fx.FormKey),Data=new EffectData {Area=0,Duration=0,Magnitude=0}});
+ visual.Effects.Add(new Effect {BaseEffect=new FormLinkNullable<IMagicEffectGetter>(fx.FormKey),Data=new EffectData {Area=0,Duration=60,Magnitude=65535}});
  mod.Spells.Remove(Key(0xB19));mod.Spells.Add(visual);
 }
-mod.ModHeader.Stats.NextFormID=Math.Max(mod.ModHeader.Stats.NextFormID,0xB1Au);
+mod.ModHeader.Stats.NextFormID=Math.Max(mod.ModHeader.Stats.NextFormID,0xFB1u);
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 mod.WriteToBinary(output,new BinaryWriteParameters {MastersListContent=MastersListContentOption.NoCheck,MastersListOrdering=MastersListOrderingOption.NoCheck});
 var check=SkyrimMod.CreateFromBinary(output,SkyrimRelease.SkyrimSE);
 var actual=check.EnumerateMajorRecords().ToDictionary(x=>x.FormKey);
-bool Owned(FormKey key) => key.ModKey==mod.ModKey && (key==effectKey||key==powerKey||(key.ID>=0xB00&&key.ID<=0xB09)||(key.ID>=0xB10&&key.ID<=0xB19));
+bool Owned(FormKey key) => key.ModKey==mod.ModKey && ((key.ID>=0xFA4&&key.ID<=0xFB0)||key==effectKey||key==powerKey||(key.ID>=0xB00&&key.ID<=0xB09)||(key.ID>=0xB10&&key.ID<=0xB19));
 foreach(var (key,record) in original)
  if(!Owned(key) && (!actual.ContainsKey(key)||!record.Equals(actual[key])))throw new Exception("Unrelated record changed: "+key);
 if(!mod.ModHeader.MasterReferences.Select(x=>x.Master).SequenceEqual(check.ModHeader.MasterReferences.Select(x=>x.Master))) throw new Exception("Masters changed");
 var verifiedWind=check.Projectiles.Single(x=>x.FormKey==Key(0xB17));
 var verifiedWindEffect=check.MagicEffects.Single(x=>x.FormKey==Key(0xB18));
-if(verifiedWind.ImpactForce!=0 || !verifiedWind.Explosion.IsNull || verifiedWindEffect.Flags.HasFlag(MagicEffect.Flag.Hostile) || verifiedWindEffect.Flags.HasFlag(MagicEffect.Flag.Detrimental) || (verifiedWindEffect.Archetype as MagicEffectArchetype)?.Type!=MagicEffectArchetype.TypeEnum.Script)throw new Exception("Wind acquired a combat effect");
+if(verifiedWind.ImpactForce!=0 || !verifiedWind.Explosion.IsNull || verifiedWindEffect.Flags.HasFlag(MagicEffect.Flag.Hostile) || verifiedWindEffect.Flags.HasFlag(MagicEffect.Flag.Detrimental) || (verifiedWindEffect.Archetype as MagicEffectArchetype)?.Type!=MagicEffectArchetype.TypeEnum.Calm)throw new Exception("Invalid calming wind");
 if(check.Shouts.Single(x=>x.FormKey==Key(0xB00)).WordsOfPower.Count!=3)throw new Exception("Missing charge tier");
 for(int i=0;i<3;i++) {
  var fx=check.MagicEffects.Single(x=>x.FormKey==Key((uint)(0xB07+i)));

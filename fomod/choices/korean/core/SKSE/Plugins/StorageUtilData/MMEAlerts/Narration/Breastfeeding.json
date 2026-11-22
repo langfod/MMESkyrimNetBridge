@@ -1,0 +1,24 @@
+{
+  "_authoring": {
+    "purpose": "AI speaking guidance during a tracked adult breastfeeding scene.",
+    "player_controls": "How participants discuss the current interaction.",
+    "contains": "Scene guidance added to participant context.",
+    "perspective": "Milk source and drinker have different roles; the actor is not automatically both.",
+    "boundary": "Does not start a scene or transfer milk.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.SetBreastfeedingPromptState",
+      "MMEAlertsSkyrimNet.BreastfeedingGuidanceText"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "guidance": {
+      "template": "## MME 모유수유\n\n{actor}는 합의된 성인 모유수유에 참여하고 있습니다. 역할: {role}. 소스는 우유를 제공합니다. 술꾼이 빨다. 이러한 역할을 구별되게 유지하십시오.\n\n술을 마시는 동안 술꾼의 입은 가득 차 있습니다. 상호 작용이 끝날 때까지 해당 참가자에 대한 음성 대화나 유쾌한 대사를 생성하지 마십시오. 소스는 입이 자유로울 때 간단하고 자연스러운 반응을 보일 수 있습니다. 역할 인식 지침은 빈번한 발성을 요청하는 일반 장면 규칙보다 우선합니다. 추가 조치를 취하거나 참가자의 역할을 변경하지 마십시오.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Keep source and drinker roles distinct and avoid speech from the mouth-occupied drinker during the active scene."
+      }
+    }
+  }
+}

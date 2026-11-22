@@ -23,63 +23,63 @@
       }
     },
     "narrate_chest_milk_drink_2": {
-      "template": "Affected character: {actor}. {situation} Milk is familiar; its origin and any additional effects are unspecified.",
+      "template": "当事人是{actor}。{situation}她对奶并不陌生。不要推测奶的来源或额外效果。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Guide a reaction to the chest-forced drink without inventing extra effects or a milk source."
       }
     },
     "narrate_n_p_c_milk_drink_1": {
-      "template": "Affected character: {actor}. {reaction} Milk is familiar.",
+      "template": "当事人是{actor}。{reaction}对她来说，奶的滋味很熟悉。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the AI react to the NPC drinker's reported taste and effects."
       }
     },
     "narrate_n_p_c_milk_drink_2": {
-      "template": " {actor}'s arms are also restrained.",
+      "template": " {actor}的双臂也被束缚着。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Account for the NPC drinker's verified arm restraints in the reaction."
       }
     },
     "narrate_n_p_c_milk_drink_3": {
-      "template": " Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation.",
+      "template": " 事实限定：{actor}不是奶娘。这次饮用没有催乳，也没有让乳汁增多、乳房变胀变重、肿大、生长或溢乳。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Keep an ordinary drinker's reaction from inventing lactation, breast milk or growth."
       }
     },
     "narrate_n_p_c_milk_drink_4": {
-      "template": " {actor} is an established Milk Maid. Only the reported effects occurred.",
+      "template": " {actor}早已是奶娘。只描述已注明的效果。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Identify the drinker as an established Milk Maid while limiting the reaction to reported effects."
       }
     },
     "narrate_player_milk_drink_1": {
-      "template": "The player drank {milkName}; their breasts are becoming heavier and more sensitive. Milk is familiar.",
+      "template": "玩家角色喝了{milkName}，乳房变得更加沉重、敏感。奶的滋味很熟悉。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a nearby character react to the supplied player-drink situation."
       }
     },
     "narrate_player_milk_drink_2": {
-      "template": "{reaction} This describes the player's drink experience. Milk is familiar.",
+      "template": "{reaction}这里描述的是玩家喝奶时的感受。奶的滋味很熟悉。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a nearby character react to the player's reported drink effects."
       }
     },
     "narrate_player_milk_drink_3": {
-      "template": " The player's arms are also restrained.",
+      "template": " 玩家角色的双臂也被束缚着。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Account for the player drinker's verified arm restraints in the reaction."
       }
     },
     "build_restrained_player_drink_content_1": {
-      "template": "The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Milk is familiar.",
+      "template": "玩家角色双臂被束缚时喝了{milkName}，乳房变得更加沉重、敏感。奶的滋味很熟悉。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Describe the player drinking milk while her arms are restrained for a nearby character's reaction."

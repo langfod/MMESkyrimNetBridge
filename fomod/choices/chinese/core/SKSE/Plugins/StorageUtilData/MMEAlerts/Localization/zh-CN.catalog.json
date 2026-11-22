@@ -1,18 +1,18 @@
 {
-  "Armor.narrate_armor_equip_1": "{actor} equipped milking armor; its suction cups attached to her breasts.",
-  "Armor.narrate_armor_equip_2": "Living armor wraps around {actor}, moving against her.",
-  "Armor.narrate_armor_equip_3": "Living Parasite armor attaches to {actor}, moving against her.",
-  "Armor.narrate_armor_equip_4": " This armor sprang from a trapped treasure chest and unexpectedly wrapped around {actor}.",
-  "Armor.narrate_armor_strip_1": "{actor}'s {armorName} came off because of her milk-swollen breasts.",
+  "Armor.narrate_armor_equip_1": "{actor}穿上挤奶护甲，吸奶罩已贴上乳房。",
+  "Armor.narrate_armor_equip_2": "活体护甲缠住{actor}，贴着她的身体蠕动。",
+  "Armor.narrate_armor_equip_3": "活体寄生护甲附上{actor}，贴着她的身体蠕动。",
+  "Armor.narrate_armor_equip_4": " 这套护甲从设有陷阱的宝箱里弹出，冷不丁缠住了{actor}。",
+  "Armor.narrate_armor_strip_1": "{actor}的乳房被奶水撑得太满，{armorName}从身上脱落了。",
   "Armor.build_nearby_armor_status_1": "[挤奶盔甲] {actor} 穿着挤奶盔甲。吸盘附在她的乳头上以便挤奶。",
   "Armor.build_nearby_armor_status_2": "[生命装甲] {actor}穿着生命装甲。活生生的卷须埋入她的乳头，注入兴奋剂并愉快地排出乳汁。",
   "Armor.build_nearby_armor_status_3": "[活体寄生虫] {actor} 穿着活体寄生虫盔甲。寄生卷须埋入她的乳头，注入兴奋剂并愉快地排出乳汁。",
   "Breastfeeding.guidance": "## MME 哺乳\n\n{actor} 正参与双方自愿的成年人哺乳。角色：{role}。奶源提供乳汁，饮用者吸吮。请区分双方角色。\n\n饮用者吸吮时嘴正忙着：在互动结束前，不要为其生成口头对话或有声呻吟。奶源的嘴空闲时可以简短自然地反应。此角色指引优先于要求场景中频繁发声的通用规则。不要编造额外行动，也不要改变参与者角色。",
-  "Common.player_instructions": "Affected character: {actor}. Return one brief, first-person spoken line as the affected character.",
-  "Common.self_instructions": "Return one brief, first-person spoken line as the affected character.",
-  "Common.observer_instructions": "Return one brief, first-person spoken line reacting to the described character.",
+  "Common.player_instructions": "当事人是{actor}。请用当事人的口吻，以第一人称简短说一句话。",
+  "Common.self_instructions": "请以当事人的第一人称说一句简短的台词。",
+  "Common.observer_instructions": "请针对文中描述的角色，以第一人称简短回应一句。",
   "DwemerArmor.narrate_dwemer_effect_1": " 作为受影响的矮人盔甲佩戴者，从你自己的角度做出反应。",
-  "DwemerArmor.build_dwemer_suit_prompt_1": "Affected wearer: {actor}. Armor: {profile}. {core} Current event: {event} Her alarm or anticipation gives way to overwhelming pleasure and giddy happiness.",
+  "DwemerArmor.build_dwemer_suit_prompt_1": "穿戴者是{actor}。护甲样式：{profile}。{core}当前事件：{event}。她原先的不安或期待化作强烈的欢愉，喜悦得有些晕乎乎的。",
   "DwemerArmor.get_dwemer_profile_fallback_1": "锻莫套装束缚了一名成年女性，并给她注入了催情剂、刺激和机械挤奶。她的反应从 0 级飙升到 10 级：震惊变成了狂喜过度、喘不过气来的笑声、失败的想法和狂躁的喜悦。她知道这种情况很荒唐、很丢脸，但她感觉太美妙了，根本不在乎。",
   "DwemerArmor.get_dwemer_profile_fallback_2": "隐藏在成年女性普通盔甲内的锻莫机械可以在不限制她的情况下提供春药、挑逗和挤奶。她的反应从 0 级上升到 10 级，变成令人窒息的快感、失去镇静、狂躁的喜悦和尴尬的期待。",
   "DwemerArmor.get_dwemer_event_fallback_1": "设备首次激活。立即从震惊的抗议升级为不知所措、大笑的狂喜。",
@@ -20,7 +20,7 @@
   "DwemerArmor.get_dwemer_event_fallback_3": "挤奶周期开始了，她从强烈的期待变成了语无伦次、狂躁的喜悦。",
   "DwemerArmor.get_dwemer_event_fallback_4": "这个循环以她茫然、满足、微笑而结束，并且已经渴望下一个。",
   "DwemerArmor.get_dwemer_event_fallback_5": "锻莫机制被激活并迅速驱使她进入压倒性的、令人喘不过气来的、狂躁的欢乐之中。",
-  "DwemerArmor.build_dwemer_effect_narration_1": "{actor}: {content} The mechanical teasing feels pleasurable, playful and absurd, rather than painful or frightening.",
+  "DwemerArmor.build_dwemer_effect_narration_1": "{actor}：{content}。机关的逗弄愉悦、俏皮又好笑，没有疼痛或恐惧。",
   "DwemerArmor.effects_arousal": [
     "当 Dwemer 盔甲戏弄她的乳头时，{actor} 呻吟着。",
     "{actor} 喘息——Dwemer 齿轮缓慢地抚摸她的阴蒂。",
@@ -35,22 +35,22 @@
     "{actor} 因注射春药而呻吟，乳头刺痛。",
     "当设备戏弄 {actor} 时，她的乳房因乳汁而疼痛。"
   ],
-  "DwemerArmor.suit_core": "A Dwemer Devious Suit restrains an adult woman with her arms behind her and legs folded back. Mechanical limbs provide movement. Aphrodisiacs, stimulation and mechanical milking turn shock into overwhelming pleasure, failing composure and manic delight.",
-  "DwemerArmor.suit_firstEquip": "This is her first capture. Shock at the restraints and mechanical body gives way to delirious pleasure, laughter and embarrassed disbelief.",
-  "DwemerArmor.suit_reequip": "The experienced wearer recognizes the suit and eagerly anticipates its pleasures, jokingly mourning her dignity.",
-  "DwemerArmor.suit_milkingStart": "The gears change rhythm and begin milking the already restrained, stimulated wearer. Recognition brings ecstatic overload, breathless laughter and manic delight.",
-  "DwemerArmor.suit_milkingEnd": "The cycle has finished. The wearer is dazed, satisfied, grinning and embarrassed by her lost composure, already anticipating another cycle.",
-  "DwemerArmor.attachment_core": "A Dwemer milking attachment hides machinery inside an adult woman's ordinary armor. She remains mobile, with no restraints or mechanical limbs. Its aphrodisiacs, teasing and milking bring overwhelming pleasure, giddy delight and embarrassed anticipation.",
-  "DwemerArmor.attachment_firstEquip": "The hidden attachment activates for the first time. Surprise at its gears and aphrodisiac rush gives way to breathless pleasure and embarrassed disbelief. Her limbs remain free.",
-  "DwemerArmor.attachment_reequip": "The experienced wearer recognizes the hidden attachment and eagerly anticipates its teasing. Her armor still looks ordinary; her limbs remain free.",
-  "DwemerArmor.attachment_milkingStart": "The hidden attachment changes rhythm and begins milking its already stimulated wearer, bringing breathless excitement. She remains mobile and unrestrained.",
-  "DwemerArmor.attachment_milkingEnd": "The hidden attachment has finished milking. The wearer is dazed, satisfied and embarrassed by her enjoyment, already anticipating another cycle. Her limbs remain free.",
+  "DwemerArmor.suit_core": "锻莫机关服将成年女性的双臂固定在背后，双腿向后折起，由机械肢体代步。起初的惊愕在催情剂、刺激和机械挤奶的作用下化为强烈的欢愉，她渐渐失态，欣喜若狂。",
+  "DwemerArmor.suit_firstEquip": "这是她第一次被捕。束缚和机械身躯起初令她震惊，随后却只觉陶醉，笑出声来，又羞又不敢置信。",
+  "DwemerArmor.suit_reequip": "穿戴者认得这套机关服，一面期待它带来的欢愉，一面笑叹自己又要丢脸了。",
+  "DwemerArmor.suit_milkingStart": "齿轮变换节奏，开始为已被束缚、备受撩拨的穿戴者挤奶。熟悉的感觉带来一阵又一阵欢愉，她笑得喘不过气，欣喜若狂。",
+  "DwemerArmor.suit_milkingEnd": "这一轮结束了。穿戴者陶醉而满足，忍不住咧嘴笑，又为刚才的失态害羞，心里已经开始期待下一轮。",
+  "DwemerArmor.attachment_core": "锻莫挤奶机关藏在成年女性的普通护甲里。她可以自由活动，没有束缚，也没有机械肢体。催情剂、逗弄和挤奶让她沉浸在强烈的欢愉中，既陶醉，又带着羞意期待下一刻。",
+  "DwemerArmor.attachment_firstEquip": "暗藏的附件首次启动。齿轮转动，催情剂的效力随之涌来。穿戴者从惊讶转为欢愉，几乎喘不过气，又羞又不敢置信。她的手脚仍然自由。",
+  "DwemerArmor.attachment_reequip": "穿戴者凭经验认出了暗藏的附件，期待着它的逗弄。护甲外观依旧普通，手脚也活动自如。",
+  "DwemerArmor.attachment_milkingStart": "暗藏的附件变换节奏，开始给已被撩拨的穿戴者挤奶，令她兴奋得屏息。她依然可以自由活动，身上没有束缚。",
+  "DwemerArmor.attachment_milkingEnd": "暗藏的附件结束了挤奶。穿戴者晕乎乎的，却十分满足，既为自己的享受而脸红，又开始期待下一轮。手脚依然自由。",
   "Fullness.send_capacity_milestone_1": "{tag} {actor} 半饱奶，厚重又兴奋。",
   "Fullness.send_capacity_milestone_2": "{tag} {actor} 奶量十足，鲜美膨胀，品味极致快感。",
-  "Fullness.narrate_milk_full_1": "{actor} has reached full milk capacity and is leaking.",
-  "Fullness.narrate_milk_half_full_1": "{actor} is halfway to full milk capacity.",
-  "Fullness.build_restrained_capacity_content_1": "{actor} is full of milk and leaking, with her arms restrained.",
-  "Fullness.build_restrained_capacity_content_2": "{actor} is halfway to full milk capacity, with her arms restrained.",
+  "Fullness.narrate_milk_full_1": "{actor}的奶已经涨满，开始往外溢了。",
+  "Fullness.narrate_milk_half_full_1": "{actor}的乳量已达容量的一半。",
+  "Fullness.build_restrained_capacity_content_1": "{actor}的奶涨满了，正在往外溢，双臂仍被束缚着。",
+  "Fullness.build_restrained_capacity_content_2": "{actor}的乳量已达容量的一半，双臂仍被束缚着。",
   "Fullness.build_milk_status_1": "{actor} 完全饱满，美味厚重，品味着接近高潮的快感。她的手臂被束缚，使她无法自由地触摸或缓解她充满牛奶的乳房，将丰满变成了她喜欢的长时间的色情挑逗和边缘。",
   "Fullness.build_milk_status_2": "{actor} 已经满了一半以上，感觉明显更重、更温暖。不断增长的体重使她本能地想要触摸和握持自己的乳房，但她被束缚的手臂无法够到乳房，这使得被拒绝的接触变得更加挑逗和愉悦。",
   "Fullness.build_milk_status_3": "{actor} 还不到半满，感觉很舒服。她的思绪一直在她日益敏感的乳房上徘徊，但她克制的手臂无法触及它们，将诱惑变成了俏皮的色情戏弄。",
@@ -59,20 +59,20 @@
   "Fullness.build_milk_status_6": "{actor} 还不到半满，感觉很舒服。",
   "Fullness.nearby_status_summary": "**当前牛奶含量：** {statuses}",
   "Fullness.full_event": "{actor}达到满奶量并开始渗漏，享受令人愉悦的溢出饱腹感。",
-  "Lore.milk_lore": "##天际乳娘传说\n\n这是一般的世界知识。它并不能确定说话者或听众是乳娘、穿着魔法盔甲或正在经历这些效果。使用当前参与者状态和上下文来确定适用的内容。\n\n### 共享世界传说\n\n- 天际的牛奶来自乳娘，而不是奶牛。这种优质饮料是一种常见的主食，具有异国情调的催情特性，保证让事情以各种有趣的方式进行。\n- 乳娘是天际牛奶供应的具有社会价值的支柱。\n- 女性可以通过炼金术士出售的Lactacid成为乳娘，喝足够的牛奶，魔法诅咒，或不幸遭遇狡猾的陷阱和魔法盔甲。\n- 怪异的活体盔甲、寄生虫和锻莫挤奶装置因将自己包裹在毫无戒心的成年女性周围而臭名昭著，成为让穿着者充满春药和产奶兴奋剂的活衣。\n- 最初的恐慌可能会变成疯狂、崇高的狂喜，让一些佩戴者渴望每一次无情的挑逗和爱抚。这种乐趣会令人上瘾。\n- 乳娘喜欢充满牛奶的满足感。",
-  "Lore.milkmaid_lore": "- {actor}是一名乳娘，并且喜欢这个身份。\n- {actor}喜欢被挤奶，表现得仿佛这会带来至高无上的狂喜。\n- {actor}觉得乳房较轻时更便于活动，却总觉得哪里不对。\n- {actor}喜爱沉甸甸、充满乳汁的乳房，尽管这会带来些许不便。\n- {actor}被问及时，会把成为乳娘形容为最美妙的事：纯粹的愉悦，几乎没有坏处，也毫不后悔。\n- {actor} 暗自渴望让宝箱怪和地牢巨虫吸尽她的乳汁——这种狡黠的享受令她如沐神恩般陶醉，甘愿一次次沉溺其中。",
-  "Lore.shared_guidance": "(Style) Be playful, erotic, and teasing. Favor innuendo, cheeky metaphors, and varied euphemisms over explicit sexual vocabulary.",
-  "MilkCravings.narrate_milk_craving_1": "{actor} craves milk. {craving} She has not drunk it yet.",
+  "Lore.milk_lore": "##天际奶娘传说\n\n这是一般的世界知识。它并不能确定说话者或听众是奶娘、穿着魔法盔甲或正在经历这些效果。使用当前参与者状态和上下文来确定适用的内容。\n\n### 共享世界传说\n\n- 天际的牛奶来自奶娘，而不是奶牛。这种优质饮料是一种常见的主食，具有异国情调的催情特性，保证让事情以各种有趣的方式进行。\n- 奶娘是天际牛奶供应的具有社会价值的支柱。\n- 女性可以通过炼金术士出售的Lactacid成为奶娘，喝足够的牛奶，魔法诅咒，或不幸遭遇狡猾的陷阱和魔法盔甲。\n- 怪异的活体盔甲、寄生虫和锻莫挤奶装置因将自己包裹在毫无戒心的成年女性周围而臭名昭著，成为让穿着者充满春药和产奶兴奋剂的活衣。\n- 最初的恐慌可能会变成疯狂、崇高的狂喜，让一些佩戴者渴望每一次无情的挑逗和爱抚。这种乐趣会令人上瘾。\n- 奶娘喜欢充满牛奶的满足感。",
+  "Lore.milkmaid_lore": "- {actor}是一名奶娘，并且喜欢这个身份。\n- {actor}喜欢被挤奶，表现得仿佛这会带来至高无上的狂喜。\n- {actor}觉得乳房较轻时更便于活动，却总觉得哪里不对。\n- {actor}喜爱沉甸甸、充满乳汁的乳房，尽管这会带来些许不便。\n- {actor}被问及时，会把成为奶娘形容为最美妙的事：纯粹的愉悦，几乎没有坏处，也毫不后悔。\n- {actor} 暗自渴望让拟态怪和地牢巨虫吸尽她的乳汁——这种狡黠的享受令她如沐神恩般陶醉，甘愿一次次沉溺其中。",
+  "Lore.shared_guidance": "（风格）语气俏皮、撩人，带点调侃。多用双关、淘气的比喻和各式委婉说法，少用露骨的词。",
+  "MilkCravings.narrate_milk_craving_1": "{actor}想喝奶。{craving}她还没喝。",
   "MilkDrinking.narrate_chest_milk_drink_1": "{actor} 神奇地被迫从 {chestKind} 喝 {milkName}。",
-  "MilkDrinking.narrate_chest_milk_drink_2": "Affected character: {actor}. {situation} Milk is familiar; its origin and any additional effects are unspecified.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_1": "Affected character: {actor}. {reaction} Milk is familiar.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_2": " {actor}'s arms are also restrained.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_3": " Factual boundary: {actor} is not a Milk Maid, and this drink did not add breast milk, breast fullness, breast weight, swelling, growth, leaking, or lactation.",
-  "MilkDrinking.narrate_n_p_c_milk_drink_4": " {actor} is an established Milk Maid. Only the reported effects occurred.",
-  "MilkDrinking.narrate_player_milk_drink_1": "The player drank {milkName}; their breasts are becoming heavier and more sensitive. Milk is familiar.",
-  "MilkDrinking.narrate_player_milk_drink_2": "{reaction} This describes the player's drink experience. Milk is familiar.",
-  "MilkDrinking.narrate_player_milk_drink_3": " The player's arms are also restrained.",
-  "MilkDrinking.build_restrained_player_drink_content_1": "The player drank {milkName} with their arms restrained; their breasts are becoming heavier and more sensitive. Milk is familiar.",
+  "MilkDrinking.narrate_chest_milk_drink_2": "当事人是{actor}。{situation}她对奶并不陌生。不要推测奶的来源或额外效果。",
+  "MilkDrinking.narrate_n_p_c_milk_drink_1": "当事人是{actor}。{reaction}对她来说，奶的滋味很熟悉。",
+  "MilkDrinking.narrate_n_p_c_milk_drink_2": " {actor}的双臂也被束缚着。",
+  "MilkDrinking.narrate_n_p_c_milk_drink_3": " 事实限定：{actor}不是奶娘。这次饮用没有催乳，也没有让乳汁增多、乳房变胀变重、肿大、生长或溢乳。",
+  "MilkDrinking.narrate_n_p_c_milk_drink_4": " {actor}早已是奶娘。只描述已注明的效果。",
+  "MilkDrinking.narrate_player_milk_drink_1": "玩家角色喝了{milkName}，乳房变得更加沉重、敏感。奶的滋味很熟悉。",
+  "MilkDrinking.narrate_player_milk_drink_2": "{reaction}这里描述的是玩家喝奶时的感受。奶的滋味很熟悉。",
+  "MilkDrinking.narrate_player_milk_drink_3": " 玩家角色的双臂也被束缚着。",
+  "MilkDrinking.build_restrained_player_drink_content_1": "玩家角色双臂被束缚时喝了{milkName}，乳房变得更加沉重、敏感。奶的滋味很熟悉。",
   "MilkDrinking.drinkMessage": "{actor}刚刚喝了{item}。",
   "Milking.startMessage": "{actor} 已开始挤奶。",
   "Milking.endMessage": "{actor} 已完成挤奶过程。",
@@ -86,13 +86,13 @@
   "Milking.result_empty": "完成后她的母乳储备已空。",
   "Milking.result_remaining": "完成后还剩下一些牛奶。",
   "Milking.completion_instruction": "以 {actor} 的身份对这种特定来源的挤奶经历及其后果做出反应。描述已完成的会话，而不是新的或正在进行的会话。",
-  "MilkMaidCreation.narrate_milkmaid_created_1": "{actor} has become a Milk Maid and can now produce milk.",
-  "MilkMaidCreation.narrate_forced_milk_maid_conversion_1": "Affected character: {actor}. {conversion} The cause of this transformation is unspecified; no drink was reported.",
-  "MilkMaidCreation.milkmaidCreatedMessage": "{actor} 已成为乳娘！她的乳房现在感觉很重、很饱满，而且还有点轻微的颤抖。",
-  "MilkMaidCreation.narrate_milk_maid_curse_1": "Affected character: {actor}, an existing Milk Maid. {conversion} Milk was added; no new conversion or drink occurred.",
-  "MilkMaidCreation.narrate_chest_milk_maid_curse_1": "A curse from a {chest_kind} affected {actor}. {outcome} The chest's enchantment added milk ({milk_added}); no drink or loot was reported.",
+  "MilkMaidCreation.narrate_milkmaid_created_1": "{actor}成了奶娘，现在可以产奶了。",
+  "MilkMaidCreation.narrate_forced_milk_maid_conversion_1": "当事人是{actor}。{conversion}转变原因不明，没有饮用的记录。",
+  "MilkMaidCreation.milkmaidCreatedMessage": "{actor} 已成为奶娘！她的乳房现在感觉很重、很饱满，而且还有点轻微的颤抖。",
+  "MilkMaidCreation.narrate_milk_maid_curse_1": "{actor}原本就是奶娘。{conversion}乳量有所增加。没有人喝奶，也没有新人成为奶娘。",
+  "MilkMaidCreation.narrate_chest_milk_maid_curse_1": "{actor}中了宝箱（{chest_kind}）的诅咒。{outcome}宝箱的魔法增加了乳量（{milk_added}）。没有饮用或获得战利品的记录。",
   "TentacleArmor.narrate_tentacle_effect_1": " 作为受影响的盔甲佩戴者，从你自己的角度做出反应。",
-  "TentacleArmor.build_tentacle_effect_narration_1": "{actor}: {content} The living or parasite armor feels pleasurable, playful and absurd, rather than frightening.",
+  "TentacleArmor.build_tentacle_effect_narration_1": "{actor}：{content}。活体或寄生护甲带来的感觉愉悦、俏皮又荒唐，角色并不害怕。",
   "TentacleArmor.effects_arousal": [
     "{ACTOR} 因触手的刺痛而喘息，并享受随之而来的兴奋感。性格上反应积极、顽皮。用简短的一句话回答。",
     "{ACTOR} 感受到卷须的挑逗刺痛，并发现自己对此感到愉快地兴奋。性格上反应积极、顽皮。用简短的一句话回答。",
@@ -114,15 +114,15 @@
     "当卷须刺痛时，{ACTOR} 发出一声愉悦的喘息，享受着乳房的丰满和随之而来的温暖兴奋。性格上反应积极、顽皮。用简短的一句话回答。",
     "{ACTOR} 感觉到触手顽皮地刺痛了她，然后对她胸部令人愉悦的沉重感和随之而来的兴奋微笑。性格上反应积极、顽皮。用简短的一句话回答。"
   ],
-  "Thoughts.narrate_milk_maid_thought_1": "{actor}'s situation: {thought}",
-  "Thoughts.narrate_bound_milk_maid_thought_1": "{actor}'s situation: {thought}",
-  "ShoutBreastfeeding.player_suckles_npc": "The player has just finished suckling {actor}'s breasts after a magical shout. Both welcomed the intimacy.",
-  "ShoutBreastfeeding.npc_suckles_player": "A magical shout has drawn {actor} to suckle the player's breasts. Both welcome the intimacy. The player's mouth is free; {actor}'s mouth is occupied.",
-  "ShoutBreastfeeding.source_reaction": "{actor} recognizes the shout as the ancient call to Tamriel's milk-sharing tradition, greeting it with playful mock solemnity.",
-  "ActorStatus.empty": "Their lighter weight feels manageable, though she misses her generous bounty.",
-  "ActorStatus.below_half": "A modest little bounty, with room for more.",
-  "ActorStatus.half_to_full": "Her growing bounty carries a delicious, comforting weight.",
-  "ActorStatus.full": "A delightfully heavy bounty, ready for sweet relief.",
+  "Thoughts.narrate_milk_maid_thought_1": "{actor}此刻的处境：{thought}",
+  "Thoughts.narrate_bound_milk_maid_thought_1": "{actor}此刻的处境：{thought}",
+  "ShoutBreastfeeding.player_suckles_npc": "魔法龙吼之后，玩家刚吃完{actor}的奶。双方都喜欢这份亲近。",
+  "ShoutBreastfeeding.npc_suckles_player": "魔法龙吼引得{actor}凑到玩家胸前吃奶。双方都乐在其中。玩家可以说话，{actor}正含着乳房。",
+  "ShoutBreastfeeding.source_reaction": "{actor}听出了这是泰姆瑞尔古老的分乳呼唤，故意摆出一本正经的样子相迎。",
+  "ActorStatus.empty": "胸前轻了，行动倒是方便，她却有点怀念那沉甸甸的分量。",
+  "ActorStatus.below_half": "眼下只是小有收获，还装得下更多。",
+  "ActorStatus.half_to_full": "乳汁渐丰，胸前添了一份令人安心的沉甸甸的暖意。",
+  "ActorStatus.full": "胸前沉甸甸的，真盼着那一阵舒畅。",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} 开始注意到她胸部的额外重量。",
     "{actor}可以感觉到她的乳房又变重了。",
@@ -426,7 +426,7 @@
     "{actor} 饮料 {milk}。他立即想要另一个。",
     "{actor} 饮料 {milk}。他想知道这是谁的。",
     "{actor} 饮料 {milk}。他舔了舔嘴唇，品味着这个味道。",
-    "{actor} 饮料 {milk}。味道有一种奇怪的熟悉感。",
+    "{actor}喝下{milk}。这味道竟有点熟悉。",
     "{actor} 饮料 {milk}。他试图猜测它来自谁。"
   ],
   "Pools.NonMilkmaidDrinkNotifications.female_generic": [
@@ -434,7 +434,7 @@
     "{actor} 饮料 {milk}。她立即​​想要另一个。",
     "{actor} 饮料 {milk}。她想知道这是谁的。",
     "{actor} 饮料 {milk}。她舔了舔嘴唇，品味着这个味道。",
-    "{actor} 饮料 {milk}。味道有一种奇怪的熟悉感。",
+    "{actor}喝下{milk}。这味道竟有点熟悉。",
     "{actor} 饮料 {milk}。她试图猜测它来自谁。"
   ],
   "Pools.NonMilkmaidDrinkNotifications.male_aroused": [
@@ -456,7 +456,7 @@
   "Pools.NonMilkmaidDrinkNotifications.female_milk": [
     "{actor} 饮料 {milk}。她的乳房明显感觉更重了。",
     "{actor} 饮料 {milk}。她的胸部充满了新鲜的牛奶。",
-    "{actor} 饮料 {milk}。温暖的漏水打湿了她的上衣。",
+    "{actor}喝下{milk}。温热的乳汁渗出，沾湿了她的上衣。",
     "{actor} 饮料 {milk}。她的乳房愉快地丰满起来。",
     "{actor} 饮料 {milk}。她的上衣突然感觉有点紧了。",
     "{actor} 饮料 {milk}。她的乳房因重量增加而晃动。"
@@ -466,7 +466,7 @@
     "{actor} 饮料 {milk}。当她的乳房充满时，她的乳头就会振作起来。",
     "{actor} 饮料 {milk}。当她的乳房肿胀时，她变得湿漉漉的。",
     "{actor} 饮料 {milk}。当牛奶压在她身上时，她蠕动着。",
-    "{actor} 饮料 {milk}。她的乳房漏水，让她满脸通红。",
+    "{actor}喝下{milk}。乳汁悄悄渗了出来，她不禁红了脸。",
     "{actor} 饮料 {milk}。丰满的乳房伴随着温暖的快感。"
   ],
   "Pools.NonMilkmaidDrinkNotifications.breastfeeding_male_generic": [
@@ -504,7 +504,7 @@
   "Pools.NonMilkmaidDrinkNotifications.breastfeeding_female_milk": [
     "之后她自己的乳房明显感觉更重了。",
     "新鲜的牛奶在她的胸口里愉快地膨胀。",
-    "温暖的漏水打湿了她的上衣。",
+    "温热的乳汁渗出，沾湿了她的上衣。",
     "她的乳房愉快地丰满起来。",
     "她的上衣突然感觉有点紧了。",
     "她的乳房因重量增加而晃动。"
@@ -514,7 +514,7 @@
     "当她的乳房充满时，她的乳头就会振作起来。",
     "当她的乳房肿胀时，她变得湿漉漉的。",
     "新鲜牛奶压得她喘不过气来，她蠕动着。",
-    "她的乳房漏水，让她满脸通红。",
+    "乳汁悄悄渗了出来，她不禁红了脸。",
     "丰满的乳房带来温暖的快感。"
   ],
   "Pools.TimedArmorNotifications.unequip_resisted": [
@@ -524,21 +524,21 @@
     "有趣的脉搏提醒您，盔甲决定何时脱落。"
   ],
   "Pools.ShoutBreastfeedingNotifications.player_suckles_npc": [
-    "The shout lands, and {actor}'s girls gain a thirsty admirer. She giggles!",
-    "One Thu'um turns {actor}'s melons into a surprise milk bar. What a treat!",
-    "{actor}'s girls receive a magical suckle. Such scandalous shoutcraft!",
-    "A sudden spell brings eager lips to {actor}'s bounty. She seems delighted!",
-    "Oops! {actor}'s girls are suddenly on the menu, and she looks rather pleased!"
+    "龙吼生效了，又有人馋上{actor}的鲜奶。她忍不住笑了！",
+    "一声龙吼，{actor}的蜜瓜就成了鲜奶铺。好一份惊喜！",
+    "有人在魔法引领下尝了{actor}的奶。真是个淘气的龙吼！",
+    "一道魔法引得人凑到{actor}胸前品尝。瞧她多开心！",
+    "哎呀，今天的菜单上竟有{actor}的蜜瓜！瞧她还挺得意。"
   ],
   "Pools.ShoutBreastfeedingNotifications.npc_suckles_player": [
-    "The shout draws {actor} to a welcoming pair of melons. What a lucky girl!",
-    "One Thu'um, and {actor} is suckling happily. The girls have a new admirer!",
-    "{actor} discovers a magical milk bar and eagerly samples its treasures!",
-    "A naughty shout gives {actor} a thirst only a pair of girls can satisfy!",
-    "Magic guides {actor} to an unexpected suckling session. Such delicious luck!"
+    "龙吼把{actor}引向一对好客的蜜瓜。真有口福！",
+    "一声龙吼，{actor}便开心地吃起奶来。这对蜜瓜又多了位知音！",
+    "{actor}发现了一家魔法鲜奶铺，兴冲冲地尝起了店里的宝贝！",
+    "一声调皮的龙吼勾起{actor}的渴意，非得那对蜜瓜才能解馋！",
+    "魔法引着{actor}意外尝到了鲜奶。真是好口福！"
   ],
   "Pools.ShoutBreastfeedingNotifications.shout_learned": [
-    "You instinctively learn the Breastfeeding Shout. Your thirst has found its voice!"
+    "你凭本能学会了哺乳龙吼。心底的渴望终于喊出了声！"
   ],
   "Pools.Injection.tiers.low.lines": [
     "当卷须刺痛她的乳头并在里面泵入一些温暖的东西时，{actor} 喘息着。",
@@ -670,7 +670,7 @@
     "您的 {armorName} 起飞了！你的乳房超出了​​它的额定容量！"
   ],
   "Pools.FlavorNotifications.refit_needed": [
-    "你的胸已经太大了！拜访铁匠！"
+    "胸前已经装不下啦！去找铁匠改改尺寸吧。"
   ],
   "Pools.FlavorNotifications.refit_complete": [
     "您的挤奶设备现在再次适合了"
@@ -688,13 +688,13 @@
     "{actor}的装甲很满意，愿意释放它的美味！"
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_single": [
-    "铁匠将{actor}从她过于深情的盔甲中解放出来。"
+    "铁匠帮{actor}脱下了那套黏人过头的护甲。"
   ],
   "Pools.FlavorNotifications.rescue_direct_single": [
     "{actor}从她过于深情的盔甲中释放出来。"
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_group": [
-    "铁匠将 {count} 同伴从过于深情的盔甲中解放出来。"
+    "铁匠帮{count}名同伴脱下了那些黏人过头的护甲。"
   ],
   "Pools.FlavorNotifications.rescue_direct_group": [
     "{count} 附近的同伴从他们过于亲密的盔甲中释放出来。"
@@ -727,63 +727,66 @@
     "挤奶杯与您的乳房分离"
   ],
   "Pools.FlavorNotifications.new_maid_confirmation": [
-    "{actor} 现在是乳娘。"
+    "{actor}现在是奶娘了。"
   ],
   "Pools.FlavorNotifications.reverse_level_applied": [
-    "在接下来的 {hours} 小时内，每次挤奶都会将您的乳娘等级降低 {levels}。"
+    "在接下来的 {hours} 小时内，每次挤奶都会将您的奶娘等级降低 {levels}。"
   ],
   "Pools.FlavorNotifications.reverse_level_removed": [
-    "反向调平已删除。"
+    "降级效果已解除。"
   ],
   "Pools.FlavorNotifications.reverse_level_decrease": [
-    "您的乳房感觉更轻盈。乳娘等级降低{levels}。"
+    "您的乳房感觉更轻盈。奶娘等级降低{levels}。"
   ],
-  "Pools.DungeonTraps.narration.mimic_begin": "Narrator: A hungry mimic swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
-  "Pools.DungeonTraps.narration.mimic_begin_new": "Narrator: A mimic swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
-  "Pools.DungeonTraps.narration.mimic_complete": "The mimic finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
-  "Pools.DungeonTraps.narration.worm_begin": "Narrator: A hungry dungeon worm partially swallows {actor} and begins draining her milk. Describe her surprise and delirious delight with playful, naughty humor. Keep it brief.",
-  "Pools.DungeonTraps.narration.worm_begin_new": "Narrator: A dungeon worm partially swallows {actor}. Its magical venom awakens her ability to produce milk, beginning the creature’s first harvest. Describe her surprise and bewildered delight. Keep it brief and playful.",
-  "Pools.DungeonTraps.narration.worm_complete": "The dungeon worm finishes feeding and releases {actor}. Its milk-inducing aphrodisiac leaves her exhausted, giddy, and deliriously happy.",
+  "Pools.FlavorNotifications.capacity_full_relief": [
+    "{actor}的蜜瓜已经满了！她可能很快就会寻求舒缓。"
+  ],
+  "Pools.DungeonTraps.narration.mimic_begin": "A mimic partly swallowed {actor} for a milk snack. {actor} looks thoroughly delighted, laughing between breathless moans.",
+  "Pools.DungeonTraps.narration.mimic_begin_new": "A mimic partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
+  "Pools.DungeonTraps.narration.mimic_complete": "The mimic released {actor}, breathless, utterly happy, and thoroughly satisfied.",
+  "Pools.DungeonTraps.narration.worm_begin": "A dungeon worm partly swallowed {actor} for a milk snack. {actor} looks thoroughly delighted, laughing between breathless moans.",
+  "Pools.DungeonTraps.narration.worm_begin_new": "A dungeon worm partly swallowed {actor}; its magic made her a Milk Maid. She looks delightfully dazed.",
+  "Pools.DungeonTraps.narration.worm_complete": "The dungeon worm released {actor}, breathless, utterly happy, and thoroughly satisfied.",
   "Pools.DungeonTraps.notifications.mimic_begin": [
-    "A mimic snaps shut on {actor}, eagerly drawing milk from her bountiful girls!",
-    "{actor}'s treasure chest turns hungry, slowly sipping her sweetest bounty!",
-    "The chest gulps {actor} and starts collecting its very unusual milk tax!",
-    "A mimic catches {actor} and begins a scandalously slow nectar harvest!",
-    "{actor} finds a chest with an appetite. Her melons are now on the menu!"
+    "拟态怪一口合上，把{actor}裹在里面，迫不及待地喝起了鲜奶！",
+    "{actor}的宝箱饿了，正慢悠悠地品尝她的甜美收成！",
+    "宝箱吞下{actor}，开始征收一种特别的税：鲜奶！",
+    "拟态怪捉住{actor}，慢悠悠地采起了蜜，半点也不害臊！",
+    "{actor}碰上了一只嘴馋的宝箱。今天的菜单上是她的蜜瓜！"
   ],
   "Pools.DungeonTraps.notifications.mimic_begin_new": [
-    "A mimic swallows {actor} and injects sweet venom. Her girls just got hired!",
-    "{actor}'s treasure chest bites back! One milky sting, and her girls awaken!",
-    "A mimic doses {actor} with its secret recipe. Fresh nectar is now brewing!",
-    "The chest gulps {actor}, then sparks her girls' very first milky harvest!",
-    "A mimic injects {actor} with dairy magic. Her melons are suddenly ambitious!"
+    "A mimic grabs {actor} halfway. Her girls just got hired!",
+    "{actor}的宝箱竟会咬人！轻轻一蜇，她的双峰就开始产奶了！",
+    "拟态怪给{actor}来了一剂秘方。新鲜的甘露正在酝酿！",
+    "宝箱一口吞下{actor}，她的双峰头一次有奶可收了！",
+    "拟态怪给{actor}注入乳汁魔法。这对蜜瓜突然有了大志向！"
   ],
   "Pools.DungeonTraps.notifications.mimic_complete": [
-    "The mimic spits out {actor}, its sweet venom leaving her giddy and rosy!",
-    "{actor} tumbles free, lighter in milk and dizzy from the chest's love venom!",
-    "The chest releases {actor}; its naughty poison leaves her giggling!",
-    "The mimic's feast ends. {actor} emerges blushing from its wicked love poison!",
-    "{actor} emerges from the mimic, blushing under its deliciously wicked venom!"
+    "拟态怪吐出{actor}。甜甜的毒液让她双颊泛红，晕乎乎地直乐！",
+    "{actor}跌了出来，胸前轻了，宝箱的情毒却还让她晕乎乎的！",
+    "宝箱放开{actor}，那股调皮的毒劲儿逗得她直笑！",
+    "拟态怪用完了餐。{actor}爬出来时，被那股促情的毒劲儿羞红了脸！",
+    "{actor}从拟态怪肚里爬出来，那甜蜜又狡黠的毒劲儿让她满脸通红！"
   ],
   "Pools.DungeonTraps.notifications.worm_begin": [
-    "A dungeon worm half-swallows {actor} and begins sipping her milky bounty!",
-    "The worm coils around {actor}, starting a slow, scandalous nectar harvest!",
-    "{actor} lands in a worm's hungry embrace. Her girls are now the dessert!",
-    "A hungry worm starts draining {actor}'s melons. What a wriggly predicament!",
-    "The worm takes {actor} halfway in and begins its cheeky milk collection!"
+    "地牢蠕虫一口吞下{actor}半个身子，开始品尝她的乳汁！",
+    "蠕虫缠住{actor}，不紧不慢地采起了甜蜜的收成！",
+    "{actor}落进饿蠕虫的怀里。她的蜜瓜这回成了餐后甜点！",
+    "饥肠辘辘的蠕虫喝起了{actor}的奶。这麻烦可真会扭！",
+    "蠕虫吞下{actor}半个身子，大大方方地收起奶来！"
   ],
   "Pools.DungeonTraps.notifications.worm_begin_new": [
-    "A worm half-swallows {actor} and injects sweet venom. Her girls begin to stir!",
-    "The worm gives {actor} a milky sting. Her melons discover a new talent!",
-    "{actor} gets a wriggly dose of venom. Her first nectar is now brewing!",
-    "Halfway into a worm, {actor} feels her girls begin their very first harvest!",
-    "The worm injects {actor} with dairy magic. Her girls clock in unexpectedly!"
+    "蠕虫吞下{actor}半个身子，注入甜甜的毒液。她的双峰有了动静！",
+    "蠕虫给{actor}来了一记催乳的蜇刺。这对蜜瓜竟还有这般本事！",
+    "蠕虫给{actor}来了一剂毒液。她的头一口鲜奶正酝酿着呢！",
+    "蠕虫吞下{actor}半个身子，她的双峰迎来了头一回收成！",
+    "蠕虫给{actor}注入乳汁魔法。她的双峰突然要加班了！"
   ],
   "Pools.DungeonTraps.notifications.worm_complete": [
-    "The worm releases {actor}, its aphrodisiac venom leaving her all giggles!",
-    "{actor} wriggles free, her bounty lighter and her cheeks rosy from the venom!",
-    "A satisfied worm lets {actor} go. Its sweet poison leaves her swooning!",
-    "The worm's feast ends; {actor} stumbles free, dizzy with venomous delight!",
-    "{actor} escapes the worm, only to discover its venom has her grinning!"
+    "蠕虫放开了{actor}，催情的毒液逗得她笑个不停！",
+    "{actor}扭着身子挣脱出来，胸前轻了，毒液给双颊染上红晕！",
+    "蠕虫吃饱了，放开{actor}。甜甜的毒液让她一阵陶然！",
+    "蠕虫吃饱了。{actor}踉跄着脱身，毒液的余韵让她陶然欲醉！",
+    "{actor}从蠕虫口中脱身，才发现自己还因那股毒劲儿笑着！"
   ]
 }

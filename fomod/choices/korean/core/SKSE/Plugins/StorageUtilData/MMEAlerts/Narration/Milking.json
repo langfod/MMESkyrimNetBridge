@@ -1,0 +1,102 @@
+{
+  "_authoring": {
+    "purpose": "AI context for milking events and reactions to completed milking.",
+    "player_controls": "How the method, relief and recorded outcome are described.",
+    "contains": "Start/end event descriptions, method-specific completion text and response instructions.",
+    "perspective": "The milked character owns the experience; completion narration reacts to her recorded session.",
+    "boundary": "Does not start milking or decide how much milk was removed or retained.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.SendMilkingEvent",
+      "MMEPostMilking.RecordCompletion",
+      "MMEPostMilking.NarrateLast"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "startMessage": {
+      "template": "{actor}가 착유 세션을 시작했습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Inform Skyrim.Net that milking has started for the named character."
+      }
+    },
+    "endMessage": {
+      "template": "{actor}가 착유 세션을 마쳤습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Inform Skyrim.Net that milking has ended for the named character."
+      }
+    },
+    "complete_hands": {
+      "template": "{actor}는 손으로 착유를 마치고 기분 좋게 안도감과 만족감을 느꼈습니다. {result}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the relief and erotic aftermath of the character finishing hand milking."
+      }
+    },
+    "complete_pump": {
+      "template": "펌프는 {actor}에서 우유 흡입을 완료하여 더 가볍고 기분 좋게 상쾌하게 만듭니다. {result}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the relief and erotic aftermath of the character finishing a milk pump."
+      }
+    },
+    "complete_equipment": {
+      "template": "착유 컵이 {actor} 작업을 마치고 그녀는 안도감을 느끼고 기분 좋게 민감해졌습니다. {result}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the relief and erotic aftermath of the character finishing milking cups."
+      }
+    },
+    "complete_tendrils": {
+      "template": "살아있는 덩굴손이 {actor}에서 우유를 끌어와 숨이 막힐 정도로 즐겁게 지냈습니다. {result}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the relief and erotic aftermath of the character finishing living tendrils."
+      }
+    },
+    "complete_dwemer": {
+      "template": "Dwemer 메커니즘은 {actor}에서 리드미컬한 수확을 마치고 그녀는 어리둥절하고 맛있게 만족합니다. {result}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the relief and erotic aftermath of the character finishing a Dwemer mechanism."
+      }
+    },
+    "complete_generic": {
+      "template": "{actor}는 기분 좋게 상쾌한 착유를 마무리합니다. {result}",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the relief and erotic aftermath of the character finishing milking."
+      }
+    },
+    "complete_productive": {
+      "template": "{actor}는 생산적인 {method} 착유 세션을 완료했습니다. 우유는 추출되었지만 생산이나 사료 공급으로 인해 그녀의 우유 보유량은 줄어들지 않았습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe completed milking that extracted milk even though production or feeding prevented a net reduction."
+      }
+    },
+    "result_empty": {
+      "template": "완료되었을 때 그녀의 우유 비축량은 비어 있었습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Add the recorded fact that the character's milk reserves were empty when milking finished."
+      }
+    },
+    "result_remaining": {
+      "template": "완료 시 약간의 우유가 남아 있었습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Add the recorded fact that some milk remained when milking finished."
+      }
+    },
+    "completion_instruction": {
+      "template": "이 소스별 착유 경험과 그 여파에 대해 {actor}로 반응하세요. 새 세션이나 진행 중인 세션이 아닌 완료된 세션을 설명하세요.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the affected character react to her completed milking session, its method and recorded aftermath."
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "_authoring": {
+    "purpose": "Brief player speech and concise offering-NPC scene context for the breastfeeding shout.",
+    "perspective": "Player routes use the player as speaker; source_reaction addresses {actor}, the offering NPC listener.",
+    "boundary": "Do not assume who shouted or invent additional magical effects."
+  },
+  "routes": {
+    "player_suckles_npc": {
+      "template": "플레이어는 마법의 외침 후에 {actor}의 가슴 빨기를 마쳤습니다. 둘 다 친밀감을 환영했습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
+      }
+    },
+    "npc_suckles_player": {
+      "template": "마법의 외침이 {actor}를 이끌어 플레이어의 가슴을 빨게 했습니다. 둘 다 친밀감을 환영합니다. 플레이어의 입은 자유롭습니다. {actor}의 입이 점령되었습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide one spoken player self-comment, with source/drinker roles and correct timing; no NPC reply."
+      }
+    },
+    "source_reaction": {
+      "template": "{actor}는 그 외침을 탐리엘의 우유 공유 전통에 대한 고대의 부름으로 인식하고 장난스럽고 엄숙하게 이를 맞이합니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Concise in-character context for the offering listener, who recognizes the ancient milk-sharing call. Use established source/drinker roles; recognition applies to the tradition, not surprise at what the shout means."
+      }
+    }
+  }
+}

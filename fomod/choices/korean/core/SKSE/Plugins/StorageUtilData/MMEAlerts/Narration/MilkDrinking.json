@@ -1,0 +1,96 @@
+{
+  "_authoring": {
+    "purpose": "AI reactions and event descriptions after a reported milk drink.",
+    "player_controls": "How drinking, restraint and confirmed drink effects are discussed.",
+    "contains": "Chest/NPC/player reaction prompts, role-specific fragments and event context.",
+    "perspective": "NPC and chest routes differ from nearby-character reactions to a player drink. The drinker owns the effects.",
+    "boundary": "Does not consume milk, apply effects or convert the drinker. Ordinary drinkers are not automatically Milk Maids.",
+    "used_by": [
+      "MMEAlertsSkyrimNet.NarrateChestMilkDrink",
+      "MMEAlertsSkyrimNet.NarrateNPCMilkDrink",
+      "MMEAlertsSkyrimNet.NarratePlayerMilkDrink",
+      "MMEAlertsSkyrimNet.SendMilkDrink"
+    ]
+  },
+  "schemaVersion": 1,
+  "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
+  "routes": {
+    "narrate_chest_milk_drink_1": {
+      "template": "{actor}는 마술적으로 {chestKind}에서 {milkName}를 마셔야 합니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Describe the trapped chest forcing the named character to drink the supplied milk."
+      }
+    },
+    "narrate_chest_milk_drink_2": {
+      "template": "영향을 받는 캐릭터: {actor}. {situation} 우유는 친숙합니다. 그 기원과 추가 효과는 지정되지 않습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Guide a reaction to the chest-forced drink without inventing extra effects or a milk source."
+      }
+    },
+    "narrate_n_p_c_milk_drink_1": {
+      "template": "영향을 받는 캐릭터: {actor}. {reaction} 우유는 친숙합니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have the AI react to the NPC drinker's reported taste and effects."
+      }
+    },
+    "narrate_n_p_c_milk_drink_2": {
+      "template": " {actor}의 팔도 구속되어 있습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Account for the NPC drinker's verified arm restraints in the reaction."
+      }
+    },
+    "narrate_n_p_c_milk_drink_3": {
+      "template": " 사실 경계: {actor}는 밀크 메이드가 아니며 이 음료에는 모유, 가슴 충만감, 가슴 무게, 부종, 성장, 누출 또는 수유가 추가되지 않았습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Keep an ordinary drinker's reaction from inventing lactation, breast milk or growth."
+      }
+    },
+    "narrate_n_p_c_milk_drink_4": {
+      "template": " {actor}는 확고한 밀크 메이드입니다. 보고된 효과만 발생했습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Identify the drinker as an established Milk Maid while limiting the reaction to reported effects."
+      }
+    },
+    "narrate_player_milk_drink_1": {
+      "template": "플레이어는 {milkName}를 마셨습니다. 가슴이 무거워지고 예민해집니다. 우유는 익숙합니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have a nearby character react to the supplied player-drink situation."
+      }
+    },
+    "narrate_player_milk_drink_2": {
+      "template": "{reaction} 플레이어의 음주 경험을 설명합니다. 우유는 익숙합니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Have a nearby character react to the player's reported drink effects."
+      }
+    },
+    "narrate_player_milk_drink_3": {
+      "template": " 플레이어의 팔도 구속되어 있습니다.",
+      "_authoring": {
+        "format": "Narration. Instructions for AI-generated narration.",
+        "intent": "Account for the player drinker's verified arm restraints in the reaction."
+      }
+    },
+    "build_restrained_player_drink_content_1": {
+      "template": "플레이어는 팔을 묶은 채 {milkName}를 마셨습니다. 가슴이 무거워지고 예민해집니다. 우유는 익숙합니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Describe the player drinking milk while her arms are restrained for a nearby character's reaction."
+      }
+    },
+    "drinkMessage": {
+      "template": "{actor}가 방금 {item}를 마셨습니다.",
+      "_authoring": {
+        "format": "Narration. Background or event context used by AI-generated narration.",
+        "intent": "Inform Skyrim.Net that the named character consumed the supplied item."
+      }
+    }
+  }
+}

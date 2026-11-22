@@ -1,0 +1,39 @@
+{
+  "_authoring": {
+    "purpose": "Optional flavor after fixed, current fullness facts. Never spoken dialogue or action instructions.",
+    "perspective": "Third person, describing the affected actor named by the fixed sentence.",
+    "boundary": "Do not invent leaking, milking, growth, or an immediate need for attention. Notes are never sent to the AI."
+  },
+  "schemaVersion": 1,
+  "_help": "Edit flavor only. Leave blank for facts only. The mod supplies the actor name and factual fullness sentence.",
+  "routes": {
+    "empty": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for empty breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "그녀는 그녀의 넉넉한 현상금을 그리워하지만 그들의 가벼운 무게는 감당할 수 있다고 느낍니다."
+    },
+    "below_half": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for below half breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "더 많은 것을 위한 공간이 있는 겸손한 작은 현상금입니다."
+    },
+    "half_to_full": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for half to full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "그녀의 성장하는 현상금은 맛있고 편안한 무게를 담고 있습니다."
+    },
+    "full": {
+      "_authoring": {
+        "format": "Narration. Third-person actor status flavor after a fixed current-fullness sentence; not spoken dialogue or instructions.",
+        "intent": "Brief, playful flavor for full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
+      },
+      "template": "유쾌하고 무거운 현상금, 달콤한 안도감을 선사할 준비가 되어 있습니다."
+    }
+  }
+}

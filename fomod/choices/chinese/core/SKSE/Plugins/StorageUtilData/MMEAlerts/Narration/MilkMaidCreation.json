@@ -16,35 +16,35 @@
   "_help": "Edit template text or replace a template with a string array. Keep the documented placeholders. Use MCM Reload Narration JSON after saving.",
   "routes": {
     "narrate_milkmaid_created_1": {
-      "template": "{actor} has become a Milk Maid and can now produce milk.",
+      "template": "{actor}成了奶娘，现在可以产奶了。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have a newly created Milk Maid react to discovering that she can produce milk."
       }
     },
     "narrate_forced_milk_maid_conversion_1": {
-      "template": "Affected character: {actor}. {conversion} The cause of this transformation is unspecified; no drink was reported.",
+      "template": "当事人是{actor}。{conversion}转变原因不明，没有饮用的记录。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the affected character react to her reported transformation without inventing how it happened."
       }
     },
     "milkmaidCreatedMessage": {
-      "template": "{actor} 已成为乳娘！她的乳房现在感觉很重、很饱满，而且还有点轻微的颤抖。",
+      "template": "{actor} 已成为奶娘！她的乳房现在感觉很重、很饱满，而且还有点轻微的颤抖。",
       "_authoring": {
         "format": "Narration. Background or event context used by AI-generated narration.",
         "intent": "Inform Skyrim.Net that the named character has become a Milk Maid."
       }
     },
     "narrate_milk_maid_curse_1": {
-      "template": "Affected character: {actor}, an existing Milk Maid. {conversion} Milk was added; no new conversion or drink occurred.",
+      "template": "{actor}原本就是奶娘。{conversion}乳量有所增加。没有人喝奶，也没有新人成为奶娘。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have an existing Milk Maid react to a curse adding milk to her breasts; this is not another conversion."
       }
     },
     "narrate_chest_milk_maid_curse_1": {
-      "template": "A curse from a {chest_kind} affected {actor}. {outcome} The chest's enchantment added milk ({milk_added}); no drink or loot was reported.",
+      "template": "{actor}中了宝箱（{chest_kind}）的诅咒。{outcome}宝箱的魔法增加了乳量（{milk_added}）。没有饮用或获得战利品的记录。",
       "_authoring": {
         "format": "Narration. Instructions for AI-generated narration.",
         "intent": "Have the affected character react to the reported chest curse and its actual outcome."
