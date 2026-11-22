@@ -440,5 +440,13 @@
   "Share of triggered normal chest traps. Adjusting one balances the others. Only eligible outcomes participate at each chest.": "普通宝箱触发陷阱后出现此类的占比。调整一项会自动平衡其余项。每个宝箱只从符合条件的类型中抽取。",
   "Enable new chest traps, including boss chest traps and mimic placement. Active encounters can finish.": "启用新的宝箱陷阱，包括首领宝箱和拟态怪放置。已触发的事件会正常结束。",
   "Allow a dungeon worm to guard an eligible normal chest.": "允许地牢蠕虫守护符合条件的普通宝箱。",
-  "Give the eligible player a guaranteed first trap roll. The trap still needs an available outcome.": "玩家首次符合条件时保证触发，仍需至少一种可用结果。"
+  "Give the eligible player a guaranteed first trap roll. The trap still needs an available outcome.": "玩家首次符合条件时保证触发，仍需至少一种可用结果。",
+  "Shared Settings": "通用设置",
+  "Below Threshold": "低于阈值",
+  "Threshold to Full": "达到阈值但未满",
+  "Full Capacity": "满容量",
+  "Walking": "步行",
+  "Running": "跑步",
+  "Sprinting": "冲刺",
+  "Choose a sound or Off for each movement speed. Sneaking uses Walking. Volumes range from 0-200% and follow the master sound volume.": "为各移动速度选择音效或关闭。潜行使用步行音效。音量范围为0–200%，并受主音量控制。"
 }

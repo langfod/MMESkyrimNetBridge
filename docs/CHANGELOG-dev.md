@@ -31,6 +31,8 @@
 
 ### Improved
 
+- 🎵 **Sound Seating:** Grouped movement sounds into two tidy columns with shorter labels. The slap section has found its seats!
+
 - 👗 **Dress Code: Delicious:** Mimics and worms borrow removable clothes, then give them back after the recovery flop. Locked outfits keep their secrets!
 - 🎭 **Set the Snack Scene:** Skyrim.Net gets a short Narrator opening request before the dungeon gossip. Even the unlucky snack can chime in!
 

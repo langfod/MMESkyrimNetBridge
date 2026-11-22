@@ -200,6 +200,17 @@ Function Invalidate() Global
 EndFunction
 
 ; Menu indexes are presentation only; JSON stores the stable catalog sound ID.
+Int Function RoutePace(Int route) Global
+    If route == 0 || route == 2 || route == 6
+        Return 0
+    ElseIf route == 4 || route == 5 || route == 7
+        Return 1
+    ElseIf route == 1 || route == 3 || route == 8
+        Return 2
+    EndIf
+    Return -1
+EndFunction
+
 Int Function MenuIndex(Int soundID) Global
     Int[] soundIDs = MMEExtensionsNative.GetMovementSoundIDs()
     Int index = soundIDs.Find(soundID)

@@ -2849,6 +2849,14 @@
     "Share of triggered normal chest traps. Adjusting one balances the others. Only eligible outcomes participate at each chest.": "Доля среди сработавших ловушек обычного сундука. Другие доли меняются автоматически. Учитываются только доступные исходы.",
     "Enable new chest traps, including boss chest traps and mimic placement. Active encounters can finish.": "Включает новые ловушки, включая сундуки боссов и появление мимиков. Начатые события завершатся.",
     "Allow a dungeon worm to guard an eligible normal chest.": "Разрешить подземному червю охранять подходящий обычный сундук.",
-    "Give the eligible player a guaranteed first trap roll. The trap still needs an available outcome.": "Первое подходящее испытание для игрока гарантированно срабатывает, если доступен хотя бы один исход."
+    "Give the eligible player a guaranteed first trap roll. The trap still needs an available outcome.": "Первое подходящее испытание для игрока гарантированно срабатывает, если доступен хотя бы один исход.",
+    "Shared Settings": "Общие настройки",
+    "Below Threshold": "Ниже порога",
+    "Threshold to Full": "От порога до полной ёмкости",
+    "Full Capacity": "Полная ёмкость",
+    "Walking": "Ходьба",
+    "Running": "Бег",
+    "Sprinting": "Спринт",
+    "Choose a sound or Off for each movement speed. Sneaking uses Walking. Volumes range from 0-200% and follow the master sound volume.": "Выберите звук или отключите его для каждого темпа движения. В скрытности используется звук ходьбы. Громкость от 0 до 200% зависит от общей громкости звуков."
   }
 }

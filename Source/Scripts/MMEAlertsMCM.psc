@@ -2241,7 +2241,7 @@ Event OnOptionHighlight(Int option)
         Return
     EndIf
     If MovementOptionRoute(option, True) >= 0 || MovementOptionRoute(option, False) >= 0 || (option == movementSneakVolumeOption && option >= 0)
-        SetInfoText(MMELocalization.Text("Choose a loop or Off for each fullness and movement route. Sneaking uses the walking selection. Volumes and the sneak multiplier use 5% steps, 0-200%; combined output caps at 200%. Also affected by the existing sound master volume."))
+        SetInfoText(MMELocalization.Text("Choose a sound or Off for each movement speed. Sneaking uses Walking. Volumes range from 0-200% and follow the master sound volume."))
         Return
     EndIf
 
@@ -5592,39 +5592,6 @@ Function DrawBodyPage()
     breastBounceIntervalOption = AddSliderOption(MMELocalization.Text("Reaction Interval"), JsonUtil.GetFloatValue(SettingsFile, "breastBounceIntervalHours", 24.0), MMELocalization.Text("{0} game hours"))
     breastBounceVariationOption = AddSliderOption(MMELocalization.Text("Interval Variation"), JsonUtil.GetFloatValue(SettingsFile, "breastBounceVariationHours", 4.0), MMELocalization.Text("+/- {0} game hours"))
     breastBounceDelayOption = AddSliderOption(MMELocalization.Text("Maximum Reaction Delay"), JsonUtil.GetFloatValue(SettingsFile, "breastBounceMaximumDelaySeconds", 30.0), MMELocalization.Text("{0} seconds"))
-    AddHeaderOption(MMELocalization.Text("Movement Sounds"))
-    movementSlapOption = AddToggleOption(MMELocalization.Text("Enable Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) == 1)
-    Int movementPollingFlags = OPTION_FLAG_NONE
-    If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
-        movementPollingFlags = OPTION_FLAG_DISABLED
-    EndIf
-    movementPollingOption = AddToggleOption(MMELocalization.Text("Movement Polling Fallback"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSoundPolling", 1) == 1, movementPollingFlags)
-    movementNPCOption = AddToggleOption(MMELocalization.Text("NPC Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSoundNPC", 1) == 1)
-    movementNPCVolumeOption = AddSliderOption(MMELocalization.Text("NPC Volume Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "movementSoundNPCVolume", 100.0), "{0}%")
-    Int movementSoundFlags = OPTION_FLAG_NONE
-    If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
-        movementSoundFlags = OPTION_FLAG_DISABLED
-    EndIf
-    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Slap Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
-    movementSoundMenus = new Int[9]
-    movementSoundVolumes = new Int[9]
-    Int movementRoute = 0
-    Int movementRow = 0
-    While movementRow < 9
-        movementRoute = MovementDisplayRoute(movementRow)
-        String routeLabel = MovementRouteLabel(movementRoute)
-        movementSoundMenus[movementRoute] = AddMenuOption(routeLabel, MMEMovementSounds.Name(MMEMovementSounds.Selection(movementRoute)), movementSoundFlags)
-        Float legacyVolume = JsonUtil.GetFloatValue(SettingsFile, "movementSlapVolume", 100.0)
-        movementSoundVolumes[movementRoute] = AddSliderOption(routeLabel + MMELocalization.Text(" Volume"), JsonUtil.GetFloatValue(SettingsFile, MMEMovementSounds.Key(movementRoute, "Volume"), legacyVolume), "{0}%", movementSoundFlags)
-        movementRow += 1
-    EndWhile
-    movementSneakVolumeOption = AddSliderOption(MMELocalization.Text("Sneak Volume Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "movementSoundSneakVolume", 50.0), "{0}%", movementSoundFlags)
-    movementSlapNotificationsOption = AddToggleOption(MMELocalization.Text("Movement Slap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) == 1)
-    Int movementNotificationFlags = movementSoundFlags
-    If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) != 1
-        movementNotificationFlags = OPTION_FLAG_DISABLED
-    EndIf
-    movementSlapNotificationCooldownOption = AddSliderOption(MMELocalization.Text("Notification Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "movementSlapNotificationCooldownHours", 8.0), MMELocalization.Text("{0} game hours"), movementNotificationFlags)
     AddHeaderOption(MMELocalization.Text("Advanced Fullness Monitoring"))
     pollingOption = AddToggleOption(MMELocalization.Text("Enable Capacity Polling"), JsonUtil.GetIntValue(SettingsFile, "enableCapacityPolling", 1) == 1)
     pollingIntervalOption = AddSliderOption(MMELocalization.Text("Capacity Polling Interval"), JsonUtil.GetFloatValue(SettingsFile, "pollingInterval", 15.0), MMELocalization.Text("{0} seconds"))
@@ -5672,6 +5639,69 @@ Function DrawBodyPage()
     milkSpeedHighThresholdOption = AddSliderOption(MMELocalization.Text("High Milk Threshold"), JsonUtil.GetFloatValue(SettingsFile, "milkSpeedHighThreshold", 100.0), "{0}%", speedFlags)
     milkSpeedHighPenaltyOption = AddSliderOption(MMELocalization.Text("High Speed Debuff"), JsonUtil.GetFloatValue(SettingsFile, "milkSpeedHighPenalty", 10.0), "{0}%", speedFlags)
     maidLevelSpeedScalingOption = AddToggleOption(MMELocalization.Text("Milk Maid Level Speed Scaling"), JsonUtil.GetIntValue(SettingsFile, "enableMaidLevelSpeedScaling", 0) == 1, speedFlags)
+    ; Existing Body controls end before row 34. SkyUI uses even/odd column slots.
+    SetCursorPosition(68)
+    AddHeaderOption(MMELocalization.Text("Movement Sounds"))
+    SetCursorPosition(70)
+    movementSlapOption = AddToggleOption(MMELocalization.Text("Enable Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) == 1)
+    Int movementPollingFlags = OPTION_FLAG_NONE
+    If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
+        movementPollingFlags = OPTION_FLAG_DISABLED
+    EndIf
+    SetCursorPosition(74)
+    movementPollingOption = AddToggleOption(MMELocalization.Text("Movement Polling Fallback"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSoundPolling", 1) == 1, movementPollingFlags)
+    SetCursorPosition(69)
+    AddHeaderOption(MMELocalization.Text("Shared Settings"))
+    SetCursorPosition(71)
+    movementNPCOption = AddToggleOption(MMELocalization.Text("NPC Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSoundNPC", 1) == 1)
+    SetCursorPosition(73)
+    movementNPCVolumeOption = AddSliderOption(MMELocalization.Text("NPC Volume Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "movementSoundNPCVolume", 100.0), "{0}%")
+    Int movementSoundFlags = OPTION_FLAG_NONE
+    If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
+        movementSoundFlags = OPTION_FLAG_DISABLED
+    EndIf
+    SetCursorPosition(72)
+    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Slap Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
+    SetCursorPosition(80)
+    AddHeaderOption(MMELocalization.Text("Below Threshold"))
+    SetCursorPosition(81)
+    AddHeaderOption(MMELocalization.Text("Threshold to Full"))
+    SetCursorPosition(94)
+    AddHeaderOption(MMELocalization.Text("Full Capacity"))
+    Int[] movementPositions = new Int[9]
+    movementPositions[0] = 82
+    movementPositions[1] = 86
+    movementPositions[2] = 90
+    movementPositions[3] = 83
+    movementPositions[4] = 87
+    movementPositions[5] = 91
+    movementPositions[6] = 96
+    movementPositions[7] = 100
+    movementPositions[8] = 104
+    movementSoundMenus = new Int[9]
+    movementSoundVolumes = new Int[9]
+    Int movementRoute = 0
+    Int movementRow = 0
+    While movementRow < 9
+        SetCursorPosition(movementPositions[movementRow])
+        movementRoute = MovementDisplayRoute(movementRow)
+        String routeLabel = MovementRouteLabel(movementRoute)
+        movementSoundMenus[movementRoute] = AddMenuOption(routeLabel, MMEMovementSounds.Name(MMEMovementSounds.Selection(movementRoute)), movementSoundFlags)
+        Float legacyVolume = JsonUtil.GetFloatValue(SettingsFile, "movementSlapVolume", 100.0)
+        movementSoundVolumes[movementRoute] = AddSliderOption(routeLabel + MMELocalization.Text(" Volume"), JsonUtil.GetFloatValue(SettingsFile, MMEMovementSounds.Key(movementRoute, "Volume"), legacyVolume), "{0}%", movementSoundFlags)
+        movementRow += 1
+    EndWhile
+    SetCursorPosition(75)
+    movementSneakVolumeOption = AddSliderOption(MMELocalization.Text("Sneak Volume Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "movementSoundSneakVolume", 50.0), "{0}%", movementSoundFlags)
+    SetCursorPosition(76)
+    movementSlapNotificationsOption = AddToggleOption(MMELocalization.Text("Movement Slap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) == 1)
+    Int movementNotificationFlags = movementSoundFlags
+    If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) != 1
+        movementNotificationFlags = OPTION_FLAG_DISABLED
+    EndIf
+    SetCursorPosition(78)
+    movementSlapNotificationCooldownOption = AddSliderOption(MMELocalization.Text("Notification Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "movementSlapNotificationCooldownHours", 8.0), MMELocalization.Text("{0} game hours"), movementNotificationFlags)
+
 EndFunction
 
 Function EnsureMoraDefaults()
@@ -6502,24 +6532,13 @@ Int Function MovementDisplayRoute(Int row)
 EndFunction
 
 String Function MovementRouteLabel(Int route)
-    If route == 0
-        Return MMELocalization.Text("Below Threshold - Walking")
-    ElseIf route == 1
-        Return MMELocalization.Text("Below Threshold - Sprinting")
-    ElseIf route == 2
-        Return MMELocalization.Text("Threshold to Full - Walking")
-    ElseIf route == 3
-        Return MMELocalization.Text("Threshold to Full - Sprinting")
-    ElseIf route == 4
-        Return MMELocalization.Text("Below Threshold - Running")
-    ElseIf route == 6
-        Return MMELocalization.Text("Full - Walking")
-    ElseIf route == 7
-        Return MMELocalization.Text("Full - Running")
-    ElseIf route == 8
-        Return MMELocalization.Text("Full - Sprinting")
+    Int pace = MMEMovementSounds.RoutePace(route)
+    If pace == 1
+        Return MMELocalization.Text("Running")
+    ElseIf pace == 2
+        Return MMELocalization.Text("Sprinting")
     EndIf
-    Return MMELocalization.Text("Threshold to Full - Running")
+    Return MMELocalization.Text("Walking")
 EndFunction
 
 Event OnOptionMenuOpen(Int option)

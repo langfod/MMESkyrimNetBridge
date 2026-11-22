@@ -75,6 +75,10 @@ assert 'Milk Mastery (Maid Slots)' in FACADE and 'unlocks more Milk Maid slots' 
 
 def draw(text, cursor, occupied, variables=None):
     variables = dict(variables or {})
+    if "movementPositions" not in variables:
+        positions = re.findall(r"movementPositions\[(\d+)\] = (\d+)", text)
+        if positions:
+            variables["movementPositions"] = [int(v) for _, v in sorted(positions, key=lambda pair: int(pair[0]))]
     lines = text.splitlines()
     i = 0
     while i < len(lines):
@@ -100,7 +104,7 @@ def draw(text, cursor, occupied, variables=None):
             cursor = draw(function(FACADE, 'DrawGeneralAt'), cursor, occupied, {'firstRow': row})
         elif 'SetCursorPosition(' in line:
             expression = re.search(r'SetCursorPosition\((.*)\)', line)[1]
-            assert re.fullmatch(r'[\w\s+*()]+', expression), expression
+            assert re.fullmatch(r'[\w\s+*()\[\]]+', expression), expression
             cursor = eval(expression, {'__builtins__': {}}, variables)
         elif re.search(r'\bAdd\w+Option(?:ST)?\(', line):
             if '"Original MME settings", "Unavailable"' not in line:
