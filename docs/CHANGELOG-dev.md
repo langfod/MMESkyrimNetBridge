@@ -23,6 +23,9 @@
 
 ### Improved
 
+- 👗 **Dress Code: Delicious:** Mimics and worms borrow removable clothes, then give them back after the recovery flop. Locked outfits keep their secrets!
+- 🎭 **Set the Snack Scene:** Skyrim.Net gets a short Narrator opening request before the dungeon gossip. Even the unlucky snack can chime in!
+
 - 🗣️ **Caught You Looking:** Nearby company reacts to mimic and worm mishaps. The unlucky snack gets a breather—and everyone remembers dessert!
 
 - 🪑 **Bottoms Up:** Seated Milk Maids and thirsty patrons can stand for a milk break. Chairs no longer get the final say!

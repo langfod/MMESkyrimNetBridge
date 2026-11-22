@@ -84,7 +84,7 @@ class SequenceTests(unittest.TestCase):
 class CleanupTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.owns=True;self.actor=NS(SetVehicle=lambda x:self.calls.append('vehicle'),Is3DLoaded=lambda:True)
-  self.ns={'MMEExhaustion':NS(Cancel=lambda *a:self.calls.append('exhaustion-cancel')), 'ExhaustionRequest':0,'Closing':False,'Phase':3,'EscapeKey':17,'Subject':self.actor,'Owner':'ours','MilkController':object(),'OwnMovement':True,'MilkState':1,'Removed':12.,'Anchor':None,'ExitAnchor':None,'Self':object(),'Kind':1,
+  self.ns={'MMEDungeonTrapEquipment':NS(Restore=lambda *a:None),'MMEExhaustion':NS(Cancel=lambda *a:self.calls.append('exhaustion-cancel')), 'ExhaustionRequest':0,'Closing':False,'Phase':3,'EscapeKey':17,'Subject':self.actor,'Owner':'ours','MilkController':object(),'OwnMovement':True,'MilkState':1,'Removed':12.,'Anchor':None,'ExitAnchor':None,'Self':object(),'Kind':1,
    'StoryPending':False,'UnregisterForMenu':lambda _:None,'ReleaseConfirmed':False,'StopMilkingAudio':lambda:None,'IsLootChest':lambda:False,'IsLive':lambda:self.owns,'UnregisterForUpdate':lambda:self.calls.append('timer'),'UnregisterForKey':lambda k:self.calls.append('key'),
    'UnregisterForAnimationEvent':lambda *a:None,'EntryEvent':lambda:'entry','ExitEvent':lambda:'exit',
    'MMEAnimationSafety':NS(Owns=lambda *a:self.owns,GetResetBlockReason=lambda *a:'',Release=lambda *a:self.calls.append('owner')),

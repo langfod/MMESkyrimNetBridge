@@ -1,0 +1,19 @@
+{# Event-local exception to ordinary NPC-only narration. No actor flags or history scans. #}
+{% if exists("triggeringEvent") %}
+{% if triggeringEvent and triggeringEvent.type == "direct_narration" %}
+{% if existsIn(triggeringEvent, "data") %}
+{% if existsIn(triggeringEvent.data, "narration") %}
+{% set mme_scene = triggeringEvent.data.narration %}
+{% if contains(mme_scene, "[MME dungeon capture]") or contains(mme_scene, "[MME dungeon release]") %}
+{% if is_narration_enabled() %}
+For this confirmed dungeon moment, begin with one brief, silly third-person description in *asterisks* of the named victim's visible delight. Then speak naturally as your own character.
+{% else %}
+React naturally to the named victim's experience.
+{% endif %}
+{{ papyrus_util("GetStringValue", "none", "MME.Prompt.ReactionStyle", "") }}
+MME tags identify context. Speak naturally in character.
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}

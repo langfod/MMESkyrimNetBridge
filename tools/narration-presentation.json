@@ -2938,10 +2938,10 @@
       "feature": "Dungeon Surprises",
       "order": 0,
       "title": "Mimic: Caught",
-      "description": "A nearby witness reacts to a hungry creature’s catch.",
+      "description": "A little narrated mischief, followed by natural character reactions.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "Both creatures partially swallow their catch. Solo encounters keep the story and notification.",
+      "note": "Names the affected woman. Speech stays unrestricted; Narrator playback follows Skyrim.Net settings.",
       "tokenHelp": {
         "actor": "Name of the character caught or released."
       },
@@ -2953,10 +2953,10 @@
       "feature": "Dungeon Surprises",
       "order": 1,
       "title": "Mimic: First Milk",
-      "description": "A witness reacts when the mimic makes a new Milk Maid.",
+      "description": "A little narrated mischief, followed by natural character reactions.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "The captured character is the subject; a nearby NPC speaks.",
+      "note": "Names the affected woman. Speech stays unrestricted; Narrator playback follows Skyrim.Net settings.",
       "tokenHelp": {
         "actor": "Name of the character caught or released."
       },
@@ -2968,10 +2968,10 @@
       "feature": "Dungeon Surprises",
       "order": 2,
       "title": "Mimic: Released",
-      "description": "A breathless reaction after the creature lets go.",
+      "description": "A little narrated mischief, followed by natural character reactions.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "A nearby witness reacts. Released NPCs can speak for themselves when alone.",
+      "note": "Names the affected woman. Speech stays unrestricted; Narrator playback follows Skyrim.Net settings.",
       "tokenHelp": {
         "actor": "Name of the character caught or released."
       },
@@ -2983,10 +2983,10 @@
       "feature": "Dungeon Surprises",
       "order": 3,
       "title": "Worm: Caught",
-      "description": "A nearby witness reacts to a hungry creature’s catch.",
+      "description": "A little narrated mischief, followed by natural character reactions.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "Both creatures partially swallow their catch. Solo encounters keep the story and notification.",
+      "note": "Names the affected woman. Speech stays unrestricted; Narrator playback follows Skyrim.Net settings.",
       "tokenHelp": {
         "actor": "Name of the character caught or released."
       },
@@ -2998,10 +2998,10 @@
       "feature": "Dungeon Surprises",
       "order": 4,
       "title": "Worm: First Milk",
-      "description": "A witness reacts when the worm makes a new Milk Maid.",
+      "description": "A little narrated mischief, followed by natural character reactions.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "The captured character is the subject; a nearby NPC speaks.",
+      "note": "Names the affected woman. Speech stays unrestricted; Narrator playback follows Skyrim.Net settings.",
       "tokenHelp": {
         "actor": "Name of the character caught or released."
       },
@@ -3013,10 +3013,10 @@
       "feature": "Dungeon Surprises",
       "order": 5,
       "title": "Worm: Released",
-      "description": "A breathless reaction after the creature lets go.",
+      "description": "A little narrated mischief, followed by natural character reactions.",
       "badge": "Reaction Prompt",
       "shared": false,
-      "note": "A nearby witness reacts. Released NPCs can speak for themselves when alone.",
+      "note": "Names the affected woman. Speech stays unrestricted; Narrator playback follows Skyrim.Net settings.",
       "tokenHelp": {
         "actor": "Name of the character caught or released."
       },

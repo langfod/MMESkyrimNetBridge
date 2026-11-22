@@ -1306,3 +1306,45 @@ Float Function GetFlatMilkThresholdForCategory(Int armorCategory) Global
     EndIf
     Return threshold
 EndFunction
+
+; Item-level protection for externally animated creature encounters. No scene is started.
+String Function GetDungeonStripBlockReason(Actor wearer, Armor item) Global
+    If wearer == None || item == None
+        Return "invalid actor/item"
+    EndIf
+    MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    If milkController == None
+        Return "MME controller unavailable"
+    EndIf
+    If MMETimedArmorLock.IsLocked(wearer) && MMETimedArmorLock.GetLockedArmor(wearer) == item
+        Return "active timed armor bond"
+    EndIf
+    String reason = GetMMEArmorProtectionReason(milkController, item, "dungeon trap", wearer)
+    If reason != ""
+        Return reason
+    EndIf
+    If !IsStripSafeByFramework(milkController, item)
+        Return "SexLab/backend no-strip policy"
+    EndIf
+    If Game.GetModByName("OStim.esp") != 255
+        Keyword noStripKeyword = Game.GetFormFromFile(0x000DB1, "OStim.esp") as Keyword
+        If noStripKeyword == None
+            Return "OStim no-strip prerequisite unavailable"
+        ElseIf item.HasKeyword(noStripKeyword)
+            Return "OStimNoStrip"
+        EndIf
+    EndIf
+    Int i = 0
+    Int count = item.GetNumKeywords()
+    While i < count
+        Keyword tag = item.GetNthKeyword(i)
+        If tag != None
+            String label = tag.GetString()
+            If StringUtil.Find(label, "zad_") == 0 || label == "SexLabNoStrip" || label == "NoStrip" || label == "OStimNoStrip"
+                Return "protected keyword=" + label
+            EndIf
+        EndIf
+        i += 1
+    EndWhile
+    Return ""
+EndFunction

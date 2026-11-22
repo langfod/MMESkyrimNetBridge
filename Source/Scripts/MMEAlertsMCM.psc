@@ -5676,6 +5676,7 @@ Function DrawTrapsPage()
     AddToggleOptionST("DungeonConversion", MMELocalization.Text("Traps Can Create Milk Maids"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapConversion", 1) == 1)
     AddToggleOptionST("DungeonStories", MMELocalization.Text("Mimic & Worm Stories"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStories", 1) == 1)
     AddToggleOptionST("DungeonNotifications", MMELocalization.Text("Trap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNotifications", 1) == 1)
+    AddToggleOptionST("DungeonStripping", MMELocalization.Text("Mimic & Worm Stripping"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStripping", 1) == 1)
     AddToggleOptionST("DungeonNarration", MMELocalization.Text("Trap Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Normal Chest Event Pool"))
     AddToggleOptionST("PoolEnabled", MMELocalization.Text("Enable Normal Chest Events"), JsonUtil.GetIntValue(SettingsFile, "enableChestEventPool", 1) == 1)
@@ -6683,6 +6684,23 @@ State DungeonNotifications
     EndEvent
 EndState
 
+State DungeonStripping
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStripping", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStripping", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStripping", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Hungry company, fewer clothes! Protected gear stays on; removed clothes return after the recovery flop."))
+    EndEvent
+EndState
+
 State DungeonNarration
     Event OnSelectST()
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1)
@@ -6696,7 +6714,7 @@ State DungeonNarration
         SetToggleOptionValueST(True)
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Ask Skyrim.Net for brief creature-encounter narration. Release never waits for generated text."))
+        SetInfoText(MMELocalization.Text("Ask Skyrim.Net to open with a little narrated mischief, then let everyone chime in. Uses your Skyrim.Net narration setting."))
     EndEvent
 EndState
 

@@ -1,86 +1,26 @@
 Scriptname MMEDungeonTrapReactions Hidden
 
-; One bounded scan per confirmed stage. Talking never acquires animation controls.
-Bool Function IsWitness(Actor candidate, Actor subject) Global
-    If candidate == None || candidate == subject || candidate == Game.GetPlayer()
-        Return False
-    EndIf
-    If candidate.IsChild() || candidate.IsDead() || candidate.IsDisabled() || candidate.IsUnconscious() || !candidate.Is3DLoaded() || candidate.GetSleepState() != 0
-        Return False
-    EndIf
-    If candidate.GetParentCell() != subject.GetParentCell() || candidate.GetDistance(subject) > 1500.0 || candidate.IsHostileToActor(subject) || candidate.IsHostileToActor(Game.GetPlayer())
-        Return False
-    EndIf
-    Keyword npcType = Game.GetFormFromFile(0x013794, "Skyrim.esm") as Keyword
-    If npcType == None || !candidate.HasKeyword(npcType)
-        Return False
-    EndIf
-    Return candidate.GetCurrentScene() == None && !candidate.IsInDialogueWithPlayer() && !candidate.IsInCombat() && MMEAnimationSafety.GetOwner(candidate) == ""
-EndFunction
-Actor Function Witness(Actor subject) Global
-    If subject == None
-        Return None
-    EndIf
-    Actor[] nearby = MMEExtensionsNative.GetNearbyActors(3000.0)
-    Actor chosen = None
-    Float nearest = 999999.0
-    Bool follower = False
-    Int count = 0
-    Int i = 0
-    While i < nearby.Length
-        Actor candidate = nearby[i]
-        If IsWitness(candidate, subject)
-            count += 1
-            Float distance = candidate.GetDistance(subject)
-            Bool teammate = candidate.IsPlayerTeammate()
-            If chosen == None || (teammate && !follower) || (teammate == follower && distance < nearest)
-                chosen = candidate
-                nearest = distance
-                follower = teammate
-            EndIf
-        EndIf
-        i += 1
-    EndWhile
-    MMELog.MasterDiagnostic("[MME Dungeon Reaction] witnesses | victim=" + subject + " | eligible=" + count + " | selected=" + chosen)
-    Return chosen
-EndFunction
+; One factual event per confirmed stage. SkyrimNet owns speaker selection and conversation.
 Function Publish(Actor subject, String fact, Bool completed = False) Global
     If subject == None || subject.IsDead() || subject.IsDisabled() || subject.IsChild() || MMENarrationText.IsBlank(fact)
         Return
     EndIf
-    Actor speaker = Witness(subject)
     String stage = "capture"
-    String role = "observer"
+    String tag = "[MME dungeon capture] "
     If completed
         stage = "release"
-        If speaker == None && subject != Game.GetPlayer() && !subject.IsUnconscious() && subject.Is3DLoaded() && subject.GetSleepState() == 0
-            speaker = subject
-            role = "self"
-        EndIf
+        tag = "[MME dungeon release] "
     EndIf
-    Int result = -1
-    If speaker == None
-        ; Silent history preserves the event even when no NPC can react.
-        result = SkyrimNetApi.RegisterPersistentEvent(fact, subject, None)
-        MMELog.MasterDiagnostic("[MME Dungeon Reaction] history | stage=" + stage + " | victim=" + subject + " | reason=no eligible speaker | result=" + result)
-        If result != 0
-            Alarm(subject, stage)
-        EndIf
-        Return
-    EndIf
-    String eventText = ""
-    If role == "observer"
-        eventText = "[MME dungeon witness] " + MMEDialogueKnowledge.AppendObserver(fact, speaker)
-    Else
-        eventText = MMEDialogueKnowledge.Append(fact, speaker)
-    EndIf
-    ; A nonempty DirectNarration already records the fact: one history write.
-    ; Address the player: an NPC victim as listener invites an automatic reply.
-    result = SkyrimNetApi.DirectNarration(eventText, speaker, Game.GetPlayer())
-    MMELog.MasterDiagnostic("[MME Dungeon Reaction] reaction | stage=" + stage + " | victim=" + subject + " | speaker=" + speaker + " | listener=player | role=" + role + " | result=" + result)
+    MMEActorPromptState.Refresh(subject)
+    StorageUtil.SetStringValue(None, "MME.Prompt.ReactionStyle", MMEDialogueKnowledge.ForRequest(None, "dungeon scene"))
+    ; The target reference identifies the victim even when display names repeat.
+    ; Facts name the victim. Instructions stay in the scoped system prompt, never in the event.
+    ; Nonempty DirectNarration persists this fact and asks SkyrimNet to carry the scene forward.
+    Int result = SkyrimNetApi.DirectNarration(tag + fact, None, subject)
+    MMELog.MasterDiagnostic("[MME Dungeon Reaction] scene request | stage=" + stage + " | victim=" + subject + " | speakers=SkyrimNet automatic | narration=opening requested | result=" + result)
     If result != 0
         Int historyResult = SkyrimNetApi.RegisterPersistentEvent(fact, subject, None)
-        MMELog.MasterDiagnostic("[MME Dungeon Reaction] history fallback | stage=" + stage + " | result=" + historyResult)
+        MMELog.MasterDiagnostic("[MME Dungeon Reaction] history fallback | stage=" + stage + " | victim=" + subject + " | result=" + historyResult)
         If historyResult != 0
             Alarm(subject, stage)
         EndIf

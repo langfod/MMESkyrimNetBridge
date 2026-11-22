@@ -190,6 +190,11 @@ Bool Function Begin(Actor target, Int creatureKind)
         Fail("animation event registration failed")
         Return False
     EndIf
+    MMEDungeonTrapEquipment.Strip(Subject, Owner)
+    If !IsLive()
+        Finish(False)
+        Return False
+    EndIf
     TraceAlignment("positioned")
     Phase = 1
     Deadline = Utility.GetCurrentRealTime() + 20.0
@@ -413,7 +418,7 @@ Event OnUpdate()
             Return
         EndIf
     ElseIf Phase == 4
-        If MilkState == 1 && ExhaustionRequest > 0 && !MMEExhaustion.IsActive(Subject)
+        If ExhaustionRequest > 0 && !MMEExhaustion.IsActive(Subject)
             Finish(False)
             Return
         EndIf
@@ -580,6 +585,8 @@ Function Finish(Bool completed = False)
         EndIf
         MMEAnimationSafety.Release(Subject, Owner)
     EndIf
+    ; Also handle load recovery when the animation owner was already cleared.
+    MMEDungeonTrapEquipment.Restore(Subject, Owner, "trap final cleanup")
     ; Completion feedback comes only from confirmed exit, never watchdog/unload.
     If completed
         PublishReleaseText()

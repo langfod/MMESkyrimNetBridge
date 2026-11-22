@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,json,sys,zipfile
 ROOT=Path(__file__).resolve().parents[1]
 archive=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'dist/MME Extensions.zip'
-core=['MMEMimicPlacement','MMEAlertsController','MMEAlertsMCM','MMEChestArmorTrap','MMEChestMilkTrap','MMEDungeonChestConversion','MMEChestEventPool','MMEDungeonSurprise','MMETrapMilking','MMEDungeonTrapText','MMEDungeonTrapReactions','MMEAlertsPlayerEffect','MMEAlertsSkyrimNet','MMEDevQuickStart']
+core=['MMEMimicPlacement','MMEAlertsController','MMEAlertsMCM','MMEChestArmorTrap','MMEChestMilkTrap','MMEDungeonChestConversion','MMEChestEventPool','MMEDungeonSurprise','MMETrapMilking','MMEDungeonTrapText','MMEDungeonTrapReactions','MMEDungeonTrapEquipment','MMEArmorScript','MMEAlertsPlayerEffect','MMEAlertsSkyrimNet','MMEDevQuickStart']
 with zipfile.ZipFile(archive) as z:
  assert z.testzip() is None
  for name in core:
@@ -15,6 +15,8 @@ with zipfile.ZipFile(archive) as z:
  assert z.read(stories)==(ROOT/stories).read_bytes()
  prompt='SKSE/Plugins/SkyrimNet/external/s709gaming.mme-extensions/prompts/submodules/system_head/0265_mme_reaction.prompt'
  assert z.read(prompt)==(ROOT/'SkyrimNetPrompts/0265_mme_reaction.prompt').read_bytes()
+ scenePrompt='SKSE/Plugins/SkyrimNet/external/s709gaming.mme-extensions/prompts/submodules/user_final_instructions/0501_mme_dungeon_scene.prompt'
+ assert z.read(scenePrompt)==(ROOT/'SkyrimNetPrompts/0501_mme_dungeon_scene.prompt').read_bytes()
  assert not any('MMETNTRSequence' in n or 'MMEDungeonLiveProbe' in n for n in z.namelist())
  assert 'MME Pinemoon Mimic Test.esp' not in z.namelist()
  devtest='fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp'

@@ -131,6 +131,7 @@ EndEvent
 Function InitializeController(Bool reportStatus = False)
     MMEMovementSounds.MigrateFullRoutes()
     MMEExhaustion.Recover()
+    MMEDungeonTrapEquipment.Recover()
     RegisterDeveloperChestEvent()
     If IsExtensionsEnabled()
         MMEArmorFamiliarity.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
@@ -446,6 +447,7 @@ EndFunction
 ; Stops scheduled work and event subscriptions without removing saved state.
 Function DisableController()
     MMEExhaustion.Recover()
+    MMEDungeonTrapEquipment.Recover()
     MMEItemAttachments.Observe(MMEExtensionsNative.GetNearbyActors(2000.0))
     MMEExtensionsNative.CancelDwemerRequests()
     ; Runtime compatibility tags stop with observation; saved lock data survives.
@@ -1677,6 +1679,7 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         MMEMovementSounds.MigrateFullRoutes()
         MMETimedArmorLock.RecoverAfterLoad()
         MMEExhaustion.Recover()
+        MMEDungeonTrapEquipment.Recover()
         ResetMovementSlapAfterLoad()
         MMEArmorIntroduction.RestorePlayerMovementIfNeeded(Game.GetPlayer(), "native load event")
         MMEReactionAnimation.RestorePlayerMovementIfNeeded(Game.GetPlayer(), "native load event")
@@ -2838,6 +2841,7 @@ Event OnMovementAudioAlarm(String eventName, String detail, Float unused, Form s
 EndEvent
 
 Event OnMimicCellReady(String eventName, String unused, Float value, Form sender)
+    MMEDungeonTrapEquipment.Recover()
     MMEMimicPlacement.Scan(sender as Cell)
 EndEvent
 

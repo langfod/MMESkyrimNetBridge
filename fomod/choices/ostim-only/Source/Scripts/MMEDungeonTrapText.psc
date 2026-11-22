@@ -97,9 +97,9 @@ Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool 
     If kind == 2
         creature = "mimic"
     EndIf
-    String text = subject.GetDisplayName() + " is caught by a " + creature + "!"
+    String text = subject.GetDisplayName() + " is caught halfway by a " + creature + " and looks thoroughly delighted."
     If completed
-        text = subject.GetDisplayName() + " is released by the " + creature + "."
+        text = subject.GetDisplayName() + " is released by the " + creature + ", breathless and happily dazed."
     EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNotifications", 1) == 1
         If StringUtil.GetLength(text) > 90

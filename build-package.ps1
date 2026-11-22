@@ -73,6 +73,8 @@ if ($LASTEXITCODE) { throw "Dungeon surprise asset/module build failed" }
 if ($LASTEXITCODE) { throw "Developer mimic gate regression failed" }
 & python -B (Join-Path $projectRoot 'tools/test_mimic_heading.py')
 if ($LASTEXITCODE) { throw 'Mimic heading regressions failed' }
+& python -B (Join-Path $projectRoot "tools/test_dungeon_equipment.py")
+if ($LASTEXITCODE) { throw "Dungeon equipment transaction contracts failed" }
 & python -B (Join-Path $projectRoot "tools/test_dungeon_reactions.py")
 if ($LASTEXITCODE) { throw "Dungeon observer reaction regressions failed" }
 & python -B (Join-Path $projectRoot "tools/test_dungeon_sequence.py")
@@ -124,7 +126,7 @@ $scriptNames += "MMEChestEventPool", "MMETrapChance"
 $scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEPatronEncounterAPI", "MMEPatronEncounterController", "MMEPatronDialogue", "MMEPatronEncounterCoordinator", "MMEPatronFeedingSession", "MMEPatronEncounterLine", "MMEPatronEncounterPlayerAlias", "TIF_MMEExtPatronInvite"
-$scriptNames += "MMEDungeonTrapText", "MMEDungeonTrapReactions"
+$scriptNames += "MMEDungeonTrapText", "MMEDungeonTrapReactions", "MMEDungeonTrapEquipment"
 
 $scriptNames += "MMEItemAttachments", "MMEArmorTrapPool", "MMEChestAttachmentTrap"
 $scriptNames += "MMEDevQuickStart"
@@ -613,6 +615,7 @@ foreach ($configName in @("SkyrimNet.json", "DungeonTraps.json", "DungeonTrapSto
 # Canonical Skyrim.Net 25+ content sources. They are packaged only through the
 # manifest-backed external plugin; the removed Beta 24 loose paths are never staged.
 $reactionPrompt = Join-Path $projectRoot "SkyrimNetPrompts\0265_mme_reaction.prompt"
+$dungeonScenePrompt = Join-Path $projectRoot "SkyrimNetPrompts\0501_mme_dungeon_scene.prompt"
 $selfCommentPrompt = Join-Path $projectRoot "SkyrimNetPrompts\mme_wearer_self_comment.prompt"
 if (!(Test-Path -LiteralPath $selfCommentPrompt)) {
     throw "Required wearer self-comment prompt is missing: $selfCommentPrompt"
@@ -706,6 +709,7 @@ if ($missingManifestActions.Count -gt 0 -or $staleManifestActions.Count -gt 0) {
 $skyrimNet25PromptMap = [ordered]@{
     $selfCommentPrompt = "mme_wearer_self_comment.prompt"
     $reactionPrompt = "submodules\system_head\0265_mme_reaction.prompt"
+    $dungeonScenePrompt = "submodules\user_final_instructions\0501_mme_dungeon_scene.prompt"
     $milkmaidPrompt = "submodules\character_bio\0260_mme_extensions_milkmaid.prompt"
     $breastfeedingPrompt = "submodules\user_final_instructions\0950_mme_extensions_breastfeeding.prompt"
 }
