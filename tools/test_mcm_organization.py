@@ -58,7 +58,8 @@ for page, text in builders.items():
         assignments[option] = page
 for option, page in homes.items():
     assert assignments.get(option) == page, (option, assignments.get(option), page)
-assert len(assignments) == 341
+assert 'regularChestMilkMaidChanceOption' not in assignments
+assert len(assignments) == 340
 assert assignments['patronEncounterOption'] == 'DrawGeneralPage'
 for option in ('moraArmorChestTrapOption', 'moraArmorOutsideRegionOption', 'moraRegionArmorTrapChanceOption'):
     assert assignments[option] == 'DrawTrapsPage'
@@ -113,7 +114,17 @@ def draw(text, cursor, occupied, variables=None):
 
 for page, text in builders.items():
     occupied = {}
-    draw(text, 0, occupied)
+    if page == 'DrawTrapsPage':
+        overview, details = text.split('    If trapSection == 0\n')
+        panels = re.split(r'^    (?:ElseIf trapSection == [1-4]|Else)$', details, flags=re.M)
+        assert len(panels) == 6
+        for panel in panels:
+            slots = {}
+            draw(overview + panel, 0, slots)
+            if len(slots) > len(occupied):
+                occupied = slots
+    else:
+        draw(text, 0, occupied)
     print(f'PASS: {page}: {len(occupied)} drawing slots; no overlap or buffer overflow')
 print(f'PASS: 11 pages, {len(assignments)} named controls plus nine movement-route bindings; ownership and retained Debug modes')
 

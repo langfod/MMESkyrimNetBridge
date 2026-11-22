@@ -2759,7 +2759,7 @@
     "PapyrusUtil is too old": "PapyrusUtil is too old",
     "Parasite Attachments": "Parasite Attachments",
     "Player Suckles NPC — Shout Message": "Player Suckles NPC — Shout Message",
-    "Restore Mimic Chests": "Restore Mimic Chests",
+    "Restore Mimic Chests": "还原拟态宝箱",
     "Return one brief, first-person spoken line as the affected character.": "Return one brief, first-person spoken line as the affected character.",
     "Return one brief, first-person spoken line reacting to the described character.": "Return one brief, first-person spoken line reacting to the described character.",
     "SexLab is too old": "SexLab is too old",
@@ -2833,6 +2833,23 @@
     "Capture Skyrim.Net Narration": "捕获时的 Skyrim.Net 旁白",
     "Release Skyrim.Net Narration": "释放后的 Skyrim.Net 旁白",
     "A little narrated mischief when dinner catches you. Covers mimics and worms; uses your Skyrim.Net narration setting.": "当晚餐反过来抓住你时，来一点淘气旁白。适用于宝箱怪和蠕虫，遵循 Skyrim.Net 的旁白设置。",
-    "An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release.": "休息后再来一段？默认关闭。Skyrim.Net 仍会记住释放事件。"
+    "An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release.": "休息后再来一段？默认关闭。Skyrim.Net 仍会记住释放事件。",
+    "Chest Traps": "宝箱陷阱",
+    "Enable Chest Traps": "启用宝箱陷阱",
+    "Normal Chest Trap Chance": "普通宝箱陷阱概率",
+    "Normal Chest Trap Mix": "普通宝箱陷阱占比",
+    "Configure": "设置类别",
+    "Armor Attachments": "护甲附件",
+    "Modded Armor": "模组护甲",
+    "Milk Maid Curse": "奶娘诅咒",
+    "Milk Drink": "乳饮",
+    "Dungeon Worm": "地牢蠕虫",
+    "Mimics & Worms": "拟态怪与蠕虫",
+    "Armor mod unavailable": "缺少对应护甲",
+    "Run": "执行",
+    "Share of triggered normal chest traps. Adjusting one balances the others. Only eligible outcomes participate at each chest.": "普通宝箱触发陷阱后出现此类的占比。调整一项会自动平衡其余项。每个宝箱只从符合条件的类型中抽取。",
+    "Enable new chest traps, including boss chest traps and mimic placement. Active encounters can finish.": "启用新的宝箱陷阱，包括首领宝箱和拟态怪放置。已触发的事件会正常结束。",
+    "Allow a dungeon worm to guard an eligible normal chest.": "允许地牢蠕虫守护符合条件的普通宝箱。",
+    "Give the eligible player a guaranteed first trap roll. The trap still needs an available outcome.": "玩家首次符合条件时保证触发，仍需至少一种可用结果。"
   }
 }

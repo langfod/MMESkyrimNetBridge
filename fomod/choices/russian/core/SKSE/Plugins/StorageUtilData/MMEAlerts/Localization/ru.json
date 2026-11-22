@@ -2758,7 +2758,7 @@
     "PapyrusUtil is too old": "PapyrusUtil is too old",
     "Parasite Attachments": "Parasite Attachments",
     "Player Suckles NPC — Shout Message": "Player Suckles NPC — Shout Message",
-    "Restore Mimic Chests": "Restore Mimic Chests",
+    "Restore Mimic Chests": "Восстановить сундуки мимиков",
     "Return one brief, first-person spoken line as the affected character.": "Return one brief, first-person spoken line as the affected character.",
     "Return one brief, first-person spoken line reacting to the described character.": "Return one brief, first-person spoken line reacting to the described character.",
     "SexLab is too old": "SexLab is too old",
@@ -2832,6 +2832,23 @@
     "Capture Skyrim.Net Narration": "Реакции Skyrim.Net при захвате",
     "Release Skyrim.Net Narration": "Реакции Skyrim.Net после освобождения",
     "A little narrated mischief when dinner catches you. Covers mimics and worms; uses your Skyrim.Net narration setting.": "Немного озорства, когда ужин ловит вас. Для мимиков и червей; учитывает настройки повествования Skyrim.Net.",
-    "An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release.": "Добавить реплику после отдыха? По умолчанию выключено. Skyrim.Net всё равно запомнит освобождение."
+    "An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release.": "Добавить реплику после отдыха? По умолчанию выключено. Skyrim.Net всё равно запомнит освобождение.",
+    "Chest Traps": "Ловушки в сундуках",
+    "Enable Chest Traps": "Включить ловушки в сундуках",
+    "Normal Chest Trap Chance": "Шанс ловушки в обычном сундуке",
+    "Normal Chest Trap Mix": "Распределение ловушек",
+    "Configure": "Настроить",
+    "Armor Attachments": "Приспособления для брони",
+    "Modded Armor": "Броня из модов",
+    "Milk Maid Curse": "Проклятие доярки",
+    "Milk Drink": "Молочный напиток",
+    "Dungeon Worm": "Подземный червь",
+    "Mimics & Worms": "Мимики и черви",
+    "Armor mod unavailable": "Нет подходящей брони",
+    "Run": "Выполнить",
+    "Share of triggered normal chest traps. Adjusting one balances the others. Only eligible outcomes participate at each chest.": "Доля среди сработавших ловушек обычного сундука. Другие доли меняются автоматически. Учитываются только доступные исходы.",
+    "Enable new chest traps, including boss chest traps and mimic placement. Active encounters can finish.": "Включает новые ловушки, включая сундуки боссов и появление мимиков. Начатые события завершатся.",
+    "Allow a dungeon worm to guard an eligible normal chest.": "Разрешить подземному червю охранять подходящий обычный сундук.",
+    "Give the eligible player a guaranteed first trap roll. The trap still needs an available outcome.": "Первое подходящее испытание для игрока гарантированно срабатывает, если доступен хотя бы один исход."
   }
 }

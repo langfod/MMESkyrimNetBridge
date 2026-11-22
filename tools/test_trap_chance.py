@@ -97,7 +97,7 @@ class ArmorPreparation(unittest.TestCase):
             'MMELog':NS(MasterDiagnostic=lambda *_:None,Alarm=lambda *_:None),
             'MMEChestTrapTargets':NS(IsEligible=lambda *a:eligible['value']),
             'MMEChestAttachmentTrap':NS(Apply=lambda actor,kind,chest:applied.append((actor,kind,chest)) or True)}
-        for name,args in [('Prepare','center,dwemer,playerOnly=False'),('PreparedActor','prepared'),('DispatchPrepared','center,identity,dwemer,prepared')]:load(ns,name,args,ARMOR)
+        for name,args in [('Prepare','center,dwemer,playerOnly=False,first=0,end=7'),('PreparedActor','prepared'),('DispatchPrepared','center,identity,dwemer,prepared')]:load(ns,name,args,ARMOR)
         return ns,applied,scans,eligible,victims,selection
     def test_selected_victim_retained_without_second_scan(self):
         n,applied,scans,e,v,sel=self.harness();prepared=n['Prepare']('opener',False)
@@ -141,7 +141,7 @@ class Wiring(unittest.TestCase):
             self.assertIn('actor=victim',chance.logs[0][0])
     def test_no_prepared_victim_does_not_consume_chest_or_roll(self):
         from test_chest_event_pool import Harness
-        h=Harness();h.ns['MMEArmorTrapPool'].PreparedActor=lambda _:None
+        h=Harness(mask=1);h.ns['MMEArmorTrapPool'].PreparedActor=lambda _:None
         h.run();self.assertEqual(h.rolls,0);self.assertEqual(h.selected,[])
         self.assertEqual(h.store.GetIntValue('chest','MMEExtensions.ChestPool.Resolved'),0)
     def test_rejected_pool_roll_never_dispatches(self):

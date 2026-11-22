@@ -26,7 +26,7 @@ class Tests(unittest.TestCase):
    def GetItemCount(self,_):return 1
   ns['Target']=lambda _,i:Actor('actor'+str(i)) if eligible else None
   ns['Game'].GetPlayer=lambda:Actor('player')
-  for name,args in [('Prepare','center,dwemer,playerOnly=False'),('DispatchPrepared','center,identity,dwemer,prepared'),('Dispatch','center,identity,dwemer,playerOnly=False')]:
+  for name,args in [('Prepare','center,dwemer,playerOnly=False,first=0,end=7'),('DispatchPrepared','center,identity,dwemer,prepared'),('Dispatch','center,identity,dwemer,playerOnly=False')]:
    exec(translate(name,args,source),ns)
   return ns['Dispatch']('center','chest',False,player),calls,bounds
  def test_every_enabled_subset_has_one_equal_ticket_per_outcome(self):

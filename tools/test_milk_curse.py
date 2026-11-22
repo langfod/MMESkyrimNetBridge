@@ -55,9 +55,9 @@ class CurseContracts(unittest.TestCase):
   self.assertIn('AddToggleOption("Enable Trap Armor Chest", JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap"',s)
   self.assertIn('AddToggleOption("Enable Milk Maid Curse Trap"',s)
   self.assertNotIn('AddHeaderOption("Forced Conversion Feedback")',s)
-  self.assertIn('Int dungeonChestChanceFlags = curseFlags',s)
-  self.assertIn('Int regularChestChanceFlags = curseFlags',s)
-  block=s.split('forcedMilkMaidNotificationOption = AddToggleOption',1)[1].split('AddHeaderOption',1)[0]
+  self.assertIn('TrapSettingFlags("enableDungeonChestMilkMaid", "enableMilkMaidCurseTrap")',s)
+  self.assertIn('"enableRegularChestMilkMaid", 1) == 1, curseFlags',s)
+  block=s.split('forcedMilkMaidNotificationOption = AddToggleOption',1)[1].split('ElseIf trapSection == 4',1)[0]
   for line in block.splitlines():
    if 'AddToggleOption' in line and 'chestCurseNarrationOption' not in line:
     self.assertNotIn('curseFlags',line);self.assertNotIn('chestNarrationFlags',line)

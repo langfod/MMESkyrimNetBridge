@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🎲 **Pick Your Surprise:** Set how often ordinary chests spring a trap, then balance worms, attachments, armor, curses, and milk drinks. Mimics keep their own odds.
+
 - 🎭 **One Helping, Please:** Separate capture and release narration switches; the second helping starts off. Skyrim.Net still remembers dessert!
 
 - 🥛 **Thirst Trap:** Send a Milk Maid to offer a nearby patron something fresher than tavern ale. Tankards suddenly feel inadequate!

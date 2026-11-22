@@ -43,9 +43,8 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
     StorageUtil.SetFloatValue(None, "MMEExtensions.ChestPool.Pending", now)
     Int token = StorageUtil.AdjustIntValue(None, "MMEExtensions.ChestPool.Token", 1)
     Int epoch = MMEExtensionsNative.GetMovementSlapSession()
-    Bool testMimic = IsTestChest(chest)
     Bool bonus = JsonUtil.GetIntValue(settings, "enableChestPoolFirstBonus", 1) == 1 && !MMEExtensionsAPI.IsMilkMaid(Game.GetPlayer()) && StorageUtil.GetIntValue(Game.GetPlayer(), "MMEExtensions.ChestPool.FirstUsed", 0) == 0 && MMEChestTrapTargets.IsEligible(Game.GetPlayer(), opener, 3, 1500.0)
-    Actor[] targets = new Actor[4]
+    Actor[] targets = new Actor[5]
     targets[0] = MMEChestTrapTargets.SelectTarget(opener, 1, 1500.0)
     targets[1] = MMEChestTrapTargets.SelectTarget(opener, 2, 1500.0)
     If targets[1] == None && JsonUtil.GetIntValue(settings, "milkMaidCurseSurgePercent", 50) > 0
@@ -74,41 +73,55 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
             i += 1
         EndWhile
     EndIf
-    Int[] categories = new Int[4]
-    Int count = 0
-    If JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) == 1 && MMEArmorTrapPool.Available(opener, dwemer)
-        categories[count] = 0
-        count += 1
+    Int[] weights = MixWeights()
+    Actor[] suits = new Actor[7]
+    Actor[] attachments = new Actor[7]
+    If JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) == 1 && weights[0] > 0
+        suits = MMEArmorTrapPool.Prepare(opener, dwemer, bonus, 0, 4)
+        targets[0] = MMEArmorTrapPool.PreparedActor(suits)
+    Else
+        targets[0] = None
     EndIf
-    If targets[1] != None && JsonUtil.GetIntValue(settings, "enableMilkMaidCurseTrap", 1) == 1 && JsonUtil.GetIntValue(settings, "enableRegularChestMilkMaid", 1) == 1 && HasCapacity(targets[1])
-        categories[count] = 1
-        count += 1
+    If weights[4] > 0
+        attachments = MMEArmorTrapPool.Prepare(opener, dwemer, bonus, 4, 7)
+        targets[4] = MMEArmorTrapPool.PreparedActor(attachments)
     EndIf
-    If targets[2] != None && JsonUtil.GetIntValue(settings, "enableChestMilkTrap", 1) == 1 && MMEChestMilkTrap.SelectExoticMilk() != None
-        categories[count] = 2
-        count += 1
+    If JsonUtil.GetIntValue(settings, "enableMilkMaidCurseTrap", 1) != 1 || JsonUtil.GetIntValue(settings, "enableRegularChestMilkMaid", 1) != 1 || targets[1] == None || !HasCapacity(targets[1])
+        targets[1] = None
     EndIf
-    If targets[3] != None && JsonUtil.GetIntValue(settings, "enableDungeonWorm", 1) == 1 && ResourcesAvailable() && WormChestAllowed(chest)
-        categories[count] = 3
-        count += 1
+    If JsonUtil.GetIntValue(settings, "enableChestMilkTrap", 1) != 1 || MMEChestMilkTrap.SelectExoticMilk() == None
+        targets[2] = None
     EndIf
+    If JsonUtil.GetIntValue(settings, "enableDungeonWorm", 1) != 1 || !ResourcesAvailable() || !WormChestAllowed(chest)
+        targets[3] = None
+    EndIf
+    Int total = 0
+    Int category = 0
+    While category < 5
+        If targets[category] != None
+            total += weights[category]
+        EndIf
+        category += 1
+    EndWhile
     Bool success = False
     Int selected = -1
     ; Mimics are prepared on cell load, never spawned from an opening roll.
-    If count > 0
+    If total > 0
         Int chance = JsonUtil.GetIntValue(settings, "chestEventPoolChance", 10)
         If chance < 0
             chance = 0
         ElseIf chance > 100
             chance = 100
         EndIf
-        selected = categories[Utility.RandomInt(0, count - 1)]
-        Actor[] preparedArmor = new Actor[7]
-        If selected == 0
-            preparedArmor = MMEArmorTrapPool.Prepare(opener, dwemer, bonus)
-            targets[0] = MMEArmorTrapPool.PreparedActor(preparedArmor)
-        EndIf
-        Trace("selected before roll | chest=" + identity + " | category=" + selected + " | actor=" + targets[selected] + " | eligible=" + count)
+        Int ticket = Utility.RandomInt(1, total)
+        selected = 0
+        While selected < 4 && (targets[selected] == None || ticket > weights[selected])
+            If targets[selected] != None
+                ticket -= weights[selected]
+            EndIf
+            selected += 1
+        EndWhile
+        Trace("selected before roll | chest=" + identity + " | category=" + selected + " | available weight=" + total)
         If targets[selected] != None && MMETrapChance.Roll(chance, targets[selected], "normal chest pool", identity, bonus)
             Int mode = 3
             If selected == 0
@@ -119,11 +132,13 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
                     mode = 4
                 EndIf
             EndIf
-            If selected != 0 && !MMEChestTrapTargets.IsEligible(targets[selected], opener, mode, 1500.0)
+            If selected != 0 && selected != 4 && !MMEChestTrapTargets.IsEligible(targets[selected], opener, mode, 1500.0)
                 Trace("skip | eligibility changed before handoff")
                 success = False
             ElseIf selected == 0
-                success = MMEArmorTrapPool.DispatchPrepared(opener, identity, dwemer, preparedArmor)
+                success = MMEArmorTrapPool.DispatchPrepared(opener, identity, dwemer, suits)
+            ElseIf selected == 4
+                success = MMEArmorTrapPool.DispatchPrepared(opener, identity, dwemer, attachments)
             ElseIf selected == 1
                 success = MMEDungeonChestConversion.HandlePoolActivation(opener, identity, targets[1]) == 1
             ElseIf selected == 2
@@ -148,7 +163,7 @@ Function HandleActivation(Actor opener, String identity, Bool dwemer) Global
             cooldown = 24.0
         EndIf
         StorageUtil.SetFloatValue(None, "MMEExtensions.ChestArmor.NextAllowedGameDay", Utility.GetCurrentGameTime() + cooldown / 24.0)
-        If bonus && selected < 4
+        If bonus
             StorageUtil.SetIntValue(Game.GetPlayer(), "MMEExtensions.ChestPool.FirstUsed", 1)
         EndIf
     EndIf
@@ -288,4 +303,121 @@ Bool Function WormChestAllowed(ObjectReference chest) Global
         Trace("worm skipped | chest=" + chest + " | reason=" + reason)
     EndIf
     Return reason == ""
+EndFunction
+
+; Order matches the historic outcome IDs: suits, curse, drink, worm, attachments.
+Int[] Function MixWeights() Global
+    String settings = "/MMEAlerts/Settings"
+    Int[] weights = JsonUtil.IntListToArray(settings, "normalChestMix")
+    If weights.Length == 5
+        Return weights
+    EndIf
+    weights = new Int[5]
+    ; The old armor master covered both families. Preserve a saved opt-out.
+    If JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) == 0
+        JsonUtil.SetIntValue(settings, "enableHiddenArmorTraps", 0)
+    EndIf
+    Int suits = 0
+    Int attachments = 0
+    Int i = 0
+    While i < 7
+        If MMEArmorTrapPool.Enabled(i, Game.GetPlayer(), True) || (i == 3 && JsonUtil.GetIntValue(settings, "enableMoraArmorChestTrap", 1) == 1)
+            If i >= 4
+                attachments += 1
+            Else
+                Armor[] pieces = MMEArmorTrapPool.Pieces(i)
+                If pieces[0] != None
+                    suits += 1
+                EndIf
+            EndIf
+        EndIf
+        i += 1
+    EndWhile
+    weights[0] = 12
+    If suits + attachments > 0
+        weights[0] = (25 * suits + (suits + attachments) / 2) / (suits + attachments)
+    EndIf
+    weights[4] = 25 - weights[0]
+    ; Keep a dormant preference for a family that may be installed or enabled later.
+    If suits == 0 && attachments > 0
+        weights[0] = 12
+    ElseIf attachments == 0 && suits > 0
+        weights[4] = 13
+    EndIf
+    weights[1] = 25
+    weights[2] = 25
+    weights[3] = 25
+    JsonUtil.IntListCopy(settings, "normalChestMix", weights)
+    JsonUtil.Save(settings, False)
+    Return weights
+EndFunction
+
+Int[] Function DisplayMix(Int[] weights, Bool[] enabled) Global
+    Int[] display = new Int[5]
+    Int total = 0
+    Int i = 0
+    While i < 5
+        If enabled[i]
+            total += weights[i]
+        EndIf
+        i += 1
+    EndWhile
+    If total == 0
+        Return display
+    EndIf
+    Int cumulative = 0
+    Int allocated = 0
+    i = 0
+    While i < 5
+        If enabled[i]
+            cumulative += weights[i]
+            Int next = (100 * cumulative + total / 2) / total
+            display[i] = next - allocated
+            allocated = next
+        EndIf
+        i += 1
+    EndWhile
+    Return display
+EndFunction
+
+Function SetMixShare(Int category, Int value, Bool[] enabled) Global
+    If category < 0 || category >= 5 || !enabled[category]
+        Return
+    EndIf
+    Int[] weights = MixWeights()
+    Int oldTotal = 0
+    Int others = 0
+    Int i = 0
+    While i < 5
+        If i != category && enabled[i]
+            oldTotal += weights[i]
+            others += 1
+        EndIf
+        i += 1
+    EndWhile
+    If others == 0 && value > 0
+        value = 100
+    EndIf
+    Int remaining = 100 - value
+    Int cumulative = 0
+    Int allocated = 0
+    i = 0
+    While i < 5
+        If i != category && enabled[i]
+            Int next
+            If oldTotal > 0
+                cumulative += weights[i]
+                next = (remaining * cumulative + oldTotal / 2) / oldTotal
+            Else
+                cumulative += 1
+                next = (remaining * cumulative + others / 2) / others
+            EndIf
+            weights[i] = next - allocated
+            allocated = next
+        EndIf
+        i += 1
+    EndWhile
+    weights[category] = value
+    JsonUtil.IntListCopy("/MMEAlerts/Settings", "normalChestMix", weights)
+    JsonUtil.Save("/MMEAlerts/Settings", False)
 EndFunction

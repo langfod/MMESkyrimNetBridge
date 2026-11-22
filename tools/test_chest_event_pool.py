@@ -14,7 +14,7 @@ class Harness:
   self.store=Memory();self.selected=[];self.rolls=0;self.mask=mask;self.roll=roll;self.index=index;self.now=100.;self.day=1.;self.success=success
   self.store.GetFormValue=lambda actor,key,default=None:self.store.values.get((actor,key),default)
   def random(a,b):
-   return self.index
+   return a+self.index
   def outcome(n,*args):self.selected.append(n);return self.success
   def chance(*args):
    self.rolls+=1
@@ -23,15 +23,15 @@ class Harness:
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'ResolveChest':lambda x:x,'Trace':lambda x:None,
    'Utility':NS(GetCurrentRealTime=lambda:self.now,GetCurrentGameTime=lambda:self.day,RandomInt=random),
    'Game':NS(GetPlayer=lambda:'player'),'MMEExtensionsAPI':NS(IsMilkMaid=lambda _:False),'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:1),
-   'WormChestAllowed':lambda _:True,'IsTestChest':lambda _:False,'ResourcesAvailable':lambda:True,'ArmorAvailable':lambda *a:True,'HasCapacity':lambda _:True,
+   'WormChestAllowed':lambda _:True,'IsTestChest':lambda _:False,'ResourcesAvailable':lambda:True,'MixWeights':lambda:[1,1,1,1,0], 'ArmorAvailable':lambda *a:True,'HasCapacity':lambda _:True,
    'MMEChestTrapTargets':NS(SelectTarget=lambda *a:'ally',IsEligible=lambda *a:True),
    'MMEChestArmorTrap':NS(HandlePoolActivation=lambda *a:outcome(0,*a)),
    'MMEDungeonChestConversion':NS(HandlePoolActivation=lambda *a:outcome(1,*a)),
    'MMEChestMilkTrap':NS(SelectExoticMilk=lambda:object(),HandlePoolActivation=lambda *a:outcome(2,*a)),
-   'MMEArmorTrapPool':NS(Available=lambda *a:True,Prepare=lambda *a:['player' if a[-1] else 'ally']+[None]*6,PreparedActor=lambda a:a[0],DispatchPrepared=lambda *a:outcome(0,*a)),
+   'MMEArmorTrapPool':NS(Available=lambda *a:True,Prepare=lambda *a:['player' if a[2] else 'ally']+[None]*6,PreparedActor=lambda a:a[0],DispatchPrepared=lambda *a:outcome(0,*a)),
    'MMETrapChance':NS(Roll=chance),
    'StartCreature':lambda *a:outcome(3,*a),'MMELog':NS(Alarm=lambda _:None)}
-  source=SOURCE.replace('ObjectReference chest','Actor chest').replace('new Actor[4]','new Int[4]').replace('new Actor[7]','new Int[7]')
+  source=SOURCE.replace('ObjectReference chest','Actor chest').replace('new Actor[5]','new Int[5]').replace('new Actor[7]','new Int[7]')
   exec(translate('HandleActivation','opener,identity,dwemer',source),self.ns)
  def run(self,chest='chest'):self.ns['HandleActivation']('player',chest,False)
 
@@ -81,6 +81,37 @@ class PoolBehavior(unittest.TestCase):
   self.assertIn('Deadline = HoldStarted + 10.0',s)
   self.assertIn('UnregisterForKey(EscapeKey)',s)
   self.assertIn('MMEAnimationSafety.Release(Subject, Owner)',s)
+
+class WeightedMix(unittest.TestCase):
+ def test_all_five_shares_dispatch_exactly_once(self):
+  counts=[0]*5
+  for ticket in range(100):
+   h=Harness(index=ticket)
+   h.ns['MixWeights']=lambda:[10,20,15,25,30]
+   armor=h.ns['MMEArmorTrapPool']
+   armor.Prepare=lambda center,dwemer,bonus,first,end:[first]
+   armor.PreparedActor=lambda prepared:'ally'
+   armor.DispatchPrepared=lambda center,identity,dwemer,p:h.selected.append(p[0]) or True
+   h.run()
+   self.assertEqual(h.rolls,1)
+   counts[h.selected[0]]+=1
+  self.assertEqual(counts,[10,20,15,25,30])
+
+ def test_disabled_category_keeps_preference(self):
+  weights=[10,20,15,25,30]
+  ns={'MixWeights':lambda:weights,'JsonUtil':NS(IntListCopy=lambda *a:True,Save=lambda *a:True)}
+  code=translate('SetMixShare','category,value,enabled',SOURCE.replace('Int next\n','Int next = 0\n'))
+  exec(code.replace(' / ',' // '),ns)
+  show=translate('DisplayMix','weights,enabled',SOURCE).replace(' / ',' // ')
+  exec(show,ns)
+  enabled=[False,True,True,True,True]
+  ns['SetMixShare'](3,60,enabled)
+  self.assertEqual(weights[0],10)
+  display=ns['DisplayMix'](weights,enabled)
+  self.assertEqual((display[0],display[3],sum(display)),(0,60,100))
+  ns['SetMixShare'](2,0,enabled)
+  ns['SetMixShare'](3,50,enabled)
+  self.assertEqual(weights[2],0)
 
 class Identity(unittest.TestCase):
  def test_runtime_id_parsing(self):

@@ -4,7 +4,7 @@ Scriptname MMEMimicPlacement Hidden
 ; Save-persistent original/proxy pairs. Original inventory is never moved.
 Function Scan(Cell area) Global
     String settings = "/MMEAlerts/Settings"
-    If area == None || !MMEChestEventPool.ResourcesAvailable() || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue(settings, "enableDungeonMimic", 1) != 1
+    If JsonUtil.GetIntValue(settings, "enableChestEventPool", 1) != 1 || area == None || !MMEChestEventPool.ResourcesAvailable() || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue(settings, "enableDungeonMimic", 1) != 1
         Return
     EndIf
     If StorageUtil.GetIntValue(None, "MME.Mimic.ScanSession", -1) == MMEExtensionsNative.GetMovementSlapSession()
@@ -88,7 +88,7 @@ Bool Function CanStart(ObjectReference proxy, Actor opener) Global
     If original == None || opener == None || proxy.IsLocked()
         Return False
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1 || !MMEAlertsController.IsExtensionsEnabled() || !MMEExtensionsNative.IsSafeMimicChest(original, MMEDevQuickStart.Enabled(), JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1)
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableChestEventPool", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1 || !MMEAlertsController.IsExtensionsEnabled() || !MMEExtensionsNative.IsSafeMimicChest(original, MMEDevQuickStart.Enabled(), JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1)
         Return False
     EndIf
     Float nextAllowed = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestArmor.NextAllowedGameDay", -1.0)

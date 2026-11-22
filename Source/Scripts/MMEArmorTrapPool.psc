@@ -83,12 +83,12 @@ Bool Function Available(Actor center, Bool dwemer) Global
     Return False
 EndFunction
 
-Actor[] Function Prepare(Actor center, Bool dwemer, Bool playerOnly = False) Global
+Actor[] Function Prepare(Actor center, Bool dwemer, Bool playerOnly = False, Int first = 0, Int end = 7) Global
     Int[] outcomes = new Int[7]
     Actor[] actors = new Actor[7]
     Int count = 0
-    Int i = 0
-    While i < 7
+    Int i = first
+    While i < end
         If Enabled(i, center, dwemer)
             Bool resource = i >= 4
             If !resource

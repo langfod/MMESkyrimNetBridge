@@ -268,6 +268,9 @@ EndFunction
 ; boss-chest bases. The sender is the actor who activated the placed chest;
 ; chestIdentity uniquely keys the one-shot roll without a record override.
 Event OnDungeonBossChestActivated(String eventName, String chestIdentity, Float dwemerRuinFlag, Form sender)
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableChestEventPool", 1) != 1
+        Return
+    EndIf
     If MMEMimicPlacement.IsClaimed(chestIdentity)
         MMELog.MasterDiagnostic("[MME Mimic Placement] legacy boss route skipped | chest=" + chestIdentity)
         Return
