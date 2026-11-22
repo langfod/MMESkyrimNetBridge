@@ -62,6 +62,15 @@ def main():
   relative=Path('meshes/MMETraps')/sub
   digest=prepare_mesh(args.resources/'meshes/traps'/sub,target/relative,count)
   rows.append({'path':relative.as_posix(),'sha256':digest})
+ # Namespaced, byte-identical TNTR collision-free capture model.
+ relative=Path('meshes/MMETraps/DeathWorm/DeathWormVoreTrap.nif')
+ source=args.resources/'meshes/traps/DeathWorm/DeathWormVoreTrap.nif'
+ data=source.read_bytes()
+ if b'bhkRigidBody' in data or b'bhkCollisionObject' in data:
+  raise RuntimeError('Expected collision-free worm capture mesh')
+ dest=target/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,dest)
+ assert dest.read_bytes()==data
+ rows.append({'path':relative.as_posix(),'sha256':hashlib.sha256(data).hexdigest()})
  developer=ROOT/'fomod/choices/dev-quickstart/MME Pinemoon Mimic Test.esp'
  shutil.copy2(ROOT/'build/diagnostics/dungeon-surprises/plugin/MME Pinemoon Mimic Test.esp',developer)
  (target/'BuildManifest.json').write_text(json.dumps({'resource':'TNTR 0.74 by Bakafactory','source':'https://www.nexusmods.com/skyrimspecialedition/mods/107836','scope':'paired actor/creature worm/mimic meshes, behavior and referenced textures; six namespaced FNIS actor idles; no TNTR runtime scripts/master; behavior generation required','assets':rows,'externalTexturePaths':sorted(missing)},indent=2)+'\n')

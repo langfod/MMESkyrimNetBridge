@@ -4,6 +4,8 @@
 
 ### Added
 
+- 🪱 **Grounded Gourmand:** Worm captures use TNTR’s collision-free model, and a quick model reload no longer ends dinner early. Added footprints to catch any remaining mischief.
+
 - 🎲 **Pick Your Surprise:** Set how often ordinary chests spring a trap, then balance worms, attachments, armor, curses, and milk drinks. Mimics keep their own odds.
 
 - 🎭 **One Helping, Please:** Separate capture and release narration switches; the second helping starts off. Skyrim.Net still remembers dessert!

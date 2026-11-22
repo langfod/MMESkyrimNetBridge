@@ -304,6 +304,10 @@
     {
       "path": "meshes/actors/character/behaviors/FNIS_MMETraps_Behavior.hkx",
       "sha256": "a9bc1349e7fca52de1e64a7e54057c1eab5c7f33c4d29209a95e66ec437d3311"
+    },
+    {
+      "path": "meshes/MMETraps/DeathWorm/DeathWormVoreTrap.nif",
+      "sha256": "d4b1560364bbdb9bb09347d10477600d176a013d4921eeda1039b9f727f6e3bc"
     }
   ],
   "externalTexturePaths": [

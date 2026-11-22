@@ -7,7 +7,7 @@ using Mutagen.Bethesda.Skyrim;
 if(args.Length!=3) throw new ArgumentException("dungeon-surprise-builder <output directory> <TNTR.esp> <Skyrim.esm>");
 var output=Path.GetFullPath(args[0]);Directory.CreateDirectory(output);
 var mod=new SkyrimMod(ModKey.FromNameAndExtension("MME Dungeon Surprises.esp"),SkyrimRelease.SkyrimSE);
-foreach(var (id,name,model) in new[]{(0x800u,"Dungeon Worm","MMETraps\\DeathWorm\\DeathWormVoreTrapNormal.nif"),(0x801u,"Mimic","MMETraps\\Mimic\\Mimic Skeleton.nif")}) {
+foreach(var (id,name,model) in new[]{(0x800u,"Dungeon Worm","MMETraps\\DeathWorm\\DeathWormVoreTrap.nif"),(0x801u,"Mimic","MMETraps\\Mimic\\Mimic Skeleton.nif")}) {
  var item=new Mutagen.Bethesda.Skyrim.Activator(new FormKey(mod.ModKey,id),SkyrimRelease.SkyrimSE) {
   EditorID=id==0x800?"MMEDungeonSurpriseWorm":"MMEDungeonSurpriseMimic",
   Name=name,Model=new Model {File=model},

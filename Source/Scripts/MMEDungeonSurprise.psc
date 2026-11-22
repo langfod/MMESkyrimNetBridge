@@ -30,6 +30,7 @@ Bool BeginStoryShown = False
 Bool EndStoryShown = False
 Bool ReleaseTextPublished = False
 Float StoryStarted = 0.0
+Float CreatureReloadUntil = 0.0
 
 Bool Function IsLootChest()
     Return GetBaseObject() == Game.GetFormFromFile(0x803, "MME Dungeon Surprises.esp")
@@ -101,6 +102,7 @@ EndFunction
 
 Bool Function Begin(Actor target, Int creatureKind)
     If Phase != 0 || StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") != None
+        Trace("cleanup requested | caller=Bool Function Begin | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return False
     EndIf
@@ -113,24 +115,28 @@ Bool Function Begin(Actor target, Int creatureKind)
     Subject = target
     Kind = creatureKind
     If !MMEAlertsController.IsExtensionsEnabled() || (Kind == 1 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonWorm", 1) != 1) || (Kind == 2 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1)
+        Trace("cleanup requested | caller=Bool Function Begin | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return False
     EndIf
     Epoch = MMEExtensionsNative.GetMovementSlapSession()
     MilkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     If Subject == None || Subject.IsChild() || (Kind != 1 && Kind != 2)
+        Trace("cleanup requested | caller=Bool Function Begin | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return False
     EndIf
     ActorBase baseInfo = Subject.GetLeveledActorBase()
     If !MMEForcedMilkDrink.IsEligibleActor(Subject) || baseInfo == None || baseInfo.GetSex() != 1
         Trace("skip | actor is not a supported adult woman")
+        Trace("cleanup requested | caller=Bool Function Begin | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return False
     EndIf
     String blocked = MMEAnimationSafety.GetStartBlockReason(Subject, MilkController, False)
     If blocked != "" || !MMEAnimationSafety.TryAcquire(Subject, Owner)
         Trace("skip | reason=" + blocked)
+        Trace("cleanup requested | caller=Bool Function Begin | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return False
     EndIf
@@ -191,6 +197,7 @@ Bool Function Begin(Actor target, Int creatureKind)
     EndIf
     MMEDungeonTrapEquipment.Strip(Subject, Owner)
     If !IsLive()
+        Trace("cleanup requested | caller=Bool Function Begin | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return False
     EndIf
@@ -258,12 +265,15 @@ Function StartHold()
     LastTick = HoldStarted
     Deadline = HoldStarted + 10.0
     If !IsLive() || Phase != 2
+        Trace("cleanup requested | caller=Function StartHold | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return
     EndIf
-    If Kind == 1
-        ; TNTR BakaTrapDeathWormVore.FireVoreSexTrap realigns the worm after actor loop root motion.
+    If Kind == 1 && GetDistance(Subject) > 1.0
+        ; TNTR BakaTrapDeathWormVore.FireVoreSexTrap realigns the worm after the actor enters its loop.
         ; Keep the vehicle marker fixed; move only the creature, once, without a guessed offset.
+        TraceAlignment("before loop realignment")
+        CreatureReloadUntil = Utility.GetCurrentRealTime() + 3.0
         MoveTo(Subject)
         Trace("worm loop aligned | creature moved to actor after paired loop")
     EndIf
@@ -271,8 +281,11 @@ Function StartHold()
     If IsLootChest() && StorageUtil.GetFormValue(Self, "MME.Mimic.Original") != None
         MMEMimicPlacement.Accepted(Self, Subject)
     EndIf
+    Trace("milking start enter | phase=" + Phase)
     MilkState = MMETrapMilking.Start(Subject)
+    Trace("milking start return | phase=" + Phase + " | milkState=" + MilkState)
     If !IsLive() || Phase != 2
+        Trace("cleanup requested | caller=Function StartHold | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return
     EndIf
@@ -382,16 +395,51 @@ Function ResumeStoryClock()
     Trace("story clock resumed | phase=" + Phase + " | paused=" + paused)
 EndFunction
 
+String Function LiveBlockReason()
+    If StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") != Self
+        Return "active reference changed"
+    EndIf
+    If Subject == None
+        Return "actor missing"
+    EndIf
+    If Epoch != MMEExtensionsNative.GetMovementSlapSession()
+        Return "session changed"
+    EndIf
+    If !MMEAnimationSafety.Owns(Subject, Owner)
+        Return "ownership lost"
+    EndIf
+    If Subject.IsDead()
+        Return "actor dead"
+    EndIf
+    If Subject.IsDisabled()
+        Return "actor disabled"
+    EndIf
+    If !Subject.Is3DLoaded()
+        Return "actor 3D unloaded"
+    EndIf
+    Return MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner)
+EndFunction
+
 Bool Function IsLive()
-    Return StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") == Self && Subject != None && Epoch == MMEExtensionsNative.GetMovementSlapSession() && MMEAnimationSafety.Owns(Subject, Owner) && !Subject.IsDead() && !Subject.IsDisabled() && Subject.Is3DLoaded() && MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner) == ""
+    Return LiveBlockReason() == ""
 EndFunction
 
 Event OnUpdate()
     If Phase == 0
         Return
     EndIf
+    If !Is3DLoaded()
+        If Utility.GetCurrentRealTime() < CreatureReloadUntil
+            RegisterForSingleUpdate(1.0)
+            Return
+        EndIf
+        Trace("cleanup requested | caller=OnUpdate | reason=creature remained unloaded | phase=" + Phase)
+        Finish(False)
+        Return
+    EndIf
     If !IsLive() || Subject.IsInCombat()
         Trace("interrupted; restoring owned state")
+        Trace("cleanup requested | caller=Event OnUpdate | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return
     EndIf
@@ -424,10 +472,12 @@ Event OnUpdate()
         EndIf
     ElseIf Phase == 4
         If ExhaustionRequest > 0 && !MMEExhaustion.IsActive(Subject)
+            Trace("cleanup requested | caller=Event OnUpdate | phase=" + Phase + " | reason=" + LiveBlockReason())
             Finish(False)
             Return
         EndIf
         If now >= Deadline
+            Trace("cleanup requested | caller=Event OnUpdate | phase=" + Phase + " | reason=" + LiveBlockReason())
             Finish(False)
             Return
         EndIf
@@ -456,6 +506,7 @@ Function BeginAftermath()
         Return
     EndIf
     If !Outcome || !IsLive()
+        Trace("cleanup requested | caller=Function BeginAftermath | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return
     EndIf
@@ -470,6 +521,7 @@ Function BeginAftermath()
     MMETrapMilking.Finish(Subject, Removed, True)
     PublishReleaseText()
     If !IsLive() || Phase != 4
+        Trace("cleanup requested | caller=Function BeginAftermath | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return
     EndIf
@@ -477,6 +529,7 @@ Function BeginAftermath()
     ExhaustionRequest = MMEExhaustion.Start(Subject, 10.0, -1, Owner)
     If ExhaustionRequest <= 0
         Trace("exhaustion not accepted; restoring owned state")
+        Trace("cleanup requested | caller=Function BeginAftermath | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
         Return
     EndIf
@@ -518,8 +571,11 @@ Event OnLoad()
 EndEvent
 
 Event OnUnload()
-    If Phase > 0
-        Finish(False)
+    Trace("unload | phase=" + Phase + " | release=" + ReleaseConfirmed)
+    If Phase > 0 && !Closing
+        ; MoveTo can rebuild the creature's 3D. Validate on the existing watchdog
+        ; rather than cancelling an owned encounter inside that transient event.
+        RegisterForSingleUpdate(1.0)
     EndIf
 EndEvent
 
@@ -527,11 +583,13 @@ EndEvent
 ; it rather than permanently skipping restoration on the next game session.
 Function Recover()
     Closing = False
+    Trace("cleanup requested | caller=Function Recover | phase=" + Phase + " | reason=" + LiveBlockReason())
     Finish(False)
 EndFunction
 
 Function Fail(String reason)
     Alarm(reason)
+    Trace("cleanup requested | caller=Function Fail | phase=" + Phase + " | reason=" + LiveBlockReason())
     Finish(False)
 EndFunction
 
@@ -550,6 +608,7 @@ Function Finish(Bool completed = False)
     If Closing
         Return
     EndIf
+    Trace("cleanup enter | phase=" + Phase + " | release=" + ReleaseConfirmed)
     Closing = True
     StoryPending = False
     UnregisterForMenu("MessageBoxMenu")
@@ -637,6 +696,7 @@ EndFunction
 
 ; Preserve the original zero-argument cleanup ABI for existing compiled callers.
 Function CleanUp()
+    Trace("cleanup requested | caller=Function CleanUp | phase=" + Phase + " | reason=" + LiveBlockReason())
     Finish(False)
 EndFunction
 
@@ -653,8 +713,15 @@ Function TraceAlignment(String point)
     Float localY = dx * Math.Sin(mimicHeadingDegrees) + dy * Math.Cos(mimicHeadingDegrees)
     Trace("alignment " + point + " | phase=" + Phase + " | chestXYZ=" + GetPositionX() + "," + GetPositionY() + "," + GetPositionZ() + " | chestAZ=" + mimicHeadingDegrees + " | chestScale=" + GetScale())
     Trace("alignment " + point + " | anchorXYZ=" + Anchor.GetPositionX() + "," + Anchor.GetPositionY() + "," + Anchor.GetPositionZ() + " | anchorAZ=" + Anchor.GetAngleZ() + " | actorXYZ=" + Subject.GetPositionX() + "," + Subject.GetPositionY() + "," + Subject.GetPositionZ() + " | actorAZ=" + Subject.GetAngleZ() + " | actorScale=" + Subject.GetScale() + " | actorLocalXY=" + localX + "," + localY)
-    If NetImmerse.HasNode(Subject, "NPC Pelvis [Pelv]", False) && NetImmerse.HasNode(Self, "Mimic_Mouth", False)
-        Trace("alignment " + point + " | pelvisXYZ=" + NetImmerse.GetNodeWorldPositionX(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionY(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionZ(Subject, "NPC Pelvis [Pelv]", False) + " | mouthXYZ=" + NetImmerse.GetNodeWorldPositionX(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionY(Self, "Mimic_Mouth", False) + "," + NetImmerse.GetNodeWorldPositionZ(Self, "Mimic_Mouth", False))
+    String mouth = "Mimic_Mouth"
+    If Kind == 1
+        mouth = "WormMouth01"
+        If NetImmerse.HasNode(Self, "WormRootBone", False)
+            Trace("alignment " + point + " | wormRootZ=" + NetImmerse.GetNodeWorldPositionZ(Self, "WormRootBone", False))
+        EndIf
+    EndIf
+    If NetImmerse.HasNode(Subject, "NPC Pelvis [Pelv]", False) && NetImmerse.HasNode(Self, mouth, False)
+        Trace("alignment " + point + " | pelvisXYZ=" + NetImmerse.GetNodeWorldPositionX(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionY(Subject, "NPC Pelvis [Pelv]", False) + "," + NetImmerse.GetNodeWorldPositionZ(Subject, "NPC Pelvis [Pelv]", False) + " | mouthXYZ=" + NetImmerse.GetNodeWorldPositionX(Self, mouth, False) + "," + NetImmerse.GetNodeWorldPositionY(Self, mouth, False) + "," + NetImmerse.GetNodeWorldPositionZ(Self, mouth, False))
     EndIf
 EndFunction
 

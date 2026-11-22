@@ -47,13 +47,21 @@ class Reactions(unittest.TestCase):
   start=source.index('Function StartHold(')
   end=source.index('    TraceAlignment("loop start")',start)+len('    TraceAlignment("loop start")')
   code=source[start:end]+'\nEndFunction'
-  for kind,live,accepted,expected in [(1,True,True,['move','trace']),(2,True,True,['trace']),(1,False,True,['finish']),(1,True,False,['fail'])]:
+  for kind,live,accepted,expected in [(1,True,True,['trace','move','trace']),(2,True,True,['trace']),(1,False,True,['finish']),(1,True,False,['fail'])]:
    calls=[]
    actor=NS(PlayIdle=lambda _:accepted)
-   ns=dict(Kind=kind,Subject=actor,GetIdle=lambda _:None,IsLive=lambda:live,Fail=lambda _:calls.append('fail'),Finish=lambda _:calls.append('finish'),Utility=NS(GetCurrentRealTime=lambda:0),MoveTo=lambda a:calls.append('move'),Trace=lambda _:None,TraceAlignment=lambda _:calls.append('trace'))
+   ns=dict(Kind=kind,Subject=actor,GetDistance=lambda _:10.0,GetIdle=lambda _:None,IsLive=lambda:live,LiveBlockReason=lambda:'test interruption',Fail=lambda _:calls.append('fail'),Finish=lambda _:calls.append('finish'),Utility=NS(GetCurrentRealTime=lambda:0),MoveTo=lambda a:calls.append('move'),Trace=lambda _:None,TraceAlignment=lambda _:calls.append('trace'))
    exec(translate('StartHold','',code),ns)
    ns['StartHold']()
    self.assertEqual(expected,calls)
+ def test_transient_unload_defers_to_watchdog(self):
+  source=(ROOT/'Source/Scripts/MMEDungeonSurprise.psc').read_text()
+  code=source[source.index('Event OnUnload()'):].split('EndEvent',1)[0]+'EndEvent'
+  for phase,closing,expected in [(2,False,[1.0]),(0,False,[]),(2,True,[])]:
+   calls=[]
+   ns=dict(Phase=phase,Closing=closing,ReleaseConfirmed=False,Trace=lambda _:None,RegisterForSingleUpdate=lambda delay:calls.append(delay))
+   exec(translate('OnUnload','',code.replace('Event OnUnload()','Function OnUnload()').replace('EndEvent','EndFunction')),ns)
+   ns['OnUnload']();self.assertEqual(expected,calls)
  def test_invalid_or_blank_does_not_dispatch(self):
   self.ns['Publish'](None,'fact');self.ns['Publish'](self.actor,' ');self.assertEqual([],self.calls)
  def test_no_muting_filtering_or_forced_witness(self):
