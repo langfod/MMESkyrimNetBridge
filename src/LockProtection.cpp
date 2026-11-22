@@ -1,17 +1,20 @@
-#include <SKSE/SKSE.h>
+#include "LockProtection.h"
+
 #include <RE/A/Actor.h>
 #include <RE/B/BGSKeyword.h>
-#include <RE/T/TESObjectARMO.h>
+#include <RE/N/NativeFunction.h>
 #include <RE/T/TESDataHandler.h>
 #include <RE/T/TESFile.h>
-#include <RE/N/NativeFunction.h>
-#include "../include/LockProtection.h"
-#include "../include/LockProtectionState.h"
-#include <mutex>
-#include <limits>
+#include <RE/T/TESObjectARMO.h>
+#include <SKSE/SKSE.h>
 
-namespace MME::LockProtection
-{
+#include <limits>
+#include <mutex>
+
+#include "LockProtectionState.h"
+
+
+namespace MME::LockProtection {
     namespace
     {
         std::mutex mutex;

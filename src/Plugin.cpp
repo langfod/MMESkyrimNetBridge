@@ -1,62 +1,31 @@
-#include "../include/ArousalFramework.h"
-#include "../include/PromptRefreshGate.h"
-#include "../include/MimicSafety.h"
-#include "../include/ActorPreparation.h"
-#include "../include/ShoutTargeting.h"
-#include "../include/MilkFullnessNative.h"
-#include "../include/MovementSoundPlayback.h"
-#include "../include/DwemerAttachmentRegistry.h"
+
 #include <SKSE/SKSE.h>
-#include "../include/LockProtection.h"
-#include "../include/Localization.h"
-
-#include <RE/P/PlayerCharacter.h>
-#include <RE/P/ProcessLists.h>
-#include <RE/P/PackUnpackImpl.h>
-#include <RE/A/ActiveEffect.h>
-#include <RE/B/BGSKeyword.h>
-#include <RE/B/BGSLocation.h>
-#include <RE/C/ContainerMenu.h>
-#include <RE/E/EffectSetting.h>
-#include <RE/M/MenuOpenCloseEvent.h>
-#include <RE/M/MenuTopicManager.h>
-#include <RE/M/Misc.h>
-#include <RE/N/NativeFunction.h>
-#include <RE/F/FunctionArguments.h>
-#include <RE/I/IStackCallbackFunctor.h>
-#include <RE/O/ObjectTypeInfo.h>
-#include <cmath>
-#include <algorithm>
-#include <mutex>
-#include <fstream>
-#include <nlohmann/json.hpp>
-#include <filesystem>
-#include <stdexcept>
-#include "NarrationEditor.h"
-#include "../include/MaidMorphValidation.h"
-#include <RE/S/ScriptEventSourceHolder.h>
-#include <RE/T/TESFile.h>
-#include <RE/T/TESForm.h>
-#include <RE/T/TESDataHandler.h>
-#include <RE/T/TESActorLocationChangeEvent.h>
-#include <RE/T/TESActivateEvent.h>
-#include <RE/T/TESActiveEffectApplyRemoveEvent.h>
-#include <RE/T/TESLoadGameEvent.h>
-#include <RE/T/TESMagicEffectApplyEvent.h>
-#include <RE/T/TESObjectCONT.h>
-#include <RE/T/TESEquipEvent.h>
-#include <RE/T/TESTopic.h>
-#include <RE/T/TESTopicInfo.h>
-#include <RE/T/TESSleepStopEvent.h>
-#include <RE/T/TESWaitStopEvent.h>
-#include <RE/U/UI.h>
-
 #include <spdlog/sinks/basic_file_sink.h>
 
-#include <chrono>
+#include <algorithm>
 #include <atomic>
-#include <unordered_set>
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <mutex>
+#include <nlohmann/json.hpp>
+#include <stdexcept>
 #include <unordered_map>
+#include <unordered_set>
+
+#include "ActorPreparation.h"
+#include "ArousalFramework.h"
+#include "DwemerAttachmentRegistry.h"
+#include "Localization.h"
+#include "LockProtection.h"
+#include "MaidMorphValidation.h"
+#include "MilkFullnessNative.h"
+#include "MimicSafety.h"
+#include "MovementSoundPlayback.h"
+#include "NarrationEditor.h"
+#include "PromptRefreshGate.h"
+#include "ShoutTargeting.h"
 
 namespace
 {
@@ -740,10 +709,11 @@ namespace
     // Optional RaceMenu bridge. No NiOverride script or plugin master is shipped.
     // Each callback starts the next operation, so clear/set/refresh cannot race.
     constexpr auto MaidMorphKey = "MMEExtensions.MaidLevel";
+    const SKSE::LoadInterface* gSKSELoad = nullptr;   // set in SKSEPluginLoad
 
     bool IsBodyMorphAvailable(RE::StaticFunctionTag*)
     {
-        return SKSE::GetPluginInfo("skee") != nullptr;
+        return gSKSELoad && gSKSELoad->GetPluginInfo("skee") != nullptr;
     }
 
     enum class MaidMorphPhase { Clear, VerifyClear, Set, Readback, Refresh, Done };

@@ -1,4 +1,4 @@
-#include "../include/LockProtectionState.h"
+#include "LockProtectionState.h"
 #include <set>
 #include <stdexcept>
 #include <iostream>

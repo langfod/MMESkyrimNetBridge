@@ -83,7 +83,7 @@ class EstrusTests(unittest.TestCase):
             self.assertNotIn('EstrusUnified', base)
             self.assertEqual(patched[:patched.index('; Estrus Unified compatibility,')],
                              base[:base.index(entry) + 1])
-            marker = 'String akActorName = akActor.GetLeveledActorBase().GetName()'
+            marker = ';SL Procreation\n\tif SLP.IsPregnant(akActor) == true'
             self.assertEqual(patched[patched.index(marker, patched.index(entry)):],
                              base[base.index(marker, base.index(entry)):])
             for call in ['EstrusUnifiedAPI.GetPregnancyType(akActor)',

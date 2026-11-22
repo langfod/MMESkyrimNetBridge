@@ -1,4 +1,4 @@
-#include "../include/MilkFullnessState.h"
+#include "MilkFullnessState.h"
 #include <cassert>
 #include <iostream>
 #include <thread>

@@ -1,23 +1,23 @@
-/build/
-/dist/
+/build
+/dist
 /Scripts/
-/extern/vcpkg/
-/extern/CommonLibSSE-NG/
-/vcpkg_installed/
 /assets/debug/
 
 /TASK.md
 
 # Local recovery files and generated tool outputs
 /backups/
-/tools/milk-leak-builder/bin/
-/tools/milk-leak-builder/obj/
-/tools/elsie-fix-builder/bin/
-/tools/elsie-fix-builder/obj/
+/tools/**/bin/
+/tools/**/obj/
 /fomod/choices/**/Scripts/*.pas
+/external-tools/
+*.zip
+*.tar
+*.gz
 
 # Regenerable Python caches and root-level build logs
 __pycache__/
 *.pyc
 *.pyo
 /build-*.log
+/Build_Config_Local.ps1

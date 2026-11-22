@@ -1,4 +1,4 @@
-#include "../include/ArousalFramework.h"
+#include "ArousalFramework.h"
 #include <cassert>
 
 struct Type {

@@ -1,0 +1,8 @@
+oar-api installs sources, not a library. Add the include path and compile the .cpp files after CommonLibSSE:
+
+  find_path(OAR_API_INCLUDE_DIR oar-api/OpenAnimationReplacerAPI-Conditions.h REQUIRED)
+  target_include_directories(<target> PRIVATE ${OAR_API_INCLUDE_DIR})
+
+  // one translation unit, after #include <RE/Skyrim.h>
+  #include <oar-api/OpenAnimationReplacerAPI-Conditions.cpp>
+  #include <oar-api/OpenAnimationReplacer-ConditionTypes.cpp>

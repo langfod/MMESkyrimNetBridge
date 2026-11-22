@@ -1,7 +1,8 @@
 #include <RE/Skyrim.h>
 #include <SKSE/SKSE.h>
-#include "../include/MilkFullnessNative.h"
-#include "../extern/oar-api/OpenAnimationReplacerAPI-Conditions.h"
+#include <oar-api/OpenAnimationReplacerAPI-Conditions.h>
+
+#include "MilkFullnessNative.h"
 
 namespace MME::Fullness
 {

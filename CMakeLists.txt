@@ -7,63 +7,59 @@ project(
     LANGUAGES CXX
 )
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Universal builds remain the release default. Presets may turn off the
-# desktop ABIs to produce a VR-only validation/development build.
-option(ENABLE_SKYRIM_SE "Enable Skyrim SE support" ON)
-option(ENABLE_SKYRIM_AE "Enable Skyrim AE support" ON)
-option(ENABLE_SKYRIM_VR "Enable Skyrim VR support" ON)
-set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 
-# Pin the maintained alandtse lineage.  FetchContent makes clean builds
-# reproducible instead of silently using the ignored, legacy 3.7.0 checkout
-# that may happen to exist under extern/.
-include(FetchContent)
-FetchContent_Declare(
-    CommonLibSSE
-    GIT_REPOSITORY https://github.com/alandtse/CommonLibSSE-NG.git
-    GIT_TAG v8.3.0
-    GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(CommonLibSSE)
+# Define BUILD_ROOT for external dependency builds shared across all presets
+# Use the top-level build directory to ensure external deps are built once and reused
+set(BUILD_ROOT "${CMAKE_SOURCE_DIR}/build")
+
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(CompilerFlags)
+
+find_package(directxtk CONFIG REQUIRED) # needed for commonlib
+find_package(CommonLibSSE CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+# OAR condition API sources come from the oar-api overlay port (cmake/vcpkg-ports/oar-api).
+find_path(OAR_API_INCLUDE_DIR oar-api/OpenAnimationReplacerAPI-Conditions.h REQUIRED)
 
-# A source add_subdirectory does not currently expose the plugin helper.
-if(NOT COMMAND add_commonlibsse_plugin)
-    include(${commonlibsse_SOURCE_DIR}/cmake/CommonLibSSE.cmake)
-endif()
+include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_BINARY_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/src)
 
-# Address Library-based NG builds can support SE, AE, and VR in one DLL, while
-# the VR preset below proves that no desktop-only compile dependency leaked in.
+# Address Library-based NG builds can support SE, AE, and VR in one DLL
 add_commonlibsse_plugin(
-    MMEExtensions
+    ${PROJECT_NAME}
     NAME "MMEExtensions"
     AUTHOR "MMEAlert contributors"
     VERSION ${PROJECT_VERSION}
     USE_ADDRESS_LIBRARY
+    MINIMUM_SKSE_VERSION "2.0.1.04"
     SOURCES src/ActorPreparation.cpp src/MilkFullnessState.cpp src/MilkIdleConditions.cpp src/OARConditionAPI.cpp src/MovementSoundPlayback.cpp src/Plugin.cpp src/NarrationStore.cpp src/LockProtection.cpp src/DwemerAttachmentRegistry.cpp
 )
 
-target_compile_features(MMEExtensions PRIVATE cxx_std_23)
-target_link_libraries(MMEExtensions PRIVATE nlohmann_json::nlohmann_json bcrypt)
-target_precompile_headers(MMEExtensions PRIVATE include/PCH.h)
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
+target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h)
+target_compile_definitions(${PROJECT_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_TRACE)
+enable_lto_for_target(${PROJECT_NAME})
+
+target_link_libraries(${PROJECT_NAME} PRIVATE CommonLibSSE::CommonLibSSE)
+target_link_libraries(${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(${PROJECT_NAME} PRIVATE bcrypt)
+target_include_directories(${PROJECT_NAME} PRIVATE ${OAR_API_INCLUDE_DIR})
 
 if(MSVC)
-    target_compile_options(MMEExtensions PRIVATE /permissive- /Zc:preprocessor /W4 /WX)
+    target_compile_options(${PROJECT_NAME} PRIVATE /permissive- /Zc:preprocessor /W4 /WX)
 endif()
 
 # Put the finished DLL directly in a Skyrim/Vortex-compatible folder tree.
 set_target_properties(
-    MMEExtensions
+    ${PROJECT_NAME}
     PROPERTIES
         OUTPUT_NAME "MMEExtensions"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/package/SKSE/Plugins"
 )
 
-# OAR's unmodified API instantiates CommonLib's string_view -> BSString bridge.
+# OAR's unmodified API (from the oar-api port) instantiates CommonLib's string_view -> BSString bridge.
 # The API descriptions are bounded literals; limit this upstream narrowing warning
 # exception to these two interface consumers, preserving /W4 /WX elsewhere.
 if(MSVC)

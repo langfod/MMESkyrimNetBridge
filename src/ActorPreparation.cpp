@@ -1,10 +1,13 @@
-#include "../include/ActorPreparation.h"
-#include <SKSE/SKSE.h>
+#include "ActorPreparation.h"
+
 #include <RE/N/NativeFunction.h>
+#include <SKSE/SKSE.h>
+
 #include <atomic>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+
 
 namespace MME::ActorPreparation {
 namespace {

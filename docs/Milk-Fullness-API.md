@@ -76,7 +76,7 @@ Exact asset sources and hashes are in tools/fullness-idle-assets.json. The selec
 Modesty files identify Gunslicer animations edited by Kahvipannu84; attribution
 and redistribution provenance are maintained by the project owner.
 Official OAR API source and original license/exception notices are retained in
-extern/oar-api and included in the package documentation. Project source:
+the package documentation (fetched at build time by the oar-api vcpkg port). Project source:
 https://github.com/s709gaming/MMESkyrimNetBridge
 
 Build checks do not establish visual pose quality, game performance, complete

@@ -1,16 +1,19 @@
-#include "../include/MovementSoundPlayback.h"
-#include "../include/MovementPlaybackPolicy.h"
-#include "../include/MovementSoundCatalog.h"
-#include <string_view>
-#include <fstream>
+#include "MovementSoundPlayback.h"
+
 #include <SKSE/SKSE.h>
+
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
+#include <fstream>
 #include <mutex>
+#include <string_view>
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+
+#include "MovementPlaybackPolicy.h"
+#include "MovementSoundCatalog.h"
 
 #undef min
 #undef max
