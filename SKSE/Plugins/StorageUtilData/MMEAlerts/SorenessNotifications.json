@@ -1,0 +1,53 @@
+{
+  "_authoring": {
+    "purpose": "One notification per selected adult Milk Maid on a level change.",
+    "format": "Use {actor}. Maximum 90 displayed characters.",
+    "tone": "Playful tenderness and silly fantasy humor. No wounds or dialogue.",
+    "entries": {
+      "level_1": {
+        "format": "Notification. Maximum 90 characters.",
+        "intent": "Rested and comfortable after recovery."
+      },
+      "level_2": {
+        "format": "Notification. Maximum 90 characters.",
+        "intent": "Mild tenderness and an unexpected tingle."
+      },
+      "level_3": {
+        "format": "Notification. Maximum 90 characters.",
+        "intent": "Noticeable tenderness after repeated milking."
+      },
+      "level_4": {
+        "format": "Notification. Maximum 90 characters.",
+        "intent": "Very sore, with playful satisfaction."
+      }
+    }
+  },
+  "level_1": [
+    "{actor}'s girls feel fresh and ready for another milky adventure!",
+    "Not a sore bud in sight! {actor}'s melons are in fine spirits.",
+    "{actor}'s rosy buds are carefree. The dairy is open for business!",
+    "Fresh and comfortable, {actor}'s girls await their next adventure!",
+    "{actor}'s buds feel lovely and rested. Such innocent little melons!"
+  ],
+  "level_2": [
+    "{actor}'s buds feel a little tender. What a suspiciously sweet reminder!",
+    "A tiny twinge tickles {actor}'s girls. She seems oddly pleased!",
+    "{actor}'s melons carry a rosy hint of work and a cheeky little thrill.",
+    "Her buds whisper a gentle complaint. {actor}'s smile votes otherwise!",
+    "{actor}'s girls are slightly sore, yet the afterglow is delicious!"
+  ],
+  "level_3": [
+    "{actor}'s buds ache from a busy harvest, yet her smile refuses to behave!",
+    "Her tender tips protest. {actor}'s girls apparently enjoy a challenge!",
+    "{actor}'s melons carry a sweet ache and a scandalously satisfied glow.",
+    "Another milky harvest leaves {actor}'s buds rosy and delightfully tender!",
+    "{actor}'s girls beg for a break, while her mischievous grin begs to differ!"
+  ],
+  "level_4": [
+    "{actor}'s rosy buds are thoroughly overworked, yet she wears a blissful grin!",
+    "Those poor melons! {actor}'s tender tips ache with wicked satisfaction.",
+    "{actor}'s girls have worked overtime; every twinge earns a dreamy sigh.",
+    "Even a silk blouse feels bold against {actor}'s sore buds. She still smiles!",
+    "{actor}'s buds ache wonderfully, their rosy glow telling a scandalous tale!"
+  ]
+}

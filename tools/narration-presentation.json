@@ -3252,6 +3252,126 @@
         "actor": "Name of the affected character."
       },
       "formatBadge": "Notification"
+    },
+    "ActorStatus.soreness_1": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 11,
+      "title": "Soreness decorator · Level 1",
+      "description": "Edit level 1 nipple soreness text.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Use third person. State current soreness first, then add a short playful observation.",
+      "tokenHelp": {
+        "actor": "Affected Milk Maid's name."
+      },
+      "formatBadge": "Actor status"
+    },
+    "Pools.SorenessNotifications.level_1": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Milk Maid Status",
+      "order": 21,
+      "title": "Soreness notification · Level 1",
+      "description": "Edit level 1 nipple soreness text.",
+      "badge": "On-Screen Message",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "ActorStatus.soreness_2": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 12,
+      "title": "Soreness decorator · Level 2",
+      "description": "Edit level 2 nipple soreness text.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Use third person. State current soreness first, then add a short playful observation.",
+      "tokenHelp": {
+        "actor": "Affected Milk Maid's name."
+      },
+      "formatBadge": "Actor status"
+    },
+    "Pools.SorenessNotifications.level_2": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Milk Maid Status",
+      "order": 22,
+      "title": "Soreness notification · Level 2",
+      "description": "Edit level 2 nipple soreness text.",
+      "badge": "On-Screen Message",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "ActorStatus.soreness_3": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 13,
+      "title": "Soreness decorator · Level 3",
+      "description": "Edit level 3 nipple soreness text.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Use third person. State current soreness first, then add a short playful observation.",
+      "tokenHelp": {
+        "actor": "Affected Milk Maid's name."
+      },
+      "formatBadge": "Actor status"
+    },
+    "Pools.SorenessNotifications.level_3": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Milk Maid Status",
+      "order": 23,
+      "title": "Soreness notification · Level 3",
+      "description": "Edit level 3 nipple soreness text.",
+      "badge": "On-Screen Message",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
+    },
+    "ActorStatus.soreness_4": {
+      "visible": true,
+      "section": "skyrimnet",
+      "feature": "Milk Maid Status",
+      "order": 14,
+      "title": "Soreness decorator · Level 4",
+      "description": "Edit level 4 nipple soreness text.",
+      "badge": "Status Flavor",
+      "shared": false,
+      "note": "Use third person. State current soreness first, then add a short playful observation.",
+      "tokenHelp": {
+        "actor": "Affected Milk Maid's name."
+      },
+      "formatBadge": "Actor status"
+    },
+    "Pools.SorenessNotifications.level_4": {
+      "visible": true,
+      "section": "messages",
+      "feature": "Milk Maid Status",
+      "order": 24,
+      "title": "Soreness notification · Level 4",
+      "description": "Edit level 4 nipple soreness text.",
+      "badge": "On-Screen Message",
+      "shared": false,
+      "note": "",
+      "tokenHelp": {
+        "actor": "Affected character’s name."
+      },
+      "formatBadge": "Notification"
     }
   }
 }

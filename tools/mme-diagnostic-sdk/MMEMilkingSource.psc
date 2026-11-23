@@ -14,3 +14,11 @@ EndFunction
 String Function MethodName(Int method) Global
     Return "Generic"
 EndFunction
+
+Bool Function Enabled() Global
+    Return False
+EndFunction
+
+Bool Function IsMilking(Actor target) Global
+    Return False
+EndFunction

@@ -336,6 +336,8 @@ Int runArmorInjectionCheckOption
 Int diagnosticNotificationsOption
 Int papyrusTraceOption
 Int verbosePapyrusTraceOption
+Int regressionOption = -1
+Bool regressionRunning
 Int diagnosticRefreshGateOption
 Int diagnosticInstallAuditOption
 Int diagnosticMilkDrinkAuditOption
@@ -2165,6 +2167,7 @@ Event OnPageReset(String page)
     diagnosticNotificationsOption = -1
     papyrusTraceOption = -1
     verbosePapyrusTraceOption = -1
+    regressionOption = -1
     diagnosticRefreshGateOption = -1
     diagnosticInstallAuditOption = -1
     diagnosticMilkDrinkAuditOption = -1
@@ -3527,6 +3530,13 @@ Event OnOptionSelect(Int option)
         MMELog.MasterDiagnostic("[MME Extensions DEBUG] Master Papyrus Logging ON")
         SetToggleOptionValue(option, value == 1)
         ForcePageReset()
+    ElseIf option == regressionOption
+        If !regressionRunning && MMEDevQuickStart.Enabled()
+            regressionRunning = True
+            String suiteResult = MMERegressionTests.RunAll()
+            regressionRunning = False
+            Debug.MessageBox(suiteResult)
+        EndIf
     ElseIf option == verbosePapyrusTraceOption
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableVerbosePapyrusLogging", 0)
         JsonUtil.SetIntValue(SettingsFile, "enableVerbosePapyrusLogging", value)
@@ -5701,7 +5711,129 @@ Function DrawBodyPage()
     AddHeaderOption(MMELocalization.Text("Reverse Milk Maid Leveling"))
     reverseDurationOption = AddSliderOption(MMELocalization.Text("Reverse Leveling Duration"), MMEReverseLevel.GetDuration(), MMELocalization.Text("{0} game hours"))
     reversePlayerLevelOption = AddSliderOption(MMELocalization.Text("Minimum Milk Maid Level"), MMEReverseLevel.GetRequiredLevel(), "{0}")
+    SetCursorPosition(114)
+    AddHeaderOption(MMELocalization.Text("Nipple Soreness"))
+    SetCursorPosition(116)
+    AddToggleOptionST("enableNippleSoreness", MMELocalization.Text("Track Nipple Soreness"), JsonUtil.GetIntValue(SettingsFile, "enableNippleSoreness", 1) == 1)
+    SetCursorPosition(118)
+    AddToggleOptionST("sorenessNotifications", MMELocalization.Text("Soreness Notifications"), JsonUtil.GetIntValue(SettingsFile, "sorenessNotifications", 1) == 1)
+    SetCursorPosition(120)
+    AddToggleOptionST("sorenessMoans", MMELocalization.Text("Soreness Moans"), JsonUtil.GetIntValue(SettingsFile, "sorenessMoans", 1) == 1)
+    SetCursorPosition(122)
+    AddToggleOptionST("sorenessHourlyCap", MMELocalization.Text("One Maid per Game Hour"), JsonUtil.GetIntValue(SettingsFile, "sorenessHourlyCap", 1) == 1)
+    SetCursorPosition(115)
+    AddSliderOptionST("sorenessRecoveryHours", MMELocalization.Text("Recovery Interval"), JsonUtil.GetIntValue(SettingsFile, "sorenessRecoveryHours", 1), "{0} game hours")
+    SetCursorPosition(117)
+    AddSliderOptionST("sorenessDelay", MMELocalization.Text("Feedback Delay"), JsonUtil.GetIntValue(SettingsFile, "sorenessDelay", 5), "{0} seconds")
+    SetCursorPosition(119)
+    AddSliderOptionST("sorenessOpacity2", MMELocalization.Text("Level 2 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity2", 25), "{0}%")
+    SetCursorPosition(121)
+    AddSliderOptionST("sorenessOpacity3", MMELocalization.Text("Level 3 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity3", 50), "{0}%")
+    SetCursorPosition(123)
+    AddSliderOptionST("sorenessOpacity4", MMELocalization.Text("Level 4 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity4", 75), "{0}%")
 EndFunction
+
+State enableNippleSoreness
+    Event OnSelectST()
+        JsonUtil.SetIntValue(SettingsFile, "enableNippleSoreness", 1 - JsonUtil.GetIntValue(SettingsFile, "enableNippleSoreness", 1))
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessNotifications
+    Event OnSelectST()
+        JsonUtil.SetIntValue(SettingsFile, "sorenessNotifications", 1 - JsonUtil.GetIntValue(SettingsFile, "sorenessNotifications", 1))
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessMoans
+    Event OnSelectST()
+        JsonUtil.SetIntValue(SettingsFile, "sorenessMoans", 1 - JsonUtil.GetIntValue(SettingsFile, "sorenessMoans", 1))
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessHourlyCap
+    Event OnSelectST()
+        JsonUtil.SetIntValue(SettingsFile, "sorenessHourlyCap", 1 - JsonUtil.GetIntValue(SettingsFile, "sorenessHourlyCap", 1))
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessRecoveryHours
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessRecoveryHours", 1))
+        SetSliderDialogDefaultValue(1)
+        SetSliderDialogRange(1, 24)
+        SetSliderDialogInterval(1)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "sorenessRecoveryHours", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessDelay
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessDelay", 5))
+        SetSliderDialogDefaultValue(5)
+        SetSliderDialogRange(5, 30)
+        SetSliderDialogInterval(5)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "sorenessDelay", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessOpacity2
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity2", 25))
+        SetSliderDialogDefaultValue(25)
+        SetSliderDialogRange(0, 100)
+        SetSliderDialogInterval(5)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "sorenessOpacity2", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessOpacity3
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity3", 50))
+        SetSliderDialogDefaultValue(50)
+        SetSliderDialogRange(0, 100)
+        SetSliderDialogInterval(5)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "sorenessOpacity3", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessOpacity4
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity4", 75))
+        SetSliderDialogDefaultValue(75)
+        SetSliderDialogRange(0, 100)
+        SetSliderDialogInterval(5)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "sorenessOpacity4", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
 
 Function EnsureMoraDefaults()
     If !JsonUtil.HasIntValue(SettingsFile, "enableMoraArmorChestTrap")
@@ -6337,6 +6469,9 @@ Function DrawTroubleshootPage()
 EndFunction
 
 Function DrawDebugPage()
+    If MMEDevQuickStart.Enabled()
+        regressionOption = AddTextOption("Run Regression Tests", "Run")
+    EndIf
     AddHeaderOption(MMELocalization.Text("Core / Development"))
     lifecycleDiagnosticOption = AddToggleOption(MMELocalization.Text("Location Wait Load"), JsonUtil.GetIntValue(SettingsFile, "enableLifecycleDiagnostic", 0) == 1)
     milkmaidCreationDiagnosticOption = AddToggleOption(MMELocalization.Text("Milkmaid Creation Diagnostics"), JsonUtil.GetIntValue(SettingsFile, "enableMilkmaidCreationDiagnostic", 1) == 1)

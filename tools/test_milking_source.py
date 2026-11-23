@@ -27,11 +27,12 @@ class Store:
 
 class Tracking(unittest.TestCase):
     def setUp(self):
-        self.store=Store();self.enabled=1;self.dwemer=set();self.alarms=[];self.completions=[]
+        self.store=Store();self.enabled=1;self.dwemer=set();self.alarms=[];self.completions=[];self.soreness=[]
         self.ns={'StorageUtil':self.store,'JsonUtil':NS(GetIntValue=lambda *a:self.enabled),
                  'Utility':NS(GetCurrentGameTime=lambda:123.0),
                  'Quest':NS(GetQuest=lambda name:NS(BeingMilkedPassive='passive')),
                  'MMEDwemerArmor':NS(IsSequenceActive=lambda actor:actor in self.dwemer),
+                 'MMENippleSoreness':NS(RecordMilk=lambda *args:self.soreness.append(args)),
                  'MMEPostMilking':NS(RecordCompletion=lambda *args:self.completions.append(args)),
                  'Noop':lambda:None,'Alarm':lambda *a:self.alarms.append(a)}
         # Diagnostics are separately checked below; don't emulate Papyrus string casts.
@@ -77,6 +78,7 @@ class Tracking(unittest.TestCase):
         self.ns['Complete'](a,new,99,0,0)
         self.assertEqual(self.store.GetIntValue(a,'MME.Source.LastBottles'),3)
         self.assertEqual(self.ns['GetLastFinishedDays'](a),123)
+        self.assertEqual(self.soreness,[(a,new)])
     def test_old_save_disabled_children_and_no_conversion(self):
         a=self.actor();self.assertTrue(self.ns['IsMilking'](a));self.assertEqual(self.ns['GetCurrentMethod'](a),0)
         self.assertEqual(self.ns['GetLastSession'](a),0)

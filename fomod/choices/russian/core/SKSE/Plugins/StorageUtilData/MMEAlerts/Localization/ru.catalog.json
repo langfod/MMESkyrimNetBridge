@@ -123,6 +123,10 @@
   "ActorStatus.below_half": "Пока совсем немного. Места ещё вдоволь.",
   "ActorStatus.half_to_full": "Молока всё больше. Грудь наливается приятной, успокаивающей тяжестью.",
   "ActorStatus.full": "Приятная тяжесть в груди — вот бы теперь стало полегче…",
+  "ActorStatus.soreness_1": "{actor}'s breasts feel comfortable. Her girls have had their beauty sleep.",
+  "ActorStatus.soreness_2": "{actor}'s nipples feel mildly tender. The little tingle makes her smile.",
+  "ActorStatus.soreness_3": "{actor}'s nipples feel sore. Her rosy buds have earned a rest.",
+  "ActorStatus.soreness_4": "{actor}'s nipples feel very sore, yet the sweet ache makes her grin.",
   "Pools.Thoughts.belowHalf_noArmor": [
     "{actor} начинает замечать лишнюю тяжесть на своей груди.",
     "{actor} чувствует, как ее грудь снова становится тяжелее.",
@@ -406,6 +410,34 @@
     "Пышные сокровища {actor} хлопают в такт её шагам。",
     "Тяжёлая парочка {actor} отбивает ритм каждого шага。",
     "Колышущиеся сокровища {actor} аплодируют каждому шагу。"
+  ],
+  "Pools.SorenessNotifications.level_1": [
+    "{actor}'s girls feel fresh and ready for another milky adventure!",
+    "Not a sore bud in sight! {actor}'s melons are in fine spirits.",
+    "{actor}'s rosy buds are carefree. The dairy is open for business!",
+    "Fresh and comfortable, {actor}'s girls await their next adventure!",
+    "{actor}'s buds feel lovely and rested. Such innocent little melons!"
+  ],
+  "Pools.SorenessNotifications.level_2": [
+    "{actor}'s buds feel a little tender. What a suspiciously sweet reminder!",
+    "A tiny twinge tickles {actor}'s girls. She seems oddly pleased!",
+    "{actor}'s melons carry a rosy hint of work and a cheeky little thrill.",
+    "Her buds whisper a gentle complaint. {actor}'s smile votes otherwise!",
+    "{actor}'s girls are slightly sore, yet the afterglow is delicious!"
+  ],
+  "Pools.SorenessNotifications.level_3": [
+    "{actor}'s buds ache from a busy harvest, yet her smile refuses to behave!",
+    "Her tender tips protest. {actor}'s girls apparently enjoy a challenge!",
+    "{actor}'s melons carry a sweet ache and a scandalously satisfied glow.",
+    "Another milky harvest leaves {actor}'s buds rosy and delightfully tender!",
+    "{actor}'s girls beg for a break, while her mischievous grin begs to differ!"
+  ],
+  "Pools.SorenessNotifications.level_4": [
+    "{actor}'s rosy buds are thoroughly overworked, yet she wears a blissful grin!",
+    "Those poor melons! {actor}'s tender tips ache with wicked satisfaction.",
+    "{actor}'s girls have worked overtime; every twinge earns a dreamy sigh.",
+    "Even a silk blouse feels bold against {actor}'s sore buds. She still smiles!",
+    "{actor}'s buds ache wonderfully, their rosy glow telling a scandalous tale!"
   ],
   "Pools.DwemerEffectNotifications.lines": [
     "{actor} стонет, когда двемерская броня дразнит ее соски.",

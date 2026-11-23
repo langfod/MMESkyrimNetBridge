@@ -34,6 +34,34 @@
         "intent": "Brief, playful flavor for full breasts. Do not contradict fullness or invent leaking, milking, growth, or a need for attention. Blank is allowed."
       },
       "template": "胸前沉甸甸的，真盼着那一阵舒畅。"
+    },
+    "soreness_1": {
+      "_authoring": {
+        "intent": "Third-person current tenderness. State severity first, then playful flavor.",
+        "format": "Narration. Third-person present state for the named adult Milk Maid."
+      },
+      "template": "{actor}'s breasts feel comfortable. Her girls have had their beauty sleep."
+    },
+    "soreness_2": {
+      "_authoring": {
+        "intent": "Third-person current tenderness. State severity first, then playful flavor.",
+        "format": "Narration. Third-person present state for the named adult Milk Maid."
+      },
+      "template": "{actor}'s nipples feel mildly tender. The little tingle makes her smile."
+    },
+    "soreness_3": {
+      "_authoring": {
+        "intent": "Third-person current tenderness. State severity first, then playful flavor.",
+        "format": "Narration. Third-person present state for the named adult Milk Maid."
+      },
+      "template": "{actor}'s nipples feel sore. Her rosy buds have earned a rest."
+    },
+    "soreness_4": {
+      "_authoring": {
+        "intent": "Third-person current tenderness. State severity first, then playful flavor.",
+        "format": "Narration. Third-person present state for the named adult Milk Maid."
+      },
+      "template": "{actor}'s nipples feel very sore, yet the sweet ache makes her grin."
     }
   }
 }

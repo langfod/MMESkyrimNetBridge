@@ -530,11 +530,18 @@ namespace MME::Narration
     {
         std::scoped_lock lock(snapshotMutex_);
         // Papyrus interns strings without case, so enum-like "full" may arrive as "Full".
-        // Resolve only the four status IDs; preserve all other entry semantics.
+        // Preserve canonical editor IDs for actor status and the four soreness notification pools.
         std::string canonical(id), folded(id);
         std::transform(folded.begin(), folded.end(), folded.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-        for (const auto* tier : {"empty", "below_half", "half_to_full", "full"})
+        for (const auto* tier : {"empty", "below_half", "half_to_full", "full", "soreness_1", "soreness_2", "soreness_3", "soreness_4"})
             if (folded == std::string("actorstatus.") + tier) canonical = std::string("ActorStatus.") + tier;
+        for (int tier = 1; tier <= 4; ++tier) {
+            const auto suffix = std::to_string(tier);
+            if (folded == "pools.sorenessnotifications.level_" + suffix) {
+                canonical = "Pools.SorenessNotifications.level_" + suffix;
+                break;
+            }
+        }
         auto it = published_.find(canonical);
         if (it == published_.end() || !Catalog().contains(canonical)) return {};
         const auto& value = (*it)["template"];

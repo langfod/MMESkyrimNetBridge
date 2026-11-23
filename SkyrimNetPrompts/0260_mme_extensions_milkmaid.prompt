@@ -15,6 +15,7 @@
 ## Milk Maid Status
 {% set actor_name = papyrus_util("GetStringValue", actorUUID, "MME.Prompt.Name", "This Milk Maid") %}
 {% if papyrus_util("GetIntValue", actorUUID, "MME.Prompt.MilkEnabled", 0) == 1 %}
+{{ papyrus_util("GetStringValue", actorUUID, "MME.Prompt.Soreness", "") }}
 {% set milk_known = papyrus_util("HasFloatValue", actorUUID, "MME.MilkMaid.MilkCount") %}
 {% set capacity_known = papyrus_util("HasFloatValue", actorUUID, "MME.MilkMaid.MilkMaximum") %}
 {% set milk_now = papyrus_util("GetFloatValue", actorUUID, "MME.MilkMaid.MilkCount", -1.0) %}

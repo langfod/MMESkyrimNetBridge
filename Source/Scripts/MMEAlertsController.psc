@@ -98,6 +98,8 @@ Float NextBoundThoughtGameTime = 0.0
 Float NextInjectionGameTime = 0.0
 Float NextTentacleDiscovery = 0.0
 Float NextDwemerEffectGameTime = 0.0
+Float NextSorenessHour
+Bool sorenessDrawing
 Float NextBreastBounceGameTime = 0.0
 Float NextMilkCravingGameTime = 0.0
 Float NextMilkCravingGiveInGameTime = 0.0
@@ -129,6 +131,7 @@ EndEvent
 ; Internal MCM refreshes remain silent; true launch/load entry points request
 ; one compact engine-on status after initialization is complete.
 Function InitializeController(Bool reportStatus = False)
+    RegisterForModEvent("MMEExtensions_SorenessFeedback", "OnSorenessFeedback")
     MMEMovementSounds.MigrateFullRoutes()
     MMEExhaustion.Recover()
     MMEDungeonTrapEquipment.Recover()
@@ -1051,6 +1054,16 @@ Function ConfirmOrCancelAutoSelfMilking(Actor candidate)
     EndIf
 EndFunction
 
+Event OnSorenessFeedback(String eventName, String unused, Float amount, Form sender)
+    If sorenessDrawing || !MMENippleSoreness.Enabled()
+        Return
+    EndIf
+    sorenessDrawing = True
+    Utility.Wait(JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessDelay", 5))
+    MMENippleSoreness.Draw()
+    sorenessDrawing = False
+EndEvent
+
 Function ArmNextGameTimeUpdate(Float now)
     UnregisterForUpdateGameTime()
     Float nextDeadline = 0.0
@@ -1077,6 +1090,14 @@ Function ArmNextGameTimeUpdate(Float now)
     EndIf
     If NextAutoSelfMilkingGameTime > 0.0 && (nextDeadline <= 0.0 || NextAutoSelfMilkingGameTime < nextDeadline)
         nextDeadline = NextAutoSelfMilkingGameTime
+    EndIf
+    If MMENippleSoreness.Enabled() || StorageUtil.FormListCount(None, "MME.Soreness.Tracked") > 0
+        If NextSorenessHour <= 0
+            NextSorenessHour = now + 1.0 / 24.0
+        EndIf
+        If nextDeadline <= 0 || NextSorenessHour < nextDeadline
+            nextDeadline = NextSorenessHour
+        EndIf
     EndIf
     Float nextTimedArmorDeadline = MMETimedArmorLock.GetNextDeadline()
     If nextTimedArmorDeadline > 0.0 && (nextDeadline <= 0.0 || nextTimedArmorDeadline < nextDeadline)
@@ -1114,6 +1135,11 @@ EndFunction
 
 Event OnUpdateGameTime()
     Float now = Utility.GetCurrentGameTime()
+    If NextSorenessHour > 0 && now >= NextSorenessHour
+        NextSorenessHour = now + 1.0 / 24.0
+        MMENippleSoreness.Hour()
+        SendModEvent("MMEExtensions_SorenessFeedback")
+    EndIf
     Bool thoughtDue = NextThoughtGameTime > 0.0 && now >= NextThoughtGameTime
     Bool boundThoughtDue = NextBoundThoughtGameTime > 0.0 && now >= NextBoundThoughtGameTime
     Bool injectionDue = NextInjectionGameTime > 0.0 && now >= NextInjectionGameTime
@@ -1704,7 +1730,8 @@ Event OnNativeLifecycle(String eventName, String reason, Float numArg, Form send
         UnregisterForModEvent("MMEExtensions_MaidBodyComplete")
         RegisterForModEvent("MMEExtensions_MaidBodyComplete", "OnMaidBodyComplete")
         MMEMaidBodyScaling.ReconcileAll("save loaded", True)
-        MMEMovementSounds.MigrateFullRoutes()
+        RegisterForModEvent("MMEExtensions_SorenessFeedback", "OnSorenessFeedback")
+    MMEMovementSounds.MigrateFullRoutes()
         MMETimedArmorLock.RecoverAfterLoad()
         MMEExhaustion.Recover()
         MMEDungeonTrapEquipment.Recover()

@@ -122,4 +122,8 @@ ActorStatus.json
   below_half: (no placeholders)
   half_to_full: (no placeholders)
   full: (no placeholders)
+  soreness_1: {actor}
+  soreness_2: {actor}
+  soreness_3: {actor}
+  soreness_4: {actor}
 

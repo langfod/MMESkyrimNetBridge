@@ -147,6 +147,7 @@ Function Complete(Actor target, Int sessionId, Int bottles, Int boobgasms, Int c
     StorageUtil.SetIntValue(target, "MME.Source.LastSession", sessionId)
     ClearActive(target)
     Trace("COMPLETE | actor=" + target + " | session=" + sessionId + " | method=" + MethodName(method) + " | bottles=" + bottles + " | milkRemoved=" + removed + " | before=" + beforeMilk + " | after=" + afterMilk)
+    MMENippleSoreness.RecordMilk(target, sessionId)
     MMEPostMilking.RecordCompletion(target, sessionId, method, afterMilk, beforeMilk - afterMilk, removed)
 EndFunction
 

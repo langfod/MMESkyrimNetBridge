@@ -67,6 +67,17 @@ String Function GetActorState(Actor target) Global
     StorageUtil.SetStringValue(target, "MME.Prompt.Name", name)
     StorageUtil.SetStringValue(target, "MME.Prompt.Armor", armorText)
     StorageUtil.SetStringValue(target, "MME.Prompt.Leak", leakText)
+    String soreness = ""
+    If milkEnabled && MMENippleSoreness.Enabled()
+        Int sorenessLevel = MMENippleSoreness.Level(target)
+        If sorenessLevel > 1 && StorageUtil.FormListFind(None, "MME.Soreness.Tracked", target) < 0
+            StorageUtil.FormListAdd(None, "MME.Soreness.Tracked", target, False)
+            MMENippleSoreness.ApplyVisual(target, sorenessLevel)
+        EndIf
+        String template = MMENarrationText.GetRaw("ActorStatus", "soreness_" + sorenessLevel)
+        soreness = MMEThoughts.RenderActorToken(template, name)
+    EndIf
+    StorageUtil.SetStringValue(target, "MME.Prompt.Soreness", soreness)
     TraceSnapshot(target, result, milkEnabled)
     Return MMEAlertsSkyrimNet.PromptCallbackReturn("GetActorState", target, result, "current actor state composed")
 EndFunction

@@ -1017,6 +1017,7 @@ Bool Function CompleteBreastfeedingDrink(Actor milkSource, Actor drinker, String
         BreastfeedingDrinkReport(diagnostic, "duplicate completion suppressed | backend=" + backend + " | thread=" + threadID)
         Return False
     EndIf
+    MMENippleSoreness.SceneDone(milkSource, threadID)
     If JsonUtil.GetIntValue(configFile, "enableBreastfeedingMilkEffects", 1) != 1
         BreastfeedingDrinkReport(diagnostic, "skipped | toggle off | backend=" + backend + " | thread=" + threadID)
         Return False
@@ -1460,6 +1461,7 @@ Function StartConfirmedOStimSidecar()
         Return
     EndIf
     Bool isMilkMaid = milkController != None && StorageUtil.HasFloatValue(milkSource, "MME.MilkMaid.Level")
+    MMENippleSoreness.RememberScene(milkSource, threadID)
     Bool mmeEligible = IsMMEProcessingEligible(milkSource, milkController)
     Float sourceMilk = 0.0
     If milkController != None

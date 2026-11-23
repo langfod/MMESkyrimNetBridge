@@ -4,6 +4,7 @@
     <folder source="Scripts" destination="Scripts" priority="0" />
     <folder source="Source" destination="Source" priority="0" />
     <folder source="SKSE" destination="SKSE" priority="0" />
+    <folder source="textures" destination="textures" priority="0" />
     <folder source="Sound" destination="Sound" priority="0" />
     <folder source="meshes" destination="meshes" priority="0" />
     <folder source="Docs" destination="Docs" priority="0" />

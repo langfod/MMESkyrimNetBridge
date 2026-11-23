@@ -1,4 +1,4 @@
-﻿#include "inja.hpp"
+#include "inja.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -39,6 +39,7 @@ int main(int argc,char** argv){
     if(key=="MME.Prompt.Lore")return "Milk Maid lore.";
     if(key=="MME.Prompt.Role")return role;
     if(key=="MME.Prompt.Guidance")return guidance;
+    if(key=="MME.Prompt.Soreness")return context.value("soreness",std::string{});
     auto field=key=="MME.Prompt.Name"?"name":key=="MME.Prompt.Armor"?"armor":"leak";
     return context.contains(field)?context[field]:*a[3];
    }
@@ -84,7 +85,7 @@ int main(int argc,char** argv){
   maid=false;lacks(render(),"## Milk Maid Status");maid=true;
   reset(2);has(render(),"NPC 2's breasts");lacks(render(),"NPC 1");
   actor["context"]["armor"]="";lacks(render(),"Wearing");
-  actor["context"]["leak"]="Currently leaking milk";lacks(render(),"Currently leaking milk");
+  actor["context"]["soreness"]="Tender test state.";has(render(),"Tender test state.");actor["context"]["leak"]="Currently leaking milk";lacks(render(),"Currently leaking milk");
   auto shortText=env.render(parsed,{{"actorUUID",2},{"render_mode","short_inline"}});if(shortText.find("## Milk Maid Status")!=std::string::npos)throw std::runtime_error("unexpected short render");
   std::cout<<"PASS: actual Inja parser/render: player/NPC isolation, threshold edges, full-to-empty freshness, unknown/disabled, two-part context, omitted leak facts and metadata\n";
  }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}return 0;

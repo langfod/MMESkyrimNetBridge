@@ -407,6 +407,9 @@ Function SetBreastfeedingPromptState(Actor participant, String role, Int threadI
     If participant == None || (role != "source" && role != "drinker") || threadID < 0
         Return
     EndIf
+    If role == "source"
+        MMENippleSoreness.RememberScene(participant, threadID)
+    EndIf
     MMEActorPromptState.Refresh(participant)
     StorageUtil.SetStringValue(participant, "MME.Extensions.SexLabBreastfeeding.Role", role)
     StorageUtil.SetIntValue(participant, "MME.Extensions.SexLabBreastfeeding.Thread", threadID)

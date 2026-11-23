@@ -48,17 +48,17 @@ class Tests(unittest.TestCase):
  def test_no_framework_role_produces_no_context(self):
   ns=self.role_ns('');load('BreastfeedingPromptRole','participant',S,ns)
   self.assertEqual('',ns['BreastfeedingPromptRole'](self.source))
- def test_source_only_gets_positive_shout_cue(self):
-  role=['source'];shout=[True];calls=[]
+ def test_role_guidance_is_separate_from_shout_feeder_reaction(self):
+  roles={self.source:'source',self.drinker:'drinker'}
+  calls=[]
   ns=dict(TracePromptCallback=lambda *a:None,PromptCallbackReturn=lambda c,a,v,r:v,
-   BreastfeedingPromptRole=lambda a:role[0],ResolveActorName=lambda *a:'Saadia',
-   Game=NS(GetFormFromFile=lambda *a:NS(IsShoutBreastfeedingSource=lambda a:shout[0])),
-   MMENarrationText=NS(Text=lambda f,k,*a:calls.append(k) or k))
+   BreastfeedingPromptRole=lambda actor:roles.get(actor,''),ResolveActorName=lambda actor,fallback:fallback,
+   MMENarrationText=NS(Text=lambda file,route,*args:calls.append((file,route,args[-1])) or route))
   load('BreastfeedingGuidanceText','participant',S,ns)
-  self.assertIn('source_reaction',ns['BreastfeedingGuidanceText'](self.source))
-  role[0]='drinker';self.assertEqual('guidance',ns['BreastfeedingGuidanceText'](self.drinker))
-  role[0]='source';shout[0]=False;self.assertEqual('guidance',ns['BreastfeedingGuidanceText'](self.source))
-  role[0]='';self.assertEqual('',ns['BreastfeedingGuidanceText'](self.other))
+  for actor in (self.source,self.drinker):
+   self.assertEqual('guidance',ns['BreastfeedingGuidanceText'](actor))
+  self.assertEqual('',ns['BreastfeedingGuidanceText'](self.other))
+  self.assertEqual(calls,[('Breastfeeding','guidance','source'),('Breastfeeding','guidance','drinker')])
  def test_variants_share_the_role_facade_and_cleanup_refreshes(self):
   variant=(R/'fomod/choices/ostim-only/Source/Scripts/MMEDebug.psc').read_text(encoding='utf-8')
   self.assertEqual(1,variant.count('String Function GetOStimBreastfeedingRole('))

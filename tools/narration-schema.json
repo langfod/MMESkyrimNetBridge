@@ -473,6 +473,26 @@
     "full": {
       "tokens": [],
       "allowEmpty": true
+    },
+    "soreness_1": {
+      "tokens": [
+        "actor"
+      ]
+    },
+    "soreness_2": {
+      "tokens": [
+        "actor"
+      ]
+    },
+    "soreness_3": {
+      "tokens": [
+        "actor"
+      ]
+    },
+    "soreness_4": {
+      "tokens": [
+        "actor"
+      ]
     }
   }
 }

@@ -92,7 +92,7 @@ Int Function RouteCount(String fileKey) Global
         Return 3
     EndIf
     If fileKey == "ActorStatus"
-        Return 4
+        Return 8
     EndIf
     Return 0
 EndFunction
@@ -382,6 +382,18 @@ String Function RouteKey(String fileKey, Int index) Global
     EndIf
     If fileKey == "ActorStatus" && index == 3
         Return "full"
+    EndIf
+    If fileKey == "ActorStatus" && index == 4
+        Return "soreness_1"
+    EndIf
+    If fileKey == "ActorStatus" && index == 5
+        Return "soreness_2"
+    EndIf
+    If fileKey == "ActorStatus" && index == 6
+        Return "soreness_3"
+    EndIf
+    If fileKey == "ActorStatus" && index == 7
+        Return "soreness_4"
     EndIf
     Return ""
 EndFunction
@@ -735,6 +747,18 @@ String Function Template(String fileKey, String routeKey, Int index = 0) Global
     If fileKey == "ActorStatus" && routeKey == "full"
         Return MMELocalization.Text("A delightfully heavy bounty, ready for sweet relief.")
     EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_1"
+        Return MMELocalization.Text("{actor}'s breasts feel comfortable. Her girls have had their beauty sleep.")
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_2"
+        Return MMELocalization.Text("{actor}'s nipples feel mildly tender. The little tingle makes her smile.")
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_3"
+        Return MMELocalization.Text("{actor}'s nipples feel sore. Her rosy buds have earned a rest.")
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_4"
+        Return MMELocalization.Text("{actor}'s nipples feel very sore, yet the sweet ache makes her grin.")
+    EndIf
     Return ""
 EndFunction
 
@@ -1045,6 +1069,18 @@ String Function Tokens(String fileKey, String routeKey) Global
     EndIf
     If fileKey == "ActorStatus" && routeKey == "full"
         Return "||"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_1"
+        Return "|actor|"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_2"
+        Return "|actor|"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_3"
+        Return "|actor|"
+    EndIf
+    If fileKey == "ActorStatus" && routeKey == "soreness_4"
+        Return "|actor|"
     EndIf
     Return ""
 EndFunction
