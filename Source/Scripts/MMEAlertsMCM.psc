@@ -1362,6 +1362,7 @@ Function EnsureDefaults()
     ; Master/subsystem Papyrus tracing for the post-dialogue vendor animation bus.
     If JsonUtil.GetIntValue(SettingsFile, "vendorAnimationTraceMigration111", 0) == 0
         JsonUtil.SetIntValue(SettingsFile, "enablePapyrusTrace", 0)
+        MMEExtensionsNative.ReportMasterLoggingState(False, "settings migration")
         JsonUtil.SetIntValue(SettingsFile, "enableVerbosePapyrusLogging", 0)
         JsonUtil.SetIntValue(SettingsFile, "enableVendorAnimationTrace", 0)
         JsonUtil.SetIntValue(SettingsFile, "vendorAnimationTraceMigration111", 1)
@@ -3526,6 +3527,7 @@ Event OnOptionSelect(Int option)
     ElseIf option == papyrusTraceOption
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enablePapyrusTrace", 0)
         JsonUtil.SetIntValue(SettingsFile, "enablePapyrusTrace", value)
+        MMEExtensionsNative.ReportMasterLoggingState(value == 1, "MCM switch changed")
         ; Emit an ON-only marker independently of verbose logging.
         MMELog.MasterDiagnostic("[MME Extensions DEBUG] Master Papyrus Logging ON")
         SetToggleOptionValue(option, value == 1)

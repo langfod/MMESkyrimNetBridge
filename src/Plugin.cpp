@@ -26,6 +26,10 @@
 #include <RE/O/ObjectTypeInfo.h>
 #include <cmath>
 #include <algorithm>
+#include <fstream>
+#include <filesystem>
+#include <system_error>
+#include <nlohmann/json.hpp>
 #include <mutex>
 #include "NarrationEditor.h"
 #include "../include/MaidMorphValidation.h"
@@ -944,6 +948,31 @@ namespace
     RE::BSFixedString GetLocalizationLanguage(RE::StaticFunctionTag*) { return MME::Localization::Language().c_str(); }
     RE::BSFixedString GetLocalizationError(RE::StaticFunctionTag*) { return MME::Localization::Error().c_str(); }
 
+    const char* SavedMasterLoggingState()
+    {
+        const std::filesystem::path path = "Data/SKSE/Plugins/StorageUtilData/MMEAlerts/Settings.json";
+        std::ifstream input(path);
+        if (!input) {
+            std::error_code error;
+            const bool exists = std::filesystem::exists(path, error);
+            return !exists && !error ? "OFF (default)" : "unknown (settings unreadable)";
+        }
+        const auto settings = nlohmann::json::parse(input, nullptr, false);
+        if (!settings.is_object()) return "unknown (invalid settings)";
+        const auto ints = settings.find("int");
+        if (ints == settings.end()) return "OFF (default)";
+        if (!ints->is_object()) return "unknown (invalid settings)";
+        const auto flag = ints->find("enablepapyrustrace");
+        if (flag == ints->end()) return "OFF (default)";
+        if (!flag->is_number_integer()) return "unknown (invalid setting)";
+        return *flag == 1 ? "ON" : "OFF";
+    }
+
+    void ReportMasterLoggingState(RE::StaticFunctionTag*, bool enabled, RE::BSFixedString reason)
+    {
+        SKSE::log::info("MME master Papyrus logging={} | {}", enabled ? "ON" : "OFF", reason.c_str());
+    }
+
     bool RegisterPapyrus(RE::BSScript::IVirtualMachine* vm)
     {
         MME::ActorPreparation::Register(vm);
@@ -981,6 +1010,7 @@ namespace
         vm->RegisterFunction("GetMovementSoundNames", "MMEExtensionsNative", MME::MovementPlayback::SoundNames);
         vm->RegisterFunction("GetMovementSoundName", "MMEExtensionsNative", MME::MovementPlayback::SoundName);
         vm->RegisterFunction("GetMovementSoundForm", "MMEExtensionsNative", MME::MovementPlayback::SoundForm);
+        vm->RegisterFunction("ReportMasterLoggingState", "MMEExtensionsNative", ReportMasterLoggingState);
         vm->RegisterFunction("ConfigureMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Configure);
         vm->RegisterFunction("RemoveMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Remove);
         vm->RegisterFunction("GetMovementAudioInstance", "MMEExtensionsNative", MME::MovementPlayback::Instance);
@@ -1370,6 +1400,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 
     SKSE::GetMessagingInterface()->RegisterListener(OnSKSEMessage);
     SKSE::GetPapyrusInterface()->Register(RegisterPapyrus);
+    SKSE::log::info("MME master Papyrus logging={} | startup (saved setting)", SavedMasterLoggingState());
     SKSE::log::info("MME Extensions native bridge loaded");
     SKSE::log::info("Runtime version: {}", skse->RuntimeVersion().string());
     SKSE::log::info("Runtime family: {}", REL::Module::IsVR() ? "VR" : (REL::Module::IsAE() ? "AE" : "SE"));

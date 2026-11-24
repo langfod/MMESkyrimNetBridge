@@ -132,6 +132,9 @@ EndEvent
 ; Internal MCM refreshes remain silent; true launch/load entry points request
 ; one compact engine-on status after initialization is complete.
 Function InitializeController(Bool reportStatus = False)
+    If reportStatus
+        MMEExtensionsNative.ReportMasterLoggingState(JsonUtil.GetIntValue(SettingsFile, "enablePapyrusTrace", 0) == 1, "game initialization")
+    EndIf
     RegisterForModEvent("MMEExtensions_SorenessFeedback", "OnSorenessFeedback")
     MMEMovementSounds.MigrateFullRoutes()
     MMEExhaustion.Recover()

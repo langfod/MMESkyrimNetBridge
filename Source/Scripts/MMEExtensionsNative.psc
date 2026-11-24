@@ -96,6 +96,7 @@ Int Function GetWornItemAttachmentClass(Actor wearer, Armor item) Global Native
 Int Function QueueItemAttachment(Actor wearer, Armor item, Int operation, String expectedIdentity, Bool diagnostic, Int fittedLevel, Int armorClass) Global Native
 
 ; Native actor-owned playback. Configure renews eligibility; it never converts actors.
+Function ReportMasterLoggingState(Bool enabled, String reason) Global Native
 Function ConfigureMovementAudio(Actor target, Int[] choices, Float[] gains, Float[] sneakGains, Int baseRoute, Bool polling, Bool traceEnabled) Global Native
 Function RemoveMovementAudio(Actor target) Global Native
 Int Function GetMovementAudioInstance(Actor target) Global Native
