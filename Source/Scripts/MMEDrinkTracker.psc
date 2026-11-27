@@ -9,8 +9,65 @@ Scriptname MMEDrinkTracker extends ReferenceAlias
 
 String SettingsFile = "/MMEAlerts/Settings"
 
+; The core dialogue INFO cues the player in an unvoiced game. SkyrimNet can hold that
+; INFO until playback ends, so use the first matching player speech event during its hold.
+Event OnPatronSpeechStarted(String eventName, String speechText, Float value, Form sender)
+    Actor player = Game.GetPlayer()
+    If sender != player || !UI.IsMenuOpen("Dialogue Menu")
+        Return
+    EndIf
+    String prompt = "Are you thirsty? How about a sip from my juicy melons?"
+    String selected = UI.GetString("Dialogue Menu", "_root.DialogueMenu_mc.TopicListHolder.List_mc.selectedEntry.text")
+    If selected != prompt && selected != MMELocalization.Text(prompt)
+        Return
+    EndIf
+    ; SkyrimNet includes the spoken text in the event. A highlighted option by itself
+    ; is insufficient: only the opening sentence or the whole offer may cue the player.
+    Int split = StringUtil.Find(selected, "?")
+    String opening = selected
+    If split >= 0
+        opening = StringUtil.Substring(selected, 0, split + 1)
+    EndIf
+    If StringUtil.Find(speechText, "\"text\":\"" + opening + "\"") < 0 && StringUtil.Find(speechText, "\"text\":\"" + selected + "\"") < 0
+        Return
+    EndIf
+    Actor listener = Game.GetDialogueTarget() as Actor
+    If listener == None || player.GetSitState() != 0 || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1) == 0 || !MMEExtensionsAPI.IsMilkMaid(player) || MMEAnimationSafety.GetOwner(player) != ""
+        Return
+    EndIf
+    If StorageUtil.AdjustIntValue(player, "MME.Patron.CueBusy", 1) != 1
+        Return
+    EndIf
+    Float cueAt = Utility.GetCurrentRealTime()
+    Float age = cueAt - StorageUtil.GetFloatValue(player, "MME.Patron.EarlyAt", -100.0)
+    If age >= 0.0 && age < 30.0 && StorageUtil.GetFormValue(player, "MME.Patron.EarlyListener") == listener
+        StorageUtil.UnsetIntValue(player, "MME.Patron.CueBusy")
+        Return
+    EndIf
+    If MiscUtil.FileExists("Data/meshes/actors/character/animations/CP_Elsie/HandsBehindPose.hkx") && MiscUtil.FileExists("Data/meshes/actors/character/behaviors/FNIS_CP_Elsie_Behavior.hkx")
+        StorageUtil.SetFormValue(player, "MME.Patron.EarlyListener", listener)
+        StorageUtil.SetFloatValue(player, "MME.Patron.EarlyAt", cueAt)
+        Debug.SendAnimationEvent(player, "ELVHandsBehindPose")
+        MMELog.MasterDiagnostic("[MME Patron Dialogue] player speech opening cue | at=" + cueAt + " | patron=" + listener)
+    EndIf
+    StorageUtil.UnsetIntValue(player, "MME.Patron.CueBusy")
+EndEvent
 Event OnSpellCast(Form akSpell)
     MMEShoutBreastfeedingBridge.OnPlayerCast(akSpell)
+EndEvent
+
+Event OnMimicFeedbackStop(String eventName, String arg, Float value, Form sender)
+    If sender == Game.GetPlayer()
+        Utility.Wait(4.0)
+        Sound.StopInstance(arg as Int)
+    EndIf
+EndEvent
+
+Event OnMimicChorus(String eventName, String arg, Float value, Form sender)
+    If sender == Game.GetPlayer()
+        MMELog.MasterDiagnostic("[MME Mimic Shout] release received | tier=" + (value as Int))
+        MMEMimicAlerts.Detect()
+    EndIf
 EndEvent
 
 Event OnInit()
@@ -35,6 +92,11 @@ EndEvent
 Function RegisterNativeDrink()
     ; Re-registration is idempotent and required after load because ModEvent
     ; subscriptions belong to the active script instance, not the save globally.
+    UnregisterForModEvent("PlayDBVOTopic")
+    RegisterForModEvent("SkyrimNet_SpeechStarted", "OnPatronSpeechStarted")
+    StorageUtil.UnsetIntValue(Game.GetPlayer(), "MME.Patron.CueBusy")
+    RegisterForModEvent("MMEMimicFeedbackStop", "OnMimicFeedbackStop")
+    RegisterForModEvent("MMEMimicChorusReleased", "OnMimicChorus")
     UnregisterForModEvent("MMEExtensions_PotionConsumed")
     RegisterForModEvent("MMEExtensions_PotionConsumed", "OnNativePotionConsumed")
 EndFunction

@@ -27,6 +27,7 @@ class Tests(unittest.TestCase):
    'Alarm':lambda *a:calls.append('alarm')}
   s='\n'.join(x for x in SOURCE.splitlines() if 'MMELog.' not in x)
   s=re.sub(r'\bArmor item =','Actor item =',s)
+  exec(translate('RegisterTrapWearer','target',s),ns)
   exec(translate('Apply','target,armorClass,chestIdentity',s),ns)
   return ns['Apply'](actor,2,'chest'),calls
  def test_capacity_full_keeps_presentation_without_registration(self):

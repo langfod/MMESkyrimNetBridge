@@ -32,7 +32,7 @@ Function Publish(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
 EndFunction
 
 Function Notify(Actor subject, Int kind, Bool newlyRegistered, Bool completed) Global
-    If subject == None || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNotifications", 1) != 1
+    If subject == None || !MMEDungeonTrapReactions.EffectEnabled(kind, "Notifications")
         Return
     EndIf
     String route = Route(kind, newlyRegistered, completed)
@@ -80,7 +80,7 @@ Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) 
         Return
     EndIf
     prompt = MMENarrationText.Render(prompt, "actor", subject.GetDisplayName())
-    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt, completed)
+    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, prompt, completed, kind)
 EndFunction
 
 ; Preserve the four-argument text API. Animation-only encounters must not
@@ -101,13 +101,37 @@ Function PublishWithEffects(Actor subject, Int kind, Bool newlyRegistered, Bool 
     If completed
         text = subject.GetDisplayName() + " is released by the " + creature + ", breathless and happily dazed."
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNotifications", 1) == 1
+    If MMEDungeonTrapReactions.EffectEnabled(kind, "Notifications")
         If StringUtil.GetLength(text) > 90
             text = StringUtil.Substring(text, 0, 87) + "..."
         EndIf
         Debug.Notification(text)
     EndIf
-    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, text, completed)
+    MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, text, completed, kind)
+EndFunction
+
+String Function PresentationRelease(Actor subject, Int kind) Global
+    String creature = "dungeon worm"
+    If kind == 2
+        creature = "mimic"
+    EndIf
+    Return subject.GetDisplayName() + " is released by the " + creature + ", breathless and happily dazed."
+EndFunction
+
+Function NotifyRelease(Actor subject, Int kind, Bool newlyRegistered, Bool milkEffects) Global
+    If milkEffects
+        Notify(subject, kind, newlyRegistered, True)
+    ElseIf subject && MMEDungeonTrapReactions.EffectEnabled(kind, "Notifications")
+        Debug.Notification(StringUtil.Substring(PresentationRelease(subject, kind), 0, 90))
+    EndIf
+EndFunction
+
+Function NarrateRelease(Actor subject, Int kind, Bool newlyRegistered, Bool milkEffects) Global
+    If milkEffects
+        Narrate(subject, kind, newlyRegistered, True)
+    ElseIf subject
+        MMEAlertsSkyrimNet.NarrateDungeonTrap(subject, PresentationRelease(subject, kind), True, kind)
+    EndIf
 EndFunction
 
 ; Story pools are separate from short notifications and SkyrimNet instructions.

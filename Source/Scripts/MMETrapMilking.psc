@@ -3,17 +3,17 @@ Scriptname MMETrapMilking Hidden
 ; Bounded adapter for externally animated encounters. Never starts MilkSelf or
 ; MilkingCycle: those own their own duration/controls. MME remains authoritative
 ; for registration, resource bounds, scaling and post-milking buffs.
-Int Function Prepare(Actor target) Global
+Int Function Prepare(Actor target, Int kind = 2) Global
     If target == None || target.IsChild() || !MMEAlertsController.IsExtensionsEnabled()
         Return 0
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapMilk", 1) != 1
+    If !MMEDungeonTrapReactions.EffectEnabled(kind, "Milk")
         Return 0
     EndIf
     If MMEExtensionsAPI.IsMilkMaid(target)
         Return 1
     EndIf
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapConversion", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMilkMaidCurseTrap", 1) != 1
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapConversion", 1) != 1
         Return 0
     EndIf
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
@@ -28,8 +28,8 @@ Int Function Prepare(Actor target) Global
     Return 2
 EndFunction
 
-Float Function Drain(Actor target, Float fraction) Global
-    If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapMilk", 1) != 1 || !MMEExtensionsAPI.IsMilkMaid(target)
+Float Function Drain(Actor target, Float fraction, Int kind = 2) Global
+    If !MMEAlertsController.IsExtensionsEnabled() || !MMEDungeonTrapReactions.EffectEnabled(kind, "Milk") || !MMEExtensionsAPI.IsMilkMaid(target)
         Return 0.0
     EndIf
     If fraction <= 0.0
@@ -49,8 +49,8 @@ Float Function Drain(Actor target, Float fraction) Global
     Return removed
 EndFunction
 
-Function Complete(Actor target, Float removed) Global
-    If target == None || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapMilk", 1) != 1 || !MMEExtensionsAPI.IsMilkMaid(target)
+Function Complete(Actor target, Float removed, Int kind = 2) Global
+    If target == None || !MMEAlertsController.IsExtensionsEnabled() || !MMEDungeonTrapReactions.EffectEnabled(kind, "Milk") || !MMEExtensionsAPI.IsMilkMaid(target)
         Return
     EndIf
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
@@ -71,12 +71,12 @@ EndFunction
 
 ; One actor-local session owns resource ticks and sound handles together.
 ; Caller owns its bounded timer and must Stop on release, abort or load recovery.
-Int Function Start(Actor target) Global
+Int Function Start(Actor target, Int kind = 2) Global
     If target == None || target.IsChild() || !MMEAlertsController.IsExtensionsEnabled()
         Return 0
     EndIf
     Stop(target)
-    Int milkStatus = Prepare(target)
+    Int milkStatus = Prepare(target, kind)
     ; Audio is presentation; only positive milkStatus authorizes resource effects.
     StorageUtil.SetIntValue(target, "MME.TrapMilk.Epoch", MMEExtensionsNative.GetMovementSlapSession())
     StorageUtil.SetIntValue(target, "MME.TrapMilk.Active", 1)
@@ -91,17 +91,17 @@ Int Function Start(Actor target) Global
     Return milkStatus
 EndFunction
 
-Float Function Update(Actor target, Float fraction) Global
+Float Function Update(Actor target, Float fraction, Int kind = 2) Global
     If target == None || StorageUtil.GetIntValue(target, "MME.TrapMilk.Active", 0) != 1 || StorageUtil.GetIntValue(target, "MME.TrapMilk.Epoch", -1) != MMEExtensionsNative.GetMovementSlapSession()
         Return 0.0
     EndIf
-    If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapMilk", 1) != 1
+    If !MMEAlertsController.IsExtensionsEnabled() || !MMEDungeonTrapReactions.EffectEnabled(kind, "Milk")
         Stop(target)
         Return 0.0
     EndIf
     UpdateVoice(target)
     If StorageUtil.GetIntValue(target, "MME.TrapMilk.MilkEffects", 0) > 0
-        Return Drain(target, fraction)
+        Return Drain(target, fraction, kind)
     EndIf
     Return 0.0
 EndFunction
@@ -165,10 +165,10 @@ Function Stop(Actor target) Global
     StorageUtil.UnsetFloatValue(target, "MME.TrapMilk.NextVoice")
 EndFunction
 
-Function Finish(Actor target, Float removed, Bool completed = False) Global
+Function Finish(Actor target, Float removed, Bool completed = False, Int kind = 2) Global
     Bool active = target != None && StorageUtil.GetIntValue(target, "MME.TrapMilk.Active", 0) == 1 && StorageUtil.GetIntValue(target, "MME.TrapMilk.MilkEffects", 0) > 0 && StorageUtil.GetIntValue(target, "MME.TrapMilk.Epoch", -1) == MMEExtensionsNative.GetMovementSlapSession()
     Stop(target)
     If completed && active
-        Complete(target, removed)
+        Complete(target, removed, kind)
     EndIf
 EndFunction

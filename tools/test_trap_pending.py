@@ -82,7 +82,7 @@ class FinishOnce(unittest.TestCase):
   store.SetIntValue('a','MME.TrapMilk.Active',1);store.SetIntValue('a','MME.TrapMilk.Epoch',7);store.SetIntValue('a','MME.TrapMilk.MilkEffects',1)
   ns={'StorageUtil':store,'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:7),
    'Stop':lambda a:store.SetIntValue(a,'MME.TrapMilk.Active',0),'Complete':lambda *a:calls.append(a)}
-  exec(translate('Finish','target,removed,completed=False',MILK),ns)
+  exec(translate('Finish','target,removed,completed=False,kind=2',MILK),ns)
   ns['Finish']('a',5,True);ns['Finish']('a',5,True);self.assertEqual(len(calls),1)
   store.SetIntValue('a','MME.TrapMilk.Active',1);store.SetIntValue('a','MME.TrapMilk.MilkEffects',0)
   ns['Finish']('a',5,True);self.assertEqual(len(calls),1)

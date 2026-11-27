@@ -28,7 +28,7 @@ class Exhaustion(unittest.TestCase):
    'StopVoice':lambda *_:None,'UpdateVoice':lambda *_:None}
   source='\n'.join(x for x in SOURCE.splitlines() if 'MMELog.' not in x)
   source=source.replace('MMEAlertsController controller =','Actor controller =').replace('Idle selected =','Actor selected =').replace(' as MMEAlertsController','').replace(' as Idle','')
-  for name,args in [('IsActive','target'),('Start','target,duration=10.,pose=-1,callerOwner=""'),('Cancel','target,request,reason="cancelled"'),('NextDeadline',''),('Tick',''),('Recover',''),('Alarm','target,reason')]:
+  for name,args in [('IsActive','target'),('EndedNormally','target,request'),('Start','target,duration=10.,pose=-1,callerOwner=""'),('Cancel','target,request,reason="cancelled"'),('NextDeadline',''),('Tick',''),('Recover',''),('Alarm','target,reason')]:
    code=translate(name,args,source.replace('(callerOwner == "") as Int','int(callerOwner == "")'))
    code=code.replace('(callerOwner == "") as Int','int(callerOwner == "")')
    # Papyrus casts/concatenates mixed types implicitly; normalize only logging.
@@ -43,6 +43,14 @@ class Exhaustion(unittest.TestCase):
   self.owner='trap';token=self.ns['Start'](self.actor,10,0,'trap');self.assertGreater(token,0)
   self.ns['Cancel'](self.actor,token);self.assertEqual(self.owner,'trap');self.assertNotIn('lock',self.calls)
   self.assertFalse(any(isinstance(c,tuple) and c[0]=='reset' for c in self.calls))
+ def test_trap_dialogue_only_after_its_own_completed_pose(self):
+  self.owner='trap'
+  token=self.ns['Start'](self.actor,10,0,'trap')
+  self.now=109;self.ns['Tick']();self.assertFalse(self.ns['EndedNormally'](self.actor,token))
+  self.now=110;self.ns['Tick']();self.assertTrue(self.ns['EndedNormally'](self.actor,token))
+  next_token=self.ns['Start'](self.actor,10,0,'trap')
+  self.now=120;self.reason='combat';self.ns['Tick']()
+  self.assertFalse(self.ns['EndedNormally'](self.actor,next_token))
  def test_duplicate_and_stale_cancel(self):
   token=self.ns['Start'](self.actor);self.assertEqual(self.ns['Start'](self.actor),0)
   self.assertFalse(self.ns['Cancel'](self.actor,token+1));self.assertTrue(self.ns['IsActive'](self.actor))

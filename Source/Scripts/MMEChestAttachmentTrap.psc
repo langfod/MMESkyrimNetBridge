@@ -41,11 +41,8 @@ Bool Function Apply(Actor target, Int armorClass, String chestIdentity) Global
         EndIf
         Return False
     EndIf
-    MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     Bool wasMaid = MMEExtensionsAPI.IsMilkMaid(target)
-    If !wasMaid && milk != None && !(target == Game.GetPlayer() && milk.PlayerCantBeMilkmaid) && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapConversion", 1) == 1 && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMilkMaidCurseTrap", 1) == 1 && MMEChestEventPool.HasCapacity(target)
-        milk.AssignSlotMaid(target)
-    EndIf
+    RegisterTrapWearer(target)
     Bool milkEffects = MMEExtensionsAPI.IsMilkMaid(target)
     If milkEffects
         MMECustomArmorRegistry.HandleCustomArmorEquipped(target, item)
@@ -53,6 +50,14 @@ Bool Function Apply(Actor target, Int armorClass, String chestIdentity) Global
     MMELog.MasterDiagnostic("[MME Attachment Trap] committed | actor=" + target + " | serial=" + MMETimedArmorLock.GetItemTag(target) + " | wasMaid=" + wasMaid + " | milkEffects=" + milkEffects)
     Present(target, armorClass, milkEffects)
     Return True
+EndFunction
+
+Function RegisterTrapWearer(Actor target) Global
+    MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    Bool wasMaid = MMEExtensionsAPI.IsMilkMaid(target)
+    If !wasMaid && milk != None && !(target == Game.GetPlayer() && milk.PlayerCantBeMilkmaid) && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapConversion", 1) == 1 && MMEChestEventPool.HasCapacity(target)
+        milk.AssignSlotMaid(target)
+    EndIf
 EndFunction
 
 Function Present(Actor target, Int armorClass, Bool milkEffects) Global
@@ -71,11 +76,13 @@ Function Present(Actor target, Int armorClass, Bool milkEffects) Global
     String owner = "HiddenArmorTrap"
     Bool animation = MMEReactionAnimation.StartPresentationKneeling(target, owner, "Hidden Armor Trap", True)
     If animation
-        MMEStoryPopup.ShowRandomStoryPopup(target, "/MMEAlerts/ArmorIntroductionStories", storyPool, fallback, "Hidden Armor Trap")
+        If MMEDungeonTrapReactions.EffectEnabled(3, "Stories")
+            MMEStoryPopup.ShowRandomStoryPopup(target, "/MMEAlerts/ArmorIntroductionStories", storyPool, fallback, "Hidden Armor Trap")
+        EndIf
         MMEReactionSounds.PlayPresentationHighMoan(target, "Hidden Armor Trap")
     EndIf
     MMEAlertsSkyrimNet.PublishHiddenArmorTrap(target, eventText)
-    MMEAlertsSkyrimNet.NarrateDungeonTrap(target, "Narrator: " + eventText + " Give one brief reaction. Do not claim milk extraction or a new conversion.")
+    MMEAlertsSkyrimNet.NarrateDungeonTrap(target, "Narrator: " + eventText + " Give one brief reaction. Do not claim milk extraction or a new conversion.", False, 3)
     MMEReactionAnimation.Finish(target, animation, owner, 10.0, "Hidden Armor Trap", True)
     MMELog.MasterDiagnostic("[MME Attachment Trap] cleanup | actor=" + target + " | animation=" + animation + " | milkEffects=" + milkEffects)
 EndFunction

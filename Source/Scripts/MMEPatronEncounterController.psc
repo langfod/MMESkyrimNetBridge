@@ -142,7 +142,7 @@ Bool Function Enabled()
     Return MMEAlertsController.IsExtensionsEnabled() && JsonUtil.GetIntValue(Settings, "enablePatronEncounters", 1) == 1
 EndFunction
 Bool Function Busy()
-    Return Phase == "preparing" || Phase == "retrying" || Phase == "ready_offer" || Phase == "approaching" || Phase == "settling_offer" || Phase == "opening_offer" || Phase == "offering" || Phase == "starting" || Phase == "feeding" || Phase == "aftermath"
+    Return Phase == "clicked_closing" || Phase == "preparing" || Phase == "retrying" || Phase == "ready_offer" || Phase == "approaching" || Phase == "settling_offer" || Phase == "opening_offer" || Phase == "offering" || Phase == "starting" || Phase == "feeding" || Phase == "aftermath"
 EndFunction
 MMEDebug Function FeedingService()
     If PrivateBackend != None
@@ -223,12 +223,55 @@ Int Function Request(Actor source, Actor explicitPatron = None, Int mode = 0)
     RequestBusy = False
     Return result
 EndFunction
+Actor ClickListener
+Actor ClickPlayer
+Float ClickOrigin
+Bool ClickPoseSeen
+Bool ClickLaughSeen
+
+Int Function RequestClickedOffer(Actor source, Actor receiver, Float clickedAt = -1.0)
+    If !CanQueueDialogue() || source != Game.GetPlayer() || receiver == None
+        Return 0
+    EndIf
+    RequestBusy = True
+    Int clickEpoch = MMEExtensionsNative.GetMovementSlapSession()
+    ClickOrigin = clickedAt
+    ClickListener = receiver
+    ClickPlayer = source
+    ClickPoseSeen = False
+    ClickLaughSeen = False
+    RegisterForAnimationEvent(receiver, "IdleLaugh")
+    RegisterForAnimationEvent(source, "ELVHandsBehindPose")
+    ; The dialogue record supplies the vanilla fallback immediately on selection.
+    Bool customOpening = MiscUtil.FileExists("Data/meshes/actors/character/animations/CP_Elsie/HandsBehindPose.hkx") && MiscUtil.FileExists("Data/meshes/actors/character/behaviors/FNIS_CP_Elsie_Behavior.hkx")
+    Float earlyAt = StorageUtil.GetFloatValue(source, "MME.Patron.EarlyAt", -100.0)
+    Float earlyAge = clickedAt - earlyAt
+    Bool earlyPose = earlyAge >= 0.0 && earlyAge < 30.0 && StorageUtil.GetFormValue(source, "MME.Patron.EarlyListener") == receiver
+    StorageUtil.UnsetFormValue(source, "MME.Patron.EarlyListener")
+    StorageUtil.UnsetFloatValue(source, "MME.Patron.EarlyAt")
+    If earlyPose
+        Trace("early opening reused | seconds before reply=" + earlyAge)
+    ElseIf customOpening
+        Debug.SendAnimationEvent(source, "ELVHandsBehindPose")
+    EndIf
+    Trace("clicked opening cue | custom=" + customOpening + " | seconds from INFO=" + (Utility.GetCurrentRealTime() - ClickOrigin))
+    Int result = RequestInternal(source, receiver, 2, 0, 0, clickEpoch)
+    CloseClickObservers()
+    If result <= 0 && customOpening && clickEpoch == MMEExtensionsNative.GetMovementSlapSession() && source.GetCurrentScene() == None && MMEAnimationSafety.GetOwner(source) == ""
+        Debug.SendAnimationEvent(source, "IdleForceDefaultState")
+    EndIf
+    If clickEpoch == MMEExtensionsNative.GetMovementSlapSession()
+        RequestBusy = False
+    EndIf
+    Return result
+EndFunction
+
 Int Function Reject(String reason, String notificationText)
     Trace("skip | " + reason)
     Debug.Notification(notificationText)
     Return 0
 EndFunction
-Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int autoClientEpisode = 0, Int autoClientEpoch = 0)
+Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int autoClientEpisode = 0, Int autoClientEpoch = 0, Int clickEpoch = -1)
     Float enteredAt = Utility.GetCurrentRealTime()
     Trace("request | source=" + source + " | explicit=" + explicitPatron + " | mode=" + mode)
     If mode != 0 && mode != 2
@@ -263,7 +306,7 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int a
         Alarm("player receive scene binding missing")
         Return 0
     EndIf
-    If playerOffer && (!Game.IsMovementControlsEnabled() || source.GetSitState() != 0)
+    If playerOffer && clickEpoch < 0 && (!Game.IsMovementControlsEnabled() || source.GetSitState() != 0)
         Return Reject("player movement unavailable", MMELocalization.Text("Stand up and regain movement before looking for a patron."))
     EndIf
     If playerOffer && (PlayerApproachScene == None || PlayerOfferScene == None)
@@ -273,13 +316,6 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int a
     If SKSE.GetPluginVersion("Fuz Ro D'oh") < 0
         Trace("skip | authored dialogue requires Fuz Ro D'oh")
         Debug.Notification(MMELocalization.Text("Patron offers need Fuz Ro D'oh for dialogue."))
-        Return 0
-    EndIf
-    MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    String sourceBlock = MMEActorPreparation.SocialBlockReason(source)
-    If source.GetCurrentScene() != None || source.IsInDialogueWithPlayer() || sourceBlock != ""
-        Trace("source blocked | actor=" + source + " | scene=" + source.GetCurrentScene() + " | player dialogue=" + source.IsInDialogueWithPlayer() + " | reason=" + sourceBlock)
-        Debug.Notification(MMELocalization.Text("This Milk Maid is busy right now."))
         Return 0
     EndIf
     MMEDebug feed = FeedingService()
@@ -295,6 +331,37 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int a
             Return Reject("SexLab missing and OStim unavailable", MMELocalization.Text("SexLab is not installed and OStim is not ready."))
         EndIf
         Return Reject("SexLab breastfeeding unavailable and OStim not ready", MMELocalization.Text("Check SexLab setup and its breastfeeding animations. OStim is not ready."))
+    EndIf
+    If clickEpoch >= 0
+        ; The INFO owns the opening idle. Check prerequisites during its goodbye,
+        ; then let normal actor preparation take over only after dialogue releases.
+        Trace("clicked offer checks ready | elapsed=" + (Utility.GetCurrentRealTime() - enteredAt))
+        RegisterPairVoices(source, explicitPatron)
+        Float untilClose = Utility.GetCurrentRealTime() + 20.0
+        While UI.IsMenuOpen("Dialogue Menu") && Utility.GetCurrentRealTime() < untilClose && clickEpoch == MMEExtensionsNative.GetMovementSlapSession()
+            Actor listener = Game.GetDialogueTarget() as Actor
+            If listener != None && listener != explicitPatron
+                Trace("clicked offer cancelled | conversation target changed")
+                Return 0
+            EndIf
+            Utility.WaitMenuMode(0.1)
+        EndWhile
+        Float closedAt = Utility.GetCurrentRealTime()
+        While explicitPatron.IsInDialogueWithPlayer() && !UI.IsMenuOpen("Dialogue Menu") && Utility.GetCurrentRealTime() - closedAt < 3.0 && clickEpoch == MMEExtensionsNative.GetMovementSlapSession()
+            Utility.WaitMenuMode(0.1)
+        EndWhile
+        If clickEpoch != MMEExtensionsNative.GetMovementSlapSession() || UI.IsMenuOpen("Dialogue Menu") || !Enabled() || !Game.IsMovementControlsEnabled() || source.GetSitState() != 0 || !Safe(source) || !MMEExtensionsAPI.IsMilkMaid(source) || source.GetParentCell() != explicitPatron.GetParentCell() || !DialoguePairInRange(source, explicitPatron) || MMEPatronEncounterCoordinator.Reserved(source)
+            Trace("clicked offer cancelled | pair or conversation changed")
+            Return 0
+        EndIf
+        Trace("clicked offer released | elapsed=" + (closedAt - enteredAt) + " | release wait=" + (Utility.GetCurrentRealTime() - closedAt))
+    EndIf
+    MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
+    String sourceBlock = MMEActorPreparation.SocialBlockReason(source)
+    If source.GetCurrentScene() != None || source.IsInDialogueWithPlayer() || sourceBlock != ""
+        Trace("source blocked | actor=" + source + " | scene=" + source.GetCurrentScene() + " | player dialogue=" + source.IsInDialogueWithPlayer() + " | reason=" + sourceBlock)
+        Debug.Notification(MMELocalization.Text("This Milk Maid is busy right now."))
+        Return 0
     EndIf
     If feed.BFIsBusy()
         Return Reject("breastfeeding already in progress", MMELocalization.Text("Another breastfeeding scene is already in progress."))
@@ -336,8 +403,8 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int a
     Failure = ""
     ExpectedTurn = 0
     If PlayerSource || PlayerReceives
-        If PlayerSource
-            ExpectedTurn = 1
+        If PlayerSource && DirectDialogue
+            ExpectedTurn = 2
         EndIf
         If !Game.IsMovementControlsEnabled()
             Maid = None
@@ -353,10 +420,26 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int a
     ArrivalAt = 0.0
     HoldsConfirmedAt = 0.0
     Trace("selection complete | chosen=" + chosen + " | seconds=" + (Utility.GetCurrentRealTime() - RequestedAt))
-    If !PreparePair(chosen)
+    If !PreparePair(chosen, clickEpoch >= 0)
         Return 0
     EndIf
-    If MaidPreparation == 2147483647 && PatronPreparation == 2147483647
+    If PlayerSource && DirectDialogue
+        Trace("clicked opening accepted | turn=0 | speaker=" + Maid)
+        ; The selected INFO owns the opening listener idle until the dialogue menu closes.
+    EndIf
+    If clickEpoch >= 0 && PlayerSource && DirectDialogue
+        ; Both reservations exist. Let the authored final line play while the patron stands.
+        ; The readiness and package checks below still gate the feeding handoff.
+        Scene closing = GetReplyScene()
+        If closing == None || Maid.GetCurrentScene() != None || Patron.GetCurrentScene() != None
+            Finish(False, "closing scene unavailable")
+            Return 0
+        EndIf
+        Phase = "clicked_closing"
+        Deadline = Utility.GetCurrentRealTime() + 65.0
+        closing.Start()
+        Trace("clicked closing requested | prep dispatched | at=" + Utility.GetCurrentRealTime())
+    ElseIf MaidPreparation == 2147483647 && PatronPreparation == 2147483647
         Trace("both standing reservations ready")
         If DirectDialogue || (DialoguePairInRange(Maid, Patron) && (Patron.HasLOS(Maid) || (!PlayerSource && Maid.HasLOS(Patron))))
             BeginOffer()
@@ -380,7 +463,7 @@ Scene Function GetReplyScene()
     If PlayerReceives
         Return PlayerReceiveScene
     EndIf
-    If PlayerSource
+    If PlayerSource && DirectDialogue
         Return PlayerOfferScene
     EndIf
     Return OfferScene
@@ -422,18 +505,23 @@ Actor Function FindNearestPatron(Actor source, Actor excluded = None)
     Trace("nearest patron | chosen=" + chosen + " | distance=" + bestDistance + " | excluded=" + excluded + " | candidates=" + nearby.Length + " | lookupSeconds=" + (filterAt - lookupAt) + " | filterSeconds=" + (Utility.GetCurrentRealTime() - filterAt))
     Return chosen
 EndFunction
-Bool Function PreparePair(Actor chosen)
-    Float prepareAt = Utility.GetCurrentRealTime()
-    Patron = chosen
-    LastHandoffWait = ""
-    Phase = "preparing"
-    VoiceType sourceVoice = Maid.GetLeveledActorBase().GetVoiceType()
-    VoiceType patronVoice = Patron.GetLeveledActorBase().GetVoiceType()
+Function RegisterPairVoices(Actor source, Actor receiver)
+    VoiceType sourceVoice = source.GetLeveledActorBase().GetVoiceType()
+    VoiceType patronVoice = receiver.GetLeveledActorBase().GetVoiceType()
     If sourceVoice != None && !DialogVoices.HasForm(sourceVoice)
         DialogVoices.AddForm(sourceVoice)
     EndIf
     If patronVoice != None && !DialogVoices.HasForm(patronVoice)
         DialogVoices.AddForm(patronVoice)
+    EndIf
+EndFunction
+Bool Function PreparePair(Actor chosen, Bool clicked = False)
+    Float prepareAt = Utility.GetCurrentRealTime()
+    Patron = chosen
+    LastHandoffWait = ""
+    Phase = "preparing"
+    If !clicked
+        RegisterPairVoices(Maid, Patron)
     EndIf
     MaidAlias.ForceRefTo(Maid)
     PatronAlias.ForceRefTo(Patron)
@@ -442,8 +530,22 @@ Bool Function PreparePair(Actor chosen)
     PreparationHeld = True
     ObserveMaidStand = Maid.GetSitState() != 0
     ObservePatronStand = Patron.GetSitState() != 0
-    MaidPreparation = MMEActorPreparation.BeginSocial(Maid, Owner, True)
-    PatronPreparation = MMEActorPreparation.BeginSocial(Patron, Owner, True)
+    If clicked && !ObserveMaidStand && !ObservePatronStand
+        ; Both passed social eligibility after goodbye. Begin still validates and acquires each reservation.
+        MaidPreparation = MMEActorPreparation.Begin(Maid, Owner, False, True)
+        Trace("clicked player reservation returned | at=" + Utility.GetCurrentRealTime())
+        PatronPreparation = MMEActorPreparation.Begin(Patron, Owner, False, True)
+        Trace("clicked patron reservation returned | at=" + Utility.GetCurrentRealTime())
+        If MaidPreparation <= 0
+            MaidPreparation = MMEActorPreparation.BeginSocial(Maid, Owner, True)
+        EndIf
+        If PatronPreparation <= 0
+            PatronPreparation = MMEActorPreparation.BeginSocial(Patron, Owner, True)
+        EndIf
+    Else
+        MaidPreparation = MMEActorPreparation.BeginSocial(Maid, Owner, True)
+        PatronPreparation = MMEActorPreparation.BeginSocial(Patron, Owner, True)
+    EndIf
     If MaidPreparation <= 0 || PatronPreparation <= 0
         Finish(False, "ordinary activity preparation declined")
         Return False
@@ -707,6 +809,15 @@ Function BeginOffer()
         Phase = "settling_offer"
         Deadline = Utility.GetCurrentRealTime() + 5.0
     EndIf
+    If PlayerSource && DirectDialogue && Maid.GetCurrentScene() == None && Patron.GetCurrentScene() == None && Patron.GetCurrentPackage() == MMEActorPreparation.HoldPackage() && Maid.GetSitState() == 0 && Patron.GetSitState() == 0
+        HoldsConfirmedAt = Utility.GetCurrentRealTime()
+        Phase = "offering"
+        Deadline = HoldsConfirmedAt + 65.0
+        Scene clickedReply = GetReplyScene()
+        clickedReply.Start()
+        Trace("clicked reply started immediately | standing hold confirmed")
+        Return
+    EndIf
     Trace("pair ready | waiting for scene ownership release")
 EndFunction
 Function LineBegin(Int turn, Actor speaker)
@@ -725,13 +836,15 @@ Function LineBegin(Int turn, Actor speaker)
     EndIf
     ActiveTurn = turn
     Trace("line begin | turn=" + turn + " | speaker=" + speaker)
-    If turn == 0 || (PlayerSource && turn == 1)
+    If Phase == "clicked_closing" && turn == 2
+        Trace("clicked closing line began | at=" + Utility.GetCurrentRealTime())
+    ElseIf turn == 0 || (PlayerSource && DirectDialogue && turn == 2)
         Trace("first line | request to dialogue seconds=" + (Utility.GetCurrentRealTime() - RequestedAt) + " | arrival to line=" + (Utility.GetCurrentRealTime() - ArrivalAt) + " | confirmed holds to line=" + (Utility.GetCurrentRealTime() - HoldsConfirmedAt))
     EndIf
     If turn == 1
         Trace("reply cue | speaker idle=IdleLaugh")
     EndIf
-    If PoseHeld
+    If PoseHeld || PlayerSource
         If turn == 1
             ; Clear the opening pose during the reply, before the invitation is sent.
             If !StopOfferPose()
@@ -740,16 +853,18 @@ Function LineBegin(Int turn, Actor speaker)
             EndIf
         ElseIf turn == 0 || turn == 2
             PlayOfferPose(turn)
+            If PlayerSource && turn == 2
+                ; Skyrim does not reliably display scene subtitles spoken by the player.
+                Debug.Notification(MMELocalization.Text("Then drink deep, darling! These girls have plenty to share!"))
+                Trace("player closing invitation displayed | turn=2")
+            EndIf
         EndIf
     EndIf
 EndFunction
 Function PlayOfferPose(Int turn)
     String eventName = "ELVHandsBehindPose"
     String clip = "HandsBehindPose.hkx"
-    If PlayerSource
-        eventName = "ELVHelloMaster"
-        clip = "HelloMaster.hkx"
-    ElseIf turn == 2
+    If turn == 2
         eventName = "ELVAintIHot"
         clip = "AintIHot.hkx"
     EndIf
@@ -774,7 +889,24 @@ Function PlayOfferPose(Int turn)
         Trace("pose request rejected | event=" + PoseEvent + " | turn=" + turn)
     EndIf
 EndFunction
+Function CloseClickObservers()
+    If ClickListener
+        UnregisterForAnimationEvent(ClickListener, "IdleLaugh")
+        UnregisterForAnimationEvent(ClickPlayer, "ELVHandsBehindPose")
+        Trace("click observers closed | opening event seen=" + ClickPoseSeen + " | laugh event seen=" + ClickLaughSeen)
+        ClickListener = None
+        ClickPlayer = None
+    EndIf
+EndFunction
+
 Event OnAnimationEvent(ObjectReference source, String eventName)
+    If source == ClickPlayer && eventName == "ELVHandsBehindPose"
+        ClickPoseSeen = True
+        Trace("clicked opening animation event observed | seconds from INFO=" + (Utility.GetCurrentRealTime() - ClickOrigin))
+    ElseIf source == ClickListener && eventName == "IdleLaugh"
+        ClickLaughSeen = True
+        Trace("clicked reply animation event observed | seconds from INFO=" + (Utility.GetCurrentRealTime() - ClickOrigin))
+    EndIf
     If source == Maid && eventName == PoseEvent && PoseEvent != ""
         PoseStartConfirmed = True
         Trace("pose start confirmed | event=" + PoseEvent + " | turn=" + PoseTurn + " | elapsed=" + (Utility.GetCurrentRealTime() - PoseRequestedAt))
@@ -992,29 +1124,37 @@ Event OnUpdate()
                 HoldsConfirmedAt = Utility.GetCurrentRealTime()
                 Trace("timing | standing hold confirmed | seconds=" + (Utility.GetCurrentRealTime() - (Deadline - 5.0)))
             EndIf
-            If PlayerSource && Phase == "settling_offer"
-                Phase = "opening_offer"
-                Deadline = Utility.GetCurrentRealTime() + 5.0
-                PlayOfferPose(0)
-            Else
-                Phase = "offering"
-                Deadline = Utility.GetCurrentRealTime() + 65.0
-                If DirectDialogue && PlayerSource
-                    ; The menu response already supplied the patron's acceptance.
-                    ExpectedTurn = 2
-                    Trace("offer scene skipped | patron accepted in dialogue")
-                Else
-                    If !PlayerReceives
-                        ObservePatronGesture()
-                    EndIf
-                    reply.Start()
-                    Trace("offer scene requested | standing package active | package=" + hold)
-                EndIf
+            Phase = "offering"
+            Deadline = Utility.GetCurrentRealTime() + 65.0
+            If !PlayerReceives && !(PlayerSource && DirectDialogue)
+                ObservePatronGesture()
             EndIf
+            reply.Start()
+            Trace("offer scene requested | standing package active | package=" + hold)
         ElseIf Utility.GetCurrentRealTime() > Deadline
             Alarm("standing presentation package did not take control")
             Finish(False, "presentation ownership failed")
             Return
+        EndIf
+    ElseIf Phase == "clicked_closing"
+        Scene maidScene = Maid.GetCurrentScene()
+        Scene patronScene = Patron.GetCurrentScene()
+        If (maidScene != None && maidScene != reply) || (patronScene != None && patronScene != reply) || !DialoguePairInRange(Maid, Patron) || !MMEAnimationSafety.Owns(Maid, Owner) || !MMEAnimationSafety.Owns(Patron, Owner)
+            Finish(False, "clicked pair changed during closing")
+            Return
+        EndIf
+        If ExpectedTurn == 3 && ActiveTurn == -1 && !reply.IsPlaying() && maidScene == None && patronScene == None
+            Int sourceReady = MMEActorPreparation.GetReadiness(Maid, Owner, MaidPreparation)
+            Int receiverReady = MMEActorPreparation.GetReadiness(Patron, Owner, PatronPreparation)
+            TraceHandoffWait("closing complete | readiness=" + sourceReady + "/" + receiverReady)
+            If sourceReady < 0 || receiverReady < 0 || MMEActorPreparation.SocialBlockReason(Maid, Owner) != "" || MMEActorPreparation.SocialBlockReason(Patron, Owner) != ""
+                Finish(False, "clicked pair unavailable after closing")
+                Return
+            EndIf
+            If sourceReady == 1 && receiverReady == 1 && Patron.GetCurrentPackage() == MMEActorPreparation.HoldPackage()
+                Phase = "offering"
+                Trace("clicked closing and preparation complete | at=" + Utility.GetCurrentRealTime())
+            EndIf
         EndIf
     ElseIf Phase == "offering" && reply.IsPlaying()
         If !MMEAnimationSafety.Owns(Maid, Owner) || !MMEAnimationSafety.Owns(Patron, Owner) || Maid.GetSitState() != 0 || Patron.GetSitState() != 0
@@ -1023,7 +1163,7 @@ Event OnUpdate()
             Return
         EndIf
     ElseIf Phase == "offering"
-        If ((PlayerReceives && ExpectedTurn == 1) || (PlayerSource && ExpectedTurn == 2) || (!PlayerSource && !PlayerReceives && ExpectedTurn == 3)) && ActiveTurn == -1
+        If ((PlayerReceives && ExpectedTurn == 1) || (!PlayerReceives && ExpectedTurn == 3)) && ActiveTurn == -1
             TraceHandoffWait("pose cleanup started")
             Bool maidReset = StopOfferPose()
             Bool patronReset = StopPatronGesture()
@@ -1094,7 +1234,7 @@ Event OnUpdate()
     ScheduleEncounterUpdate()
 EndEvent
 Function ScheduleEncounterUpdate()
-    If Phase == "preparing" || Phase == "settling_offer" || Phase == "ready_offer"
+    If Phase == "clicked_closing" || Phase == "preparing" || Phase == "settling_offer" || Phase == "ready_offer"
         RegisterForSingleUpdate(0.25)
     Else
         RegisterForSingleUpdate(1.0)

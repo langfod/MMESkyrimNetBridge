@@ -1305,7 +1305,7 @@ EndFunction
 ; notification, keeping the immediate UI and generated narration consistent.
 Function NarrateForcedMilkMaidConversion(Actor milkMaid, String conversionMessage) Global
     String settingsFile = "/MMEAlerts/Settings"
-    Bool diagnostic = JsonUtil.GetIntValue(settingsFile, "enableForcedMilkMaidDiagnostic", 0) == 1
+    Bool diagnostic = MMELog.IsDiagnosticEnabled()
     If !IsExtensionsEnabled() || milkMaid == None || conversionMessage == ""
         Return
     EndIf
@@ -1349,7 +1349,7 @@ EndFunction
 
 Function NarrateMilkMaidCurse(Actor milkMaid, String conversionMessage) Global
     String settingsFile = "/MMEAlerts/Settings"
-    Bool diagnostic = JsonUtil.GetIntValue(settingsFile, "enableForcedMilkMaidDiagnostic", 0) == 1
+    Bool diagnostic = MMELog.IsDiagnosticEnabled()
     If !IsExtensionsEnabled() || milkMaid == None || conversionMessage == ""
         Return
     EndIf
@@ -1409,7 +1409,7 @@ Function PlayMilkMaidPlayerLine(String response, Int success, Bool forcedRoute) 
     If forcedRoute
         routeName = "forced"
         enabledKey = "enableForcedMilkMaidNarration"
-        diagnostic = JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableForcedMilkMaidDiagnostic", 0) == 1
+        diagnostic = MMELog.IsDiagnosticEnabled()
     EndIf
     If success != 1 || response == ""
         MMELog.MasterDiagnostic("[MMEAlert SkyrimNet] " + routeName + " Milk Maid player generation failed; no NPC fallback")
@@ -2106,14 +2106,14 @@ Int Function RequestShoutFeederReaction(Actor feeder, Actor drinker, Int request
 EndFunction
 
 ; Dungeon text is optional and never owns sequence state or completion.
-Function NarrateDungeonTrap(Actor subject, String prompt, Bool completed = False) Global
+Function NarrateDungeonTrap(Actor subject, String prompt, Bool completed = False, Int kind = 2) Global
     If subject == None || subject.IsChild() || subject.IsDead() || subject.IsDisabled() || prompt == "" || !IsExtensionsEnabled() || !IsAvailable()
         Return
     EndIf
     If JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) != 1
         Return
     EndIf
-    MMEDungeonTrapReactions.Publish(subject, prompt, completed)
+    MMEDungeonTrapReactions.Publish(subject, prompt, completed, kind)
 EndFunction
 
 Function PublishHiddenArmorTrap(Actor subject, String description) Global

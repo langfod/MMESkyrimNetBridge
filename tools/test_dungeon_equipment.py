@@ -28,12 +28,12 @@ class Equipment(unittest.TestCase):
   self.store.FormListClear=lambda a,k:self.store.lists.update({(a,k):[]})
   self.store.GetStringValue=self.store.GetFloatValue;self.store.SetStringValue=self.store.SetFloatValue
   self.store.UnsetStringValue=self.store.UnsetFloatValue;self.store.UnsetIntValue=self.store.UnsetFloatValue
-  self.ns=dict(Root=lambda:'E.',StorageUtil=self.store,Slots=ActorSnapshot,Math=NS(LogicalAnd=lambda a,b:a&b),Armor=NS(GetMaskForSlot=lambda slot:1<<(slot-30)),
+  self.ns=dict(MMEDungeonTrapReactions=NS(EffectEnabled=lambda *_:bool(self.enabled)),Root=lambda:'E.',StorageUtil=self.store,Slots=ActorSnapshot,Math=NS(LogicalAnd=lambda a,b:a&b),Armor=NS(GetMaskForSlot=lambda slot:1<<(slot-30)),
    MMEAnimationSafety=NS(Owns=lambda a,o:a is not None and a.owner==o,GetOwner=lambda a:a.owner),
    MMEExtensionsNative=NS(GetMovementSlapSession=lambda:self.epoch),MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),
    MMEOStimIntegration=NS(IsActorInScene=lambda a:self.external,IsActorInSexLab=lambda a:False),MMEArmorScript=NS(GetDungeonStripBlockReason=lambda a,i:i.protected),JsonUtil=NS(GetIntValue=lambda *a:self.enabled),
    StringUtil=NS(Find=lambda a,b:a.find(b)),Alarm=lambda *a:self.alarms.append(a))
-  for name,args in [('Current','target,owner'),('Strip','target,owner'),('HasConflict','target,item'),('Restore','target,owner,reason="end"'),('Recover','')]:exec(translate(name,args,SOURCE),self.ns)
+  for name,args in [('Current','target,owner'),('Strip','target,owner,kind=2'),('HasConflict','target,item'),('Restore','target,owner,reason="end"'),('Recover','')]:exec(translate(name,args,SOURCE),self.ns)
  def strip(self):return self.ns['Strip'](self.actor,'trap')
  def restore(self):self.ns['Restore'](self.actor,'trap')
  def test_safe_multislot_item_removed_once_and_restored_without_inventory_change(self):

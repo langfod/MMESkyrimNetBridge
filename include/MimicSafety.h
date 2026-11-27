@@ -281,6 +281,36 @@ inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool develop
 inline bool Eligible(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
     return Check(tag, chest, developer, tracing, false);
 }
+// The ordinary route accepts chest meshes only. Persistent references may be
+// future quest targets even before the quest fills its runtime alias.
+inline bool Ordinary(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool tracing) {
+    if (!chest || chest->IsPersistent() || chest->IsDynamicForm() || (chest->GetLock() && chest->GetLock()->key)) return false;
+    const auto* container = chest->GetBaseObject() ? chest->GetBaseObject()->As<RE::TESObjectCONT>() : nullptr;
+    if (!container || !container->GetModel()) return false;
+    std::string mesh(container->GetModel());
+    auto filename = mesh.substr(mesh.find_last_of("\\/") + 1);
+    std::transform(filename.begin(), filename.end(), filename.begin(), [](unsigned char c){ return static_cast<char>(std::tolower(c)); });
+    if (filename.find("chest") == std::string::npos || filename.find("mimic") != std::string::npos) return false;
+    for (auto type : {RE::ExtraDataType::kLinkedRef, RE::ExtraDataType::kLinkedRefChildren, RE::ExtraDataType::kEnableStateParent, RE::ExtraDataType::kActivateRef, RE::ExtraDataType::kActivateRefChildren}) {
+        if (chest->extraList.HasType(type)) return false;
+    }
+    return Check(tag, chest, false, tracing, true);
+}
+inline void SetPathSprint(RE::StaticFunctionTag*, RE::Actor* actor, bool enabled) {
+    if (!actor || actor->IsPlayerRef()) return;
+    auto handle = actor->GetHandle();
+    SKSE::GetTaskInterface()->AddTask([handle, enabled]() {
+        auto target = handle.get();
+        if (!target) return;
+        auto* factory = RE::IFormFactory::GetFormFactoryByType(RE::FormType::Script);
+        if (!factory) return;
+        std::unique_ptr<RE::TESForm> form(factory->Create());
+        auto* runner = form ? form->As<RE::Script>() : nullptr;
+        if (!runner) return;
+        runner->SetCommand(enabled ? "SetPathSprinting 1" : "SetPathSprinting 0");
+        runner->CompileAndRun(target.get());
+    });
+}
 inline std::string WormReason(RE::StaticFunctionTag* tag, RE::TESObjectREFR* chest, bool developer, bool tracing) {
     auto* data = RE::TESDataHandler::GetSingleton();
     auto* ap = data ? data->LookupForm<RE::TESObjectREFR>(0x317E7D, "AlternatePerspective.esp") : nullptr;
@@ -290,7 +320,7 @@ inline std::string WormReason(RE::StaticFunctionTag* tag, RE::TESObjectREFR* che
     // The exact optional fixture bypasses only ownership, its AP quest alias and location/catalog.
     // Common deletion/type/script/quest checks above still apply.
     if (starter) return "";
-    if (!ApprovedWormReference(chest)) return "reference not in reviewed worm catalog";
+    if (!ApprovedWormReference(chest) && !Eligible(tag, chest, false, false)) return "reference not in reviewed worm catalog";
     auto* cell = chest->GetParentCell();
     bool dungeon = false;
     std::unordered_set<RE::FormID> visited;

@@ -117,7 +117,7 @@ class Tests(unittest.TestCase):
   self.assertEqual([player],played)
   ns['PlayCastMoan'](4);enabled[0]=False;ns['PlayCastMoan'](3)
   self.assertEqual(1,len(played));self.assertEqual(3,len(wind))
-  self.assertLess(Q.index('PlayCastMoan(Tier)'),Q.index('Begin(selected)'))
+  self.assertLess(Q.index('PlayCastMoan(Tier)'),Q.index('relay.Cast(akCaster)'))
 
  def test_ostim_duplicate_end_cannot_abort_or_award_twice(self):
   # Re-enter the opposite callback at the first external call: the actual race
@@ -148,7 +148,7 @@ class Tests(unittest.TestCase):
   self.assertIn('0x0009E1, "MMEAlert.esp"',S)
   self.assertNotIn('ShoutCompatibility',S)
   self.assertIn('MMEShoutBreastfeedingBridge.Begin(akTarget)',Q)
-  self.assertIn('Game.GetCurrentCrosshairRef() as Actor',Q)
+  self.assertIn('relay.Cast(akCaster)',Q)
  def test_user_text_contracts_and_editor_entries(self):
   data=R/'SKSE/Plugins/StorageUtilData/MMEAlerts'
   pools=json.loads((data/'ShoutBreastfeedingNotifications.json').read_text());doc=json.loads((data/'Narration/ShoutBreastfeeding.json').read_text())

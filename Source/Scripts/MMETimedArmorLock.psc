@@ -294,7 +294,19 @@ Bool Function TryLock(Actor target, Armor targetArmor, Float durationDays = -1.0
     ; sink instead observes a real removal and this service restores the piece.
     If !target.IsEquipped(targetArmor)
         StorageUtil.SetIntValue(target, GetGuardKey(), 1)
+        Int epoch = MMEExtensionsNative.GetMovementSlapSession()
         target.EquipItem(targetArmor, False, True)
+        ; NPC equipment changes may arrive on a later frame. Keep the guard until confirmed.
+        Int polls = 0
+        ; Count unpaused time: equipment updates stop during story and inventory menus.
+        While !target.IsEquipped(targetArmor) && polls < 32
+            Utility.Wait(0.25)
+            If epoch != MMEExtensionsNative.GetMovementSlapSession() || GetLockedArmor(target) != targetArmor
+                Return False
+            EndIf
+            polls += 1
+        EndWhile
+        Trace("equip confirmation | actor=" + GetActorName(target) + " | armor=" + targetArmor.GetName() + " | polls=" + polls + " | worn=" + target.IsEquipped(targetArmor))
         StorageUtil.UnsetIntValue(target, GetGuardKey())
     EndIf
     If !target.IsEquipped(targetArmor)
@@ -323,7 +335,7 @@ Bool Function TryLockRegisteredEquip(Actor target, Armor targetArmor) Global
         Return False
     EndIf
     If target != Game.GetPlayer()
-        If JsonUtil.GetIntValue(GetSettingsFile(), "enableArmorTrapNearbyAllies", 1) != 1
+        If !MMEChestTrapTargets.AreNearbyAlliesEnabled(1)
             Trace("automatic NPC lock bypassed by nearby-allies toggle | actor=" + GetActorName(target) + " | armor=" + targetArmor.GetName())
             Return False
         ElseIf MMEChestArmorTrap.IsTrapEquipPending(target, targetArmor)

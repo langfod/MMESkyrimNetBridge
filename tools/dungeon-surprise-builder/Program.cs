@@ -41,6 +41,18 @@ mimicChest.VirtualMachineAdapter.Scripts.Add(new ScriptEntry {Name="MMEDungeonSu
 mod.Containers.Add(mimicChest);
 var tests=new FormList(new FormKey(mod.ModKey,0x802),SkyrimRelease.SkyrimSE) {EditorID="MMEDungeonSurpriseTestChests"};
 mod.FormLists.Add(tests);
+// Dedicated target alias, independent of patron dialogue scenes.
+var quest = new Quest(new FormKey(mod.ModKey,0x820), SkyrimRelease.SkyrimSE) {EditorID="MMEMimicVolunteerTravel",Priority=60,NextAliasID=1,QuestFormVersion=255};
+quest.Aliases.Add(new QuestAlias{ID=0,Name="Destination",Type=QuestAlias.TypeEnum.Reference,Flags=QuestAlias.Flag.Optional | QuestAlias.Flag.AllowReuseInQuest});
+mod.Quests.Add(quest);
+var travel=new Package(new FormKey(mod.ModKey,0x821),SkyrimRelease.SkyrimSE){EditorID="MMEMimicVolunteerSprint",OwnerQuest=new FormLinkNullable<IQuestGetter>(quest.FormKey),DataInputVersion=3,Type=Package.Types.Package,Flags=Package.Flag.PreferredSpeed,PreferredSpeed=Package.Speed.Run,ScheduleHour=-1,ScheduleMinute=-1,ScheduleMonth=-1,ScheduleDate=0,ScheduleDayOfWeek=Package.DayOfWeek.Any};
+travel.Data.Add(0,new PackageDataLocation{Name="Destination",Flags=APackageData.Flag.Public,Location=new LocationTargetRadius{Radius=24,Target=new LocationFallback{Type=LocationTargetRadius.LocationType.AliasForReference,Data=0}}});
+travel.Data.Add(2,new PackageDataBool{Name="No horse",Flags=APackageData.Flag.Public,Data=false});
+travel.ProcedureTree.Add(new PackageBranch{BranchType="Sequence",Root=new PackageRoot{BranchCount=1}});
+var move=new PackageBranch{BranchType="Procedure",ProcedureType="Travel",Flags=PackageBranch.Flag.SuccessCompletesPackage};
+move.DataInputIndices.AddRange(new byte[]{0,2,2});
+travel.ProcedureTree.Add(move);
+mod.Packages.Add(travel);
 var path=Path.Combine(output,mod.ModKey.FileName.String);mod.WriteToBinary(path);
 var check=SkyrimMod.CreateFromBinary(path,SkyrimRelease.SkyrimSE);
 if(check.Containers.Count!=1 || check.Containers.Single().Items.Count!=original.Items.Count || check.IdleAnimations.Count!=8 || check.Activators.Count!=2 || check.Activators.Any(x=>x.VirtualMachineAdapter!.Scripts.Count!=1) || check.FormLists.Single().Items.Count!=0)throw new Exception("Resource roundtrip failed");

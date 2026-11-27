@@ -24,6 +24,7 @@ EndEvent
 
 ; Reinitializes registrations and development helpers after loading a save.
 Event OnPlayerLoadGame()
+    MMETrapArmorDialogue.SyncVendorSwitch()
     MMEDungeonSurprise trap = StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active") as MMEDungeonSurprise
     If trap != None
         trap.Recover()

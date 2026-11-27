@@ -1,5 +1,8 @@
 Scriptname MMEExtensionsNative Hidden
 
+; Returns the saved path, "missing" when no log exists, or empty on failure.
+String Function ExportPapyrusLog() Global Native
+
 String Function Localize(String english) Global Native
 Function ReloadLocalization() Global Native
 String Function GetLocalizationLanguage() Global Native
@@ -97,6 +100,8 @@ Int Function QueueItemAttachment(Actor wearer, Armor item, Int operation, String
 
 ; Native actor-owned playback. Configure renews eligibility; it never converts actors.
 Function ReportMasterLoggingState(Bool enabled, String reason) Global Native
+Bool Function IsBossTrapChest(ObjectReference chest) Global Native
+Function ReportBossChestLoggingSetting(String chestIdentity, Bool enabled) Global Native
 Function ConfigureMovementAudio(Actor target, Int[] choices, Float[] gains, Float[] sneakGains, Int baseRoute, Bool polling, Bool traceEnabled) Global Native
 Function RemoveMovementAudio(Actor target) Global Native
 Int Function GetMovementAudioInstance(Actor target) Global Native
@@ -119,6 +124,8 @@ Int Function GetActorPreparationState(Int requestID) Global Native
 Function ForgetActorPreparation(Int requestID) Global Native
 
 ; Audited static reference plus runtime alias, script, ownership and quest-item guards.
+Bool Function IsOrdinaryMimicChest(ObjectReference chest, Bool tracing = False) Global Native
+Function SetMimicPathSprint(Actor maid, Bool enabled) Global Native
 Bool Function IsSafeMimicChest(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native
 
 String Function GetWormChestBlockReason(ObjectReference chest, Bool developer = False, Bool tracing = False) Global Native

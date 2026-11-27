@@ -37,6 +37,9 @@ Armor Function Resolve(String entry, Int outcome) Global
     If outcome == 3 && parts[0] != MMEChestArmorTrap.MoraPlugin()
         Return None
     EndIf
+    If !Game.IsPluginInstalled(parts[0])
+        Return None
+    EndIf
     Armor item = Game.GetFormFromFile(parts[1] as Int, parts[0]) as Armor
     If item != None && Math.LogicalAnd(item.GetSlotMask(), Armor.GetMaskForSlot(32)) != 0
         Return item
@@ -65,7 +68,7 @@ Actor Function Target(Actor center, Int outcome) Global
     If outcome >= 4
         mode = 10 + outcome
     EndIf
-    Return MMEChestTrapTargets.SelectTarget(center, mode, 1500.0)
+    Return MMEChestTrapTargets.SelectTarget(center, mode)
 EndFunction
 
 Bool Function Available(Actor center, Bool dwemer) Global
@@ -91,6 +94,7 @@ Actor[] Function Prepare(Actor center, Bool dwemer, Bool playerOnly = False, Int
     Actor[] actors = new Actor[7]
     Int count = 0
     Int i = first
+    Bool regional = False
     While i < end
         If Enabled(i, center, dwemer)
             Bool resource = i >= 4
@@ -105,14 +109,22 @@ Actor[] Function Prepare(Actor center, Bool dwemer, Bool playerOnly = False, Int
                     If i >= 4
                         mode = 10 + i
                     EndIf
-                    If MMEChestTrapTargets.IsEligible(Game.GetPlayer(), center, mode, 1500.0)
+                    If MMEChestTrapTargets.IsEligible(Game.GetPlayer(), center, mode)
                         targetActor = Game.GetPlayer()
                     EndIf
                 Else
                     targetActor = Target(center, i)
                 EndIf
             EndIf
-            If targetActor != None
+            Bool preferred = False
+            If first == 0 && end == 4
+                preferred = (i == 2 && dwemer && JsonUtil.GetIntValue("/MMEAlerts/Settings", "preferDwemerInRuins", 1) == 1) || (i == 3 && MMEChestArmorTrap.IsMoraRegion(center) && JsonUtil.GetIntValue("/MMEAlerts/Settings", "preferMoraInRegion", 1) == 1)
+            EndIf
+            If targetActor != None && preferred && !regional
+                count = 0
+                regional = True
+            EndIf
+            If targetActor != None && (!regional || preferred)
                 outcomes[count] = i
                 actors[count] = targetActor
                 count += 1
@@ -174,7 +186,7 @@ Bool Function DispatchPrepared(Actor center, String identity, Bool dwemer, Actor
     If outcome >= 4
         mode = 10 + outcome
     EndIf
-    If !Enabled(outcome, center, dwemer) || !MMEChestTrapTargets.IsEligible(wearer, center, mode, 1500.0)
+    If !Enabled(outcome, center, dwemer) || !MMEChestTrapTargets.IsEligible(wearer, center, mode)
         MMELog.MasterDiagnostic("[MME Armor Pool] prepared victim no longer eligible | actor=" + wearer + " | chest=" + identity)
         Return False
     EndIf
@@ -187,7 +199,7 @@ Bool Function DispatchPrepared(Actor center, String identity, Bool dwemer, Actor
     While count < variants.Length && variants[count] != None
         count += 1
     EndWhile
-    If count == 0 || !MMEChestTrapTargets.IsEligible(wearer, center, 1, 1500.0)
+    If count == 0 || !MMEChestTrapTargets.IsEligible(wearer, center, 1)
         Return False
     EndIf
     Armor item = variants[Utility.RandomInt(0, count - 1)]
@@ -196,7 +208,12 @@ Bool Function DispatchPrepared(Actor center, String identity, Bool dwemer, Actor
         wearer.AddItem(item, 1, True)
     EndIf
     MMEChestArmorTrap.MarkTrapEquip(wearer, item)
-    Return MMETimedArmorLock.TryLock(wearer, item, -1.0, "Balanced Chest Armor")
+    If !MMETimedArmorLock.TryLock(wearer, item, -1.0, "Balanced Chest Armor")
+        MMEChestArmorTrap.ClearTrapEquip(wearer, "equip/lock failed")
+        Return False
+    EndIf
+    MMEChestAttachmentTrap.RegisterTrapWearer(wearer)
+    Return True
 EndFunction
 
 Function PreparationAlarm(String reason, String identity) Global

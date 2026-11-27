@@ -338,6 +338,7 @@ Int papyrusTraceOption
 Int verbosePapyrusTraceOption
 Int regressionOption = -1
 Bool regressionRunning
+Int createBugReportOption
 Int diagnosticRefreshGateOption
 Int diagnosticInstallAuditOption
 Int diagnosticMilkDrinkAuditOption
@@ -493,6 +494,7 @@ Function EnsureDefaults()
     If !JsonUtil.IsPendingSave(SettingsFile) && JsonUtil.GetIntValue(SettingsFile, "initialized", 0) == 0
         JsonUtil.SetIntValue(SettingsFile, "initialized", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableMMEExtensions", 1)
+        MMETrapArmorDialogue.SyncVendorSwitch()
         JsonUtil.SetIntValue(SettingsFile, "enableReactionSounds", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
@@ -1019,6 +1021,7 @@ Function EnsureDefaults()
     EndIf
     If JsonUtil.GetIntValue(SettingsFile, "masterEnableMigration55", 0) == 0
         JsonUtil.SetIntValue(SettingsFile, "enableMMEExtensions", 1)
+        MMETrapArmorDialogue.SyncVendorSwitch()
         JsonUtil.SetIntValue(SettingsFile, "masterEnableMigration55", 1)
         JsonUtil.Save(SettingsFile, False)
     EndIf
@@ -1604,9 +1607,15 @@ Function EnsureDefaults()
     ; Adds independent player-only targeting controls for all three treasure-
     ; chest outcomes. Existing saves retain the established nearby-ally behavior.
     If JsonUtil.GetIntValue(SettingsFile, "chestNearbyAlliesMigration140", 0) == 0
-        JsonUtil.SetIntValue(SettingsFile, "enableArmorTrapNearbyAllies", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableMilkMaidTrapNearbyAllies", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableMilkDrinkTrapNearbyAllies", 1)
+        If !JsonUtil.HasIntValue(SettingsFile, "enableArmorTrapNearbyAllies")
+            JsonUtil.SetIntValue(SettingsFile, "enableArmorTrapNearbyAllies", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableMilkMaidTrapNearbyAllies")
+            JsonUtil.SetIntValue(SettingsFile, "enableMilkMaidTrapNearbyAllies", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableMilkDrinkTrapNearbyAllies")
+            JsonUtil.SetIntValue(SettingsFile, "enableMilkDrinkTrapNearbyAllies", 1)
+        EndIf
         JsonUtil.SetIntValue(SettingsFile, "chestNearbyAlliesMigration140", 1)
         JsonUtil.Save(SettingsFile, False)
     EndIf
@@ -2169,6 +2178,7 @@ Event OnPageReset(String page)
     papyrusTraceOption = -1
     verbosePapyrusTraceOption = -1
     regressionOption = -1
+    createBugReportOption = -1
     diagnosticRefreshGateOption = -1
     diagnosticInstallAuditOption = -1
     diagnosticMilkDrinkAuditOption = -1
@@ -2229,7 +2239,7 @@ EndEvent
 ; Gives every visible setting a short explanation for players and screen readers.
 Event OnOptionHighlight(Int option)
     If TrapMixIndex(option) >= 0
-        SetInfoText(MMELocalization.Text("Share of triggered normal chest traps. Adjusting one balances the others. Only eligible outcomes participate at each chest."))
+        SetInfoText(MMELocalization.Text("Share of triggered chest traps. Adjusting one balances the others. Only eligible outcomes participate at each chest."))
         Return
     EndIf
     If option == dungeonTrapKeyOption && option >= 0
@@ -2413,7 +2423,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Master switch for JSON-backed Living, Parasite and Dwemer treasure-chest armor traps. Default on."))
         Return
     ElseIf option == armorTrapNearbyAlliesOption
-        SetInfoText(MMELocalization.Text("Allow treasure-chest armor traps to select and lock eligible nearby allied female NPCs as well as the player. Turn off for player-only targeting and to prevent new NPC armor locks. Default on."))
+        SetInfoText(MMELocalization.Text("Allow a nearby female follower, friend, or non-hostile Milk Maid to receive a modded armor trap."))
         Return
     ElseIf option == repeatTrapArmorStoriesOption
         SetInfoText(MMELocalization.Text("Replay the category story, sound, and animation whenever a treasure-chest trap successfully equips Living, Parasite, or Dwemer armor. Protective forced re-equips do not count. Default on."))
@@ -2446,7 +2456,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("General armor roll after eligible regional rolls miss. Mora cannot be rolled again inside its home regions. Default 5%, adjustable in 5% steps."))
         Return
     ElseIf option == chestArmorTrapCooldownOption
-        SetInfoText(MMELocalization.Text("Shared cooldown started only after armor is successfully equipped and locked. Default 4 game hours, range 0-24."))
+        SetInfoText(MMELocalization.Text("After any chest trap starts, wait this many game hours before another can trigger. Zero allows back-to-back encounters."))
         Return
     EndIf
     If option == milkMaidCurseMasterOption
@@ -2456,12 +2466,12 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Curated boss chests curse an eligible nearby allied female: convert a non-maid first, otherwise surge an existing maid. Each chest resolves once after a committed curse or missed roll. Default on."))
         Return
     ElseIf option == milkMaidTrapNearbyAlliesOption
-        SetInfoText(MMELocalization.Text("Allow treasure-chest Milk Maid curses to select eligible nearby allied female NPCs as well as the player. Turn off for player-only targeting. Default on."))
+        SetInfoText(MMELocalization.Text("Allow a nearby female follower, friend, or non-hostile Milk Maid to receive the Milk Maid curse or milk surge."))
         Return
     ElseIf option == milkMaidCurseSurgeOption
         SetInfoText(MMELocalization.Text("When no eligible non-Milk Maid remains, the chest curse adds this percentage of an existing maid's maximum milk, allowing overflow. Default 50%; zero disables the surge. Later MME cycles retain normal leak/limit behavior."))
     ElseIf option == dungeonChestMilkMaidChanceOption
-        SetInfoText(MMELocalization.Text("Chance that an eligible dungeon boss chest activation attempts Milk Maid conversion or a milk surge. Default 100%, range 0-100 in 5% steps."))
+        SetInfoText(MMELocalization.Text("Chance to try the curse if no armor trap succeeded. Even at 100%, the curse needs an eligible target."))
         Return
     ElseIf option == regularChestMilkMaidOption
         SetInfoText(MMELocalization.Text("Curated ordinary vanilla and DLC treasure chests can forcibly convert their eligible activator. Merchant, evidence, player-storage, EMPTY and boss containers are excluded. Default on."))
@@ -2473,7 +2483,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("After the conversion trap declines, curated boss and ordinary treasure chests may force one nearby adult humanoid to drink random Succubus, Vampire, or Werewolf milk. Player and allies are prioritized. Default on."))
         Return
     ElseIf option == milkDrinkTrapNearbyAlliesOption
-        SetInfoText(MMELocalization.Text("Allow exotic-milk chest curses to select eligible nearby allied female NPCs as well as the player. Turn off for player-only targeting. Default on."))
+        SetInfoText(MMELocalization.Text("Allow a nearby female follower, friend, or non-hostile Milk Maid to receive a milk drink trap."))
         Return
     ElseIf option == chestMilkTrapChanceOption
         SetInfoText(MMELocalization.Text("Chance per eligible chest activation. A failed roll does not start the shared cooldown. Default 33%, range 0-100 in 5% steps."))
@@ -2500,7 +2510,7 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Enable Skyrim.Net reactions for Extensions forced-conversion and curse routes, including non-chest sources. Skyrim.Net remains optional."))
         Return
     ElseIf option == chestCurseNarrationOption
-        SetInfoText(MMELocalization.Text("One playful Skyrim.Net reaction after a chest's magical Milk Maid conversion or milk surge. Default on; requires Enable Skyrim.Net Narration. Notifications and stories remain separate. Skyrim.Net is optional."))
+        SetInfoText(MMELocalization.Text("One playful Skyrim.Net reaction after a chest's magical Milk Maid conversion or milk surge. Requires Narrate Milk Maid Creation & Curses under Trap Targets & Effects."))
         Return
     ElseIf option == forcedMilkMaidDiagnosticOption
         SetInfoText(MMELocalization.Text("Enable detailed diagnostics for Extensions forced-conversion and curse routes. Routine Papyrus footprints still use the master Papyrus logging toggle."))
@@ -2953,6 +2963,8 @@ Event OnOptionHighlight(Int option)
         SetInfoText(MMELocalization.Text("Show short audit results as in-game notifications. Enabled by default."))
     ElseIf option == papyrusTraceOption
         SetInfoText(MMELocalization.Text("Record useful feature milestones, state changes, and rejection reasons in Papyrus.0.log. Logging is off by default and does not control gameplay."))
+    ElseIf option == createBugReportOption
+        SetInfoText(MMELocalization.Text("Turn on Papyrus Logging and Verbose Papyrus Logging. Close the menu and reproduce the bug. Return here and select Create Bug Report. Attach the saved file to your report."))
     ElseIf option == verbosePapyrusTraceOption
         SetInfoText(MMELocalization.Text("Record high-volume audit, timing, animation, API, lookup, and transaction details. Enable only while reproducing a problem. Requires Papyrus Logging."))
     ElseIf option == diagnosticRefreshGateOption
@@ -3361,6 +3373,7 @@ Event OnOptionSelect(Int option)
     If option == masterEnableOption
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableMMEExtensions", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableMMEExtensions", value)
+        MMETrapArmorDialogue.SyncVendorSwitch()
         SetToggleOptionValue(option, value == 1)
         JsonUtil.Save(SettingsFile, False)
         SendModEvent("MMEExtensions_RosterSettings")
@@ -3538,6 +3551,17 @@ Event OnOptionSelect(Int option)
             String suiteResult = MMERegressionTests.RunAll()
             regressionRunning = False
             Debug.MessageBox(suiteResult)
+        EndIf
+    ElseIf option == createBugReportOption
+        MMELog.MasterDiagnostic("[MME Bug Report] Export requested")
+        String reportPath = MMEExtensionsNative.ExportPapyrusLog()
+        If reportPath == "missing"
+            Debug.MessageBox(MMELocalization.Text("No Papyrus log found. Enable Skyrim Papyrus logging in Skyrim.ini, restart Skyrim, and reproduce the bug first."))
+        ElseIf reportPath == ""
+            Debug.MessageBox(MMELocalization.Text("Could not export the Papyrus log. Check the SKSE log for details."))
+        Else
+            MMELog.MasterDiagnostic("[MME Bug Report] Export saved")
+            Debug.MessageBox(MMELocalization.Text("Bug report saved. Attach this file when reporting the issue.") + "\n\n" + reportPath)
         EndIf
     ElseIf option == verbosePapyrusTraceOption
         Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableVerbosePapyrusLogging", 0)
@@ -5856,26 +5880,39 @@ Int[] trapMixOptions
 
 String[] Function TrapSections()
     String[] labels = new String[6]
-    labels[0] = MMELocalization.Text("Mimics & Worms")
+    labels[0] = MMELocalization.Text("Mimics")
     labels[1] = MMELocalization.Text("Armor Attachments")
     labels[2] = MMELocalization.Text("Modded Armor")
     labels[3] = MMELocalization.Text("Milk Maid Curse")
     labels[4] = MMELocalization.Text("Milk Drink")
-    labels[5] = MMELocalization.Text("Boss Chests")
+    labels[5] = MMELocalization.Text("Dungeon Worms")
     Return labels
 EndFunction
 
 Function DrawTrapsPage()
+    MMEDungeonTrapReactions.MigrateEffects()
+    If trapSection < 0 || trapSection >= 6
+        trapSection = 0
+    EndIf
+    MMEChestTrapTargets.EnsureSettings()
     If !JsonUtil.HasIntValue(SettingsFile, "trapMilkFullnessBonusPercent")
         JsonUtil.SetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", 100)
     EndIf
     EnsureMoraDefaults()
-    AddHeaderOption(MMELocalization.Text("Chest Traps"))
-    AddToggleOptionST("PoolEnabled", MMELocalization.Text("Enable Chest Traps"), JsonUtil.GetIntValue(SettingsFile, "enableChestEventPool", 1) == 1)
-    AddSliderOptionST("PoolChance", MMELocalization.Text("Normal Chest Trap Chance"), JsonUtil.GetIntValue(SettingsFile, "chestEventPoolChance", 10), "{0}%")
+    AddHeaderOption(MMELocalization.Text("Chest Types"))
+    AddToggleOptionST("enableNormalChestTraps", MMELocalization.Text("Normal Chests"), MMEChestEventPool.ChestEnabled(False))
+    AddToggleOptionST("enableBossChestTraps", MMELocalization.Text("Boss Chests"), MMEChestEventPool.ChestEnabled(True))
+    AddSliderOptionST("PoolChance", MMELocalization.Text("Chest Trap Chance"), JsonUtil.GetIntValue(SettingsFile, "chestEventPoolChance", 10), "{0}%")
     AddToggleOptionST("PoolBonus", MMELocalization.Text("First-Time Player Bonus"), JsonUtil.GetIntValue(SettingsFile, "enableChestPoolFirstBonus", 1) == 1)
     AddSliderOptionST("TrapFullnessBonus", MMELocalization.Text("Milk Fullness Chance Bonus"), JsonUtil.GetIntValue(SettingsFile, "trapMilkFullnessBonusPercent", 100), "{0}%")
-    AddHeaderOption(MMELocalization.Text("Normal Chest Trap Mix"))
+    AddHeaderOption(MMELocalization.Text("Trap Targets & Effects"))
+    AddToggleOptionST("enableTrapPlayerTarget", MMELocalization.Text("Target Player"), JsonUtil.GetIntValue(SettingsFile, "enableTrapPlayerTarget", 1) == 1)
+    AddToggleOptionST("enableTrapAllies", MMELocalization.Text("Target Nearby Allies"), MMEChestTrapTargets.AreNearbyAlliesEnabled(1))
+    AddSliderOptionST("TrapAllyRange", MMELocalization.Text("Nearby Ally Range"), MMEChestTrapTargets.AllyRange(), "{0}", TrapSettingFlags("enableTrapAllies"))
+    AddToggleOptionST("DungeonConversion", MMELocalization.Text("Traps Can Create Milk Maids"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapConversion", 1) == 1)
+    forcedMilkMaidNarrationOption = AddToggleOption(MMELocalization.Text("Narrate Milk Maid Creation & Curses"), JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidNarration", 1) == 1)
+    chestArmorTrapCooldownOption = AddSliderOption(MMELocalization.Text("Trap Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "chestArmorTrapCooldownHours", 4.0), MMELocalization.Text("{0} game hours"))
+    AddHeaderOption(MMELocalization.Text("Chest Trap Mix"))
     Int[] preferences = MMEChestEventPool.MixWeights()
     trapMixEnabled = new Bool[5]
     Bool[] installed = new Bool[4]
@@ -5889,7 +5926,7 @@ Function DrawTrapsPage()
         family += 1
     EndWhile
     trapMixEnabled[0] = trapMixEnabled[0] && JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap", 1) == 1
-    trapMixEnabled[1] = JsonUtil.GetIntValue(SettingsFile, "enableMilkMaidCurseTrap", 1) == 1 && JsonUtil.GetIntValue(SettingsFile, "enableRegularChestMilkMaid", 1) == 1
+    trapMixEnabled[1] = JsonUtil.GetIntValue(SettingsFile, "enableMilkMaidCurseTrap", 1) == 1
     trapMixEnabled[2] = JsonUtil.GetIntValue(SettingsFile, "enableChestMilkTrap", 1) == 1 && MMEChestMilkTrap.SelectExoticMilk() != None
     trapMixEnabled[3] = JsonUtil.GetIntValue(SettingsFile, "enableDungeonWorm", 1) == 1 && MMEChestEventPool.ResourcesAvailable()
     trapMixEnabled[4] = MMEArmorTrapPool.Enabled(4, None, False) || MMEArmorTrapPool.Enabled(5, None, False) || MMEArmorTrapPool.Enabled(6, None, False)
@@ -5902,34 +5939,33 @@ Function DrawTrapsPage()
     trapMixOptions[2] = AddSliderOption(MMELocalization.Text("Milk Drink"), weights[2], "{0}%", MixSliderFlags(2))
     SetCursorPosition(1)
     String[] sections = TrapSections()
-    AddMenuOptionST("TrapConfigure", MMELocalization.Text("Configure"), sections[trapSection])
+    AddMenuOptionST("TrapConfigure", MMELocalization.Text("Trap Settings"), sections[trapSection])
     AddHeaderOption(sections[trapSection])
     If trapSection == 0
-        AddToggleOptionST("PoolWorm", MMELocalization.Text("Dungeon Worm Surprises"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonWorm", 1) == 1)
-        AddToggleOptionST("PoolMimic", MMELocalization.Text("Mimic Surprises"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonMimic", 1) == 1)
-        AddSliderOptionST("MimicChance", MMELocalization.Text("Mimic Surprise Chance"), JsonUtil.GetIntValue(SettingsFile, "dungeonMimicChance", 10), "{0}%")
-        AddToggleOptionST("DungeonQTE", MMELocalization.Text("Escape QTE"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapQTE", 0) == 1)
-        dungeonTrapKeyOption = AddKeyMapOption(MMELocalization.Text("Escape Button"), JsonUtil.GetIntValue(SettingsFile, "dungeonTrapEscapeKey", 17))
-        AddToggleOptionST("DungeonMilk", MMELocalization.Text("Trap Milk Effects"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapMilk", 1) == 1)
-        AddToggleOptionST("DungeonConversion", MMELocalization.Text("Traps Can Create Milk Maids"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapConversion", 1) == 1)
-        AddToggleOptionST("DungeonStories", MMELocalization.Text("Mimic & Worm Stories"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStories", 1) == 1)
-        AddToggleOptionST("DungeonNotifications", MMELocalization.Text("Trap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNotifications", 1) == 1)
-        AddToggleOptionST("DungeonStripping", MMELocalization.Text("Mimic & Worm Stripping"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStripping", 1) == 1)
-        AddToggleOptionST("DungeonNarration", MMELocalization.Text("Capture Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1) == 1)
-        AddToggleOptionST("DungeonReleaseNarration", MMELocalization.Text("Release Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", 0) == 1)
+        AddToggleOptionST("PoolMimic", MMELocalization.Text("Enable Mimics"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonMimic", 1) == 1)
+        AddToggleOptionST("mimicShoutTransform", MMELocalization.Text("Shout Can Transform Chests"), JsonUtil.GetIntValue(SettingsFile, "mimicShoutTransform", 1) == 1)
+        AddSliderOptionST("ShoutTransformChance", MMELocalization.Text("Shout Transformation Chance"), JsonUtil.GetIntValue(SettingsFile, "mimicShoutChance", 30), "{0}%", TrapSettingFlags("mimicShoutTransform"))
+        AddToggleOptionST("mimicRoomWarning", MMELocalization.Text("Warn When a Mimic Is Nearby"), JsonUtil.GetIntValue(SettingsFile, "mimicRoomWarning", 1) == 1)
+        If MMEMimicPlacement.ExternalEnabled("omnoms-mimics", "GR_MimicPlacer.esp") || MMEMimicPlacement.ExternalEnabled("oshit-mimics", "O Skyrim Has Insane Traps.esp")
+            AddSliderOptionST("ExternalMimicShare", MMELocalization.Text("MME Share of External Mimics"), JsonUtil.GetIntValue(SettingsFile, "externalMimicShare", 50), "{0}%")
+        Else
+            AddSliderOptionST("MimicChance", MMELocalization.Text("Mimic Surprise Chance"), JsonUtil.GetIntValue(SettingsFile, "dungeonMimicChance", 50), "{0}%")
+        EndIf
+    AddToggleOptionST("mimicVolunteer", MMELocalization.Text("Milk Maids Investigate Revealed Mimics"), JsonUtil.GetIntValue(SettingsFile, "mimicVolunteer", 1) == 1, TrapSettingFlags("enableTrapAllies"))
         AddTextOptionST("RestoreMimicChests", MMELocalization.Text("Restore Mimic Chests"), MMELocalization.Text("Run"))
+        DrawTrapEffects(2)
     ElseIf trapSection == 1
-        AddToggleOptionST("HiddenArmor", MMELocalization.Text("Hidden Armor Traps"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTraps", 1) == 1)
+        AddToggleOptionST("HiddenArmor", MMELocalization.Text("Enable Armor Attachment Traps"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTraps", 1) == 1)
         AddToggleOptionST("HiddenLiving", MMELocalization.Text("Living Attachments"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap4", 1) == 1)
         AddToggleOptionST("HiddenParasite", MMELocalization.Text("Parasite Attachments"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap5", 1) == 1)
         AddToggleOptionST("HiddenDwemer", MMELocalization.Text("Dwemer Attachments"), JsonUtil.GetIntValue(SettingsFile, "enableHiddenArmorTrap6", 1) == 1)
+        DrawTrapEffects(3)
     ElseIf trapSection == 2
-        chestArmorTrapOption = AddToggleOption(MMELocalization.Text("Enable Trap Armor Chest"), JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap", 1) == 1)
+        chestArmorTrapOption = AddToggleOption(MMELocalization.Text("Enable Modded Armor Traps"), JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap", 1) == 1)
         Int armorTrapFlags = OPTION_FLAG_NONE
         If JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap", 1) != 1
             armorTrapFlags = OPTION_FLAG_DISABLED
         EndIf
-        armorTrapNearbyAlliesOption = AddToggleOption(MMELocalization.Text("Armor Traps Target Nearby Allies"), JsonUtil.GetIntValue(SettingsFile, "enableArmorTrapNearbyAllies", 1) == 1, armorTrapFlags)
         repeatTrapArmorStoriesOption = AddToggleOption(MMELocalization.Text("Repeat Trap Armor Stories"), JsonUtil.GetIntValue(SettingsFile, "enableRepeatTrapArmorStories", 1) == 1, armorTrapFlags)
         If !installed[0]
             AddTextOption(MMELocalization.Text("Living Armor Traps"), MMELocalization.Text("Armor mod unavailable"), OPTION_FLAG_DISABLED)
@@ -5961,44 +5997,65 @@ Function DrawTrapsPage()
             moraTrapFlags = OPTION_FLAG_DISABLED
         EndIf
         moraArmorOutsideRegionOption = AddToggleOption(MMELocalization.Text("Mora Armor Outside Region"), JsonUtil.GetIntValue(SettingsFile, "enableMoraArmorOutsideRegion", 0) == 1, moraTrapFlags)
-        chestArmorTrapCooldownOption = AddSliderOption(MMELocalization.Text("Armor Trap Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "chestArmorTrapCooldownHours", 4.0), MMELocalization.Text("{0} game hours"), armorTrapFlags)
+        AddToggleOptionST("preferDwemerInRuins", MMELocalization.Text("Prefer Dwemer Armor in Dwemer Ruins"), JsonUtil.GetIntValue(SettingsFile, "preferDwemerInRuins", 1) == 1, dwemerTrapFlags)
+        AddToggleOptionST("preferMoraInRegion", MMELocalization.Text("Prefer Mora Armor in Solstheim & Apocrypha"), JsonUtil.GetIntValue(SettingsFile, "preferMoraInRegion", 1) == 1, moraTrapFlags)
     ElseIf trapSection == 3
         milkMaidCurseMasterOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Curse Trap"), JsonUtil.GetIntValue(SettingsFile, "enableMilkMaidCurseTrap", 1) == 1)
         Int curseFlags = OPTION_FLAG_NONE
         If JsonUtil.GetIntValue(SettingsFile, "enableMilkMaidCurseTrap", 1) != 1
             curseFlags = OPTION_FLAG_DISABLED
         EndIf
-        milkMaidTrapNearbyAlliesOption = AddToggleOption(MMELocalization.Text("Milk Maid Curse Targets Nearby Allies"), JsonUtil.GetIntValue(SettingsFile, "enableMilkMaidTrapNearbyAllies", 1) == 1, curseFlags)
         milkMaidCurseSurgeOption = AddSliderOption(MMELocalization.Text("Existing Maid Curse: Added Milk"), JsonUtil.GetIntValue(SettingsFile, "milkMaidCurseSurgePercent", 50), MMELocalization.Text("{0}% of capacity"), curseFlags)
-        regularChestMilkMaidOption = AddToggleOption(MMELocalization.Text("Regular Chests"), JsonUtil.GetIntValue(SettingsFile, "enableRegularChestMilkMaid", 1) == 1, curseFlags)
         forcedMilkMaidNotificationOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidNotification", 1) == 1)
         forcedMilkMaidLactacidStoryOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Stories"), JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidStory", 1) == 1)
-        forcedMilkMaidNarrationOption = AddToggleOption(MMELocalization.Text("Enable Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidNarration", 1) == 1)
         Int chestNarrationFlags = curseFlags
         If JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidNarration", 1) != 1
             chestNarrationFlags = OPTION_FLAG_DISABLED
         EndIf
-        chestCurseNarrationOption = AddToggleOption(MMELocalization.Text("Enable Chest Curse Narration"), JsonUtil.GetIntValue(SettingsFile, "enableChestCurseNarration", 1) == 1, chestNarrationFlags)
-        forcedMilkMaidDiagnosticOption = AddToggleOption(MMELocalization.Text("Enable Milk Maid Diagnostics"), JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidDiagnostic", 0) == 1)
+        chestCurseNarrationOption = AddToggleOption(MMELocalization.Text("Narrate Chest Curses"), JsonUtil.GetIntValue(SettingsFile, "enableChestCurseNarration", 1) == 1, chestNarrationFlags)
     ElseIf trapSection == 4
-        chestMilkTrapOption = AddToggleOption(MMELocalization.Text("Enable Exotic Milk Trap"), JsonUtil.GetIntValue(SettingsFile, "enableChestMilkTrap", 1) == 1)
+        chestMilkTrapOption = AddToggleOption(MMELocalization.Text("Enable Milk Drink Traps"), JsonUtil.GetIntValue(SettingsFile, "enableChestMilkTrap", 1) == 1)
         Int chestMilkTrapFlags = OPTION_FLAG_NONE
         If JsonUtil.GetIntValue(SettingsFile, "enableChestMilkTrap", 1) != 1
             chestMilkTrapFlags = OPTION_FLAG_DISABLED
         EndIf
-        milkDrinkTrapNearbyAlliesOption = AddToggleOption(MMELocalization.Text("Milk Drink Curse Targets Nearby Allies"), JsonUtil.GetIntValue(SettingsFile, "enableMilkDrinkTrapNearbyAllies", 1) == 1, chestMilkTrapFlags)
-        chestMilkTrapCooldownOption = AddSliderOption(MMELocalization.Text("Base Cooldown"), JsonUtil.GetFloatValue(SettingsFile, "chestMilkTrapCooldownHours", 1.0), MMELocalization.Text("{0} game hours"), chestMilkTrapFlags)
-        chestMilkTrapVariationOption = AddSliderOption(MMELocalization.Text("Random Variation"), JsonUtil.GetFloatValue(SettingsFile, "chestMilkTrapCooldownVariation", 0.0), MMELocalization.Text("+/- {0} game hours"), chestMilkTrapFlags)
         chestMilkTrapNotificationOption = AddToggleOption(MMELocalization.Text("Chest Drink Notification"), JsonUtil.GetIntValue(SettingsFile, "enableChestMilkTrapNotification", 1) == 1, chestMilkTrapFlags)
         chestMilkTrapNarrationOption = AddToggleOption(MMELocalization.Text("Skyrim.Net Narration"), JsonUtil.GetIntValue(SettingsFile, "enableChestMilkTrapNarration", 1) == 1, chestMilkTrapFlags)
-    Else
-        dwemerRuinArmorTrapChanceOption = AddSliderOption(MMELocalization.Text("Boss: Dwemer Ruin Chance"), JsonUtil.GetIntValue(SettingsFile, "dwemerRuinArmorTrapChance", 25), "{0}%", TrapSettingFlags("enableDwemerArmorChestTrap", "enableChestArmorTrap"))
-        moraRegionArmorTrapChanceOption = AddSliderOption(MMELocalization.Text("Boss: Solstheim / Apocrypha Chance"), JsonUtil.GetIntValue(SettingsFile, "moraRegionArmorTrapChance", 25), "{0}%", TrapSettingFlags("enableMoraArmorChestTrap", "enableChestArmorTrap"))
-        chestArmorTrapChanceOption = AddSliderOption(MMELocalization.Text("Boss: General Armor Chance"), JsonUtil.GetIntValue(SettingsFile, "chestArmorTrapChance", 5), "{0}%", TrapSettingFlags("enableChestArmorTrap"))
-        chestMilkTrapChanceOption = AddSliderOption(MMELocalization.Text("Boss: Milk Drink Chance"), JsonUtil.GetIntValue(SettingsFile, "chestMilkTrapChance", 33), "{0}%", TrapSettingFlags("enableChestMilkTrap"))
-        dungeonChestMilkMaidOption = AddToggleOption(MMELocalization.Text("Boss Chests"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonChestMilkMaid", 1) == 1, TrapSettingFlags("enableMilkMaidCurseTrap"))
-        dungeonChestMilkMaidChanceOption = AddSliderOption(MMELocalization.Text("Boss Chest Chance"), JsonUtil.GetIntValue(SettingsFile, "dungeonChestMilkMaidChance", 100), "{0}%", TrapSettingFlags("enableDungeonChestMilkMaid", "enableMilkMaidCurseTrap"))
+    ElseIf trapSection == 5
+        AddToggleOptionST("PoolWorm", MMELocalization.Text("Enable Dungeon Worms"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonWorm", 1) == 1)
+        DrawTrapEffects(1)
     EndIf
+EndFunction
+
+Function DrawTrapEffects(Int kind)
+    AddHeaderOption(MMELocalization.Text("Encounter Effects"))
+    If kind != 3
+        AddToggleOptionST("DungeonMilk", MMELocalization.Text("Milk Effects"), MMEDungeonTrapReactions.EffectEnabled(kind, "Milk", 1))
+    EndIf
+    AddToggleOptionST("DungeonStories", MMELocalization.Text("Stories"), MMEDungeonTrapReactions.EffectEnabled(kind, "Stories", 1))
+    If kind != 3
+        AddToggleOptionST("DungeonNotifications", MMELocalization.Text("Notifications"), MMEDungeonTrapReactions.EffectEnabled(kind, "Notifications", 1))
+    EndIf
+    If kind != 3
+        AddToggleOptionST("DungeonStripping", MMELocalization.Text("Stripping"), MMEDungeonTrapReactions.EffectEnabled(kind, "Stripping", 1))
+    EndIf
+    If kind == 3
+        AddToggleOptionST("DungeonNarration", MMELocalization.Text("Skyrim.Net Narration"), MMEDungeonTrapReactions.EffectEnabled(kind, "Narration", 1))
+    Else
+        AddToggleOptionST("DungeonNarration", MMELocalization.Text("Skyrim.Net Narration on Capture"), MMEDungeonTrapReactions.EffectEnabled(kind, "Narration", 1))
+    EndIf
+    If kind != 3
+        AddToggleOptionST("DungeonReleaseNarration", MMELocalization.Text("Skyrim.Net Narration on Release"), MMEDungeonTrapReactions.EffectEnabled(kind, "ReleaseNarration", 0))
+    EndIf
+EndFunction
+
+Int Function TrapEffectKind()
+    If trapSection == 1
+        Return 3
+    ElseIf trapSection == 5
+        Return 1
+    EndIf
+    Return 2
 EndFunction
 
 Int Function MixSliderFlags(Int category)
@@ -6428,6 +6485,7 @@ Function DrawTroubleshootPage()
         verboseTraceFlags = OPTION_FLAG_DISABLED
     EndIf
     verbosePapyrusTraceOption = AddToggleOption(MMELocalization.Text("Verbose Papyrus Logging"), JsonUtil.GetIntValue(SettingsFile, "enableVerbosePapyrusLogging", 0) == 1, verboseTraceFlags)
+    createBugReportOption = AddTextOption(MMELocalization.Text("Create Bug Report"), MMELocalization.Text("EXPORT"))
     AddHeaderOption(MMELocalization.Text("Narration JSON"))
     narrationReloadOption = AddTextOption(MMELocalization.Text("Reload Narration JSON"), MMELocalization.Text("RELOAD"))
     narrationImportOption = AddTextOption(MMELocalization.Text("Import Legacy Narration"), MMELocalization.Text("IMPORT"))
@@ -6780,7 +6838,203 @@ State PoolWorm
         ForcePageReset()
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Allow a dungeon worm to guard an eligible normal chest."))
+        SetInfoText(MMELocalization.Text("Allow a dungeon worm to guard an eligible chest."))
+    EndEvent
+EndState
+
+State includeOrdinaryChests
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "includeOrdinaryChests", 1)
+        JsonUtil.SetIntValue(SettingsFile, "includeOrdinaryChests", value)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "includeOrdinaryChests", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Include eligible ordinary and boss chests. Quest-linked, scripted, keyed and owned chests stay untouched."))
+    EndEvent
+EndState
+
+State mimicRoomWarning
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "mimicRoomWarning", 1)
+        JsonUtil.SetIntValue(SettingsFile, "mimicRoomWarning", value)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "mimicRoomWarning", 1)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Warn once when an MME mimic is placed in your current area."))
+    EndEvent
+EndState
+
+State mimicShoutTransform
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "mimicShoutTransform", 1)
+        JsonUtil.SetIntValue(SettingsFile, "mimicShoutTransform", value)
+        SetToggleOptionValueST(value == 1)
+        ForcePageReset()
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "mimicShoutTransform", 1)
+        SetToggleOptionValueST(True)
+        ForcePageReset()
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Milk Chorus can transform one eligible chest per minute."))
+    EndEvent
+EndState
+
+State BossWormChance
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "bossWormChance", 10))
+        SetSliderDialogDefaultValue(10.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "bossWormChance", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(value, "{0}%")
+    EndEvent
+    Event OnDefaultST()
+        OnSliderAcceptST(10.0)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Worms and attachments are tried once per eligible boss chest, in random order, before armor, curse and drink. Zero skips this trap."))
+    EndEvent
+EndState
+
+State BossAttachmentChance
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "bossAttachmentChance", 10))
+        SetSliderDialogDefaultValue(10.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "bossAttachmentChance", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(value, "{0}%")
+    EndEvent
+    Event OnDefaultST()
+        OnSliderAcceptST(10.0)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Worms and attachments are tried once per eligible boss chest, in random order, before armor, curse and drink. Zero skips this trap."))
+    EndEvent
+EndState
+
+State ShoutTransformChance
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "mimicShoutChance", 30))
+        SetSliderDialogDefaultValue(30.0)
+        SetSliderDialogRange(0.0, 100.0)
+        SetSliderDialogInterval(5.0)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "mimicShoutChance", value as Int)
+        SetSliderOptionValueST(value, "{0}%")
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Chance per eligible shout. A successful or failed roll starts a 60-second cooldown."))
+    EndEvent
+EndState
+
+State enableTrapPlayerTarget
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableTrapPlayerTarget", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableTrapPlayerTarget", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableTrapPlayerTarget", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Include the player when eligible. Turn off to open chests or reveal mimics for allies without becoming the target."))
+    EndEvent
+EndState
+
+State enableTrapAllies
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableTrapAllies", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableTrapAllies", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableTrapAllies", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Allow eligible nearby female followers, friends and non-hostile Milk Maids to be targeted."))
+    EndEvent
+EndState
+
+State enableNormalChestTraps
+    Event OnSelectST()
+        Int value = 1
+        If MMEChestEventPool.ChestEnabled(False)
+            value = 0
+        EndIf
+        JsonUtil.SetIntValue(SettingsFile, "enableNormalChestTraps", value)
+        JsonUtil.SetIntValue(SettingsFile, "includeOrdinaryChests", JsonUtil.GetIntValue(SettingsFile, "enableNormalChestTraps", 1))
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableNormalChestTraps", 1)
+        JsonUtil.SetIntValue(SettingsFile, "includeOrdinaryChests", JsonUtil.GetIntValue(SettingsFile, "enableNormalChestTraps", 1))
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Allow traps on normal chests."))
+    EndEvent
+EndState
+
+State enableBossChestTraps
+    Event OnSelectST()
+        Int value = 1
+        If MMEChestEventPool.ChestEnabled(True)
+            value = 0
+        EndIf
+        JsonUtil.SetIntValue(SettingsFile, "enableBossChestTraps", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableBossChestTraps", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Allow traps on boss chests."))
+    EndEvent
+EndState
+
+State mimicVolunteer
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "mimicVolunteer", 1)
+        JsonUtil.SetIntValue(SettingsFile, "mimicVolunteer", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "mimicVolunteer", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("One nearby non-hostile Milk Maid can volunteer for a revealed mimic, even if she is not a follower."))
     EndEvent
 EndState
 
@@ -6826,7 +7080,29 @@ State PoolChance
         SetSliderOptionValueST(value, "{0}%")
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("One roll per normal chest. Eligible Armor, Curse, Milk Drink and Worm categories are chosen equally before the selected victim's Milk Fullness Chance Bonus. Boss chests keep their category sliders; region and eligibility restrictions still apply. The first-time player bonus bypasses this percentage once."))
+        SetInfoText(MMELocalization.Text("Normal and boss chests use this chance and the Chest Trap Mix. Only eligible outcomes participate. Milk fullness can increase this chance. The first-time player bonus bypasses the roll once."))
+    EndEvent
+EndState
+
+State TrapAllyRange
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(MMEChestTrapTargets.AllyRange())
+        SetSliderDialogDefaultValue(2000)
+        SetSliderDialogRange(0, 5000)
+        SetSliderDialogInterval(100)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "nearbyTrapAllyRange", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(MMEChestTrapTargets.AllyRange(), "{0}")
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "nearbyTrapAllyRange", 2000)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(2000, "{0}")
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("How far chest traps look for nearby allies. At 0, only the opener can qualify. Excludes mimics."))
     EndEvent
 EndState
 
@@ -6856,10 +7132,27 @@ State TrapFullnessBonus
     EndEvent
 EndState
 
+State ExternalMimicShare
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "externalMimicShare", 50))
+        SetSliderDialogDefaultValue(50)
+        SetSliderDialogRange(0, 100)
+        SetSliderDialogInterval(5)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        JsonUtil.SetIntValue(SettingsFile, "externalMimicShare", value as Int)
+        JsonUtil.Save(SettingsFile, False)
+        SetSliderOptionValueST(value, "{0}%")
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Chance to use an MME encounter at a new eligible external mimic. At 0% all stay with their original mod."))
+    EndEvent
+EndState
+
 State MimicChance
     Event OnSliderOpenST()
-        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "dungeonMimicChance", 10))
-        SetSliderDialogDefaultValue(10.0)
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "dungeonMimicChance", 50))
+        SetSliderDialogDefaultValue(50.0)
         SetSliderDialogRange(0.0, 100.0)
         SetSliderDialogInterval(5.0)
     EndEvent
@@ -6878,31 +7171,34 @@ State DungeonQTE
         JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapQTE", value)
         JsonUtil.Save(SettingsFile, False)
         SetToggleOptionValueST(value == 1)
+        ForcePageReset()
     EndEvent
     Event OnDefaultST()
         JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapQTE", 0)
         JsonUtil.Save(SettingsFile, False)
         SetToggleOptionValueST(False)
+        ForcePageReset()
     EndEvent
     Event OnHighlightST()
         SetInfoText(MMELocalization.Text("Off: release automatically after ten seconds. On: tap your Escape Button five times to leave early. Followers always release automatically."))
     EndEvent
 EndState
 
+Function WriteTrapEffect(String effect, Bool enabled)
+    Int kind = TrapEffectKind()
+    JsonUtil.SetIntValue(SettingsFile, MMEDungeonTrapReactions.EffectKey(kind, effect), enabled as Int)
+    JsonUtil.Save(SettingsFile, False)
+    SetToggleOptionValueST(enabled)
+    MMELog.MasterDiagnostic("[MME Trap Settings] changed | kind=" + kind + " | effect=" + effect + " | enabled=" + enabled)
+EndFunction
+
 State DungeonMilk
     Event OnSelectST()
-        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapMilk", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapMilk", value)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(value == 1)
+        Bool enabled = !MMEDungeonTrapReactions.EffectEnabled(TrapEffectKind(), "Milk", 1)
+        WriteTrapEffect("Milk", enabled)
     EndEvent
     Event OnDefaultST()
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapMilk", 1)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(True)
-    EndEvent
-    Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Drain registered Milk Maids during the hold and apply MME post-milking effects after release. Interrupted encounters do not receive completion effects."))
+        WriteTrapEffect("Milk", True)
     EndEvent
 EndState
 
@@ -6919,90 +7215,57 @@ State DungeonConversion
         SetToggleOptionValueST(True)
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Allow eligible adult women to become Milk Maids during creature encounters. Respects the Milk Maid Curse toggle and existing maid slots."))
+        SetInfoText(MMELocalization.Text("Allow eligible chest trap targets to become Milk Maids. Existing Milk Maids can still receive a milk surge when this is off."))
     EndEvent
 EndState
 
 State DungeonStories
     Event OnSelectST()
-        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStories", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStories", value)
-        SetToggleOptionValueST(value == 1)
+        Bool enabled = !MMEDungeonTrapReactions.EffectEnabled(TrapEffectKind(), "Stories", 1)
+        WriteTrapEffect("Stories", enabled)
     EndEvent
     Event OnDefaultST()
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStories", 1)
-        SetToggleOptionValueST(True)
-    EndEvent
-    Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Two naughty chapters: caught, then caught your breath. Mimic and worm stories pause the game for you or an NPC."))
+        WriteTrapEffect("Stories", True)
     EndEvent
 EndState
 
 State DungeonNotifications
     Event OnSelectST()
-        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNotifications", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapNotifications", value)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(value == 1)
+        Bool enabled = !MMEDungeonTrapReactions.EffectEnabled(TrapEffectKind(), "Notifications", 1)
+        WriteTrapEffect("Notifications", enabled)
     EndEvent
     Event OnDefaultST()
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapNotifications", 1)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(True)
-    EndEvent
-    Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Show brief messages at the confirmed beginning and end of creature encounters."))
+        WriteTrapEffect("Notifications", True)
     EndEvent
 EndState
 
 State DungeonStripping
     Event OnSelectST()
-        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapStripping", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStripping", value)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(value == 1)
+        Bool enabled = !MMEDungeonTrapReactions.EffectEnabled(TrapEffectKind(), "Stripping", 1)
+        WriteTrapEffect("Stripping", enabled)
     EndEvent
     Event OnDefaultST()
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapStripping", 1)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(True)
-    EndEvent
-    Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Hungry company, fewer clothes! Protected gear stays on; removed clothes return after the recovery flop."))
+        WriteTrapEffect("Stripping", True)
     EndEvent
 EndState
 
 State DungeonNarration
     Event OnSelectST()
-        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapNarration", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapNarration", value)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(value == 1)
+        Bool enabled = !MMEDungeonTrapReactions.EffectEnabled(TrapEffectKind(), "Narration", 1)
+        WriteTrapEffect("Narration", enabled)
     EndEvent
     Event OnDefaultST()
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapNarration", 1)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(True)
-    EndEvent
-    Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("A little narrated mischief when dinner catches you. Covers mimics and worms; uses your Skyrim.Net narration setting."))
+        WriteTrapEffect("Narration", True)
     EndEvent
 EndState
 
 State DungeonReleaseNarration
     Event OnSelectST()
-        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", 0)
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", value)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(value == 1)
+        Bool enabled = !MMEDungeonTrapReactions.EffectEnabled(TrapEffectKind(), "ReleaseNarration", 0)
+        WriteTrapEffect("ReleaseNarration", enabled)
     EndEvent
     Event OnDefaultST()
-        JsonUtil.SetIntValue(SettingsFile, "enableDungeonTrapReleaseNarration", 0)
-        JsonUtil.Save(SettingsFile, False)
-        SetToggleOptionValueST(False)
-    EndEvent
-    Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("An encore after the recovery flop? Off by default. Skyrim.Net still remembers the release."))
+        WriteTrapEffect("ReleaseNarration", False)
     EndEvent
 EndState
 
@@ -7137,5 +7400,32 @@ State TrapConfigure
             trapSection = index
             ForcePageReset()
         EndIf
+    EndEvent
+EndState
+State preferDwemerInRuins
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "preferDwemerInRuins", 1)
+        JsonUtil.SetIntValue(SettingsFile, "preferDwemerInRuins", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "preferDwemerInRuins", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+EndState
+
+State preferMoraInRegion
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "preferMoraInRegion", 1)
+        JsonUtil.SetIntValue(SettingsFile, "preferMoraInRegion", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "preferMoraInRegion", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
     EndEvent
 EndState

@@ -434,7 +434,7 @@ Bool Function TryCreateMilkMaidWithChestContext(Actor candidate, Bool chestCurse
     ; limit, StorageUtil initialization, localized success notification, and
     ; Milk Maid faction membership. A failed capacity check simply leaves the
     ; authoritative postcondition false.
-    If chestCurse && JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMilkMaidCurseTrap", 1) != 1
+    If chestCurse && (JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMilkMaidCurseTrap", 1) != 1 || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapConversion", 1) != 1)
         MMEAnimationSafety.Release(candidate, animationOwner)
         ReleaseActionLock(lockKey, lockTimeKey)
         MMEMilkCurse.Trace("conversion skipped before commit | chest master disabled | actor=" + candidate)
@@ -518,7 +518,7 @@ Function PublishForcedConversionFeedback(Actor candidate) Global
     If narrate
         MMEAlertsSkyrimNet.NarrateForcedMilkMaidConversion(candidate, content)
     EndIf
-    If JsonUtil.GetIntValue(settingsFile, "enableForcedMilkMaidDiagnostic", 0) == 1
+    If MMELog.IsDiagnosticEnabled()
         MMELog.Diagnostic("[MME Extensions Create Milk Maid] feedback | target=" + GetActorIdentity(candidate) + " | notification=" + showNotification + " | narration=" + narrate + " | content=" + content)
     EndIf
 EndFunction

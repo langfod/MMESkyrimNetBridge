@@ -47,12 +47,12 @@ for(int i=0;i<3;i++) {
  var fx=mod.MagicEffects.SingleOrDefault(x=>x.FormKey==Key(effectID));
  if(fx==null){fx=new MagicEffect(Key(effectID),SkyrimRelease.SkyrimSE);mod.MagicEffects.Add(fx);}
  fx.EditorID="MMEExt_GroupShoutEffect"+(i+1); fx.Name="Milk Chorus";
- fx.CastType=CastType.FireAndForget;fx.TargetType=i==0?TargetType.TargetActor:TargetType.Self;
+ fx.CastType=CastType.FireAndForget;fx.TargetType=TargetType.Self;
  fx.Archetype=new MagicEffectArchetype{Type=MagicEffectArchetype.TypeEnum.Script,ActorValue=ActorValue.None};
  fx.MagicSkill=ActorValue.None;fx.ResistValue=ActorValue.None;fx.BaseCost=0;fx.Flags=MagicEffect.Flag.NoMagnitude|MagicEffect.Flag.NoArea;
- if(i==0)fx.Projectile.SetTo(FormKey.Factory("07331D:Skyrim.esm"));else fx.Projectile.Clear();
+ fx.Projectile.Clear();
  fx.VirtualMachineAdapter=new VirtualMachineAdapter{Version=5,ObjectFormat=2};
- var script=new ScriptEntry{Name="MMEBreastfeedingShoutEffect"};script.Properties.Add(new ScriptIntProperty{Name="Tier",Flags=ScriptProperty.Flag.Edited,Data=i+1});script.Properties.Add(new ScriptBoolProperty{Name="CoreVoice",Flags=ScriptProperty.Flag.Edited,Data=i!=0});fx.VirtualMachineAdapter.Scripts.Add(script);
+ var script=new ScriptEntry{Name="MMEBreastfeedingShoutEffect"};script.Properties.Add(new ScriptIntProperty{Name="Tier",Flags=ScriptProperty.Flag.Edited,Data=i+1});script.Properties.Add(new ScriptBoolProperty{Name="CoreVoice",Flags=ScriptProperty.Flag.Edited,Data=true});fx.VirtualMachineAdapter.Scripts.Add(script);
  var voice=mod.Spells.SingleOrDefault(x=>x.FormKey==Key(spellID));
  if(voice==null){voice=new Spell(Key(spellID),SkyrimRelease.SkyrimSE);mod.Spells.Add(voice);}
  voice.EditorID="MMEExt_GroupShoutTier"+(i+1);voice.Name="Milk Chorus";voice.Type=SpellType.Voice;
@@ -71,6 +71,7 @@ for(int i=-1;i<5;i++) {
  uint id=i<0?0xB10u:(uint)(0xB11+i);string editor=i<0?"MMEExt_GroupShoutController":"MMEExt_BreastfeedingSession"+(i+1);
  Check(id,editor);var quest=mod.Quests.SingleOrDefault(x=>x.FormKey==Key(id));
  if(quest==null){quest=new Quest(Key(id),SkyrimRelease.SkyrimSE);mod.Quests.Add(quest);}
+ if(quest.Aliases.Count == 0) quest.NextAliasID ??= 0u;
  quest.EditorID=editor;quest.Name=editor;quest.Flags=Quest.Flag.StartGameEnabled;quest.Priority=10;
  quest.VirtualMachineAdapter=new QuestAdapter{Version=5,ObjectFormat=2,ExtraBindDataVersion=2};
  var script=new ScriptEntry{Name=i<0?"MMEGroupShoutController":"MMEBreastfeedingSession"};
@@ -174,7 +175,7 @@ if(check.Shouts.Single(x=>x.FormKey==Key(0xB00)).WordsOfPower.Count!=3)throw new
 for(int i=0;i<3;i++) {
  var fx=check.MagicEffects.Single(x=>x.FormKey==Key((uint)(0xB07+i)));
  var properties=fx.VirtualMachineAdapter!.Scripts.Single().Properties;
- if(properties.OfType<ScriptIntProperty>().Single(x=>x.Name=="Tier").Data!=i+1 || properties.OfType<ScriptBoolProperty>().Single(x=>x.Name=="CoreVoice").Data!=(i!=0) || properties.Any(x=>!x.Flags.HasFlag(ScriptProperty.Flag.Edited)))throw new Exception("Tier VMAD initialization mismatch");
+ if(properties.OfType<ScriptIntProperty>().Single(x=>x.Name=="Tier").Data!=i+1 || properties.OfType<ScriptBoolProperty>().Single(x=>x.Name=="CoreVoice").Data!=true || properties.Any(x=>!x.Flags.HasFlag(ScriptProperty.Flag.Edited)))throw new Exception("Tier VMAD initialization mismatch");
 }
 for(int i=0;i<5;i++) {
  var slot=check.Quests.Single(x=>x.FormKey==Key((uint)(0xB11+i))).VirtualMachineAdapter!.Scripts.Single().Properties.OfType<ScriptIntProperty>().Single();

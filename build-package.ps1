@@ -1,3 +1,7 @@
+& python -B (Join-Path $PSScriptRoot "tools/test_trap_target_controls.py")
+if ($LASTEXITCODE) { throw "Trap targeting regression failed" }
+& python -B (Join-Path $PSScriptRoot "tools/test_mimic_alerts.py")
+if ($LASTEXITCODE) { throw "Mimic alert regression failed" }
 & python -B (Join-Path $PSScriptRoot 'tools/test_maintenance22.py')
 if ($LASTEXITCODE) { throw 'Maintenance regressions failed' }
 & (Join-Path $PSScriptRoot 'tools/Test-PromptRefreshGate.ps1')
@@ -119,6 +123,11 @@ $distDir = Join-Path $projectRoot "dist"
 $stageDir = Join-Path $distDir "MME Extensions"
 $zipPath = Join-Path $distDir "MME Extensions.zip"
 $pluginPath = Join-Path $projectRoot "MMEAlert.esp"
+$vendorPlugin = Join-Path $projectRoot 'build/vendor-rescue/MMEAlert.esp'
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $vendorPlugin) | Out-Null
+& dotnet run --project (Join-Path $projectRoot 'tools/vendor-rescue-builder') -- $pluginPath $vendorPlugin
+if ($LASTEXITCODE) { throw 'Shared vendor armor dialogue validation failed' }
+Copy-Item -LiteralPath $vendorPlugin -Destination $pluginPath -Force
 $patronDialogueTemp = Join-Path $projectRoot "build/patron-dialogue/MMEAlert.esp"
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $patronDialogueTemp) | Out-Null
 & dotnet run --project (Join-Path $projectRoot 'tools/patron-encounter-builder') -- --patch-dialogue $pluginPath $patronDialogueTemp
@@ -128,7 +137,7 @@ $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMENippleSoreness", "MMENippleSorenessTests", "MMERegressionTests", "MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
 $scriptNames += "MMEChestEventPool", "MMETrapChance", "MMEAutoRelief"
-$scriptNames += "MMEMimicPlacement", "MMEDungeonSurprise"
+$scriptNames += "MMEMimicAlerts", "MMEMimicAlertTests", "MMETrapTargetTests", "MMEMimicPlacement", "MMEDungeonSurprise", "MMEOSHITMimics"
 $scriptNames += "MMETrapMilking", "MMEExhaustion"
 $scriptNames += "MMEPatronEncounterAPI", "MMEPatronEncounterController", "MMEPatronDialogue", "MMEPatronEncounterCoordinator", "MMEPatronFeedingSession", "MMEPatronEncounterLine", "MMEPatronEncounterPlayerAlias", "TIF_MMEExtPatronInvite"
 $scriptNames += "MMEDungeonTrapText", "MMEDungeonTrapReactions", "MMEDungeonTrapEquipment"
@@ -310,6 +319,19 @@ foreach ($scriptName in $scriptNames) {
     & $compiler "$scriptName.psc" "-f=$flags" "-i=$imports" "-o=$compiledDir"
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed for $scriptName.psc"
+    }
+}
+
+# Build the optional external mimic scripts against compile-only declarations.
+foreach ($option in @('omnoms-mimics', 'oshit-mimics')) {
+    $choice = Join-Path $projectRoot "fomod/choices/$option"
+    $patchSources = Join-Path $choice 'Source/Scripts'
+    $patchOutput = Join-Path $choice 'Scripts'
+    New-Item -ItemType Directory -Force -Path $patchOutput | Out-Null
+    $patchImports = "$patchSources;$(Join-Path $projectRoot 'tools/mimic-compat-sdk');$imports"
+    foreach ($file in (Get-ChildItem -LiteralPath $patchSources -Filter '*.psc')) {
+        & $compiler $file.FullName "-f=$flags" "-i=$patchImports" "-o=$patchOutput"
+        if ($LASTEXITCODE) { throw "Mimic patch compilation failed: $($file.Name)" }
     }
 }
 
@@ -617,7 +639,7 @@ Copy-Item -LiteralPath (Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MME
 $sorenessTextures = Join-Path $stageDir "textures/MMEExtensions"
 New-Item -ItemType Directory -Force -Path $sorenessTextures | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot "textures/MMEExtensions/soreness.dds") -Destination $sorenessTextures
-foreach ($configName in @("SorenessNotifications.json", "SkyrimNet.json", "DungeonTraps.json", "DungeonTrapStories.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
+foreach ($configName in @("MimicAlerts.json", "SorenessNotifications.json", "SkyrimNet.json", "DungeonTraps.json", "DungeonTrapStories.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
     $configPath = Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\$configName"
     if (!(Test-Path -LiteralPath $configPath)) {
         throw "Required JSON configuration is missing: $configPath"
@@ -869,10 +891,7 @@ if (Test-Path -LiteralPath $pluginPath) {
     if ($LASTEXITCODE -ne 0) {
         throw "MMEAlert.esp failed typed New Milk Maid CTDA validation."
     }
-    & dotnet run --project $dialogueRepairProject -- --check-trap-dialogue $pluginPath
-    if ($LASTEXITCODE -ne 0) {
-        throw "MMEAlert.esp failed timed trap armor service dialogue validation."
-    }
+
     & dotnet run --project $dialogueRepairProject -- --check-dwemer-blacksmith-dialogue $pluginPath
     if ($LASTEXITCODE -ne 0) {
         throw "MMEAlert.esp failed Dwemer blacksmith attachment dialogue validation."
@@ -881,10 +900,7 @@ if (Test-Path -LiteralPath $pluginPath) {
     if ($LASTEXITCODE -ne 0) {
         throw "MMEAlert.esp failed typed milking-equipment refit dialogue validation."
     }
-    & dotnet run --project $dialogueRepairProject -- --check-follower-armor-rescue-dialogue $pluginPath
-    if ($LASTEXITCODE -ne 0) {
-        throw "MMEAlert.esp failed follower armor rescue dialogue validation."
-    }
+
     if (!$pluginText.Contains("MMEExt_OStimDialogueAvailable") -or
         $pluginText.Contains("::OStimDialogueAvailable_var")) {
         throw "MMEAlert.esp still uses the unreliable OStim quest-variable dialogue gate. Run the updated tools\AddMMEExtensionsOStimBreastfeedingDialogue.pas in SSEEdit and save the plugin before packaging."
@@ -932,7 +948,7 @@ if (Test-Path -LiteralPath $pluginPath) {
     if (!$pluginText.Contains("MMEExt_TrapArmorRemovalState") -or
         !$pluginText.Contains("MMEExt_TrapArmorRemovalTopic") -or
         !$pluginText.Contains("Fragment_RemoveTimedTrapArmor") -or
-        !$pluginText.Contains("I'm stuck. Can you help get this off me?") -or
+        !$pluginText.Contains("Mine. I'd like to slip into something that lets me slip back out.") -or
         !$pluginText.Contains("Oh, look at you. Thoroughly defeated by your own wardrobe. Hold still, I'll tease it off.")) {
         throw "MMEAlert.esp is missing the timed trap armor service dialogue records or requested text."
     }
@@ -946,8 +962,8 @@ if (Test-Path -LiteralPath $pluginPath) {
     if (!$pluginText.Contains("MMEExt_FollowerArmorRescueState") -or
         !$pluginText.Contains("MMEExt_FollowerArmorRescueTopic") -or
         !$pluginText.Contains("Fragment_RescueFollowerArmor") -or
-        !$pluginText.Contains("Someone traveling with me had a rather embarrassing armor accident. Could you help?") -or
-        !$pluginText.Contains("An accident, naturally. The armor looks smitten, your friends look suspiciously delighted, and somehow I'm the one expected to separate them. Bring them over.")) {
+        !$pluginText.Contains("Could you help me or my followers with a rather embarrassing armor accident?") -or
+        !$pluginText.Contains("Gladly. Send them over and I'll see about a few discreet little breakups.")) {
         throw "MMEAlert.esp is missing the follower armor rescue dialogue records or requested text."
     }
     Copy-Item -LiteralPath $pluginPath -Destination $stageDir
@@ -969,6 +985,8 @@ if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }
 Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
+& python -B (Join-Path $projectRoot 'tools/verify_vendor_rescue_archive.py') $zipPath
+if ($LASTEXITCODE) { throw "Vendor rescue dialogue archive check failed" }
 & python -B (Join-Path $projectRoot 'tools/verify_movement_catalog_archive.py') $zipPath
 if ($LASTEXITCODE) { throw 'Movement catalog archive verification failed' }
 & python -B (Join-Path $projectRoot 'tools/verify_trap_chance_archive.py') $zipPath

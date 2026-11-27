@@ -8,16 +8,22 @@ Bool Function HandleActivation(Actor sourceActor, String chestIdentity, Bool bos
     Return HandleActivationInternal(sourceActor, chestIdentity, bossChest, False, None)
 EndFunction
 
-Bool Function HandlePoolActivation(Actor sourceActor, String chestIdentity, Actor target) Global
-    Return HandleActivationInternal(sourceActor, chestIdentity, False, True, target)
+Bool Function HandlePoolActivation(Actor sourceActor, String chestIdentity, Actor target, Bool boss = False) Global
+    Return HandleActivationInternal(sourceActor, chestIdentity, boss, True, target)
 EndFunction
 
-Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, Bool bossChest, Bool poolSelected, Actor poolTarget) Global
+Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, Bool bossChest, Bool poolSelected, Actor poolTarget, String[] results = None) Global
     If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableChestMilkTrap", 1) != 1
+        If results
+            results[2] = "disabled"
+        EndIf
         Return False
     EndIf
     If sourceActor == None || chestIdentity == ""
         Report("ignored malformed activation")
+        If results
+            results[2] = "invalid activation"
+        EndIf
         Return False
     EndIf
 
@@ -25,15 +31,21 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
     Float nextAllowed = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestDrink.NextAllowedGameDay", -1.0)
     If !poolSelected && nextAllowed > nowGame
         Report("cooldown active | remaining game hours=" + ((nextAllowed - nowGame) * 24.0))
+        If results
+            results[2] = "cooldown"
+        EndIf
         Return False
     EndIf
 
     Actor drinker = poolTarget
     If drinker == None
-        drinker = MMEChestTrapTargets.SelectTarget(sourceActor, 3, 1500.0)
+        drinker = MMEChestTrapTargets.SelectTarget(sourceActor, 3)
     EndIf
     If drinker == None
         Report("no eligible nearby adult humanoid | chest=" + chestIdentity)
+        If results
+            results[2] = "no eligible target"
+        EndIf
         Return False
     EndIf
     Int chance = JsonUtil.GetIntValue("/MMEAlerts/Settings", "chestMilkTrapChance", 33)
@@ -44,12 +56,18 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
     EndIf
     If !poolSelected && !MMETrapChance.Roll(chance, drinker, "boss milk drink", chestIdentity)
         Report("chance missed | chest=" + chestIdentity + " | chance=" + chance)
+        If results
+            results[2] = "missed roll"
+        EndIf
         Return False
     EndIf
 
     Form milkItem = SelectExoticMilk()
     If milkItem == None
         MMELog.Alarm("[MME Extensions Chest Milk] FAILURE: Succubus, Vampire and Werewolf milk lists contained no usable forms")
+        If results
+            results[2] = "no milk available"
+        EndIf
         Return False
     EndIf
 
@@ -75,6 +93,9 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
     If !consumed
         ClearContext(drinker)
         Report("forced consumption failed | actor=" + GetActorName(drinker) + " | milk=" + GetMilkName(milkItem))
+        If results
+            results[2] = "drink failed"
+        EndIf
         Return False
     EndIf
 
@@ -84,22 +105,13 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
     ShowNotificationIfOwned(drinker, milkItem)
     TryNarrateContext(drinker, milkItem)
 
-    Float baseHours = JsonUtil.GetFloatValue("/MMEAlerts/Settings", "chestMilkTrapCooldownHours", 1.0)
-    Float variation = JsonUtil.GetFloatValue("/MMEAlerts/Settings", "chestMilkTrapCooldownVariation", 0.0)
-    If baseHours < 0.0
-        baseHours = 0.0
-    EndIf
-    If variation < 0.0
-        variation = 0.0
-    EndIf
-    Float rolledHours = baseHours + Utility.RandomFloat(0.0 - variation, variation)
-    If rolledHours < 0.0
-        rolledHours = 0.0
-    EndIf
     If !poolSelected
-    StorageUtil.SetFloatValue(None, "MMEExtensions.ChestDrink.NextAllowedGameDay", nowGame + (rolledHours / 24.0))
+        MMEChestEventPool.StartCooldown()
     EndIf
-    Report("complete | chest=" + chestIdentity + " | actor=" + GetActorName(drinker) + " | milk=" + GetMilkName(milkItem) + " | cooldown hours=" + rolledHours)
+    Report("complete | chest=" + chestIdentity + " | actor=" + GetActorName(drinker) + " | milk=" + GetMilkName(milkItem))
+    If results
+        results[2] = "consumed"
+    EndIf
     Return True
 EndFunction
 

@@ -96,10 +96,20 @@ Function QueuePair(Actor maid, Actor patron)
     QueuedEpoch = MMEExtensionsNative.GetMovementSlapSession()
     RegisterForMenu("Dialogue Menu")
     encounter.Trace("dialogue bus | choice | source=" + maid + " | patron=" + patron)
+    If !UI.IsMenuOpen("Dialogue Menu")
+        DispatchClosedPair()
+    EndIf
 EndFunction
 
 Event OnMenuClose(String menuName)
     If menuName != "Dialogue Menu" || QueuedMaid == None
+        Return
+    EndIf
+    DispatchClosedPair()
+EndEvent
+
+Function DispatchClosedPair()
+    If QueuedMaid == None
         Return
     EndIf
     Actor maid = QueuedMaid
@@ -123,7 +133,7 @@ Event OnMenuClose(String menuName)
             encounter.Trace("dialogue bus | dispatched | token=" + token + " | maid=" + maid + " | patron=" + patron + " | afterCloseSeconds=" + (Utility.GetCurrentRealTime() - releaseAt))
         EndIf
     EndIf
-EndEvent
+EndFunction
 
 Function ClearQueue()
     RegisterForMenu("Dialogue Menu")

@@ -1,0 +1,42 @@
+{
+  "room": [
+    "A mimic might be nearby. Hide your melons... or don't.",
+    "A mimic lurks nearby. Somewhere, a milkmaid calls dibs.",
+    "You sense a mimic nearby. Somewhere, a milkmaid's chest is tingling.",
+    "Mimic nearby... lock your lunchboxes, or volunteer 'em.",
+    "You feel a mimic's grin nearby... somewhere a milkmaid blushes."
+  ],
+  "hit": [
+    "The chest licks its latch. That mimic heard 'milk' and dressed for dinner.",
+    "A tongue slips through the keyhole. This mimic prefers its milk straight from the maid.",
+    "The mimic cracks its lid. 'Got milk?' Somewhere, a milkmaid loosens a button.",
+    "Your shout earns a hungry purr. That mimic knows a mating call from a milk call.",
+    "The mimic opens wide for a taste. Somewhere, a milkmaid calls dibs on the next round."
+  ],
+  "miss": [
+    "No mimic answers the call.",
+    "The shout fades. No hungry mimic answers.",
+    "No telltale grin. Your shout found no mimic.",
+    "All that wind, and not one thirsty mimic.",
+    "The milk call goes unanswered. Tough crowd."
+  ],
+  "_authoring": {
+    "mimic_shout_begin": "An adult Milk Maid willingly answers the Milk Chorus. Feeding has just begun. Brief third-person fantasy humor. Clothing and approach can vary."
+  },
+  "notifications": {
+    "mimic_shout_begin": [
+      "{actor} calls dibs. The mimic opens wide, and so does her grin!",
+      "The mimic takes its first sip. {actor} looks ready to tip the service staff.",
+      "{actor} offers up the house special. The mimic goes straight for the cream.",
+      "{actor} has found her favorite treasure chest. It gives her tingles!",
+      "The mimic gets fresh milk. Judging by that grin, {actor} got the better deal."
+    ]
+  },
+  "narration": {
+    "routes": {
+      "mimic_shout_selected": {
+        "template": "The player’s Milk Chorus reveals a hungry mimic. {actor} eagerly claims its intimate company, famished for a milking. She means to beat any other volunteer to that chest."
+      }
+    }
+  }
+}

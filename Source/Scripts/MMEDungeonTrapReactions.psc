@@ -1,24 +1,75 @@
 Scriptname MMEDungeonTrapReactions Hidden
 
 ; One factual event per confirmed stage. SkyrimNet owns speaker selection and conversation.
-Bool Function NarrationEnabled(Bool completed) Global
-    If completed
-        Return JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapReleaseNarration", 0) == 1
+String Function EffectKey(Int kind, String effect) Global
+    If kind == 1
+        Return "wormTrap" + effect
+    ElseIf kind == 2
+        Return "mimicTrap" + effect
     EndIf
-    Return JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapNarration", 1) == 1
+    Return "attachmentTrap" + effect
 EndFunction
 
-Function Publish(Actor subject, String fact, Bool completed = False) Global
+Bool Function EffectEnabled(Int kind, String effect, Int initial = 1, String settings = "/MMEAlerts/Settings") Global
+    If kind != 3 || effect != "Stories"
+        initial = JsonUtil.GetIntValue(settings, "enableDungeonTrap" + effect, initial)
+    EndIf
+    Return JsonUtil.GetIntValue(settings, EffectKey(kind, effect), initial) == 1
+EndFunction
+
+Function MigrateEffects() Global
+    String settings = "/MMEAlerts/Settings"
+    If JsonUtil.GetIntValue(settings, "trapEffectSettingsMigrated", 0) == 1
+        Return
+    EndIf
+    String[] effects = new String[6]
+    effects[0] = "Milk"
+    effects[1] = "Stories"
+    effects[2] = "Notifications"
+    effects[3] = "Stripping"
+    effects[4] = "Narration"
+    effects[5] = "ReleaseNarration"
+    Int kind = 1
+    While kind <= 3
+        Int i = 0
+        While i < effects.Length
+            String effect = effects[i]
+            String settingName = EffectKey(kind, effect)
+            If (kind != 3 || effect == "Stories" || effect == "Narration") && !JsonUtil.HasIntValue(settings, settingName)
+                Bool enabled = EffectEnabled(kind, effect, (i != 5) as Int)
+                JsonUtil.SetIntValue(settings, settingName, enabled as Int)
+            EndIf
+            i += 1
+        EndWhile
+        kind += 1
+    EndWhile
+    JsonUtil.SetIntValue(settings, "trapEffectSettingsMigrated", 1)
+    JsonUtil.Save(settings, False)
+    MMELog.MasterDiagnostic("[MME Trap Settings] migrated separate mimic, worm and attachment settings")
+EndFunction
+
+Bool Function NarrationEnabled(Bool completed, Int kind = 2) Global
+    If completed
+        Return EffectEnabled(kind, "ReleaseNarration", 0)
+    EndIf
+    Return EffectEnabled(kind, "Narration")
+EndFunction
+
+Function Publish(Actor subject, String fact, Bool completed = False, Int kind = 2) Global
     If subject == None || subject.IsDead() || subject.IsDisabled() || subject.IsChild() || MMENarrationText.IsBlank(fact)
         Return
     EndIf
     String stage = "capture"
     String tag = "[MME dungeon capture] "
+    If StringUtil.Find(fact, "[MME mimic volunteer]") == 0
+        stage = "volunteer"
+        tag = ""
+    EndIf
     If completed
         stage = "release"
         tag = "[MME dungeon release] "
     EndIf
-    If !NarrationEnabled(completed)
+    If !NarrationEnabled(completed, kind)
         Int historyOnlyResult = SkyrimNetApi.RegisterPersistentEvent(fact, subject, None)
         MMELog.MasterDiagnostic("[MME Dungeon Reaction] history only | stage=" + stage + " | victim=" + subject + " | narration=toggle off | result=" + historyOnlyResult)
         If historyOnlyResult != 0

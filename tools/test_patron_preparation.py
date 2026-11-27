@@ -22,13 +22,36 @@ class PatronPreparation(unittest.TestCase):
    Finish=finish,BeginApproach=approach,FeedingService=lambda:None,QueueApproachRetry=lambda *args:False,GetTravelScene=lambda:None,GetReplyScene=lambda:None,
    Utility=NS(GetCurrentRealTime=lambda:self.now),Alarm=lambda reason:self.result.append(('alarm',reason)),
    TraceHandoffWait=lambda detail:None,RegisterForSingleUpdate=lambda seconds:self.result.append(('tick',seconds)))
-  source=SOURCE.replace('Event OnUpdate()','Function OnUpdate()').replace('EndEvent','EndFunction').replace('MMEDebug feed','Actor feed').replace('Scene travel','Actor travel').replace('Scene reply','Actor reply').replace('Package hold','Actor hold').replace('If Phase == "settling_offer"'+chr(10)+'                Trace("timing | standing hold confirmed | seconds=" + (Utility.GetCurrentRealTime() - (Deadline - 5.0)))'+chr(10)+'            EndIf'+chr(10)+'            If PlayerSource','If PlayerSource')
+  source=SOURCE.replace('Scene maidScene','Actor maidScene').replace('Scene patronScene','Actor patronScene').replace('Event OnUpdate()','Function OnUpdate()').replace('EndEvent','EndFunction').replace('MMEDebug feed','Actor feed').replace('Scene travel','Actor travel').replace('Scene reply','Actor reply').replace('Package hold','Actor hold').replace('If Phase == "settling_offer"'+chr(10)+'                Trace("timing | standing hold confirmed | seconds=" + (Utility.GetCurrentRealTime() - (Deadline - 5.0)))'+chr(10)+'            EndIf'+chr(10)+'            If PlayerSource','If PlayerSource')
   exec(translate('Busy','',source),self.ns)
   exec(translate('ScheduleEncounterUpdate','',source),self.ns)
   code=translate('OnUpdate','',re.sub(r'(?m)^ +TraceHandoffWait\(.*\)\r?$','',source))
   code=code.replace('def OnUpdate():','def OnUpdate():\n    global Phase, Deadline, FeedRequest')
   exec(code,self.ns)
- def test_offer_holds_the_pair_and_cues_player_before_dialogue(self):
+ def test_clicked_line_finishes_while_patron_stands(self):
+  maid,patron=self.ns['Maid'],self.ns['Patron']
+  maid.GetCurrentScene=patron.GetCurrentScene=lambda:None
+  patron.GetCurrentPackage=lambda:'hold'
+  self.ns['MMEActorPreparation'].HoldPackage=lambda:'hold'
+  self.ns.update(Phase='clicked_closing',ExpectedTurn=3,ActiveTurn=-1,
+   GetReplyScene=lambda:NS(IsPlaying=lambda:False),DialoguePairInRange=lambda a,b:True,
+   MMEAnimationSafety=NS(Owns=lambda a,o:True),Trace=lambda msg:None)
+  self.ready[:]=[1,0]
+  self.ns['OnUpdate']()
+  self.assertEqual(self.ns['Phase'],'clicked_closing')
+  self.ready[1]=1
+  self.ns['OnUpdate']()
+  self.assertEqual(self.ns['Phase'],'offering')
+
+ def test_clicked_offer_cues_pose_once_and_keeps_final_turn(self):
+  clicked=SOURCE.split("Int Function RequestClickedOffer(")[1].split("EndFunction")[0]
+  self.assertLess(clicked.index("If earlyPose"),clicked.index("ElseIf customOpening"))
+  self.assertEqual(clicked.count("SendAnimationEvent(source, \"ELVHandsBehindPose\")"),1)
+  self.assertIn("ExpectedTurn = 2",SOURCE)
+  early=(Path(__file__).resolve().parents[1]/"Source/Scripts/MMEDrinkTracker.psc").read_text().split("Event OnPatronSpeechStarted(")[1].split("EndEvent")[0]
+  self.assertLess(early.index("IsMilkMaid(player)"),early.index("SendAnimationEvent"))
+  self.assertNotIn("Utility.Wait",early)
+ def test_offer_holds_the_pair_before_dialogue(self):
   hold=object()
   def request_hold(actor,owner):
    self.result.append(('hold',actor))
@@ -43,11 +66,11 @@ class PatronPreparation(unittest.TestCase):
   for actor in (self.ns['Maid'],self.ns['Patron']):
    actor.GetCurrentScene=lambda:None
    actor.GetCurrentPackage=lambda:hold
-  for expected in ('settling_offer','opening_offer','offering'):
+  for expected in ('settling_offer','offering'):
    self.ns['OnUpdate']()
    self.assertEqual(expected,self.ns['Phase'])
    self.assertTrue(self.ns['Busy']())
-  self.assertEqual([('pose',0),('reply',)],
+  self.assertEqual([('reply',)],
    [result for result in self.result if result[0]!='tick'])
  def test_waits_for_both_without_starting_or_holding_movement(self):
   self.ready=[1,0];self.ns['OnUpdate']();self.assertEqual([('tick',0.25)],self.result)
@@ -77,7 +100,7 @@ class PatronPreparation(unittest.TestCase):
   self.assertEqual([('finish',False,'cancelled by caller')],self.result)
  def test_return_to_furniture_cancels_before_any_offer_pose(self):
   self.ns['Maid'].sit=3
-  exec(translate('BeginOffer','',SOURCE.replace('Scene travel','Actor travel')),self.ns)
+  exec(translate('BeginOffer','',SOURCE.replace('Scene travel','Actor travel').replace('Scene clickedReply','Actor clickedReply')),self.ns)
   self.ns['BeginOffer']()
   self.assertEqual([('finish',False,'actor returned to furniture before offer')],self.result)
  def test_return_to_furniture_queues_retry_without_starting_offer(self):
@@ -87,7 +110,7 @@ class PatronPreparation(unittest.TestCase):
    self.ns.update(Phase='retrying',Deadline=self.now+10)
    return True
   self.ns['QueueApproachRetry']=queue
-  exec(translate('BeginOffer','',SOURCE.replace('Scene travel','Actor travel')),self.ns)
+  exec(translate('BeginOffer','',SOURCE.replace('Scene travel','Actor travel').replace('Scene clickedReply','Actor clickedReply')),self.ns)
   self.ns['BeginOffer']()
   self.assertEqual([('retry',True,'actor returned to furniture')],self.result)
  def test_approach_timeout_preserves_player_and_requires_owned_destination(self):

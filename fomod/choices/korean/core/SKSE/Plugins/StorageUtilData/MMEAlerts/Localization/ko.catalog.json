@@ -720,13 +720,13 @@
     "{actor}의 갑옷은 만족스럽고 잘 짜낸 한 입이라도 풀어줄 의향이 있습니다!"
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_single": [
-    "대장장이는 지나치게 애정이 넘치는 갑옷에서 {actor}를 풀어줍니다."
+    "도움이 오고 있어요! {actor}도 그 끈질긴 갑옷과 헤어질 수 있겠어요."
   ],
   "Pools.FlavorNotifications.rescue_direct_single": [
     "{actor}는 그녀의 지나친 애정을 담은 갑옷에서 해방된다."
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_group": [
-    "대장장이는 {count} 동료들을 지나치게 애정이 넘치는 갑옷에서 풀어줍니다."
+    "끈질긴 갑옷에 붙들린 동료 {count}명에게 도움이 오고 있어요."
   ],
   "Pools.FlavorNotifications.rescue_direct_group": [
     "{count} 주변 동료들의 지나친 애정이 담긴 갑옷이 풀려납니다."

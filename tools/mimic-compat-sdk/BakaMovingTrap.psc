@@ -1,0 +1,1 @@
+Scriptname BakaMovingTrap extends TrapBase

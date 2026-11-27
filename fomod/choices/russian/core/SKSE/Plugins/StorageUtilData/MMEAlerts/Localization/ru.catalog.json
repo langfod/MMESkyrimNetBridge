@@ -720,13 +720,13 @@
     "Броня {actor} удовлетворена и готова выпустить свой хорошо доенный кусок!"
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_single": [
-    "Кузнец помогает {actor} выбраться из чересчур приставучих доспехов."
+    "Помощь уже рядом! {actor} скоро расстанется с прилипчивыми доспехами."
   ],
   "Pools.FlavorNotifications.rescue_direct_single": [
     "{actor} освобождается от своей чрезмерно ласковой брони."
   ],
   "Pools.FlavorNotifications.rescue_blacksmith_group": [
-    "Кузнец помог спутникам выбраться из приставучих доспехов. Освобождено: {count}."
+    "На помощь спутникам в прилипчивых доспехах уже спешат. Их число: {count}."
   ],
   "Pools.FlavorNotifications.rescue_direct_group": [
     "{count} ближайшие спутники освобождаются от своей чрезмерно ласковой брони."

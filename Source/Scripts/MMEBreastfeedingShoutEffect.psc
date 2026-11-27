@@ -14,9 +14,13 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
     If CoreVoice
         ; Self-delivered tier effects identify charge reliably, even on a miss.
         MMEShoutBreastfeedingBridge.PlayCastMoan(Tier)
+        akCaster.SendModEvent("MMEMimicChorusReleased", "", Tier)
         If Tier == 1
-            Actor selected = Game.GetCurrentCrosshairRef() as Actor
-            MMEShoutBreastfeedingBridge.Begin(selected)
+            ; Preserve the original aimed projectile and its actor-hit behavior.
+            Spell relay = Game.GetFormFromFile(0x9E1, "MMEAlert.esp") as Spell
+            If relay
+                relay.Cast(akCaster)
+            EndIf
         Else
             MMEGroupShoutController group = MMEGroupShoutController.Get()
             If group != None
@@ -27,7 +31,6 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
         EndIf
     Else
         ; 1.6 hit-delivered target, also compatible with the legacy lesser power.
-        MMEShoutBreastfeedingBridge.PlayCastMoan(1)
         MMEShoutBreastfeedingBridge.Begin(akTarget)
     EndIf
 EndEvent

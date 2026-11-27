@@ -43,7 +43,7 @@ Assert-Match $lockScript 'lock cleared; armor intentionally retained' "Parasite 
 Assert-Match $lockScript 'Else\s+Release\(target, "Timer Expired"\)' "Living and Dwemer timer expiration must retain their existing automatic release behavior."
 Assert-Match $lockScript 'MMELog\.MasterDiagnostic' "Timed armor footprints must use the master trace gate."
 Assert-Match $lockScript 'MMELog\.Alarm' "Timed armor needs smoke alarms for material failures."
-Assert-Match $lockScript '"enableArmorTrapNearbyAllies", 1' "The nearby-allies toggle must gate new automatic NPC locks."
+Assert-Match $lockScript 'AreNearbyAlliesEnabled\(1\)' "The nearby-allies toggle must gate new automatic NPC locks."
 Assert-Match $lockScript 'automatic lock bypassed after NPC chest transaction' "NPC chest transactions must suppress duplicate native-event locking."
 Assert-Match $trapScript 'MMETimedArmorLock\.TryLock\(target, selected, -1\.0, "Treasure Chest Trap"\)' "Every selected chest-trap target must receive the timed lock."
 Assert-Match $trapScript 'Function MarkTrapEquip' "Chest armor must mark trap-origin equips for downstream narration."
@@ -71,9 +71,6 @@ Assert-Match $build 'TimedArmorNotifications\.json' "Build must package the edit
 Assert-Match $dialogue 'GetRegisteredArmorClass\(lockedArmor\)' "Vendor removal must classify the exact registered locked armor."
 Assert-Match $dialogue '!playerActor\.IsEquipped\(lockedArmor\)' "Vendor removal must reject stale or replaced armor."
 Assert-Match $dialogue 'MMETimedArmorLock\.Release\(playerActor, "Vendor Assistance"\)' "Vendor removal must use the canonical timed-lock release path."
-Assert-Match $dialogue 'armorClass == 4 && !speaker\.IsInFaction\(blacksmithFaction\)' "Dwemer armor must route to blacksmiths."
-Assert-Match $dialogue 'armorClass == 2 \|\| armorClass == 3' "Living and parasite armor classes must share the magic-service route."
-Assert-Match $dialogue '!speaker\.IsInFaction\(apothecaryFaction\) && !speaker\.IsInFaction\(courtWizardFaction\)' "Living and parasite armor must route to alchemists or court wizards."
 Assert-Match $dialogueFragments 'Fragment_RemoveTimedTrapArmor' "The dialogue result fragment for timed armor release is missing."
 Assert-Match $dialogueFragments 'SetTrapArmorDialogueState' "The opening wrapper does not refresh the timed armor dialogue gate."
 Assert-Match $dialogueFragments 'MMEExt_TrapArmorRemovalState = Game\.GetFormFromFile\(0x00089F, "MMEAlert\.esp"\) as GlobalVariable' "Older saves must self-heal the timed armor dialogue-state Global."
@@ -86,12 +83,13 @@ Assert-Match $mcm 'townUniqueNPCPreferenceMigration139' "MCM must retain the uni
 Assert-Match $mcm '"enableTownUniqueNPCPreference", 1' "Town unique-NPC preference must default on."
 Assert-Match $mcm 'SetSliderDialogDefaultValue\(75\.0\)' "Town unique-NPC preference slider must default to 75 percent."
 Assert-Match $mcm 'SetSliderDialogInterval\(5\.0\)' "MCM must retain five-percent slider intervals."
-foreach ($setting in 'enableArmorTrapNearbyAllies', 'enableMilkMaidTrapNearbyAllies', 'enableMilkDrinkTrapNearbyAllies') {
-    Assert-Match $mcm ('"' + $setting + '", 1') "MCM must default-enable and migrate $setting."
-    Assert-Match $chestTargets ('"' + $setting + '", 1') "Shared chest targeting must enforce $setting."
+Assert-Match $chestTargets 'GetIntValue\(settings, "enableTrapAllies", 1\)' "All trap families must honor the shared ally switch."
+foreach ($setting in 'enableArmorTrapNearbyAllies', 'enableMilkMaidTrapNearbyAllies', 'enableMilkDrinkTrapNearbyAllies', 'enableAttachmentTrapNearbyAllies', 'enableWormTrapNearbyAllies') {
+    Assert-Match $chestTargets ('GetIntValue\(settings, "' + $setting + '"') "Shared target migration must read $setting."
 }
-Assert-Match $mcm 'Return 14[1-9]|Return 1[5-9][0-9]' "MCM version must include independent nearby-ally targeting migration."
 Assert-Match $chestTargets 'If !allowNearbyAllies[\s\S]*If playerEligible[\s\S]*Return playerActor[\s\S]*Return None' "Player-only scope must select only an eligible player and otherwise decline."
 Assert-Match $chestTargets 'unknown target-selection mode' "Unknown chest target modes need a smoke alarm."
 
 Write-Host "Timed armor lock contracts passed."
+
+Assert-Match $dialogue 'merchant && \(smith \|\| alchemist \|\| wizard\)' "All three merchant professions offer removal."

@@ -14,6 +14,7 @@ Int Function GetLiveServiceState(Actor speaker) Global
 EndFunction
 
 Bool Function TryVendorRelease(Actor speaker) Global
+    Trace("route=self | vendor=" + speaker + " | selected")
     Actor playerActor = Game.GetPlayer()
     String reason = GetEligibilityFailure(speaker, playerActor)
     If reason != ""
@@ -52,9 +53,33 @@ String Function GetEligibilityFailure(Actor speaker, Actor playerActor) Global
         Return "locked armor is no longer equipped"
     EndIf
     Int armorClass = MMETimedArmorLock.GetRegisteredArmorClass(lockedArmor)
-    If armorClass < 2 || armorClass > 4
+    If !SupportedClass(armorClass)
         Alarm("active trap armor has unsupported class | armor=" + lockedArmor.GetName() + " | class=" + armorClass)
         Return "unsupported trap armor class"
+    EndIf
+    Return GetVendorFailure(speaker)
+EndFunction
+
+Function SyncVendorSwitch() Global
+    GlobalVariable enabled = Game.GetFormFromFile(0xFDE, "MMEAlert.esp") as GlobalVariable
+    If enabled != None
+        enabled.SetValueInt(JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMMEExtensions", 1))
+    EndIf
+EndFunction
+
+Bool Function SupportedClass(Int armorClass) Global
+    Return armorClass >= 2 && armorClass <= 4
+EndFunction
+
+Bool Function ProfessionQualifies(Bool merchant, Bool smith, Bool alchemist, Bool wizard) Global
+    Return merchant && (smith || alchemist || wizard)
+EndFunction
+
+String Function GetVendorFailure(Actor speaker) Global
+    If !MMEAlertsController.IsExtensionsEnabled() || speaker == None
+        Return "service unavailable"
+    ElseIf speaker.IsDead() || speaker.IsDisabled()
+        Return "vendor unavailable"
     EndIf
     Faction merchantFaction = Game.GetFormFromFile(0x051596, "Skyrim.esm") as Faction
     Faction blacksmithFaction = Game.GetFormFromFile(0x05091D, "Skyrim.esm") as Faction
@@ -63,13 +88,8 @@ String Function GetEligibilityFailure(Actor speaker, Actor playerActor) Global
     If merchantFaction == None || blacksmithFaction == None || apothecaryFaction == None || courtWizardFaction == None
         Alarm("one or more Skyrim service factions could not resolve")
         Return "service faction missing"
-    ElseIf !speaker.IsInFaction(merchantFaction)
-        Return "speaker is not an eligible merchant"
-    ElseIf armorClass == 4 && !speaker.IsInFaction(blacksmithFaction)
-        Return "Dwemer armor requires a blacksmith"
-    ElseIf (armorClass == 2 || armorClass == 3) \
-        && !speaker.IsInFaction(apothecaryFaction) && !speaker.IsInFaction(courtWizardFaction)
-        Return "Living or Parasite armor requires an alchemist or court wizard"
+    ElseIf !ProfessionQualifies(speaker.IsInFaction(merchantFaction), speaker.IsInFaction(blacksmithFaction), speaker.IsInFaction(apothecaryFaction), speaker.IsInFaction(courtWizardFaction))
+        Return "merchant blacksmith, alchemist or court wizard required"
     EndIf
     Return ""
 EndFunction

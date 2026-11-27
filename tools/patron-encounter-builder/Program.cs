@@ -41,7 +41,7 @@ var approachAction=new SceneAction{Type=SceneAction.TypeEnum.Package,ActorID=1,I
 ctrl.Properties.Add(new ScriptObjectProperty{Name="ApproachScene",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(approach.FormKey),Alias=-1});
 string[] lines=
 {
- "Thirsty, sweetie? May I offer you a taste from these wonderful melons?",
+ "Are you thirsty? How about a sip from my juicy melons?",
  "I'm positively parched! I could drink every drop of your sweet nectar!",
  "Then drink deep, darling! These girls have plenty to share!",
  "Now that is what I call a refreshing milk break!",
@@ -90,11 +90,14 @@ mod.Packages.Add(playerTravel);
 var playerApproachAction=new SceneAction{Type=SceneAction.TypeEnum.Package,ActorID=2,Index=1,StartPhase=0,EndPhase=0,Name="Walk to player"};
 playerApproachAction.Packages.Add(new FormLink<IPackageGetter>(playerTravel.FormKey));
 AddPlayerScene("MMEExt_PlayerPatronApproach","PlayerApproachScene",playerApproachAction);
-var replyTopic=mod.DialogTopics.Single(topic=>topic.Quest.FormKey==q.FormKey && topic.EditorID=="MMEExt_PatronLine1");
-AddPlayerScene("MMEExt_PlayerPatronOffer","PlayerOfferScene",
- new SceneAction{Type=SceneAction.TypeEnum.Dialog,ActorID=2,Index=1,StartPhase=0,EndPhase=0,
- Name="Accept player's offer",Flags=SceneAction.Flag.FaceTarget,HeadtrackActorID=1,Topic=new FormLinkNullable<IDialogTopicGetter>(replyTopic.FormKey),
- LoopingMin=1,LoopingMax=1,Emotion=Emotion.Happy,EmotionValue=25});
+var npcOffer = mod.Scenes.Single(scene => scene.Quest.FormKey == q.FormKey && scene.EditorID == "MMEExt_PatronOffer");
+AddPlayerScene("MMEExt_PlayerPatronOffer", "PlayerOfferScene", npcOffer.Actions[1].DeepCopy());
+var playerOfferScene = mod.Scenes.Last();
+playerOfferScene.Phases.Clear();
+playerOfferScene.Phases.AddRange(npcOffer.Phases.Select(phase => phase.DeepCopy()));
+playerOfferScene.Actions.Clear();
+playerOfferScene.Actions.AddRange(npcOffer.Actions.Select(action => action.DeepCopy()));
+playerOfferScene.LastActionIndex = npcOffer.LastActionIndex;
 
 var receiveScene=new Scene(mod.GetNextFormKey(),SkyrimRelease.SkyrimSE)
 {
@@ -131,15 +134,43 @@ if(second)
  ctrl.Properties.Add(new ScriptObjectProperty{Name="PrivateBackend",Flags=ScriptProperty.Flag.Edited,Object=new FormLink<ISkyrimMajorRecordGetter>(backend.FormKey),Alias=-1});
 }
 }
+foreach (var scene in mod.Scenes.Where(scene => scene.EditorID!.StartsWith("MMEExt_PlayerPatronOffer")))
+{
+ var opening = mod.DialogTopics.Single(topic => topic.FormKey == scene.Actions[0].Topic.FormKey);
+ var playerOpening = mod.DialogTopics.AddNew();
+ playerOpening.EditorID = scene.EditorID + "Opening";
+ playerOpening.Quest = opening.Quest;
+ playerOpening.Category = opening.Category;
+ playerOpening.Subtype = opening.Subtype;
+ playerOpening.SubtypeName = opening.SubtypeName;
+ playerOpening.Priority = opening.Priority;
+ var original = opening.Responses.Single();
+ var info = new DialogResponses(mod.GetNextFormKey(), SkyrimRelease.SkyrimSE)
+ {
+  Flags = original.Flags.DeepCopy(),
+  VirtualMachineAdapter = original.VirtualMachineAdapter!.DeepCopy()
+ };
+ var line = original.Responses.Single().DeepCopy();
+ line.Text = "Are you thirsty? How about a sip from my juicy melons?";
+ info.Responses.Add(line);
+ playerOpening.Responses.Add(info);
+ // Retain the existing topic ID for saves. The menu click supplies turn zero.
+ scene.Actions.RemoveAt(0);
+ scene.Actions.RemoveAt(0);
+ scene.Phases.RemoveAt(0);
+ scene.Phases.RemoveAt(0);
+ foreach (var action in scene.Actions) { action.StartPhase-=2; action.EndPhase-=2; }
+}
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[0]))!);mod.WriteToBinary(args[0]);
 var check=SkyrimMod.CreateFromBinary(args[0],SkyrimRelease.SkyrimSE);
 var masters=check.ModHeader.MasterReferences.Select(x=>x.Master.FileName.String).ToHashSet(StringComparer.OrdinalIgnoreCase);
-if(!masters.SetEquals(new[]{"Skyrim.esm","MMEAlert.esp"})||check.Scenes.Count!=12||check.DialogTopics.Count!=10||check.Quests.Count!=3||check.EnumerateMajorRecords().Any(x=>x.FormKey.ID>0xFFF))throw new InvalidDataException("Encounter structure/master validation failed");
+if(!masters.SetEquals(new[]{"Skyrim.esm","MMEAlert.esp"})||check.Scenes.Count!=12||check.DialogTopics.Count!=12||check.Quests.Count!=3||check.EnumerateMajorRecords().Any(x=>x.FormKey.ID>0xFFF))throw new InvalidDataException("Encounter structure/master validation failed");
 var seq=Path.Combine(Path.GetDirectoryName(args[0])!,"SEQ",Path.GetFileNameWithoutExtension(args[0])+".seq");Directory.CreateDirectory(Path.GetDirectoryName(seq)!);File.WriteAllBytes(seq,check.Quests.SelectMany(quest=>BitConverter.GetBytes(((uint)check.ModHeader.MasterReferences.Count << 24) | quest.FormKey.ID)).ToArray());
 if(check.Scenes.Any(scene=>scene.Phases.Any(phase=>phase.Unused2==null)||scene.Actors.Any(actor=>actor.Flags==null)))throw new InvalidDataException("Missing CK phase delimiter or actor flags");
 var playerOffer=check.Scenes.Single(scene=>scene.EditorID=="MMEExt_PlayerPatronOffer");
-var playerReply=playerOffer.Actions.Single();
-if(!playerOffer.Actors.Any(actor=>actor.ID==1)||playerReply.ActorID!=2||playerReply.HeadtrackActorID!=1||playerReply.Flags!=SceneAction.Flag.FaceTarget)
+var playerReply=playerOffer.Actions[0];
+if(playerOffer.Actions.Count!=1 || playerOffer.Actions[0].ActorID!=1) throw new InvalidDataException("Clicked offer must contain only the closing maid invitation");
+if(!playerOffer.Actors.Any(actor=>actor.ID==1)||playerReply.ActorID!=1||playerReply.HeadtrackActorID!=2||playerReply.Flags!=SceneAction.Flag.FaceTarget)
  throw new InvalidDataException("Player reply must target the listener alias");
 Console.WriteLine("PASS: twelve owned scenes, two independent pairs, aliases/load recovery, ESL range, Skyrim + MME only; SEQ written");
 static void PatchPatronDialogue(string input,string output)
@@ -150,7 +181,7 @@ static void PatchPatronDialogue(string input,string output)
  var donorInfo=donorTopic.Responses.Single();
  foreach(var (suffix,prompt,reply,receive) in new[]
  {
-  ("Offer","Thirsty? I can help with that.","I was hoping you'd offer.",false),
+  ("Offer","Are you thirsty? How about a sip from my juicy melons?","I'm positively parched! I could drink every drop of your sweet nectar!",false),
   ("Receive","Could I have some of your milk?","Of course. Come closer.",true)
  })
  {
@@ -162,6 +193,7 @@ static void PatchPatronDialogue(string input,string output)
    existing.Name=prompt;
    var existingInfo=existing.Responses.Single();
    existingInfo.Prompt=prompt;
+   if(!receive) existingInfo.Flags!.Flags |= DialogResponses.Flag.Goodbye;
    existingInfo.Responses.Single().Text=reply;
    continue;
   }
@@ -173,6 +205,7 @@ static void PatchPatronDialogue(string input,string output)
   {
    EditorID=editorId+"Info",Prompt=prompt,Flags=donorInfo.Flags?.DeepCopy(),FavorLevel=donorInfo.FavorLevel,FormVersion=donorInfo.FormVersion
   };
+  if(!receive) info.Flags!.Flags |= DialogResponses.Flag.Goodbye;
   info.Topic.SetTo(topic.FormKey);topic.Responses.Add(info);
   var response=donorInfo.Responses[0].DeepCopy();response.Text=reply;response.Sound.Clear();response.SpeakerIdleAnimation.Clear();response.ListenerIdleAnimation.Clear();info.Responses.Add(response);
   var faction=new GetInFactionConditionData{RunOnType=receive?Condition.RunOnType.Subject:Condition.RunOnType.Reference};
@@ -229,6 +262,26 @@ static void PatchPatronDialogue(string input,string output)
   script.Properties.Add(new ScriptIntProperty{Name="CandidateSlot",Data=slot,Flags=ScriptProperty.Flag.Edited});
   info.VirtualMachineAdapter.Scripts.Add(script);opening.LinkTo.Add(topic.FormKey);
  }
+ // Keep the patron offer reachable in the long original MME greeting.
+ var offerKey=core.DialogTopics.Single(t=>t.EditorID=="MMEExt_PatronDialogueOffer").FormKey;
+ var offer=core.DialogTopics.Single(t=>t.FormKey==offerKey);
+ var giveMilk=core.DialogTopics.Single(t=>t.EditorID=="MMEExt_DialogueDrinkMilkTopic");
+ offer.Branch=giveMilk.Branch;
+ offer.Quest=giveMilk.Quest;
+ var offerInfo=offer.Responses.Single();
+ offerInfo.VirtualMachineAdapter!.ScriptFragments!.OnEnd=new ScriptFragment{ScriptName="TIF_MMEExtPatronInvite",FragmentName="Fragment_OfferEnd",ExtraBindDataVersion=1};
+ offerInfo.Flags=new DialogResponseFlags{Flags=DialogResponses.Flag.Goodbye};
+ // The player is the listener of this INFO. Skyrim owns this idle from the
+ // menu selection through goodbye, even before Papyrus reserves the pair.
+ offerInfo.Responses.Single().SpeakerIdleAnimation.SetTo(FormKey.Factory("075C5F:Skyrim.esm"));
+ offerInfo.Responses.Single().Flags &= ~DialogResponse.Flag.UseEmotionAnimation;
+ offerInfo.Responses.Single().ListenerIdleAnimation.SetTo(FormKey.Factory("0B240A:Skyrim.esm"));
+ var offerFaction=(GetInFactionConditionData)offerInfo.Conditions.Single().Data;
+ offerFaction.RunOnType=Condition.RunOnType.Target;
+ offerFaction.Reference.Clear();
+ var offerLink=opening.LinkTo.Single(link=>link.FormKey==offerKey);
+ opening.LinkTo.Remove(offerLink);
+ opening.LinkTo.Insert(0,offerLink);
  core.WriteToBinary(output,new BinaryWriteParameters {MastersListContent=MastersListContentOption.NoCheck,MastersListOrdering=MastersListOrderingOption.NoCheck});
  var verified=SkyrimMod.CreateFromBinary(output,SkyrimRelease.SkyrimSE);
  if(!core.ModHeader.MasterReferences.Select(m=>m.Master).SequenceEqual(verified.ModHeader.MasterReferences.Select(m=>m.Master))) throw new InvalidDataException("Core dialogue build changed plugin masters");
@@ -237,6 +290,7 @@ static void PatchPatronDialogue(string input,string output)
  {
   var topic=verified.DialogTopics.Single(t=>t.EditorID=="MMEExt_PatronDialogue"+suffix);
   var info=topic.Responses.Single();
+  if(suffix=="Offer" && (root.LinkTo[0].FormKey!=topic.FormKey || info.Responses.Single().ListenerIdleAnimation.FormKey!=FormKey.Factory("0B240A:Skyrim.esm"))) throw new InvalidDataException("Player opening must cue the listener pose from the menu");
   if(root.LinkTo.Count(l=>l.FormKey==topic.FormKey)!=1||info.Topic.FormKey!=topic.FormKey
       ||info.VirtualMachineAdapter?.ScriptFragments?.OnBegin?.FragmentName!="Fragment_"+suffix)
    throw new InvalidDataException("Patron dialogue choice failed validation: "+suffix);

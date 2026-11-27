@@ -13,11 +13,11 @@ class ResourceTests(unittest.TestCase):
   self.actor=NS(IsChild=lambda:False)
   def setmilk(a,value,maximum):self.milk=value
   def assign(a):self.created=True;self.registered=self.allow
-  self.ns={'MMEAlertsController':NS(IsExtensionsEnabled=lambda:self.enabled),'MMEExtensionsAPI':NS(IsMilkMaid=lambda _:self.registered),
+  self.ns={'MMEDungeonTrapReactions':NS(EffectEnabled=lambda *_:True),'MMEAlertsController':NS(IsExtensionsEnabled=lambda:self.enabled),'MMEExtensionsAPI':NS(IsMilkMaid=lambda _:self.registered),
    'JsonUtil':NS(GetIntValue=lambda f,k,d:d),'MME_Storage':NS(getMilkCurrent=lambda _:self.milk,setMilkCurrent=setmilk),
    'MMEChestEventPool':NS(HasCapacity=lambda _:self.cap),'Quest':NS(GetQuest=lambda _:NS(AssignSlotMaid=assign)),
    'MMELog':NS(MasterDiagnostic=lambda _:None)}
-  for name,args in [('Drain','target,fraction'),('Prepare','target')]:exec(translate(name,args,MILK).replace('+ target', '+ str(target)'),self.ns)
+  for name,args in [('Drain','target,fraction,kind=2'),('Prepare','target,kind=2')]:exec(translate(name,args,MILK).replace('+ target', '+ str(target)'),self.ns)
  def test_drain_all_over_ten_ticks(self):
   removed=sum(self.ns['Drain'](self.actor,1/(10-i)) for i in range(10))
   self.assertAlmostEqual(self.milk,0);self.assertAlmostEqual(removed,20)
@@ -39,11 +39,11 @@ class SequenceTests(unittest.TestCase):
  def setUp(self):
   self.calls=[];self.now=5;self.live=True
   self.ns={'Is3DLoaded':lambda:True,'CreatureReloadUntil':0.,'StoryPending':False,'StoryOpened':False,'StoryStarted':0,'UI':NS(IsMenuOpen=lambda _:False),'ResumeStoryClock':lambda:self.calls.append(('resume',)), 'ExhaustionRequest':0,'MMEExhaustion':NS(IsActive=lambda a:False),'AlignmentMidpoint':True,'HoldStarted':0.,'TraceAlignment':lambda label:self.calls.append(('alignment',label)),'Phase':2,'MilkState':1,'LastTick':0.,'Deadline':10.,'Removed':0.,'Subject':NS(IsInCombat=lambda:False),'Presses':0,'EscapeKey':17,
-   'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Update=lambda a,f:self.calls.append(('drain',f)) or f),
+   'Kind':1,'IsLive':lambda:self.live,'Utility':NS(GetCurrentRealTime=lambda:self.now),'MMETrapMilking':NS(Update=lambda a,f,kind:self.calls.append(('drain',f)) or f),
    'MMEAlertsController':NS(IsExtensionsEnabled=lambda:True),'Finish':lambda x:self.calls.append(('cleanup',x)),
    'Fail':lambda x:self.calls.append(('fail',x)),'ReleaseTrap':lambda x:self.calls.append(('release',x)),
    'RegisterForSingleUpdate':lambda x:self.calls.append(('update',x))}
-  for name,args in [('OnUpdate',''),('OnKeyDown','keyCode')]:
+  for name,args in [('OnUpdate','')]:
    source=SEQ.replace('Event '+name+'(','Function '+name+'(').replace('EndEvent','EndFunction')
    code=translate(name,args,source).replace('+ Phase', '+ str(Phase)').splitlines();code.insert(1,'    global Phase,MilkState,LastTick,Deadline,Removed,Subject,Presses,EscapeKey,AlignmentMidpoint,StoryOpened')
    exec('\n'.join(code),self.ns)
@@ -55,7 +55,7 @@ class SequenceTests(unittest.TestCase):
   self.ns['OnUpdate']();self.assertEqual(self.calls,[('cleanup',False)])
  def test_reading_story_blocks_drain_release_and_escape(self):
   self.ns['StoryPending']=True;self.ns['UI'].IsMenuOpen=lambda _:True;self.now=100
-  self.ns['OnUpdate']();self.ns['OnKeyDown'](17)
+  self.ns['OnUpdate']()
   self.assertEqual(self.calls,[('update',1)]);self.assertTrue(self.ns['StoryOpened'])
  def test_missing_popup_resumes_instead_of_locking(self):
   self.ns['StoryPending']=True;self.now=100;self.ns['OnUpdate']()
@@ -70,22 +70,15 @@ class SequenceTests(unittest.TestCase):
   self.ns['Phase']=1;self.now=11;self.ns['OnUpdate']();self.assertEqual(self.calls,[('fail','animation phase timeout | phase=1')])
  def test_lost_ownership_aborts_without_drain(self):
   self.live=False;self.ns['OnUpdate']();self.assertEqual(self.calls,[('cleanup',False)])
- def test_escape_requires_five_matching_presses(self):
-  self.ns['OnKeyDown'](18)
-  for _ in range(4):self.ns['OnKeyDown'](17)
-  self.assertEqual(self.calls,[]);self.ns['OnKeyDown'](17);self.assertEqual(self.calls,[('release',True)])
+ def test_automatic_release_has_no_escape_registration(self):
+  self.assertNotIn('RegisterForKey(EscapeKey)',SEQ)
+  self.assertNotIn('Event OnKeyDown(',SEQ)
  def test_aftermath_handoff_not_cleaned_before_token_published(self):
   self.ns['Phase']=4;self.ns['ExhaustionRequest']=0;self.ns['OnUpdate']()
   self.assertEqual(self.calls,[('update',1)])
  def test_finished_exhaustion_is_cleaned_after_handoff(self):
   self.ns['Phase']=4;self.ns['ExhaustionRequest']=12;self.ns['OnUpdate']()
   self.assertEqual(self.calls,[('cleanup',False)])
- def test_disabled_qte_never_accepts_input(self):
-  self.ns['EscapeKey']=-1
-  for _ in range(8):self.ns['OnKeyDown'](17)
-  self.assertEqual(self.calls,[])
- def test_late_input_during_release_ignored(self):
-  self.ns['Phase']=3;self.ns['Presses']=4;self.ns['OnKeyDown'](17);self.assertEqual(self.calls,[])
 
 class CleanupTests(unittest.TestCase):
  def setUp(self):
@@ -131,7 +124,7 @@ class CleanupTests(unittest.TestCase):
 
 class LoadTests(unittest.TestCase):
  def run_load(self,active,epoch):
-  calls=[];instance=object();ns={'BlockActivation':lambda _:None,'IsLootChest':lambda:False,'Epoch':epoch,'Self':instance,'StorageUtil':NS(GetFormValue=lambda *a:instance if active else None),'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:7),'Recover':lambda:calls.append('recover')}
+  calls=[];instance=object();ns={'WardrobeMaid':None,'BlockActivation':lambda _:None,'IsLootChest':lambda:False,'Epoch':epoch,'Self':instance,'StorageUtil':NS(GetFormValue=lambda *a:instance if active else None),'MMEExtensionsNative':NS(GetMovementSlapSession=lambda:7),'Recover':lambda:calls.append('recover')}
   source=SEQ.replace('Event OnLoad()', 'Function OnLoad()').replace('EndEvent','EndFunction')
   exec(translate('OnLoad','',source),ns);ns['OnLoad']();return calls
  def test_fresh_spawn_load_does_not_delete_uninitialized_trap(self):self.assertEqual(self.run_load(False,0),[])

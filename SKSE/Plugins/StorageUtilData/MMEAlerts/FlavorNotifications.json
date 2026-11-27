@@ -147,13 +147,13 @@
     "{actor}'s armor is satisfied and willing to release its well milked morsel!"
   ],
   "rescue_blacksmith_single": [
-    "The blacksmith frees {actor} from her overly affectionate armor."
+    "Help is on the way for {actor} and that clingy armor."
   ],
   "rescue_direct_single": [
     "{actor} is released from her overly affectionate armor."
   ],
   "rescue_blacksmith_group": [
-    "The blacksmith frees {count} companions from their overly affectionate armor."
+    "Help is on the way for {count} companions in clingy armor."
   ],
   "rescue_direct_group": [
     "{count} nearby companions are released from their overly affectionate armor."

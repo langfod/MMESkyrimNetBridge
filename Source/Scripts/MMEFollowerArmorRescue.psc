@@ -31,7 +31,7 @@ Bool Function TryRescueNearbyCompanions(Actor blacksmith) Global
     ; Validate the vendor above, but scan from the player. Followers can stand
     ; in a neighboring exterior cell even while the blacksmith remains close
     ; enough for dialogue; the MCM route already proved this anchor reliable.
-    Return RescueNearbyCompanionsFromAnchor(Game.GetPlayer(), "Follower Blacksmith Assistance", True)
+    Return RescueNearbyCompanionsFromAnchor(Game.GetPlayer(), "Follower Vendor Assistance", True)
 EndFunction
 
 Bool Function TryDebugRescueNearbyCompanions() Global
@@ -89,20 +89,20 @@ Bool Function RescueNearbyCompanionsFromAnchor(Actor anchor, String source, Bool
 
     If rescued == 1
         If blacksmithMessages
-            Debug.Notification(MMEFlavorText.Text("rescue_blacksmith_single", "The blacksmith frees " + rescuedName + " from her overly affectionate armor.", None, "actor", rescuedName))
+            Debug.Notification(MMEFlavorText.Text("rescue_blacksmith_single", "Help is on the way for " + rescuedName + " and that clingy armor.", None, "actor", rescuedName))
         Else
             Debug.Notification(MMEFlavorText.Text("rescue_direct_single", rescuedName + " is released from her overly affectionate armor.", None, "actor", rescuedName))
         EndIf
     ElseIf rescued > 1
         If blacksmithMessages
-            Debug.Notification(MMEFlavorText.Text("rescue_blacksmith_group", "The blacksmith frees " + rescued + " companions from their overly affectionate armor.", None, "count", rescued as String))
+            Debug.Notification(MMEFlavorText.Text("rescue_blacksmith_group", "Help is on the way for " + rescued + " companions in clingy armor.", None, "count", rescued as String))
         Else
             Debug.Notification(MMEFlavorText.Text("rescue_direct_group", rescued + " nearby companions are released from their overly affectionate armor.", None, "count", rescued as String))
         EndIf
     Else
         Debug.Notification(MMELocalization.Text("Nobody nearby still needs rescuing."))
     EndIf
-    Trace("service complete | source=" + source + " | anchor=" + GetActorName(anchor) + " | rescued=" + rescued)
+    Trace("service complete | source=" + source + " | anchor=" + GetActorName(anchor) + " | accepted=" + rescued)
     Return rescued > 0
 EndFunction
 
@@ -134,20 +134,7 @@ Int Function CountEligibleCompanions(Actor blacksmith, Bool traceSkips = True) G
 EndFunction
 
 String Function GetBlacksmithFailure(Actor blacksmith) Global
-    If !MMEAlertsController.IsExtensionsEnabled()
-        Return "MME Extensions disabled"
-    ElseIf blacksmith == None || blacksmith.IsDead() || blacksmith.IsDisabled()
-        Return "blacksmith unavailable"
-    EndIf
-    Faction blacksmithFaction = Game.GetFormFromFile(0x05091D, "Skyrim.esm") as Faction
-    Faction merchantFaction = Game.GetFormFromFile(0x051596, "Skyrim.esm") as Faction
-    If blacksmithFaction == None || merchantFaction == None
-        Alarm("Skyrim blacksmith or merchant faction could not resolve")
-        Return "service faction missing"
-    ElseIf !blacksmith.IsInFaction(blacksmithFaction) || !blacksmith.IsInFaction(merchantFaction)
-        Return "speaker is not a merchant blacksmith"
-    EndIf
-    Return ""
+    Return MMETrapArmorDialogue.GetVendorFailure(blacksmith)
 EndFunction
 
 Bool Function IsNearbyAlly(Actor candidate, Actor anchor) Global
@@ -218,7 +205,7 @@ Armor Function GetRescuableArmor(Actor candidate) Global
     Return None
 EndFunction
 
-Bool Function RescueExactArmor(Actor candidate, Armor targetArmor, String source = "Follower Blacksmith Assistance") Global
+Bool Function RescueExactArmor(Actor candidate, Armor targetArmor, String source = "Follower Vendor Assistance") Global
     If candidate == None || targetArmor == None || !candidate.IsEquipped(targetArmor)
         Trace("removal skipped after revalidation | actor=" + GetActorName(candidate))
         Return False

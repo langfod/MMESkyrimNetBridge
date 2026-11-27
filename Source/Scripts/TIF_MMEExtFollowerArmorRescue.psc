@@ -1,7 +1,7 @@
 Scriptname TIF_MMEExtFollowerArmorRescue extends TopicInfo Hidden
 
 Function Fragment_RescueFollowerArmor(ObjectReference akSpeakerRef)
-    MMELog.MasterDiagnostic("[MME Extensions Follower Armor Rescue] dedicated INFO begin fragment entered")
+    MMELog.MasterDiagnostic("[MME Extensions Follower Armor Rescue] route=followers | vendor=" + akSpeakerRef + " | selected")
     GlobalVariable dialogueState = Game.GetFormFromFile(0x0008AA, "MMEAlert.esp") as GlobalVariable
     If dialogueState != None
         dialogueState.SetValue(0.0)
@@ -39,7 +39,7 @@ Function PublishVendorResult(Actor blacksmith, Bool serviceSucceeded)
     ClearLegacyDialogueState()
     MMEDebug service = MMEDiagnostics.GetDebugService()
     If service != None
-        service.HandleVendorServiceResult(blacksmith, "Blacksmith/RescueFollowerArmor", serviceSucceeded)
+        service.HandleVendorServiceResult(blacksmith, "Vendor/RescueFollowerArmor", serviceSucceeded)
     Else
         MMELog.Alarm("[MME Extensions Follower Armor Rescue] FAILURE: vendor animation service is unavailable")
     EndIf

@@ -195,8 +195,8 @@
       "source": "Source/Scripts/MMEFollowerArmorRescue.psc",
       "sourceLine": 92,
       "function": "Bool Function RescueNearbyCompanionsFromAnchor(Actor anchor, String source, Bool blacksmithMessages) Global",
-      "originalExpression": "Debug.Notification(\"The blacksmith frees \" + rescuedName + \" from her overly affectionate armor.\")",
-      "proposedTemplate": "The blacksmith frees {actor} from her overly affectionate armor.",
+      "originalExpression": "Debug.Notification(\"Help is on the way for \" + rescuedName + \" and that clingy armor.\")",
+      "proposedTemplate": "Help is on the way for {actor} and that clingy armor.",
       "requiredTokens": [
         "actor"
       ],
@@ -237,8 +237,8 @@
       "source": "Source/Scripts/MMEFollowerArmorRescue.psc",
       "sourceLine": 98,
       "function": "Bool Function RescueNearbyCompanionsFromAnchor(Actor anchor, String source, Bool blacksmithMessages) Global",
-      "originalExpression": "Debug.Notification(\"The blacksmith frees \" + rescued + \" companions from their overly affectionate armor.\")",
-      "proposedTemplate": "The blacksmith frees {count} companions from their overly affectionate armor.",
+      "originalExpression": "Debug.Notification(\"Help is on the way for \" + rescued + \" companions in clingy armor.\")",
+      "proposedTemplate": "Help is on the way for {count} companions in clingy armor.",
       "requiredTokens": [
         "count"
       ],

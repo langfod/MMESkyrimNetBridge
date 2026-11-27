@@ -159,7 +159,7 @@ class Wiring(unittest.TestCase):
     def test_mimic_keeps_its_independent_roll(self):
         placement=(ROOT/'Source/Scripts/MMEMimicPlacement.psc').read_text()
         sequence=(ROOT/'Source/Scripts/MMEDungeonSurprise.psc').read_text()
-        self.assertIn('"dungeonMimicChance", 10',placement)
+        self.assertIn('"dungeonMimicChance", 50',placement)
         self.assertNotIn('MMETrapChance.Roll(',placement)
         self.assertNotIn('MMETrapChance.Roll(',sequence)
     def test_slider_accept_clamps_and_reset_is_explicit(self):

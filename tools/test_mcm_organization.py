@@ -26,7 +26,7 @@ assert 'new String[11]' in pages and 'nimations' not in pages
 assert '"Debug"' in pages and '"Armor Reactions"' in pages
 
 homes = {
-    'dungeonTrapKeyOption': 'DrawTrapsPage',
+
     'installedBackendOption': 'DrawGeneralPage',
     'masterEnableOption': 'DrawGeneralPage',
     'ostimStatusOption': 'DrawGeneralPage',
@@ -60,10 +60,12 @@ for option, page in homes.items():
     assert assignments.get(option) == page, (option, assignments.get(option), page)
 assert 'regularChestMilkMaidChanceOption' not in assignments
 assert assignments['regressionOption'] == 'DrawDebugPage'
-assert len(assignments) == 341
+assert len(assignments) == 328
+assert 'dungeonTrapKeyOption' not in assignments
 assert assignments['patronEncounterOption'] == 'DrawGeneralPage'
-for option in ('moraArmorChestTrapOption', 'moraArmorOutsideRegionOption', 'moraRegionArmorTrapChanceOption'):
+for option in ('moraArmorChestTrapOption', 'moraArmorOutsideRegionOption'):
     assert assignments[option] == 'DrawTrapsPage'
+assert assignments['createBugReportOption'] == 'DrawTroubleshootPage'
 assert assignments['flushSpecialArmorOption'] == 'DrawTroubleshootPage'
 assert assignments['milkFullnessIdlesOption'] == 'DrawBodyPage'
 assert assignments['movementPollingOption'] == 'DrawBodyPage'
@@ -96,7 +98,24 @@ def draw(text, cursor, occupied, variables=None):
                 cursor = draw('\n'.join(lines[i + 1:end]), cursor, occupied, dict(variables, tierIndex=tier))
             i = end + 1
             continue
-        if 'DrawMilkLeakOptions()' in line:
+        if line.startswith('DrawTrapEffects('):
+            kind = int(re.fullmatch(r'DrawTrapEffects\((\d)\)', line)[1])
+            include = True
+            rows = []
+            for effect_line in function(MCM, 'DrawTrapEffects').splitlines():
+                clause = effect_line.strip()
+                if clause.startswith('If kind'):
+                    include = (kind == 3) if '==' in clause else (kind != 3)
+                elif clause == 'Else':
+                    include = not include
+                elif clause == 'EndIf':
+                    include = True
+                elif include:
+                    rows.append(effect_line)
+            effect_controls = [row for row in rows if 'AddToggleOptionST' in row]
+            assert len(effect_controls) == (2 if kind == 3 else 6)
+            cursor = draw('\n'.join(rows), cursor, occupied)
+        elif 'DrawMilkLeakOptions()' in line:
             cursor = draw(function(MCM, 'DrawMilkLeakOptions'), cursor, occupied)
         elif 'MMEOriginalSettings.DrawBody(Self)' in line:
             cursor = draw(function(FACADE, 'DrawBody'), cursor, occupied)
@@ -121,7 +140,7 @@ for page, text in builders.items():
     occupied = {}
     if page == 'DrawTrapsPage':
         overview, details = text.split('    If trapSection == 0\n')
-        panels = re.split(r'^    (?:ElseIf trapSection == [1-4]|Else)$', details, flags=re.M)
+        panels = re.split(r'^    (?:ElseIf trapSection == [1-5]|Else)$', details, flags=re.M)
         assert len(panels) == 6
         for panel in panels:
             slots = {}

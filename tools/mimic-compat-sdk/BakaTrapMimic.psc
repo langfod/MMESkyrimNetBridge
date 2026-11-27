@@ -1,0 +1,1 @@
+Scriptname BakaTrapMimic extends BakaMovingTrap  

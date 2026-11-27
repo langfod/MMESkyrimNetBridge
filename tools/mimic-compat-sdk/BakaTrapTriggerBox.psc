@@ -1,0 +1,1 @@
+Scriptname BakaTrapTriggerBox extends ObjectReference  

@@ -52,11 +52,13 @@ class CurseContracts(unittest.TestCase):
  def test_chest_master_is_separate_and_saved_settings_are_preserved(self):
   s=read('MMEAlertsMCM')
   self.assertIn('!JsonUtil.HasIntValue(SettingsFile, "enableMilkMaidCurseTrap")',s)
-  self.assertIn('AddToggleOption("Enable Trap Armor Chest", JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap"',s)
+  self.assertNotIn('AddToggleOption("Allow Milk Maid Curse", JsonUtil.GetIntValue(SettingsFile, "enableDungeonChestMilkMaid"',s)
+  self.assertNotIn('AddSliderOption("Boss Chest Chance", JsonUtil.GetIntValue(SettingsFile, "dungeonChestMilkMaidChance"',s)
+  self.assertIn('AddToggleOption("Enable Modded Armor Traps", JsonUtil.GetIntValue(SettingsFile, "enableChestArmorTrap"',s)
   self.assertIn('AddToggleOption("Enable Milk Maid Curse Trap"',s)
   self.assertNotIn('AddHeaderOption("Forced Conversion Feedback")',s)
-  self.assertIn('TrapSettingFlags("enableDungeonChestMilkMaid", "enableMilkMaidCurseTrap")',s)
-  self.assertIn('"enableRegularChestMilkMaid", 1) == 1, curseFlags',s)
+  self.assertNotIn('TrapSettingFlags("enableDungeonChestMilkMaid", "enableMilkMaidCurseTrap")',s)
+  self.assertNotIn('"enableRegularChestMilkMaid", 1) == 1, curseFlags',s)
   block=s.split('forcedMilkMaidNotificationOption = AddToggleOption',1)[1].split('ElseIf trapSection == 4',1)[0]
   for line in block.splitlines():
    if 'AddToggleOption' in line and 'chestCurseNarrationOption' not in line:

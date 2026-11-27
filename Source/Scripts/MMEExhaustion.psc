@@ -98,6 +98,10 @@ Bool Function IsActive(Actor target) Global
     Return target != None && StorageUtil.GetIntValue(target, Root() + "Request", 0) > 0
 EndFunction
 
+Bool Function EndedNormally(Actor target, Int request) Global
+    Return target && request > 0 && StorageUtil.GetIntValue(target, Root() + "CompletedRequest", 0) == request
+EndFunction
+
 Bool Function Cancel(Actor target, Int request, String reason = "caller cancelled") Global
     If target == None || request <= 0 || StorageUtil.GetIntValue(target, Root() + "Request", 0) != request
         Return False
@@ -105,6 +109,9 @@ Bool Function Cancel(Actor target, Int request, String reason = "caller cancelle
     String owner = StorageUtil.GetStringValue(target, Root() + "Owner", "")
     Bool owned = StorageUtil.GetIntValue(target, Root() + "Owned", 0) == 1
     ; Close request first; stale callbacks cannot cancel a subsequent hold.
+    If reason == "duration complete" && !owned
+        StorageUtil.SetIntValue(target, Root() + "CompletedRequest", request)
+    EndIf
     StopVoice(target)
     StorageUtil.UnsetIntValue(target, Root() + "Request")
     StorageUtil.UnsetIntValue(target, Root() + "Epoch")
@@ -149,7 +156,7 @@ Function Tick() Global
                 reason = "session changed"
             ElseIf !MMEAlertsController.IsExtensionsEnabled()
                 reason = "extensions disabled"
-            ElseIf !StorageUtil.HasFloatValue(target, Root() + "StoryPause") && Utility.GetCurrentRealTime() >= StorageUtil.GetFloatValue(target, Root() + "Due", 0.0)
+            ElseIf reason == "" && !StorageUtil.HasFloatValue(target, Root() + "StoryPause") && Utility.GetCurrentRealTime() >= StorageUtil.GetFloatValue(target, Root() + "Due", 0.0)
                 reason = "duration complete"
             EndIf
             If reason != ""

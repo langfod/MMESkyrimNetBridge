@@ -147,13 +147,13 @@
     "{actor}的装甲很满意，愿意释放它的美味！"
   ],
   "rescue_blacksmith_single": [
-    "铁匠帮{actor}脱下了那套黏人过头的护甲。"
+    "救星来了！{actor}终于有望甩掉那身黏人的盔甲。"
   ],
   "rescue_direct_single": [
     "{actor}从她过于深情的盔甲中释放出来。"
   ],
   "rescue_blacksmith_group": [
-    "铁匠帮{count}名同伴脱下了那些黏人过头的护甲。"
+    "救星来了！有{count}名同伴正等着甩掉黏人的盔甲。"
   ],
   "rescue_direct_group": [
     "{count} 附近的同伴从他们过于亲密的盔甲中释放出来。"

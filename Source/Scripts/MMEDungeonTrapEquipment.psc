@@ -22,8 +22,8 @@ Bool Function Current(Actor target, String owner) Global
     Return target != None && owner != "" && MMEAnimationSafety.Owns(target, owner) && StorageUtil.GetStringValue(target, Root() + "Owner", "") == owner && StorageUtil.GetIntValue(target, Root() + "Epoch", -1) == MMEExtensionsNative.GetMovementSlapSession()
 EndFunction
 
-Int Function Strip(Actor target, String owner) Global
-    If target == None || target.IsDead() || !MMEAnimationSafety.Owns(target, owner) || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonTrapStripping", 1) != 1
+Int Function Strip(Actor target, String owner, Int kind = 2) Global
+    If target == None || target.IsDead() || !MMEAnimationSafety.Owns(target, owner) || !MMEDungeonTrapReactions.EffectEnabled(kind, "Stripping")
         Return 0
     EndIf
     If StorageUtil.FormListCount(target, Root() + "Removed") > 0

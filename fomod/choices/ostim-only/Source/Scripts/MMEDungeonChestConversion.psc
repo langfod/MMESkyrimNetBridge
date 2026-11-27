@@ -8,46 +8,62 @@ Int Function HandleActivation(Actor targetActor, String chestIdentity, Bool boss
     Return HandleActivationInternal(targetActor, chestIdentity, bossChest, False, None)
 EndFunction
 
-Int Function HandlePoolActivation(Actor targetActor, String chestIdentity, Actor target) Global
-    Return HandleActivationInternal(targetActor, chestIdentity, False, True, target)
+Int Function HandlePoolActivation(Actor targetActor, String chestIdentity, Actor target, Bool boss = False) Global
+    Return HandleActivationInternal(targetActor, chestIdentity, boss, True, target)
 EndFunction
 
-Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, Bool bossChest, Bool poolSelected, Actor poolTarget) Global
+Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, Bool bossChest, Bool poolSelected, Actor poolTarget, String[] results = None) Global
     String settingsFile = "/MMEAlerts/Settings"
     If !MMEAlertsController.IsExtensionsEnabled()
+        If results
+            results[1] = "extensions disabled"
+        EndIf
         Return 0
     EndIf
     If JsonUtil.GetIntValue(settingsFile, "enableMilkMaidCurseTrap", 1) != 1
         Report("curse skipped | chest master disabled")
+        If results
+            results[1] = "curse disabled"
+        EndIf
         Return 0
     EndIf
     String chestKind = "regular"
-    String enabledKey = "enableRegularChestMilkMaid"
     String chanceKey = "regularChestMilkMaidChance"
     Int defaultChance = 10
     If bossChest
         chestKind = "boss"
-        enabledKey = "enableDungeonChestMilkMaid"
         chanceKey = "dungeonChestMilkMaidChance"
         defaultChance = 100
     EndIf
-    If JsonUtil.GetIntValue(settingsFile, enabledKey, 1) != 1
+    If !MMEChestEventPool.ChestEnabled(bossChest)
+        If results
+            results[1] = "boss or regular curse disabled"
+        EndIf
         Return 0
     EndIf
     If targetActor == None || chestIdentity == ""
         Report("ignored malformed activation")
+        If results
+            results[1] = "invalid activation"
+        EndIf
         Return 0
     EndIf
 
     String resolvedKey = "MMEExtensions.DungeonChest.Resolved." + chestIdentity
     String pendingKey = "MMEExtensions.DungeonChest.Pending." + chestIdentity
     If StorageUtil.GetIntValue(None, resolvedKey, 0) == 1
+        If results
+            results[1] = "already resolved"
+        EndIf
         Return 0
     EndIf
     Float now = Utility.GetCurrentRealTime()
     Float pendingAt = StorageUtil.GetFloatValue(None, pendingKey + ".Time", -1.0)
     If StorageUtil.GetIntValue(None, pendingKey, 0) == 1 && pendingAt >= 0.0 && now >= pendingAt && now - pendingAt < 60.0
         Report("skip pending curse | chest=" + chestIdentity)
+        If results
+            results[1] = "already pending"
+        EndIf
         Return 1
     EndIf
 
@@ -56,15 +72,18 @@ Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, B
     ; allied woman without consuming this chest's one-shot conversion roll.
     Actor conversionTarget = poolTarget
     If conversionTarget == None
-        conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 2, 1500.0)
+        conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 2)
     EndIf
     Bool surge = conversionTarget != None && MMEExtensionsAPI.IsMilkMaid(conversionTarget)
     If conversionTarget == None && JsonUtil.GetIntValue(settingsFile, "milkMaidCurseSurgePercent", 50) > 0
-        conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 4, 1500.0)
+        conversionTarget = MMEChestTrapTargets.SelectTarget(targetActor, 4)
         surge = conversionTarget != None
     EndIf
     If conversionTarget == None
         Report("curse skipped; no eligible allied conversion or surge target | kind=" + chestKind + " | chest=" + chestIdentity)
+        If results
+            results[1] = "no conversion or surge target"
+        EndIf
         Return 0
     EndIf
 
@@ -79,6 +98,9 @@ Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, B
         ; cannot be used to reroll the configured probability.
         StorageUtil.SetIntValue(None, resolvedKey, 1)
         Report("chance missed | kind=" + chestKind + " | chest=" + chestIdentity + " | target=" + GetActorName(conversionTarget) + " | chance=" + chance)
+        If results
+            results[1] = "missed roll"
+        EndIf
         Return 0
     EndIf
 
@@ -96,12 +118,21 @@ Int Function HandleActivationInternal(Actor targetActor, String chestIdentity, B
     StorageUtil.UnsetFloatValue(None, pendingKey + ".Time")
     If created || StorageUtil.GetIntValue(None, resolvedKey, 0) == 1
         StorageUtil.SetIntValue(None, resolvedKey, 1)
+        If !poolSelected
+            MMEChestEventPool.StartCooldown()
+        EndIf
         Report("curse complete | kind=" + chestKind + " | chest=" + chestIdentity + " | target=" + GetActorName(conversionTarget))
+        If results
+            results[1] = "applied"
+        EndIf
         Return 1
     Else
         ; Capacity and temporary actor-state failures do not consume the chest.
         ; It may be tried again after the underlying condition is corrected.
         Report("curse rejected | kind=" + chestKind + " | chest=" + chestIdentity + " | target=" + GetActorName(conversionTarget))
+    EndIf
+    If results
+        results[1] = "target rejected"
     EndIf
     Return 0
 EndFunction
@@ -125,7 +156,7 @@ EndFunction
 
 Function Report(String detail) Global
     MMELog.MasterDiagnostic("[MME Extensions Dungeon Chest] " + detail)
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableForcedMilkMaidDiagnostic", 0) == 1
+    If MMELog.IsDiagnosticEnabled()
         MMELog.Diagnostic("[MME Extensions Dungeon Chest Detail] " + detail)
     EndIf
 EndFunction

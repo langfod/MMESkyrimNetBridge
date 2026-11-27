@@ -96,27 +96,39 @@ Int Function HandlePoolActivation(Actor opener, String chestIdentity, Bool inDwe
     Return HandleActivationInternal(opener, chestIdentity, inDwemerRuin, True, target)
 EndFunction
 
-Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool inDwemerRuin, Bool poolSelected, Actor poolTarget) Global
+Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool inDwemerRuin, Bool poolSelected, Actor poolTarget, String[] results = None) Global
     String settings = "/MMEAlerts/Settings"
     If !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue(settings, "enableChestArmorTrap", 1) != 1
+        If results
+            results[0] = "disabled"
+        EndIf
         Return 0
     EndIf
     If opener == None || chestIdentity == ""
         Alarm("malformed activation: opener or chest identity missing")
+        If results
+            results[0] = "invalid activation"
+        EndIf
         Return 0
     EndIf
     Float nowGame = Utility.GetCurrentGameTime()
     Float nextAllowed = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestArmor.NextAllowedGameDay", -1.0)
     If !poolSelected && nextAllowed > nowGame
         Trace("cooldown active | chest=" + chestIdentity + " | remaining hours=" + ((nextAllowed - nowGame) * 24.0))
+        If results
+            results[0] = "cooldown"
+        EndIf
         Return 0
     EndIf
     Actor target = poolTarget
     If target == None
-        target = MMEChestTrapTargets.SelectTarget(opener, 1, 1500.0)
+        target = MMEChestTrapTargets.SelectTarget(opener, 1)
     EndIf
     If target == None
         Trace("no eligible nearby allied female | chest=" + chestIdentity)
+        If results
+            results[0] = "no eligible target"
+        EndIf
         Return 0
     EndIf
 
@@ -156,6 +168,9 @@ Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool i
         EndIf
         Trace("general roll | chance=" + generalChance + " | passed=" + generalPassed)
         If !generalPassed
+            If results
+                results[0] = "missed roll"
+            EndIf
             Return 0
         EndIf
         Bool allowDwemer = inDwemerRuin || JsonUtil.GetIntValue(settings, "enableDwemerArmorOutsideRuins", 0) == 1
@@ -174,12 +189,18 @@ Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool i
     EndIf
     If selected == None
         Trace("roll succeeded but no installed eligible armor candidate | chest=" + chestIdentity)
+        If results
+            results[0] = "no eligible armor installed"
+        EndIf
         Return 0
     EndIf
 
     Int armorClass = GetCatalogClass(selected)
     If armorClass < 2 || armorClass > 4
         Alarm("selected armor has invalid class | armor=" + selected.GetName() + " | class=" + armorClass)
+        If results
+            results[0] = "invalid armor class"
+        EndIf
         Return 0
     EndIf
     EnsureCustomClassification(selected, armorClass)
@@ -194,6 +215,9 @@ Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool i
     If !locked || !target.IsEquipped(selected) || !MMETimedArmorLock.IsLocked(target)
         ClearTrapEquip(target, "equip/lock failed")
         Alarm("equip/lock failed | actor=" + GetActorName(target) + " | armor=" + selected.GetName())
+        If results
+            results[0] = "equip or lock failed"
+        EndIf
         Return 0
     EndIf
     Float cooldown = JsonUtil.GetFloatValue(settings, "chestArmorTrapCooldownHours", 4.0)
@@ -204,6 +228,9 @@ Int Function HandleActivationInternal(Actor opener, String chestIdentity, Bool i
     EndIf
     StorageUtil.SetFloatValue(None, "MMEExtensions.ChestArmor.NextAllowedGameDay", nowGame + (cooldown / 24.0))
     Trace("complete | chest=" + chestIdentity + " | actor=" + GetActorName(target) + " | armor=" + selected.GetName() + " | class=" + armorClass + " | cooldown hours=" + cooldown)
+    If results
+        results[0] = "equipped and locked"
+    EndIf
     Return 1
 EndFunction
 
@@ -332,7 +359,7 @@ Int Function FindClass(String catalog, Armor targetArmor) Global
     Int index = 0
     While index < entries.Length
         String[] parts = StringUtil.Split(entries[index], "|")
-        If parts.Length >= 3 && Game.GetFormFromFile(parts[1] as Int, parts[0]) == targetArmor
+        If parts.Length >= 3 && Game.IsPluginInstalled(parts[0]) && Game.GetFormFromFile(parts[1] as Int, parts[0]) == targetArmor
             Return parts[2] as Int
         EndIf
         index += 1
@@ -355,7 +382,7 @@ Function RegisterMatchingEntry(String catalog, Armor targetArmor, Int armorClass
     Int index = 0
     While index < entries.Length
         String[] parts = StringUtil.Split(entries[index], "|")
-        If parts.Length >= 3 && Game.GetFormFromFile(parts[1] as Int, parts[0]) == targetArmor
+        If parts.Length >= 3 && Game.IsPluginInstalled(parts[0]) && Game.GetFormFromFile(parts[1] as Int, parts[0]) == targetArmor
             MMECustomArmorRegistry.RegisterArmor(parts[0], parts[1] as Int, armorClass)
             Return
         EndIf

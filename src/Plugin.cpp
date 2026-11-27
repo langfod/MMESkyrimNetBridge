@@ -26,11 +26,11 @@
 #include <RE/O/ObjectTypeInfo.h>
 #include <cmath>
 #include <algorithm>
-#include <fstream>
-#include <filesystem>
-#include <system_error>
-#include <nlohmann/json.hpp>
 #include <mutex>
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <filesystem>
+#include <stdexcept>
 #include "NarrationEditor.h"
 #include "../include/MaidMorphValidation.h"
 #include <RE/S/ScriptEventSourceHolder.h>
@@ -948,6 +948,45 @@ namespace
     RE::BSFixedString GetLocalizationLanguage(RE::StaticFunctionTag*) { return MME::Localization::Language().c_str(); }
     RE::BSFixedString GetLocalizationError(RE::StaticFunctionTag*) { return MME::Localization::Error().c_str(); }
 
+    RE::BSFixedString ExportPapyrusLog(RE::StaticFunctionTag*)
+    {
+        static std::mutex exportMutex;
+        static std::string lastFailure;
+        const std::lock_guard lock(exportMutex);
+        try {
+            const auto skseDirectory = SKSE::log::log_directory();
+            if (!skseDirectory) {
+                throw std::runtime_error("Skyrim Documents directory unavailable");
+            }
+            const auto source = skseDirectory->parent_path() / "Logs" / "Script" / "Papyrus.0.log";
+            if (!std::filesystem::exists(source)) {
+                return "missing";
+            }
+
+            const auto directory = *skseDirectory / "MME Extensions Diagnostics";
+            std::filesystem::create_directories(directory);
+            const auto report = directory / "MME-Papyrus-Report.log";
+            const auto temporary = directory / "MME-Papyrus-Report.tmp";
+            try {
+                std::filesystem::copy_file(source, temporary, std::filesystem::copy_options::overwrite_existing);
+                std::filesystem::rename(temporary, report);
+            } catch (...) {
+                std::error_code ignored;
+                std::filesystem::remove(temporary, ignored);
+                throw;
+            }
+            lastFailure.clear();
+            const auto utf8 = report.u8string();
+            return reinterpret_cast<const char*>(utf8.c_str());
+        } catch (const std::exception& failure) {
+            if (lastFailure != failure.what()) {
+                lastFailure = failure.what();
+                SKSE::log::error("[MME Bug Report] Export failed: {}", lastFailure);
+            }
+            return "";
+        }
+    }
+
     const char* SavedMasterLoggingState()
     {
         const std::filesystem::path path = "Data/SKSE/Plugins/StorageUtilData/MMEAlerts/Settings.json";
@@ -973,6 +1012,15 @@ namespace
         SKSE::log::info("MME master Papyrus logging={} | {}", enabled ? "ON" : "OFF", reason.c_str());
     }
 
+    bool IsBossTrapChest(RE::StaticFunctionTag*, RE::TESObjectREFR* chest)
+    {
+        return chest && IsCuratedDungeonBossChest(chest->GetBaseObject());
+    }
+
+    void ReportBossChestLoggingSetting(RE::StaticFunctionTag*, RE::BSFixedString chest, bool enabled)
+    {
+        SKSE::log::info("boss chest settings: chest={} | MME master Papyrus logging={}", chest.c_str(), enabled ? "ON" : "OFF");
+    }
     bool RegisterPapyrus(RE::BSScript::IVirtualMachine* vm)
     {
         MME::ActorPreparation::Register(vm);
@@ -986,6 +1034,7 @@ namespace
         vm->RegisterFunction("GetNarrationEditorFailure", "MMEExtensionsNative", MME::NarrationEditor::Failure);
         vm->RegisterFunction("ReloadNarrationEditor", "MMEExtensionsNative", MME::NarrationEditor::Reload);
         vm->RegisterFunction("DescribeNarrationEditorReply", "MMEExtensionsNative", MME::NarrationEditor::Describe);
+        vm->RegisterFunction("ExportPapyrusLog", "MMEExtensionsNative", ExportPapyrusLog);
         vm->RegisterFunction("Localize", "MMEExtensionsNative", Localize);
         vm->RegisterFunction("ReloadLocalization", "MMEExtensionsNative", ReloadLocalization);
         vm->RegisterFunction("GetLocalizationLanguage", "MMEExtensionsNative", GetLocalizationLanguage);
@@ -1011,10 +1060,14 @@ namespace
         vm->RegisterFunction("GetMovementSoundName", "MMEExtensionsNative", MME::MovementPlayback::SoundName);
         vm->RegisterFunction("GetMovementSoundForm", "MMEExtensionsNative", MME::MovementPlayback::SoundForm);
         vm->RegisterFunction("ReportMasterLoggingState", "MMEExtensionsNative", ReportMasterLoggingState);
+        vm->RegisterFunction("IsBossTrapChest", "MMEExtensionsNative", IsBossTrapChest);
+        vm->RegisterFunction("ReportBossChestLoggingSetting", "MMEExtensionsNative", ReportBossChestLoggingSetting);
         vm->RegisterFunction("ConfigureMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Configure);
         vm->RegisterFunction("RemoveMovementAudio", "MMEExtensionsNative", MME::MovementPlayback::Remove);
         vm->RegisterFunction("GetMovementAudioInstance", "MMEExtensionsNative", MME::MovementPlayback::Instance);
         MME::Fullness::Register(vm);
+        vm->RegisterFunction("IsOrdinaryMimicChest", "MMEExtensionsNative", MME::MimicSafety::Ordinary);
+        vm->RegisterFunction("SetMimicPathSprint", "MMEExtensionsNative", MME::MimicSafety::SetPathSprint);
         vm->RegisterFunction("IsSafeMimicChest", "MMEExtensionsNative", MME::MimicSafety::Eligible);
         vm->RegisterFunction("GetWormChestBlockReason", "MMEExtensionsNative", MME::MimicSafety::WormReason);
         vm->RegisterFunction("IsSafeWormChest", "MMEExtensionsNative", MME::MimicSafety::WormEligible);

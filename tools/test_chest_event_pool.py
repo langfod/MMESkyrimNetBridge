@@ -32,7 +32,8 @@ class Harness:
    'MMETrapChance':NS(Roll=chance),
    'StartCreature':lambda *a:outcome(3,*a),'MMELog':NS(Alarm=lambda _:None)}
   source=SOURCE.replace('ObjectReference chest','Actor chest').replace('new Actor[5]','new Int[5]').replace('new Actor[7]','new Int[7]')
-  exec(translate('HandleActivation','opener,identity,dwemer',source),self.ns)
+  exec(translate('ChestEnabled',"boss,settings='/MMEAlerts/Settings'",SOURCE),self.ns)
+  exec(translate('HandleActivation','opener,identity,dwemer,boss=False',source),self.ns)
  def run(self,chest='chest'):self.ns['HandleActivation']('player',chest,False)
 
 class PoolBehavior(unittest.TestCase):
@@ -72,9 +73,37 @@ class PoolBehavior(unittest.TestCase):
    return 1
   h.ns['MMEArmorTrapPool'].DispatchPrepared=replace_owner
   h.run();self.assertEqual(h.store.GetIntValue('chest','MMEExtensions.ChestPool.Resolved'),0);self.assertEqual(h.store.GetFloatValue(None,'MMEExtensions.ChestPool.Pending'),h.now)
- def test_boss_entry_does_not_call_pool(self):
-  s=(ROOT/'Source/Scripts/MMEAlertsController.psc').read_text(encoding='utf-8-sig');boss=s.split('Event OnDungeonBossChestActivated(',1)[1].split('EndEvent',1)[0]
-  self.assertNotIn('MMEChestEventPool',boss);self.assertIn('MMEDungeonChestConversion.HandleActivation',boss)
+ def test_boss_extras_share_target_and_stop_after_success(self):
+  for first, passes, safe, expected, expected_rolls in [
+    (3, {3,4}, True, 3, [3]), (4, {3,4}, True, 4, [4]),
+    (3, {4}, True, 4, [3,4]), (3, {3,4}, False, 4, [4]),
+    (4, set(), True, None, [4,3])]:
+   h=Harness(); calls=[]; rolls=[]
+   h.ns.update(BossChance=lambda category: 10, WormChestAllowed=lambda chest:safe,
+               PapyrusUtil=NS(ClampFloat=lambda x,low,high:max(low,min(high,x))))
+   h.ns["Utility"].RandomInt=lambda low,high:first
+   def roll(chance,actor,route,chest):
+    self.assertEqual(actor,"ally"); category=3 if route=="boss worm" else 4
+    rolls.append(category);return category in passes
+   h.ns["MMETrapChance"].Roll=roll
+   h.ns["StartCreature"]=lambda chest,actor,kind:calls.append((3,actor)) or True
+   h.ns["MMEArmorTrapPool"].DispatchPrepared=lambda center,chest,region,prepared:calls.append((4,prepared[0])) or True
+   source=SOURCE.replace("ObjectReference chest", "Actor chest").replace("Actor[] prepared\n", "Actor[] prepared = None\n")
+   exec(translate("TryBossExtras","opener,identity,dwemer,results",source),h.ns)
+   results=["not reached"]*5
+   self.assertEqual(h.ns["TryBossExtras"]("player","chest",False,results),expected is not None)
+   self.assertEqual(rolls,expected_rolls)
+   self.assertEqual(calls,[] if expected is None else [(expected,"ally")])
+   self.assertFalse(h.ns["TryBossExtras"]("player","chest",False,results))
+   self.assertEqual(rolls,expected_rolls)
+
+ def test_boss_uses_shared_mix_even_with_normal_disabled(self):
+  h=Harness(mask=2);h.settings.update(enableNormalChestTraps=0,enableBossChestTraps=1)
+  h.ns['HandleActivation']('player','boss',True,True)
+  self.assertEqual(h.selected,[1]);self.assertEqual(h.rolls,1)
+  controller=(ROOT/'Source/Scripts/MMEAlertsController.psc').read_text().split('Event OnDungeonBossChestActivated(',1)[1].split('EndEvent',1)[0]
+  self.assertIn('HandleActivation(targetActor, chestIdentity, inDwemerRuin, True)',controller)
+  self.assertIn('ReportBossCandidates',controller)
  def test_paired_trap_keeps_inventory_and_original_container_untouched(self):
   s=(ROOT/'Source/Scripts/MMEDungeonSurprise.psc').read_text()
   self.assertNotRegex(s,r'(?i)DamageActor|Kill\(|RemoveItem|Unequip|ClearPackageOverride')

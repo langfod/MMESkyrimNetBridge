@@ -356,6 +356,10 @@ https://www.loverslab.com/files/file/23018-dwarven-devious-cuirass-3ba-seae/</de
         </group>
       </optionalFileGroups>
     </installStep>
+    <installStep name="Mimic Compatibility"><visible><flagDependency flag="mmeDungeonResources" value="true" /></visible><optionalFileGroups><group name="External mimic placement" type="SelectAny"><plugins>
+      <plugin name="O.M.N.O.M.S. 1.3.0"><description>Lethal mimics don't quite fit my vision of a silly, smutty Skyrim. In my SkyrimNet lore, mimics are deviant little teases. Choose how often eligible dangerous chests become safer, lewder ones under Devious Traps.</description><files><folder source="fomod/choices/omnoms-mimics" destination="" priority="90" /></files><typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern><dependencies><fileDependency file="GR_MimicPlacer.esp" state="Active" /></dependencies><type name="Recommended" /></pattern></patterns></dependencyType></typeDescriptor></plugin>
+      <plugin name="O Skyrim Has Insane Traps 1.4.3"><description>Lethal mimics don't quite fit my vision of a silly, smutty Skyrim. In my SkyrimNet lore, mimics are deviant little teases. Choose how often eligible dangerous chests become safer, lewder ones under Devious Traps.</description><files><folder source="fomod/choices/oshit-mimics" destination="" priority="90" /></files><typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern><dependencies><fileDependency file="O Skyrim Has Insane Traps.esp" state="Active" /></dependencies><type name="Recommended" /></pattern></patterns></dependencyType></typeDescriptor></plugin>
+    </plugins></group></optionalFileGroups></installStep>
   </installSteps>
   <conditionalFileInstalls>
     <patterns>

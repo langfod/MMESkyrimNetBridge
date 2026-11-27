@@ -124,6 +124,7 @@ EndFunction
 
 ; Quest startup registers MME events and initializes the player monitor/poller.
 Event OnInit()
+    MMETrapArmorDialogue.SyncVendorSwitch()
     InitializeController(True)
 EndEvent
 
@@ -276,23 +277,27 @@ EndFunction
 ; boss-chest bases. The sender is the actor who activated the placed chest;
 ; chestIdentity uniquely keys the one-shot roll without a record override.
 Event OnDungeonBossChestActivated(String eventName, String chestIdentity, Float dwemerRuinFlag, Form sender)
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableChestEventPool", 1) != 1
+    Bool masterTraceEnabled = JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1
+    MMEExtensionsNative.ReportBossChestLoggingSetting(chestIdentity, masterTraceEnabled)
+    If !MMEChestEventPool.ChestEnabled(True)
+        MMELog.MasterDiagnostic("[MME Boss Chest] chest=" + chestIdentity + " | chest traps disabled")
+        Return
+    EndIf
+    If MMEChestEventPool.CoolingDown()
+        MMELog.MasterDiagnostic("[MME Boss Chest] shared cooldown | chest=" + chestIdentity)
         Return
     EndIf
     If MMEMimicPlacement.IsClaimed(chestIdentity)
-        MMELog.MasterDiagnostic("[MME Mimic Placement] legacy boss route skipped | chest=" + chestIdentity)
+        MMELog.MasterDiagnostic("[MME Boss Chest] claimed by mimic | chest=" + chestIdentity)
         Return
     EndIf
     Actor targetActor = sender as Actor
     Bool inDwemerRuin = dwemerRuinFlag >= 0.5
     MMELog.MasterDiagnostic("[MME Extensions Dungeon Chest] native boss activation | chest=" + chestIdentity + " | Dwemer ruin=" + inDwemerRuin)
-    Int armorCompleted = MMEChestArmorTrap.HandleActivation(targetActor, chestIdentity, inDwemerRuin)
-    If armorCompleted != 1
-        Int conversionCompleted = MMEDungeonChestConversion.HandleActivation(targetActor, chestIdentity, True)
-        If conversionCompleted != 1
-            MMEChestMilkTrap.HandleActivation(targetActor, chestIdentity, True)
-        EndIf
+    If masterTraceEnabled && MMELog.IsDiagnosticEnabled()
+        MMEChestTrapTargets.ReportBossCandidates(targetActor, chestIdentity)
     EndIf
+    MMEChestEventPool.HandleActivation(targetActor, chestIdentity, inDwemerRuin, True)
 EndEvent
 
 Event OnDungeonRegularChestActivated(String eventName, String chestIdentity, Float dwemerRuinFlag, Form sender)
