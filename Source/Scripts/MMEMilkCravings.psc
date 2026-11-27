@@ -194,7 +194,7 @@ Actor Function SelectRandomCandidate(Actor[] nearbyActors, MilkQUEST milkControl
 EndFunction
 
 Bool Function IsValidCandidate(Actor candidate, MilkQUEST milkController) Global
-    If candidate == None || milkController == None || !MMEForcedMilkDrink.IsEligibleActor(candidate) || candidate.IsInCombat()
+    If candidate == None || milkController == None || !MMEForcedMilkDrink.IsEligibleActor(candidate) || MMEForcedMilkDrink.RejectMannequin(candidate) || candidate.IsInCombat()
         Return False
     EndIf
     Return MMEArmorScript.IsMMEMilkMaid(candidate, milkController)

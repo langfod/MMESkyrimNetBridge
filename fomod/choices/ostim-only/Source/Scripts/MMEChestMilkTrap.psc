@@ -41,7 +41,7 @@ Bool Function HandleActivationInternal(Actor sourceActor, String chestIdentity, 
     If drinker == None
         drinker = MMEChestTrapTargets.SelectTarget(sourceActor, 3)
     EndIf
-    If drinker == None
+    If drinker == None || MMEForcedMilkDrink.RejectMannequin(drinker, True)
         Report("no eligible nearby adult humanoid | chest=" + chestIdentity)
         If results
             results[2] = "no eligible target"

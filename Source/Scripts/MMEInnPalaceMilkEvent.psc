@@ -176,7 +176,7 @@ Actor Function SelectRandomDrinker(Float radius, Bool applyTownPreference = Fals
 EndFunction
 
 Bool Function IsEligibleCandidate(Actor candidate, MilkQUEST milkController) Global
-    If !MMEForcedMilkDrink.IsEligibleActor(candidate) || candidate.IsInCombat()
+    If !MMEForcedMilkDrink.IsEligibleActor(candidate) || MMEForcedMilkDrink.RejectMannequin(candidate) || candidate.IsInCombat()
         Return False
     EndIf
     If milkController != None && MMEArmorScript.IsMMEMilkMaid(candidate, milkController)

@@ -14,7 +14,7 @@ String Function TokenKey() Global
 EndFunction
 
 Bool Function IsAvailableAdult(Actor participant) Global
-    Return participant != None && !participant.IsDead() && !participant.IsDisabled() && participant.Is3DLoaded() && !participant.IsChild() && !participant.IsInCombat()
+    Return participant != None && !participant.IsDead() && !participant.IsDisabled() && participant.Is3DLoaded() && !participant.IsChild() && !participant.IsInCombat() && !MMEForcedMilkDrink.RejectMannequin(participant, True)
 EndFunction
 
 Bool Function TryAcquire(Actor participant, Float token) Global

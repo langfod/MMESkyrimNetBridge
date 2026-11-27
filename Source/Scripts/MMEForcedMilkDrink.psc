@@ -4,7 +4,7 @@ Scriptname MMEForcedMilkDrink Hidden
 ; staged and equipped so MME Extensions' normal native/alias drink observers
 ; remain the only owners of milk gain, arousal, conversion, sound and events.
 Bool Function ForceMilkDrink(Actor drinker, Form milkItem) Global
-    If !MMEAlertsController.IsExtensionsEnabled() || !IsEligibleActor(drinker)
+    If !MMEAlertsController.IsExtensionsEnabled() || !IsEligibleActor(drinker) || RejectMannequin(drinker, True)
         Report("rejected invalid or unavailable drinker")
         Return False
     EndIf
@@ -50,6 +50,21 @@ Bool Function ForceMilkDrink(Actor drinker, Form milkItem) Global
         Report("consumption blocked; staged item removed | actor=" + GetActorName(drinker) + " | item=" + GetItemName(milkItem))
     EndIf
     Return consumed
+EndFunction
+
+; ManakinRace is defined in Skyrim.esm and carries ActorTypeNPC like ordinary adults.
+Bool Function IsMannequinRace(Race candidateRace) Global
+    Return candidateRace != None && candidateRace.GetFormID() == 0x0010760A
+EndFunction
+
+Bool Function RejectMannequin(Actor candidate, Bool traceAttempt = False) Global
+    If candidate == None || !IsMannequinRace(candidate.GetRace())
+        Return False
+    EndIf
+    If traceAttempt
+        MMELog.MasterDiagnostic("[MME Milk Drink] mannequin excluded | actor=" + candidate)
+    EndIf
+    Return True
 EndFunction
 
 Bool Function IsEligibleActor(Actor target) Global

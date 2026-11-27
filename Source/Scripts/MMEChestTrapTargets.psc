@@ -136,7 +136,9 @@ Bool Function IsEligible(Actor candidate, Actor center, Int mode, Float radius =
     If !SocialTargetAllowed(candidate.IsHostileToActor(playerActor), trusted, !trusted && MMEExtensionsAPI.IsMilkMaid(candidate))
         Return False
     EndIf
-    If mode >= 14
+    If mode == 3
+        Return !MMEForcedMilkDrink.RejectMannequin(candidate)
+    ElseIf mode >= 14
         Return MMEChestAttachmentTrap.IsEligible(candidate)
     ElseIf mode == 1
         Return !MMETimedArmorLock.IsLocked(candidate)

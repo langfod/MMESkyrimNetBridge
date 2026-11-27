@@ -25,7 +25,7 @@ Function Fragment_TimingBegin(ObjectReference akSpeakerRef)
     ; gameplay effects deliberately remain in Fragment_0/OnEnd. The persistent
     ; service owns duplicate suppression and takeover-safe cleanup.
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    If target != None && milkController != None
+    If target != None && milkController != None && !MMEForcedMilkDrink.RejectMannequin(target)
         If MMEArmorScript.IsMMEMilkMaid(target, milkController) || MMENPCDrinkDialogue.IsEligible(target, milkController, False)
             MMEDebug.StartDialogueMilkGiveEarly(player, target)
         EndIf
@@ -58,6 +58,9 @@ Bool Function GiveMilkToTarget(Actor target, Bool diagnostic = False, Bool dialo
         Return False
     EndIf
 
+    If MMEForcedMilkDrink.RejectMannequin(target, True)
+        Return False
+    EndIf
     String targetName = GetActorName(target)
     Report(diagnostic, "target detected: " + targetName)
 
@@ -289,6 +292,12 @@ Bool Function ProcessNativeConsumption(Actor giver, Actor target, Form selectedI
     ; committing. Eligibility may have changed since the dialogue/action check.
     If giver == None || target == None || selectedItem == None
         Report(diagnostic, "transfer failed: missing giver, target, or item")
+        Return False
+    EndIf
+    If MMEForcedMilkDrink.RejectMannequin(target, True)
+        If easyModeSupply
+            giver.RemoveItem(selectedItem, 1, True)
+        EndIf
         Return False
     EndIf
     If establishedMilkmaid && !MMEArmorScript.IsMMEMilkMaid(target, milkController)

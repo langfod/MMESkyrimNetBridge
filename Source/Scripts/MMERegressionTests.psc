@@ -9,10 +9,25 @@ String Function RunAll() Global
     Int[] mimic = MMEMimicAlertTests.Run()
     Int[] targets = MMETrapTargetTests.Run()
     Int[] rescue = RunVendorRescueSuite()
-    Int failed = rescue[1] + soreness[1] + mimic[1] + targets[1]
-    Int total = rescue[0] + soreness[0] + mimic[0] + targets[0]
+    Int[] drink = RunDrinkRaceSuite()
+    Int failed = drink[1] + rescue[1] + soreness[1] + mimic[1] + targets[1]
+    Int total = drink[0] + rescue[0] + soreness[0] + mimic[0] + targets[0]
     String result = "Regression tests: " + (total - failed) + " passed, " + failed + " failed."
     MMELog.MasterDiagnostic("[MME Regression] " + result)
+    Return result
+EndFunction
+
+Int[] Function RunDrinkRaceSuite() Global
+    Int[] result = new Int[2]
+    result[0] = 2
+    Race mannequin = Game.GetFormFromFile(0x10760A, "Skyrim.esm") as Race
+    Race nord = Game.GetFormFromFile(0x013746, "Skyrim.esm") as Race
+    If mannequin == None || !MMEForcedMilkDrink.IsMannequinRace(mannequin)
+        result[1] = result[1] + 1
+    EndIf
+    If nord == None || MMEForcedMilkDrink.IsMannequinRace(nord)
+        result[1] = result[1] + 1
+    EndIf
     Return result
 EndFunction
 

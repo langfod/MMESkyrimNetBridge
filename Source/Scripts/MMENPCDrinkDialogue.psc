@@ -3,7 +3,7 @@ Scriptname MMENPCDrinkDialogue Hidden
 ; Adult non-Milkmaid branch for Give Milk plus the shared, data-driven reaction
 ; renderer used by both ordinary adults and established MME Milkmaids.
 Bool Function IsEligible(Actor target, MilkQUEST milkController, Bool diagnostic = False) Global
-    If target == None || target == Game.GetPlayer()
+    If target == None || target == Game.GetPlayer() || MMEForcedMilkDrink.RejectMannequin(target)
         Return False
     EndIf
     If target.IsDead() || target.IsDisabled() || !target.Is3DLoaded() || target.IsChild()
