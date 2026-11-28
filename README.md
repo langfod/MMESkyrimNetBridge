@@ -163,7 +163,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - Open a treasure chest and a mimic or dungeon worm might drain your milk. The fuller you are, the higher the odds. Lucky you! ...Right?
 - **Mimic Sense:** An in-game notification lets you know when a mimic is in the room. Your senses are tingling!
 - **Milk Chorus Shout:** Reveal hidden mimics or turn boss-shaped treasure chests into mimics. Either way, you still get to keep the loot!
-- **Eager Volunteers:** Reveal a mimic and deviant Milk Maids may volunteer for a milking. Finally, someone’s happy the chest has teeth!
+- **Eager Volunteers:** Reveal a mimic and deviant Milk Maids may volunteer for a milking. Finally, someone’s happy the chest has teeth! Milk Maids must be at least half full to volunteer.
 - **AI Roleplay:** AI Milk Maids may talk about how eager they are for a mimic or dungeon worm to give them some relief.
 
 ## 🐙 Erotic Armor Modifications
