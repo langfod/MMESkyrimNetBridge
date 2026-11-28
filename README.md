@@ -145,6 +145,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 ### 🌶️ Nipple Soreness
 
 - The more often Milk Maids are milked or breastfeed, the redder and sorer their nipples get. Luckily, they heal quickly. It's the good kind of sore!
+- **AI Roleplay:** AI Milk Maids notice their newfound soreness and may mention it in dialogue.
 
 ## 📦 Trapped Treasure Chests
 
@@ -155,7 +156,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - Magical curses can turn innocent adventurers into busty, milky ladies!
 - Unfortunate victims may be forced to drink milk, with scandalous consequences.
 
-### 🪱 Mimics & Dungeon Worms
+### 🪱 Sex Mimics & Dungeon Worms
 
 > Requires an FNIS-compatible animation loader, such as Pandora or Nemesis.
 
@@ -163,6 +164,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - **Mimic Sense:** An in-game notification lets you know when a mimic is in the room. Your senses are tingling!
 - **Milk Chorus Shout:** Reveal hidden mimics or turn boss-shaped treasure chests into mimics. Either way, you still get to keep the loot!
 - **Eager Volunteers:** Reveal a mimic and deviant Milk Maids may volunteer for a milking. Finally, someone’s happy the chest has teeth!
+- **AI Roleplay:** AI Milk Maids may talk about how eager they are for a mimic or dungeon worm to give them some relief.
 
 ## 🐙 Erotic Armor Modifications
 
