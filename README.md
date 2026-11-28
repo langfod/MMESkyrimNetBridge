@@ -1,6 +1,6 @@
 🥛 Milk Mod Economy EXTENSIONS
 
-Release status: 1.7.0\
+Release status: 1.8.0\
 Main requirement: Milk Mod Economy (and its requirements)
 
 📥 Download:\
@@ -65,7 +65,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - **(OG)** Use the Debug menu's Milk Self or Milk Friend spells.
 - **(OG)** Ask someone to milk you, or offer to milk them.
 - **(NEW)** With Skyrim.net and a microphone, ask her to milk herself or breastfeed someone lucky nearby.
-- **(NEW)** Use [**Breastfeeding Seduction**](#-breastfeeding-seduction) to offer a thirsty patron a drink.
+- **(NEW)** Offer a thirsty patron a drink through the **Hey there!** dialogue option.
 - **(NEW)** Dwemer and tentacle armor attachments milk you automatically!
 - **(NEW)** Automatic milking occurs roughly 2 hours after reaching 100% capacity.
 
@@ -120,6 +120,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 ## 📣 Breastfeeding Shout
 
 - Drink any milk to learn the shout, then use the power of your voice to start a breastfeeding orgy. Fuz Roh Dairy!
+- The shout may reveal hidden mimics or turn boss-shaped treasure chests into lewd, milk-thirsty mimics. How devious!
 
 ## 🍈 Milk Makes Your Melons & Cucumbers Grow!
 
@@ -127,7 +128,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 >
 > [Naughty Leaks](https://www.loverslab.com/files/file/36788-dripping-when-aroused-ng/)
 
-- 🥛 Drinking milk boosts arousal for men and women, inflates boobs, triggers your favorite compatible animations, leaks, and other naughty effects!
+- 🥛 Drinking milk boosts arousal for men and women, inflates boobs, and triggers your favorite compatible animations, leaks, and other naughty effects!
 
 ## 💭 Milk Maid Reactions
 
@@ -140,6 +141,10 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 > Requires [Open Animation Replacer (OAR)](https://www.nexusmods.com/skyrimspecialedition/mods/92109).
 
 - Milk Maids cup their breasts when they're over half full. Can't let them leak!
+
+### 🌶️ Nipple Soreness
+
+- The more often Milk Maids are milked or breastfeed, the redder and sorer their nipples get. Luckily, they heal quickly. It's the good kind of sore!
 
 ## 📦 Trapped Treasure Chests
 
@@ -155,6 +160,9 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 > Requires an FNIS-compatible animation loader, such as Pandora or Nemesis.
 
 - Open a treasure chest and a mimic or dungeon worm might drain your milk. The fuller you are, the higher the odds. Lucky you! ...Right?
+- **Mimic Sense:** An in-game notification lets you know when a mimic is in the room. Your senses are tingling!
+- **Milk Chorus Shout:** Reveal hidden mimics or turn boss-shaped treasure chests into mimics. Either way, you still get to keep the loot!
+- **Eager Volunteers:** Reveal a mimic and deviant Milk Maids may volunteer for a milking. Finally, someone’s happy the chest has teeth!
 
 ## 🐙 Erotic Armor Modifications
 
