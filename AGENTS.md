@@ -53,6 +53,9 @@
   - `MMERegressionTests.psc` is the master runner.
   - New features should have a companion test script.
   - Reuse an existing companion when it covers the feature.
+- **Comments, in-game MCM tooltips, and JSON metadata**
+  - Use plain, easy-to-understand language with minimal technical jargon. Write with players in mind.
+  - Give every MCM setting a tooltip and every editable JSON entry metadata.
 
 ---
 
