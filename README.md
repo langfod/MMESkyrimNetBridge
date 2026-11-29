@@ -278,7 +278,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - Gunslicer - Sexy pose animations
 - Kahvipannu84 - References on OAR breast cover animations
 - cotnoyounoyume - Estrus exhaustion animations
-- ShimuzuModdig - Japanese voices
+- ShimuzuModding - Japanese voices
 
 # 📜 License / Permissions
 
