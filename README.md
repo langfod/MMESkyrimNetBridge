@@ -1,6 +1,6 @@
 🥛 Milk Mod Economy EXTENSIONS
 
-Release status: 1.8.0\
+Release status: 1.8.1\
 Main requirement: Milk Mod Economy (and its requirements)
 
 📥 Download:\
@@ -240,6 +240,10 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - Compatible pregnancy events can transform characters into Milk Maids.
 - Get eggnant, become a Milk Maid, and embrace your new calling!
 
+## 🇯🇵 Japanese Moaning Voices
+
+- An optional Japanese voice set for moaning sounds. Check MCM!
+
 ---
 
 # 🛠️ Installation
@@ -274,6 +278,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - Gunslicer - Sexy pose animations
 - Kahvipannu84 - References on OAR breast cover animations
 - cotnoyounoyume - Estrus exhaustion animations
+- ShimuzuModdig - Japanese voices
 
 # 📜 License / Permissions
 
