@@ -98,6 +98,19 @@ Bool Function IsActive(Actor target) Global
     Return target != None && StorageUtil.GetIntValue(target, Root() + "Request", 0) > 0
 EndFunction
 
+; Allow the trap watchdog to settle its own expired pose even when the shared tick runs late.
+Function SettleDue(Actor target, Int request, String owner) Global
+    If !target || request <= 0 || request != StorageUtil.GetIntValue(target, Root() + "Request", 0) || StorageUtil.HasFloatValue(target, Root() + "StoryPause")
+        Return
+    EndIf
+    If StorageUtil.GetStringValue(target, Root() + "Owner", "") != owner || StorageUtil.GetIntValue(target, Root() + "Epoch", -1) != MMEExtensionsNative.GetMovementSlapSession() || !MMEAlertsController.IsExtensionsEnabled()
+        Return
+    EndIf
+    If Utility.GetCurrentRealTime() >= StorageUtil.GetFloatValue(target, Root() + "Due", 0.0) && MMEAnimationSafety.GetResetBlockReason(target, Quest.GetQuest("MME_MilkQUEST") as MilkQUEST, owner) == ""
+        Cancel(target, request, "duration complete")
+    EndIf
+EndFunction
+
 Bool Function EndedNormally(Actor target, Int request) Global
     Return target && request > 0 && StorageUtil.GetIntValue(target, Root() + "CompletedRequest", 0) == request
 EndFunction
@@ -132,13 +145,14 @@ Bool Function Cancel(Actor target, Int request, String reason = "caller cancelle
 EndFunction
 
 Float Function NextDeadline() Global
-    If StorageUtil.FormListCount(None, Root() + "Actors") > 0
+    If StorageUtil.FormListCount(None, Root() + "Actors") > 0 || StorageUtil.FormListCount(None, Root() + "PoseChecks") > 0
         Return Utility.GetCurrentRealTime() + 1.0
     EndIf
     Return 0.0
 EndFunction
 
 Function Tick() Global
+    CheckPoseExits()
     Int index = StorageUtil.FormListCount(None, Root() + "Actors") - 1
     MilkQUEST milkController = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     While index >= 0
@@ -170,6 +184,7 @@ Function Tick() Global
 EndFunction
 
 Function Recover() Global
+    ResumePoseExits()
     Int index = StorageUtil.FormListCount(None, Root() + "Actors") - 1
     While index >= 0
         Actor target = StorageUtil.FormListGet(None, Root() + "Actors", index) as Actor
@@ -222,4 +237,107 @@ Function UpdateVoice(Actor target) Global
         MMELog.MasterDiagnostic("[MME Exhaustion] voice | actor=" + target + " | instance=" + instance)
     EndIf
     StorageUtil.SetFloatValue(target, Root() + "NextVoice", now + Utility.RandomFloat(3.0, 5.0))
+EndFunction
+
+; The trap has finished. Confirm its actor actually left the floor after the
+; graph settles. Keep unconfirmed records across saves without idle polling.
+Function QueuePoseExit(Actor target, Int request) Global
+    StorageUtil.SetIntValue(target, Root() + "ExitToken", request)
+    StorageUtil.SetIntValue(target, Root() + "ExitAttempts", 0)
+    StorageUtil.SetIntValue(target, Root() + "UprightSamples", 0)
+    StorageUtil.SetFloatValue(target, Root() + "VerifyAfter", Utility.GetCurrentRealTime() + 2.0)
+    StorageUtil.FormListAdd(None, Root() + "PoseLedger", target, False)
+    StorageUtil.FormListAdd(None, Root() + "PoseChecks", target, False)
+    MMEAlertsController controller = Game.GetFormFromFile(0x800, "MMEAlert.esp") as MMEAlertsController
+    If controller
+        controller.ScheduleNextUpdate()
+    EndIf
+EndFunction
+
+Function ResumePoseExits() Global
+    Int i = StorageUtil.FormListCount(None, Root() + "PoseLedger")
+    While i > 0
+        i -= 1
+        Actor target = StorageUtil.FormListGet(None, Root() + "PoseLedger", i) as Actor
+        If target
+            QueuePoseExit(target, StorageUtil.GetIntValue(target, Root() + "ExitToken", 0))
+        Else
+            StorageUtil.FormListRemoveAt(None, Root() + "PoseLedger", i)
+        EndIf
+    EndWhile
+EndFunction
+
+Function ClosePoseExit(Actor target) Global
+    StorageUtil.FormListRemove(None, Root() + "PoseChecks", target, True)
+    StorageUtil.FormListRemove(None, Root() + "PoseLedger", target, True)
+    StorageUtil.UnsetIntValue(target, Root() + "ExitToken")
+    StorageUtil.UnsetIntValue(target, Root() + "ExitAttempts")
+    StorageUtil.UnsetIntValue(target, Root() + "UprightSamples")
+    StorageUtil.UnsetFloatValue(target, Root() + "VerifyAfter")
+EndFunction
+
+; Use the direction of the torso, independent of actor height and ground level.
+; Missing nodes or a collapsed skeleton cannot confirm a successful exit.
+Int Function TorsoState(Float dx, Float dy, Float dz) Global
+    Float lengthSquared = dx * dx + dy * dy + dz * dz
+    If lengthSquared < 1.0
+        Return -1
+    EndIf
+    If dz > 0.0 && dz * dz > lengthSquared * 0.5
+        Return 1
+    EndIf
+    Return 0
+EndFunction
+
+Function CheckPoseExits() Global
+    Int i = StorageUtil.FormListCount(None, Root() + "PoseChecks")
+    While i > 0
+        i -= 1
+        Actor target = StorageUtil.FormListGet(None, Root() + "PoseChecks", i) as Actor
+        If !target
+            StorageUtil.FormListRemoveAt(None, Root() + "PoseChecks", i)
+        ElseIf Utility.GetCurrentRealTime() >= StorageUtil.GetFloatValue(target, Root() + "VerifyAfter")
+            CheckPoseExit(target)
+        EndIf
+    EndWhile
+EndFunction
+
+Function CheckPoseExit(Actor target) Global
+    StorageUtil.SetFloatValue(target, Root() + "VerifyAfter", Utility.GetCurrentRealTime() + 2.0)
+    If target.IsDead() || IsActive(target) || MMEAnimationSafety.GetOwner(target) != "" || target.GetCurrentScene()
+        ; A new encounter supersedes the old recovery.
+        ClosePoseExit(target)
+        Return
+    EndIf
+    String blocked = MMEAnimationSafety.GetStartBlockReason(target, Quest.GetQuest("MME_MilkQUEST") as MilkQUEST, False)
+    If blocked != "" || target.GetSleepState() != 0 || target.IsBleedingOut() || target.IsSneaking() || target.IsSwimming()
+        StorageUtil.FormListRemove(None, Root() + "PoseChecks", target, True)
+        MMELog.MasterDiagnostic("[MME Exhaustion] pose check deferred | actor=" + target + " | reason=" + blocked)
+        Return
+    EndIf
+    String head = "NPC Head [Head]"
+    String hips = "NPC Pelvis [Pelv]"
+    Int posture = -1
+    If NetImmerse.HasNode(target, head, False) && NetImmerse.HasNode(target, hips, False)
+        Float dx = NetImmerse.GetNodeWorldPositionX(target, head, False) - NetImmerse.GetNodeWorldPositionX(target, hips, False)
+        Float dy = NetImmerse.GetNodeWorldPositionY(target, head, False) - NetImmerse.GetNodeWorldPositionY(target, hips, False)
+        Float dz = NetImmerse.GetNodeWorldPositionZ(target, head, False) - NetImmerse.GetNodeWorldPositionZ(target, hips, False)
+        posture = TorsoState(dx, dy, dz)
+    EndIf
+    If posture == 1
+        If StorageUtil.AdjustIntValue(target, Root() + "UprightSamples", 1) >= 2
+            MMELog.MasterDiagnostic("[MME Exhaustion] pose exit confirmed upright | actor=" + target)
+            ClosePoseExit(target)
+        EndIf
+        Return
+    EndIf
+    StorageUtil.SetIntValue(target, Root() + "UprightSamples", 0)
+    Int attempt = StorageUtil.AdjustIntValue(target, Root() + "ExitAttempts", 1)
+    If attempt > 3
+        StorageUtil.FormListRemove(None, Root() + "PoseChecks", target, True)
+        Alarm(target, "pose exit unconfirmed after bounded checks")
+    ElseIf posture == 0
+        Debug.SendAnimationEvent(target, "IdleForceDefaultState")
+        MMELog.MasterDiagnostic("[MME Exhaustion] pose exit requested | actor=" + target + " | attempt=" + attempt)
+    EndIf
 EndFunction

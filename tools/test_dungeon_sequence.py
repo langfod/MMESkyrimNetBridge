@@ -21,6 +21,18 @@ class ResourceTests(unittest.TestCase):
  def test_drain_all_over_ten_ticks(self):
   removed=sum(self.ns['Drain'](self.actor,1/(10-i)) for i in range(10))
   self.assertAlmostEqual(self.milk,0);self.assertAlmostEqual(removed,20)
+ def test_completed_empty_feeding_counts_soreness(self):
+  events=[]
+  self.ns.update(MMENippleSoreness=NS(Complete=lambda actor,source:events.append((actor,source))),
+                 MME_Storage=NS(setLactacidCurrent=lambda *args:None))
+  code=translate('Complete','target,removed,kind=2',MILK)
+  exec(code[:code.index('    MMELog.MasterDiagnostic')],self.ns)
+  self.ns['Complete'](self.actor,0)
+  self.assertEqual(events,[(self.actor,'DungeonTrap')])
+ def test_release_notification_requires_successful_exhaustion_start(self):
+  body=SEQ.split('Function BeginAftermath()',1)[1].split('EndFunction',1)[0]
+  self.assertLess(body.index('If ExhaustionRequest <= 0'),body.index('PublishReleaseText()'))
+  self.assertEqual(1,body.count('PublishReleaseText()'))
  def test_delay_does_not_make_negative_milk(self):
   self.assertEqual(self.ns['Drain'](self.actor,7),20);self.assertEqual(self.milk,0)
  def test_resource_change_between_ticks_is_respected(self):
@@ -91,9 +103,34 @@ class CleanupTests(unittest.TestCase):
    'Debug':NS(SendAnimationEvent=lambda *a:self.calls.append('reset')),'MMETrapMilking':NS(Finish=lambda *a:self.calls.append('effects'),Stop=lambda *a:None),
    'MMEDungeonTrapText':NS(PublishWithEffects=lambda *a:self.calls.extend(['notify','narrate'])),'PublishReleaseText':lambda:self.calls.extend(['notify','narrate']),
    'UnregisterForModEvent':lambda *a:None,'StorageUtil':NS(GetFormValue=lambda *a:None,GetIntValue=lambda *a:0),'DisableNoWait':lambda:None,'Delete':lambda:self.calls.append('delete')}
+  self.ns.update(ClosingEpoch=-1,MMEExtensionsNative=NS(GetMovementSlapSession=lambda:2))
   code=translate('Finish','completed=False',SEQ).splitlines()
-  code.insert(1,'    global ExhaustionRequest,Closing,Phase,EscapeKey,Subject,Owner,MilkController,OwnMovement,MilkState,Removed,Anchor,ExitAnchor,Self,Kind')
+  code.insert(1,'    global ExhaustionRequest,Closing,ClosingEpoch,Phase,EscapeKey,Subject,Owner,MilkController,OwnMovement,MilkState,Removed,Anchor,ExitAnchor,Self,Kind')
   exec('\n'.join(code),self.ns)
+ def saved_pose(self):
+  self.ns["MMEExhaustion"].QueuePoseExit=lambda *args:self.calls.append("verify-pose")
+  self.ns.update(ExhaustionRequest=1,Phase=4,ReleaseConfirmed=True,Epoch=1,MMEExtensionsNative=NS(GetMovementSlapSession=lambda:2),IsLive=lambda:False)
+  self.ns['MMEAnimationSafety'].GetOwner=lambda _: 'ours' if self.owns else 'foreign'
+  self.ns['Game'].GetFormFromFile=lambda *a:object()
+ def test_saved_pose_queues_one_posture_check(self):
+  self.saved_pose()
+  self.ns['Finish'](False)
+  self.ns['Finish'](False)
+  self.assertEqual(self.calls.count('verify-pose'),1)
+ def test_saved_pose_respects_foreign_owner(self):
+  self.saved_pose()
+  self.owns=False
+  self.ns['MMEAnimationSafety'].GetResetBlockReason=lambda *a:'ownership changed'
+  self.ns['Finish'](False)
+  self.assertNotIn('verify-pose',self.calls)
+ def test_saved_pose_waits_for_graph(self):
+  self.saved_pose()
+  self.actor.Is3DLoaded=lambda:False
+  self.actor.IsDead=self.actor.IsDisabled=lambda:False
+  self.ns['RegisterForSingleUpdate']=lambda _:self.calls.append('defer')
+  self.ns['Finish'](False)
+  self.assertEqual(self.calls,['defer'])
+  self.assertIs(self.ns['Subject'],self.actor)
  def test_pending_mimic_recovery_flushes_after_other_creature(self):
   self.ns['StorageUtil'].GetIntValue=lambda *a:1
   self.ns['MMEMimicPlacement']=NS(RestoreAll=lambda:self.calls.append('restore-all'))
@@ -101,7 +138,7 @@ class CleanupTests(unittest.TestCase):
  def test_completed_effects_once_and_input_removed(self):
   self.ns['Finish'](True);self.ns['Finish'](True)
   self.assertEqual(self.calls.count('effects'),1);self.assertEqual(self.calls.count('delete'),1)
-  self.assertLess(self.calls.index('key'),self.calls.index('effects'));self.assertLess(self.calls.index('controls'),self.calls.index('narrate'))
+  self.assertLess(self.calls.index('key'),self.calls.index('effects'));self.assertNotIn('notify',self.calls)  # Cleanup cannot publish an exhaustion-start message.
  def test_loot_chest_survives_cleanup(self):
   self.ns['IsLootChest']=lambda:True;self.ns['PlayAnimation']=lambda _:True;self.ns['Trace']=lambda _:None
   self.ns['Finish'](True);self.assertNotIn('delete',self.calls);self.assertIn('controls',self.calls)
@@ -118,6 +155,12 @@ class CleanupTests(unittest.TestCase):
   code=translate('Recover','',SEQ).splitlines();code.insert(1,'    global Closing')
   exec('\n'.join(code),self.ns);self.ns['Recover']()
   self.assertFalse(self.ns['Closing']);self.assertEqual(self.calls,[('recovered',False)])
+ def test_load_event_does_not_restart_current_cleanup(self):
+  self.ns.update(Closing=True,ClosingEpoch=2)
+  self.ns['Finish']=lambda completed:self.fail('concurrent cleanup restarted')
+  code=translate('Recover','',SEQ).splitlines();code.insert(1,'    global Closing')
+  exec('\n'.join(code),self.ns);self.ns['Recover']()
+  self.assertTrue(self.ns['Closing'])
  def test_foreign_owner_not_reset_or_reported_complete(self):
   self.owns=False;self.ns['Finish'](True)
   self.assertNotIn('controls',self.calls);self.assertNotIn('effects',self.calls);self.assertNotIn('notify',self.calls)

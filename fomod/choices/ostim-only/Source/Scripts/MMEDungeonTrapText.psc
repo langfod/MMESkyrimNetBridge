@@ -33,6 +33,7 @@ EndFunction
 
 Function Notify(Actor subject, Int kind, Bool newlyRegistered, Bool completed) Global
     If subject == None || !MMEDungeonTrapReactions.EffectEnabled(kind, "Notifications")
+        MMELog.MasterDiagnostic("[MME Dungeon Text] notification skipped | actor=" + subject + " | kind=" + kind + " | completed=" + completed)
         Return
     EndIf
     String route = Route(kind, newlyRegistered, completed)
@@ -57,6 +58,7 @@ Function Notify(Actor subject, Int kind, Bool newlyRegistered, Bool completed) G
         text = StringUtil.Substring(text, 0, 87) + "..."
     EndIf
     Debug.Notification(text)
+    MMELog.MasterDiagnostic("[MME Dungeon Text] notification posted | actor=" + subject + " | route=" + route + " | text=" + text)
 EndFunction
 
 Function Narrate(Actor subject, Int kind, Bool newlyRegistered, Bool completed) Global

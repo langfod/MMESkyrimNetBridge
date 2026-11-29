@@ -1,3 +1,4 @@
+& (Join-Path $PSScriptRoot 'tools/Test-ArousalFramework.ps1')
 & python -B (Join-Path $PSScriptRoot "tools/test_trap_target_controls.py")
 if ($LASTEXITCODE) { throw "Trap targeting regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_mimic_alerts.py")
@@ -5,6 +6,8 @@ if ($LASTEXITCODE) { throw "Mimic alert regression failed" }
 & python -B (Join-Path $PSScriptRoot 'tools/test_maintenance22.py')
 if ($LASTEXITCODE) { throw 'Maintenance regressions failed' }
 & (Join-Path $PSScriptRoot 'tools/Test-PromptRefreshGate.ps1')
+& python -B (Join-Path $PSScriptRoot "tools/test_soreness_cleanup.py")
+if ($LASTEXITCODE) { throw "Soreness overlay cleanup regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_patron_preparation.py")
 if ($LASTEXITCODE) { throw "Patron preparation regression failed" }
 & python -B (Join-Path $PSScriptRoot "tools/test_fix_migration.py")
@@ -133,6 +136,8 @@ New-Item -ItemType Directory -Force -Path (Split-Path -Parent $patronDialogueTem
 & dotnet run --project (Join-Path $projectRoot 'tools/patron-encounter-builder') -- --patch-dialogue $pluginPath $patronDialogueTemp
 if ($LASTEXITCODE -ne 0) { throw "Hey there patron dialogue build failed." }
 Copy-Item -LiteralPath $patronDialogueTemp -Destination $pluginPath -Force
+& python -B (Join-Path $projectRoot "tools/verify_reaction_voice.py")
+if ($LASTEXITCODE) { throw "Voice 04 sound record regression failed" }
 $seqPath = Join-Path $projectRoot "SEQ\MMEAlert.seq"
 $scriptNames = @("MMENippleSoreness", "MMENippleSorenessTests", "MMERegressionTests", "MMELog", "MMEDebug", "MMEAlertsController", "MMEAlertsMCM", "MMEDiagnostics", "MMEThoughts", "MMEMilkCravings", "MMESelfMilking", "MMEMaidWeightScaling", "MMEMilkingEquipmentRefit", "MMETentacleEffects", "MMEDwemerEffects", "MMEBreastBounceEffects", "MMEServiceArmorReminder", "MMEDrinkTracker", "MMEAlertsPlayerEffect", "MMEAlertsQuickTest", "MMEAlertsFlatRateDefaults", "MMEAlertsSkyrimNet", "MMESkyrimNetVoiceControls", "MMEActorDrinkTransaction", "MMEAvailableMilkTransaction", "MMEForcedMilkDrink", "MMEChestTrapTargets", "MMEChestArmorTrap", "MMEChestMilkTrap", "MMEInnPalaceMilkEvent", "MMEMilkBoost", "MMEArousalBridge", "MMEArousalEffects", "MMEArousalAnimations", "MMEMilkDrinkEffects", "MMEMinorAnimations", "MMEDrinkAnimation", "MMEAnimationSafety", "MMEReactionAnimation", "MMEReactionSounds", "MMEStoryPopup", "MMEArmorIntroduction", "MMEArmorFamiliarity", "MMECustomArmorRegistry", "MMEDwemerArmor", "MMEDwemerAttachment", "MMETimedArmorLock", "MMEArmorRemoval", "MMETrapArmorDialogue", "MMEFollowerArmorRescue", "TIF_MMEExtFollowerArmorRescue", "MMEDwemerBlacksmithDialogue", "MMEArmorScript", "MMEBlacksmithDialogue", "MMEAlchemistDialogue", "MMEMageDialogue", "MMEReverseLevel", "MMEReverseLevelEffect", "MMENPCDialog", "MMENPCDrinkDialogue", "MMEOStimIntegration", "MMEOStimBreastfeeding", "MMENewMilkMaid", "MMEDungeonChestConversion", "MMEOManiaCompatibility", "MMESexLabBreastfeedingBackend", "MMEElsieBreastfeeding", "MMEExtensionsAPI", "MMEExtensionsNative")
 $quickStartSourceDir = Join-Path $projectRoot "fomod\choices\recommended-quickstart\Source\Scripts"
@@ -319,19 +324,6 @@ foreach ($scriptName in $scriptNames) {
     & $compiler "$scriptName.psc" "-f=$flags" "-i=$imports" "-o=$compiledDir"
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed for $scriptName.psc"
-    }
-}
-
-# Build the optional external mimic scripts against compile-only declarations.
-foreach ($option in @('omnoms-mimics', 'oshit-mimics')) {
-    $choice = Join-Path $projectRoot "fomod/choices/$option"
-    $patchSources = Join-Path $choice 'Source/Scripts'
-    $patchOutput = Join-Path $choice 'Scripts'
-    New-Item -ItemType Directory -Force -Path $patchOutput | Out-Null
-    $patchImports = "$patchSources;$(Join-Path $projectRoot 'tools/mimic-compat-sdk');$imports"
-    foreach ($file in (Get-ChildItem -LiteralPath $patchSources -Filter '*.psc')) {
-        & $compiler $file.FullName "-f=$flags" "-i=$patchImports" "-o=$patchOutput"
-        if ($LASTEXITCODE) { throw "Mimic patch compilation failed: $($file.Name)" }
     }
 }
 

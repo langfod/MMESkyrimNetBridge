@@ -218,6 +218,22 @@
     "Include the player when eligible. Turn off to open chests or reveal mimics for allies without becoming the target.",
     "Allow a nearby female follower, friend, or non-hostile Milk Maid to be caught by a dungeon worm.",
     "Allow an armor attachment trap to affect eligible gear worn by a nearby female follower, friend, or non-hostile Milk Maid.",
-    "One nearby non-hostile Milk Maid can volunteer for a revealed mimic, even if she is not a follower."
+    "One nearby non-hostile Milk Maid can volunteer for a revealed mimic, even if she is not a follower.",
+    "Enable Sounds",
+    "Sound Volume",
+    "Milking Moans",
+    "Drinking Moans",
+    "Milking Feedback",
+    "Movement Sounds",
+    "Movement Sound Fullness Threshold",
+    "Movement Sound Notifications",
+    "Arousal Sounds",
+    "Controls MME sounds and moans. SkyrimNet dialogue and independent scene voices use their own settings.",
+    "Adjusts MME sound clips. SexLab controls the volume of its own voices.",
+    "Allow moans during milking and at the start and end.",
+    "Tentacle Effect Sounds",
+    "Dwemer Effect Sounds",
+    "Mimic Sounds",
+    "Play the mimic reveal sound and volunteer moan."
   ]
 }

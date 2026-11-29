@@ -99,9 +99,8 @@ class Guards(unittest.TestCase):
         self.assertEqual([],self.reads)
     def test_native_checks_framework_parent_not_quest_sibling(self):
         source=(ROOT/'src/Plugin.cpp').read_text().split('std::int32_t GetArousalFrameworkKind(',1)[1].split('enum class SocialVenueKind',1)[0]
-        self.assertIn('FindBoundObject(handle, "slaFrameworkScr", framework)',source)
-        self.assertIn('parent = type->GetParent()',source)
-        self.assertNotIn('FindBoundObject(handle, "slaUtilScr"',source)
+        self.assertIn('GetScriptObjectTypeNoLoad("slaFrameworkScr", type)',source)
+        self.assertNotIn('FindBoundObject',source)
     def test_load_session_discards_backoff(self):
         self.framework.slaArousalBlocked=None
         self.ns['GetCurrentArousal']('actor')

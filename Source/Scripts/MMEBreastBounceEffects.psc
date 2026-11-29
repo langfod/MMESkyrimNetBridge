@@ -158,7 +158,7 @@ Function PlaySounds(Actor candidate, Bool high) Global
     If high
         moanMarker = 0x000855
     EndIf
-    PlayMarker(candidate, moanMarker, "moan")
+    PlayMarker(candidate, MMEReactionSounds.GetMarkerFormID(candidate, moanMarker), "moan")
     If high
         PlayMarker(candidate, 0x0008B1, "breast slap")
     EndIf

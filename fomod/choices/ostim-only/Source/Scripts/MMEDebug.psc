@@ -2349,7 +2349,7 @@ Function ConfigureSessionSlot(Int slot)
 EndFunction
 
 Bool Function OwnsParticipant(Actor target)
-    Return HasOwnedSession() && (BFSource == target || BFDrinker == target)
+    Return target != None && ((HasOwnedSession() && (BFSource == target || BFDrinker == target)) || (ActiveSession && (ActiveMilkSource == target || ActiveDrinker == target)))
 EndFunction
 
 Function RecoverGroupAfterLoad()

@@ -32,7 +32,7 @@ class NarrationContracts(unittest.TestCase):
             text=self.data[row['file']]['routes'][row['key']]['template']
             self.assertEqual(hashlib.sha256(text.encode()).hexdigest(),row['sha256'],row['key'])
         baseline_source=re.sub(r'(?s)Function NarrateMilkMaidCurse\(.*?\nEndFunction','',self.source)
-        for name in ['NarrateShoutBreastfeeding','QueueShoutPlayerLine','PlayShoutPlayerLine','RequestShoutFeederReaction','NarrateDungeonTrap']:
+        for name in ['VoicePatronClosingLine','NarrateShoutBreastfeeding','QueueShoutPlayerLine','PlayShoutPlayerLine','RequestShoutFeederReaction','NarrateDungeonTrap']:
             baseline_source=re.sub(r'(?s)(?:(?:Bool|Int) )?Function '+name+r'\(.*?\nEndFunction','',baseline_source)
         for name,calls in fixture['nativeCalls'].items():
             if name == 'RegisterShortLivedEvent':
@@ -44,6 +44,13 @@ class NarrationContracts(unittest.TestCase):
                 expected=[call for call in expected if '"mme_hidden_armor_"' not in call]
                 calls=[call for call in calls if '"mme_hidden_armor_"' not in call]
             self.assertEqual(expected,calls,name)
+    def test_patron_closing_line_voices_the_visible_text(self):
+        body=self.source.split('Function VoicePatronClosingLine(',1)[1].split('EndFunction',1)[0]
+        self.assertIn('IsAvailable() && IsExtensionsEnabled()',body)
+        self.assertEqual(body.count('SkyrimNetApi.TriggerPlayerTTS(line)'),1)
+        patron=(ROOT/'Source/Scripts/MMEPatronEncounterController.psc').read_text()
+        self.assertIn('MMEAlertsSkyrimNet.VoicePatronClosingLine(line)',patron)
+
     def test_private_new_maid_generation_and_npc_routing(self):
         body = self.source.split('Function NarrateMilkmaidCreated(', 1)[1].split('EndFunction', 1)[0]
         player, npc = body.split('Actor listener = Game.GetPlayer()', 1)

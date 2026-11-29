@@ -1315,7 +1315,7 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 		MilkBarrel = overrideBarrel
 	EndIf
 	
-	Int soundInstance01
+	Int soundInstance01 = -1
 	Int pain = 1
 	Int bottles = 0			;milked milk\times milked
 	Int Expression
@@ -1585,7 +1585,7 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 				|| MMEExtMilkingClass == 2 \
 				|| MMEExtMilkingClass == 3
 				Mode = 3
-				int soundInstance02 = TakeHoldSound.Play(akActor)
+				int soundInstance02 = MMEReactionSounds.PlayEffect(TakeHoldSound, akActor)
 				Utility.Wait( 5.0 )													;wait for possession sound to play
 				If MilkStory && akActor == PlayerREF && (akActorGender != "Male" || (akActorGender == "Male" && MaleMaids))
 					if StringUtil.Find(CuirassName, "Hermaeus Mora" ) >= 0 || (StringUtil.Find(CuirassName, "HM Priestess" ) >= 0 || MMEArmorNames.IsMoraChestName(CuirassName))
@@ -1596,7 +1596,10 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 						StoryDisplay("start","spriggan")
 					endif
 				Endif
-				Sound.StopInstance( soundInstance02 )
+				If soundInstance02 >= 0
+				    Sound.StopInstance(soundInstance02)
+				    soundInstance02 = -1
+				EndIf
 			ElseIf (DDArmbinder == false && DDYoke == false) && MMEFrameworkBackend.IsStrippable(cuirass)
 				If akActor.GetItemCount(MilkCuirassFuta) > 0 && akActorGender == "Futa" && UseFutaMilkCuirass == true
 					akActor.equipitem(MilkCuirassFuta, true, true)
@@ -1767,8 +1770,8 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 							;debug.Notification("feeding cycle")
 							akActor.AddSpell(FeedingStage, false)
 							if Feeding_Sound == 0 || (Feeding_Sound == 1 && akActor == PlayerRef)				;check if Feeding_Sound enabled or enabled only for player
-								soundInstance01 = FeedingSound.Play(akActor)
-								Sound.SetInstanceVolume(soundInstance01, 1.0)
+								soundInstance01 = MMEReactionSounds.PlayEffect(FeedingSound, akActor)
+
 							endif
 							
 							;bound/unbound animation +: no anal/vaginal vairations
@@ -1816,7 +1819,10 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 							
 							Utility.Wait(Feeding_Duration)
 							FeedOnce = false
-							Sound.StopInstance(soundInstance01)	
+							If soundInstance01 >= 0
+							    Sound.StopInstance(soundInstance01)
+							    soundInstance01 = -1
+							EndIf
 						endif
 					endif
 				endif
@@ -1839,9 +1845,8 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 
 			;debug.Notification("milking cycle")
 			akActor.AddSpell(MilkingStage, false)
-			soundInstance01 = MilkSound.Play(akActor)
-			Sound.SetInstanceVolume(soundInstance01, 1.0)
-			
+			soundInstance01 = MMEReactionSounds.PlayEffect(MilkSound, akActor)
+
 			;milkpump animation selector
 			If Mode == 0
 				if MilkingType == 0
@@ -1868,7 +1873,11 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 				&& ((akActor.GetSitState() <= 3 && akActor.GetSitState() > 0) || Mode != 0)\
 				&& akActor.HasSpell(BeingMilkedPassive)
 				
-				;if DDGag == false || ZaZGag == false
+				If soundInstance01 >= 0 && !MMEReactionSounds.Enabled()
+                    Sound.StopInstance(soundInstance01)
+                    soundInstance01 = -1
+                EndIf
+                ;if DDGag == false || ZaZGag == false
 					if 	PainCnt >= PainMax
 						Expression = 4
 						MMEExtPlayMilkingVoiceSafe(akActor, 70, 100, true)
@@ -1992,9 +2001,8 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 
 			;debug.Notification("FuckMachine cycle")
 			akActor.AddSpell(FuckMachineStage, false)
-			soundInstance01 = MilkSound.Play(akActor)
-			Sound.SetInstanceVolume(soundInstance01, 1.0)
-			
+			soundInstance01 = MMEReactionSounds.PlayEffect(MilkSound, akActor)
+
 			;milkpump animation selector
 			If Mode == 0
 				if MilkingType == 0
@@ -2021,7 +2029,11 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 				&& (akActor.GetSitState() <= 3 && akActor.GetSitState() > 0)\
 				&& akActor.HasSpell(BeingMilkedPassive)
 				
-				;if DDGag == false || ZaZGag == false
+				If soundInstance01 >= 0 && !MMEReactionSounds.Enabled()
+                    Sound.StopInstance(soundInstance01)
+                    soundInstance01 = -1
+                EndIf
+                ;if DDGag == false || ZaZGag == false
 					if 	PainCnt >= PainMax
 						Expression = 4
 						MMEExtPlayMilkingVoiceSafe(akActor, 70, 100, true)
@@ -2137,7 +2149,10 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 			akActor.RemoveSpell( FuckMachineStage )
 		endif
 		duration = 0
-		Sound.StopInstance(soundInstance01)	
+		If soundInstance01 >= 0
+		    Sound.StopInstance(soundInstance01)
+		    soundInstance01 = -1
+		EndIf
 		MMEFrameworkBackend.ClearMFG(akActor)
 	endwhile
 

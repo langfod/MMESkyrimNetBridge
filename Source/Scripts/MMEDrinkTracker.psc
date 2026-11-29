@@ -35,6 +35,10 @@ Event OnPatronSpeechStarted(String eventName, String speechText, Float value, Fo
     If listener == None || player.GetSitState() != 0 || !MMEAlertsController.IsExtensionsEnabled() || JsonUtil.GetIntValue(SettingsFile, "enablePatronEncounters", 1) == 0 || !MMEExtensionsAPI.IsMilkMaid(player) || MMEAnimationSafety.GetOwner(player) != ""
         Return
     EndIf
+    If MMEPatronEncounterAPI.FeedingHasPairMember(player, listener)
+        MMELog.MasterDiagnostic("[MME Patron Dialogue] early cue skipped | feeding pending or active | player=" + player + " | listener=" + listener)
+        Return
+    EndIf
     If StorageUtil.AdjustIntValue(player, "MME.Patron.CueBusy", 1) != 1
         Return
     EndIf

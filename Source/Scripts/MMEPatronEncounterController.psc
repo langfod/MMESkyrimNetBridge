@@ -21,6 +21,7 @@ Int Epoch = 0
 Int FeedRequest = 0
 Int ExpectedTurn = 0
 Int ActiveTurn = -1
+String ClosingSubtitle = ""
 Actor Maid
 Actor Patron
 String Phase = "unknown"
@@ -161,13 +162,17 @@ Bool Function Safe(Actor target)
     Return !target.IsDeleted() && !target.IsDead() && !target.IsDisabled() && !target.IsChild() && !target.IsInCombat() && !target.IsUnconscious() && !target.IsOnMount() && target.Is3DLoaded() && target.GetSleepState() == 0 && target.GetDistance(Game.GetPlayer()) <= 2000.0
 EndFunction
 Bool Function MilkRole(Actor target, MilkQUEST milk, Form[] elsieRoles)
+    Return MilkRoleForOffer(target, milk, elsieRoles, False)
+EndFunction
+
+Bool Function MilkRoleForOffer(Actor target, MilkQUEST milk, Form[] elsieRoles, Bool allowInvitedMaid)
     If milk == None
         Return True
     EndIf
-    If StorageUtil.HasFloatValue(target, "MME.MilkMaid.Level") || milk.MilkMaid.Find(target) >= 0 || milk.MilkSlave.Find(target) >= 0
+    If milk.MilkSlave.Find(target) >= 0 || (milk.MilkSlaveFaction != None && target.IsInFaction(milk.MilkSlaveFaction))
         Return True
     EndIf
-    If (milk.MilkMaidFaction != None && target.IsInFaction(milk.MilkMaidFaction)) || (milk.MilkSlaveFaction != None && target.IsInFaction(milk.MilkSlaveFaction))
+    If !allowInvitedMaid && (StorageUtil.HasFloatValue(target, "MME.MilkMaid.Level") || milk.MilkMaid.Find(target) >= 0 || (milk.MilkMaidFaction != None && target.IsInFaction(milk.MilkMaidFaction)))
         Return True
     EndIf
     If elsieRoles.Length == 11
@@ -202,14 +207,22 @@ Form[] Function GetElsiePatronExclusions()
     Return roles
 EndFunction
 Bool Function Candidate(Actor target, Actor source)
+    Return CandidateForOffer(target, source, False)
+EndFunction
+
+Bool Function CandidateForOffer(Actor target, Actor source, Bool allowInvitedMaid)
     If target == None || target == source || target == Game.GetPlayer()
         Return False
     EndIf
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
-    Return CandidateInSearch(target, source, source.GetDistance(target), milk, GetElsiePatronExclusions())
+    Return CandidateInSearchForOffer(target, source, source.GetDistance(target), milk, GetElsiePatronExclusions(), allowInvitedMaid)
 EndFunction
 Bool Function CandidateInSearch(Actor target, Actor source, Float distance, MilkQUEST milk, Form[] elsieRoles)
-    If distance > 1500.0 || !Safe(target) || target.IsHostileToActor(source) || source.IsHostileToActor(target) || target.IsInDialogueWithPlayer() || target.GetCurrentScene() != None || MilkRole(target, milk, elsieRoles)
+    Return CandidateInSearchForOffer(target, source, distance, milk, elsieRoles, False)
+EndFunction
+
+Bool Function CandidateInSearchForOffer(Actor target, Actor source, Float distance, MilkQUEST milk, Form[] elsieRoles, Bool allowInvitedMaid)
+    If distance > 1500.0 || !Safe(target) || target.IsHostileToActor(source) || source.IsHostileToActor(target) || target.IsInDialogueWithPlayer() || target.GetCurrentScene() != None || MilkRoleForOffer(target, milk, elsieRoles, allowInvitedMaid)
         Return False
     EndIf
     Return MMEActorPreparation.SocialBlockReason(target) == "" && !MMEPatronEncounterCoordinator.Reserved(target)
@@ -240,25 +253,57 @@ Int Function RequestClickedOffer(Actor source, Actor receiver, Float clickedAt =
     ClickPlayer = source
     ClickPoseSeen = False
     ClickLaughSeen = False
+    If MMEPatronEncounterAPI.FeedingHasPairMember(source, receiver)
+        Trace("clicked cue skipped | feeding pending or active | source=" + source + " | receiver=" + receiver)
+        StorageUtil.UnsetFormValue(source, "MME.Patron.EarlyListener")
+        StorageUtil.UnsetFloatValue(source, "MME.Patron.EarlyAt")
+        ClickListener = None
+        ClickPlayer = None
+        RequestBusy = False
+        Return 0
+    EndIf
     RegisterForAnimationEvent(receiver, "IdleLaugh")
     RegisterForAnimationEvent(source, "ELVHandsBehindPose")
-    ; The dialogue record supplies the vanilla fallback immediately on selection.
+    ; Engine-owned INFO idles bypass the pair guard. Cue both actors here.
     Bool customOpening = MiscUtil.FileExists("Data/meshes/actors/character/animations/CP_Elsie/HandsBehindPose.hkx") && MiscUtil.FileExists("Data/meshes/actors/character/behaviors/FNIS_CP_Elsie_Behavior.hkx")
     Float earlyAt = StorageUtil.GetFloatValue(source, "MME.Patron.EarlyAt", -100.0)
     Float earlyAge = clickedAt - earlyAt
     Bool earlyPose = earlyAge >= 0.0 && earlyAge < 30.0 && StorageUtil.GetFormValue(source, "MME.Patron.EarlyListener") == receiver
     StorageUtil.UnsetFormValue(source, "MME.Patron.EarlyListener")
     StorageUtil.UnsetFloatValue(source, "MME.Patron.EarlyAt")
+    Bool openingSent = earlyPose
+    Idle laugh = Game.GetFormFromFile(0x075C5F, "Skyrim.esm") as Idle
+    If laugh
+        receiver.PlayIdle(laugh)
+    EndIf
     If earlyPose
         Trace("early opening reused | seconds before reply=" + earlyAge)
     ElseIf customOpening
         Debug.SendAnimationEvent(source, "ELVHandsBehindPose")
+        openingSent = True
+    Else
+        Idle vanillaOpening = Game.GetFormFromFile(0x0B240A, "Skyrim.esm") as Idle
+        If vanillaOpening
+            openingSent = source.PlayIdle(vanillaOpening)
+        EndIf
     EndIf
     Trace("clicked opening cue | custom=" + customOpening + " | seconds from INFO=" + (Utility.GetCurrentRealTime() - ClickOrigin))
     Int result = RequestInternal(source, receiver, 2, 0, 0, clickEpoch)
     CloseClickObservers()
-    If result <= 0 && customOpening && clickEpoch == MMEExtensionsNative.GetMovementSlapSession() && source.GetCurrentScene() == None && MMEAnimationSafety.GetOwner(source) == ""
-        Debug.SendAnimationEvent(source, "IdleForceDefaultState")
+    If result <= 0 && openingSent && clickEpoch == MMEExtensionsNative.GetMovementSlapSession()
+        String blocked = "feeding pending or active"
+        If !MMEPatronEncounterAPI.FeedingHasPairMember(source, receiver)
+            blocked = "actor has a new owner or scene"
+            If source.GetCurrentScene() == None && MMEAnimationSafety.GetOwner(source) == ""
+                blocked = MMEAnimationSafety.ExternalResetBlockReason(source, Quest.GetQuest("MME_MilkQUEST") as MilkQUEST)
+            EndIf
+        EndIf
+        If blocked == ""
+            Debug.SendAnimationEvent(source, "IdleForceDefaultState")
+            Trace("clicked cue reset sent | source=" + source + " | receiver=" + receiver)
+        Else
+            Trace("clicked cue reset skipped | source=" + source + " | receiver=" + receiver + " | reason=" + blocked)
+        EndIf
     EndIf
     If clickEpoch == MMEExtensionsNative.GetMovementSlapSession()
         RequestBusy = False
@@ -373,9 +418,10 @@ Int Function RequestInternal(Actor source, Actor explicitPatron, Int mode, Int a
     If chosen == None
         chosen = FindNearestPatron(source)
     EndIf
-    If (playerReceive && (!Safe(chosen) || MMEActorPreparation.SocialBlockReason(chosen) != "")) || (!playerReceive && !Candidate(chosen, source))
+    Bool invitedMaidAllowed = mode == 2 && playerOffer && explicitPatron != None
+    If (playerReceive && (!Safe(chosen) || MMEActorPreparation.SocialBlockReason(chosen) != "")) || (!playerReceive && !CandidateForOffer(chosen, source, invitedMaidAllowed))
         If explicitPatron != None
-            Trace("selected patron unavailable | actor=" + chosen + " | safe=" + Safe(chosen) + " | reason=" + MMEActorPreparation.SocialBlockReason(chosen) + " | scene=" + chosen.GetCurrentScene() + " | dialogue=" + chosen.IsInDialogueWithPlayer() + " | distance=" + source.GetDistance(chosen) + " | reserved=" + MMEPatronEncounterCoordinator.Reserved(chosen) + " | milkRole=" + MilkRole(chosen, milk, GetElsiePatronExclusions()))
+            Trace("selected patron unavailable | actor=" + chosen + " | safe=" + Safe(chosen) + " | reason=" + MMEActorPreparation.SocialBlockReason(chosen) + " | scene=" + chosen.GetCurrentScene() + " | dialogue=" + chosen.IsInDialogueWithPlayer() + " | distance=" + source.GetDistance(chosen) + " | reserved=" + MMEPatronEncounterCoordinator.Reserved(chosen) + " | invited maid allowed=" + invitedMaidAllowed + " | blocked role=" + MilkRoleForOffer(chosen, milk, GetElsiePatronExclusions(), invitedMaidAllowed))
         EndIf
         Debug.Notification(MMELocalization.Text("No thirsty patrons nearby."))
         Return 0
@@ -854,9 +900,12 @@ Function LineBegin(Int turn, Actor speaker)
         ElseIf turn == 0 || turn == 2
             PlayOfferPose(turn)
             If PlayerSource && turn == 2
-                ; Skyrim does not reliably display scene subtitles spoken by the player.
-                Debug.Notification(MMELocalization.Text("Then drink deep, darling! These girls have plenty to share!"))
-                Trace("player closing invitation displayed | turn=2")
+                ; Player scene lines can fire their INFO without painting the HUD subtitle.
+                String line = MMELocalization.Text("Then drink deep, darling! These girls have plenty to share!")
+                ClosingSubtitle = speaker.GetDisplayName() + ": " + line
+                UI.InvokeString("HUD Menu", "_root.HUDMovieBaseInstance.ShowSubtitle", ClosingSubtitle)
+                MMEAlertsSkyrimNet.VoicePatronClosingLine(line)
+                Trace("player closing dialogue | HUD subtitle matches=" + (UI.GetString("HUD Menu", "_root.HUDMovieBaseInstance.SubtitleText.text") == ClosingSubtitle))
             EndIf
         EndIf
     EndIf
@@ -975,11 +1024,24 @@ Function LineDone(Int turn, Actor speaker)
     If speaker != expected
         Return
     EndIf
+    If turn == 2
+        ClearClosingSubtitle()
+    EndIf
     ExpectedTurn += 1
     ActiveTurn = -1
     Trace("line complete | turn=" + turn)
 EndFunction
+Function ClearClosingSubtitle()
+    If ClosingSubtitle != ""
+        If UI.GetString("HUD Menu", "_root.HUDMovieBaseInstance.SubtitleText.text") == ClosingSubtitle
+            UI.Invoke("HUD Menu", "_root.HUDMovieBaseInstance.HideSubtitle")
+        EndIf
+        ClosingSubtitle = ""
+    EndIf
+EndFunction
+
 Function ReleasePose()
+    ClearClosingSubtitle()
     StopPatronGesture()
     StopOfferPose()
     If PatronHeld

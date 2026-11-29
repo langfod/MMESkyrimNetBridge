@@ -2,7 +2,7 @@
 {% if render_mode == "full" or render_mode == "thoughts" or render_mode == "transform" or render_mode == "dialogue_target" or render_mode == "target" %}
 {% if exists("actorUUID") %}
 {% if actorUUID != null %}
-{% if isValidActor(actorUUID) %}
+{# Current-epoch Ready below establishes actor identity, including in template previews. #}
 {% if papyrus_util("GetIntValue", "none", "MME.Prompt.Enabled", 0) == 1 %}
 {% if papyrus_util("GetIntValue", actorUUID, "MME.Prompt.Ready", 0) == 1 and papyrus_util("GetIntValue", actorUUID, "MME.Prompt.Epoch", -1) == papyrus_util("GetIntValue", "none", "MME.Prompt.Epoch", 0) %}
 {% set is_milkmaid = papyrus_util("GetIntValue", actorUUID, "MME.Prompt.IsMaid", 0) %}
@@ -43,5 +43,4 @@
 {% endif %}
 {% endif %}
 
-{% endif %}
 {% endif %}

@@ -243,7 +243,10 @@ Function PlayTierMoan(Int tier) Global
         Return
     EndIf
     Int marker = 0x000FAF
-    If MMEReactionSounds.GetMarkerFormID(Game.GetPlayer(), 0x000856) == 0x00089B
+    Int voiceMarker = MMEReactionSounds.GetMarkerFormID(Game.GetPlayer(), 0x000856)
+    If voiceMarker == 0xE85
+        marker = voiceMarker
+    ElseIf voiceMarker == 0x00089B
         marker = 0x000FB0
     EndIf
     Sound reaction = Game.GetFormFromFile(marker, "MMEAlert.esp") as Sound

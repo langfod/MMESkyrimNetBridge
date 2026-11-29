@@ -32,6 +32,7 @@ Bool Outcome = False
 Bool ReleaseConfirmed = False
 Bool Alarmed = False
 Bool Closing = False
+Int ClosingEpoch = -1
 String Owner = "DungeonTrap"
 Int MilkSoundInstance = -1
 Int MoanSoundInstance = -1
@@ -167,7 +168,7 @@ Function Approach(Actor maid, Int session)
         Alarm("volunteer pink shader missing | actor=" + maid)
     EndIf
     Int soundInstance = -1
-    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) == 1
+    If MMEReactionSounds.Enabled("enableMimicSounds")
         Sound cue = MMEReactionSounds.Resolve(maid, 0x854)
         If cue
             soundInstance = cue.Play(maid)
@@ -178,6 +179,7 @@ Function Approach(Actor maid, Int session)
             Alarm("volunteer low sound missing | actor=" + maid)
         EndIf
     EndIf
+    MMELog.MasterDiagnostic("[MME Mimic Alerts] glow strip | actor=" + maid + " | worn chest=" + maid.GetWornForm(Armor.GetMaskForSlot(32)))
     VolunteerItems = MMEDungeonTrapEquipment.Strip(maid, Owner)
     reason = ApproachBlocked(maid, session)
     MMELog.MasterDiagnostic("[MME Mimic Alerts] before run | actor=" + maid + " | removed=" + VolunteerItems + " | blocked=" + reason)
@@ -208,7 +210,7 @@ Function Approach(Actor maid, Int session)
             maid.EvaluatePackage()
             MMEExtensionsNative.SetMimicPathSprint(maid, True)
             Debug.SendAnimationEvent(maid, "SprintStart")
-            MMELog.MasterDiagnostic("[MME Mimic Alerts] sprint package | actor=" + maid + " | current=" + maid.GetCurrentPackage() + " | expected=" + travel)
+            MMELog.MasterDiagnostic("[MME Mimic Alerts] sprint package | actor=" + maid + " | worn chest=" + maid.GetWornForm(Armor.GetMaskForSlot(32)) + " | current=" + maid.GetCurrentPackage() + " | expected=" + travel)
         Else
             Alarm("volunteer travel package unavailable")
         EndIf
@@ -235,8 +237,8 @@ Function Approach(Actor maid, Int session)
     UnregisterForModEvent(eventName + "Timer")
     StopVolunteerSprint(maid)
     VolunteerRunner = None
-    If reason == "" && !MMEMimicPlacement.CanStart(Self, maid)
-        reason = "encounter unavailable"
+    If reason == ""
+        reason = MMEMimicPlacement.StartBlockReason(Self, maid, True)
     EndIf
     If reason == "" && MMEMimicAlerts.ApproachStep(maid.GetDistance(Self), elapsed) == 2
         MMELog.MasterDiagnostic("[MME Mimic Alerts] before fallback | distance=" + maid.GetDistance(Self) + " | actor=" + maid)
@@ -260,7 +262,7 @@ Function Approach(Actor maid, Int session)
     If reason == ""
         reason = ApproachBlocked(maid, session)
     EndIf
-    If reason == "" && maid.GetDistance(Self) <= 160.0 && MMEMimicPlacement.CanStart(Self, maid)
+    If reason == "" && maid.GetDistance(Self) <= 160.0 && MMEMimicPlacement.StartBlockReason(Self, maid, True) == ""
         VolunteerOpener = maid
         MMELog.MasterDiagnostic("[MME Mimic Alerts] volunteer activates | actor=" + maid + " | route=" + route + " | distance=" + maid.GetDistance(Self))
         Activate(maid)
@@ -323,7 +325,7 @@ Event OnActivate(ObjectReference akActionRef)
         Return
     EndIf
     If StorageUtil.GetFormValue(Self, "MME.Mimic.Original") != None
-        If (opener != Game.GetPlayer() && !MMEChestTrapTargets.AreNearbyAlliesEnabled(5)) || !MMEMimicPlacement.CanStart(Self, opener)
+        If (opener != Game.GetPlayer() && !MMEChestTrapTargets.AreNearbyAlliesEnabled(5)) || MMEMimicPlacement.StartBlockReason(Self, opener, VolunteerFeeding) != ""
             ObjectReference original = MMEMimicPlacement.Restore(Self)
             If original != None
                 original.Activate(opener, True)
@@ -741,6 +743,7 @@ Event OnUpdate()
             Return
         EndIf
         If now >= Deadline
+            MMEExhaustion.SettleDue(Subject, ExhaustionRequest, Owner)
             Trace("cleanup requested | caller=Event OnUpdate | phase=" + Phase + " | reason=" + LiveBlockReason())
             Finish(False)
             Return
@@ -775,7 +778,6 @@ Function BeginAftermath()
     EndIf
     Debug.SendAnimationEvent(Subject, "IdleForceDefaultState")
     MMETrapMilking.Finish(Subject, Removed, True, Kind)
-    PublishReleaseText()
     If !IsLive() || Phase != 4
         Trace("cleanup requested | caller=Function BeginAftermath | phase=" + Phase + " | reason=" + LiveBlockReason())
         Finish(False)
@@ -791,6 +793,7 @@ Function BeginAftermath()
     EndIf
     Deadline = Utility.GetCurrentRealTime() + 12.0
     Trace("exhaustion service accepted | request=" + ExhaustionRequest)
+    PublishReleaseText()
     ShowEncounterStory(True)
     RegisterForSingleUpdate(1.0)
 EndFunction
@@ -841,6 +844,9 @@ EndEvent
 ; A save can capture the short cleanup guard. Explicit load recovery must clear
 ; it rather than permanently skipping restoration on the next game session.
 Function Recover()
+    If Closing && ClosingEpoch == MMEExtensionsNative.GetMovementSlapSession()
+        Return
+    EndIf
     Closing = False
     Trace("cleanup requested | caller=Function Recover | phase=" + Phase + " | reason=" + LiveBlockReason())
     Finish(False)
@@ -867,11 +873,23 @@ Function Finish(Bool completed = False)
     If Closing
         Return
     EndIf
-    Trace("cleanup enter | phase=" + Phase + " | release=" + ReleaseConfirmed)
+    Bool savedPose = Phase == 4 && ReleaseConfirmed && OwnMovement && Subject != None && Epoch != MMEExtensionsNative.GetMovementSlapSession()
+    If savedPose && !Subject.Is3DLoaded() && !Subject.IsDead() && !Subject.IsDisabled()
+        ; Keep the saved participant until its animation graph can receive the stop.
+        RegisterForSingleUpdate(5.0)
+        Return
+    EndIf
+    ClosingEpoch = MMEExtensionsNative.GetMovementSlapSession()
+    If Closing
+        Return
+    EndIf
     Closing = True
+    Trace("cleanup enter | phase=" + Phase + " | release=" + ReleaseConfirmed)
     StoryPending = False
     UnregisterForMenu("MessageBoxMenu")
     Bool narrateRecovery = Phase == 4 && ReleaseConfirmed && IsLive() && MMEExhaustion.EndedNormally(Subject, ExhaustionRequest)
+    Bool verifyPose = Phase == 4 && ReleaseConfirmed && OwnMovement && ExhaustionRequest > 0
+    Int endedPose = ExhaustionRequest
     MMEExhaustion.Cancel(Subject, ExhaustionRequest, "trap cleanup")
     ExhaustionRequest = 0
     StopMilkingAudio()
@@ -887,6 +905,14 @@ Function Finish(Bool completed = False)
     EndIf
     UnregisterForAnimationEvent(Self, EntryEvent())
     UnregisterForAnimationEvent(Self, ExitEvent())
+    If savedPose
+        ; Old saves can retain the trap phase after losing the cooperative owner.
+        If MMEAnimationSafety.GetOwner(Subject) == "" && MMEAnimationSafety.GetStartBlockReason(Subject, MilkController, False) == ""
+            MMEAnimationSafety.TryAcquire(Subject, Owner)
+        EndIf
+        String blocked = MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner)
+        Trace("saved exhaustion recovery | owner=" + Owner + " | blocked=" + blocked)
+    EndIf
     If Subject != None && MMEAnimationSafety.Owns(Subject, Owner)
         If OwnMovement
             Subject.SetVehicle(None)
@@ -902,6 +928,9 @@ Function Finish(Bool completed = False)
             EndIf
             If MMEAnimationSafety.GetResetBlockReason(Subject, MilkController, Owner) == ""
                 Debug.SendAnimationEvent(Subject, "IdleForceDefaultState")
+                If verifyPose
+                    MMEExhaustion.QueuePoseExit(Subject, endedPose)
+                EndIf
             EndIf
         EndIf
         If completed && IsLive() && MilkState > 0
@@ -912,9 +941,7 @@ Function Finish(Bool completed = False)
     ; Also handle load recovery when the animation owner was already cleared.
     MMEDungeonTrapEquipment.Restore(Subject, Owner, "trap final cleanup")
     ; Completion feedback comes only from confirmed exit, never watchdog/unload.
-    If completed
-        PublishReleaseText()
-    EndIf
+    ; Release text belongs to accepted exhaustion start.
     If narrateRecovery
         Trace("exhaustion completed | requesting release narration")
         MMEDungeonTrapText.NarrateRelease(Subject, Kind, MilkState == 2, MilkState > 0)

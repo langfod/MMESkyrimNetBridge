@@ -8,7 +8,7 @@ int main(int argc,char** argv){
   if(argc!=2)throw std::runtime_error("prompt path required");
   std::ifstream input(argv[1]);std::string source((std::istreambuf_iterator<char>(input)),{});
   inja::Environment env;env.set_line_statement("");json actor;bool maid=true;int reads=0;
-  env.add_callback("isValidActor",1,[](inja::Arguments& a){if(a[0]->is_null())throw std::runtime_error("null actor validation");return true;});
+  env.add_callback("isValidActor",1,[&](inja::Arguments& a){if(a[0]->is_null())throw std::runtime_error("null actor validation");return source.find("MME.Prompt.Guidance") != std::string::npos;});
   bool globalEnabled=true,ready=true;int globalEpoch=2,actorEpoch=2;
   std::string role="source",guidance="Guidance.";bool recent=false;
   json flavors={{"empty","Empty flavor."},{"below_half","Low flavor."},{"half_to_full","Half flavor."},{"full","Full flavor."}};

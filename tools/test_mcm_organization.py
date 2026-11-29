@@ -51,6 +51,9 @@ homes = {
     'debugMilkReportOption': 'DrawDebugPage',
     'playerLivingArmorEquipAnimationOption': 'DrawArmorThoughtsPage',
 }
+for control in ('enableNippleSoreness', 'sorenessNotifications', 'sorenessMoans', 'sorenessHourlyCap', 'sorenessRecoveryHours', 'sorenessDelay', 'sorenessOpacity2', 'sorenessOpacity3', 'sorenessOpacity4'):
+    state = MCM.split('State ' + control + '\n', 1)[1].split('EndState', 1)[0]
+    assert 'OnHighlightST()' in state and 'SetInfoText(' in state, control
 assignments = {}
 for page, text in builders.items():
     for option in re.findall(r'(?m)^\s*(\w+) = Add\w+Option\(', text):
@@ -60,7 +63,8 @@ for option, page in homes.items():
     assert assignments.get(option) == page, (option, assignments.get(option), page)
 assert 'regularChestMilkMaidChanceOption' not in assignments
 assert assignments['regressionOption'] == 'DrawDebugPage'
-assert len(assignments) == 328
+assert assignments['femaleVoiceOption'] == assignments['soundsOption']
+assert len(assignments) == 329
 assert 'dungeonTrapKeyOption' not in assignments
 assert assignments['patronEncounterOption'] == 'DrawGeneralPage'
 for option in ('moraArmorChestTrapOption', 'moraArmorOutsideRegionOption'):

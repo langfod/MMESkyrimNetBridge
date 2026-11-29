@@ -85,10 +85,15 @@ class MenuPersistence(unittest.TestCase):
   class IDs(list):
    def Find(self,value):return self.index(value) if value in self else -1
   saved=[];labels=[]
-  ns=dict(MovementOptionRoute=lambda *a:6,MMEExtensionsNative=NS(GetMovementSoundIDsForPace=lambda pace:IDs([0,9,7,8,1])),JsonUtil=NS(SetIntValue=lambda *a:saved.append(a),Save=lambda *a:None),SettingsFile='settings',MMEMovementSounds=NS(RoutePace=lambda route:0,Key=lambda *a:'movementSound6Selection',Name=lambda i:str(i)),SetMenuOptionValue=lambda *a:labels.append(a),RefreshMovementSlapSettings=lambda:None,Noop=lambda:None)
+  ns=dict(femaleVoiceOption=2,FemaleVoiceChoices=lambda:['English','Anime'],MovementOptionRoute=lambda *a:6,MMEExtensionsNative=NS(GetMovementSoundIDsForPace=lambda pace:IDs([0,9,7,8,1])),JsonUtil=NS(SetIntValue=lambda *a:saved.append(a),Save=lambda *a:None),SettingsFile='settings',MMEMovementSounds=NS(RoutePace=lambda route:0,Key=lambda *a:'movementSound6Selection',Name=lambda i:str(i)),SetMenuOptionValue=lambda *a:labels.append(a),RefreshMovementSlapSettings=lambda:None,Noop=lambda:None)
   exec(translate('OnOptionMenuAccept','option,index',fragment),ns)
   ns['OnOptionMenuAccept'](1,1)
   self.assertEqual(saved[0][-1],9);self.assertEqual(labels,[(1,'9')])
   ns['OnOptionMenuAccept'](1,-1);ns['OnOptionMenuAccept'](1,99);self.assertEqual(len(saved),1)
+  ns['OnOptionMenuAccept'](2,1)
+  self.assertEqual(saved[-1],('settings','femaleReactionVoice',1))
+  self.assertEqual(labels[-1],(2,'Anime'))
+  ns['OnOptionMenuAccept'](2,2)
+  self.assertEqual(len(saved),2)
 if __name__=='__main__':unittest.main()
 

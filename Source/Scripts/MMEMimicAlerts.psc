@@ -86,6 +86,10 @@ Bool Function CooldownReady(Float elapsed) Global
     Return elapsed >= 60.0
 EndFunction
 
+Bool Function ShoutMayReuse(Bool claimed, Bool allowRepeat) Global
+    Return !claimed || allowRepeat
+EndFunction
+
 ObjectReference Function TryTransform(Actor player, Cell area, Int epoch) Global
     String settings = "/MMEAlerts/Settings"
     If !area || JsonUtil.GetIntValue(settings, "mimicShoutTransform", 1) == 0 || MMEMimicPlacement.ExternalEnabled("oshit-mimics", "O Skyrim Has Insane Traps.esp") || MMEMimicPlacement.ExternalEnabled("omnoms-mimics", "GR_MimicPlacer.esp")
@@ -96,6 +100,7 @@ ObjectReference Function TryTransform(Actor player, Cell area, Int epoch) Global
         MMELog.MasterDiagnostic("[MME Mimic Shout] cooldown")
         Return None
     EndIf
+    Bool allowRepeat = JsonUtil.GetIntValue(settings, "mimicShoutRepeat", 1) == 1
     Int i = area.GetNumRefs(28)
     Float nearest = 2001.0
     ObjectReference chosen
@@ -104,7 +109,7 @@ ObjectReference Function TryTransform(Actor player, Cell area, Int epoch) Global
     While i > 0
         i -= 1
         ObjectReference chest = area.GetNthRef(i, 28)
-        If chest && !chest.IsDisabled() && !chest.GetKey() && StorageUtil.GetIntValue(chest, "MME.Mimic.Claimed", 0) == 0
+        If chest && !chest.IsDisabled() && !chest.GetKey() && ShoutMayReuse(StorageUtil.GetIntValue(chest, "MME.Mimic.Claimed", 0) != 0, allowRepeat)
             Float distance = player.GetDistance(chest)
             If distance < nearest && InReach(player, chest, distance) && MMEChestEventPool.ScopeAllows(chest)
                 If verbose
@@ -122,7 +127,7 @@ ObjectReference Function TryTransform(Actor player, Cell area, Int epoch) Global
             EndIf
         EndIf
     EndWhile
-    MMELog.MasterDiagnostic("[MME Mimic Shout] selected | chest=" + chosen + " | distance=" + nearest)
+    MMELog.MasterDiagnostic("[MME Mimic Shout] selected | chest=" + chosen + " | distance=" + nearest + " | allowRepeat=" + allowRepeat)
     If !chosen || chosen.IsDisabled() || area != player.GetParentCell() || !MMEMimicPlacement.CanReplace()
         Return None
     EndIf
@@ -193,10 +198,9 @@ Function Detect() Global
         Return
     EndIf
     Sound flops = Game.GetFormFromFile(0x8C5, "MMEAlert.esp") as Sound
-    If flops
-        Int instance = flops.Play(found)
+    If flops && MMEReactionSounds.Enabled("enableMimicSounds")
+        Int instance = MMEReactionSounds.PlayEffect(flops, found, "enableMimicSounds")
         If instance >= 0
-            Sound.SetInstanceVolume(instance, 1.0)
             player.SendModEvent("MMEMimicFeedbackStop", instance as String)
         EndIf
         MMELog.MasterDiagnostic("[MME Mimic Shout] fast flops | instance=" + instance + " | loaded=" + found.Is3DLoaded())
@@ -206,9 +210,19 @@ Function Detect() Global
         MMELog.MasterDiagnostic("[MME Mimic Shout] pink glow | proxy=" + found)
     EndIf
     Notify("hit")
-    If MMEChestTrapTargets.AreNearbyAlliesEnabled(5) && CanInvestigate(JsonUtil.GetIntValue("/MMEAlerts/Settings", "mimicVolunteer", 1) == 1, !found.IsLocked())
+    If !MMEChestTrapTargets.AreNearbyAlliesEnabled(5)
+        VolunteerSkipped(found, epoch, "nearby allies disabled")
+    ElseIf JsonUtil.GetIntValue("/MMEAlerts/Settings", "mimicVolunteer", 1) != 1
+        VolunteerSkipped(found, epoch, "volunteers disabled")
+    ElseIf found.IsLocked()
+        VolunteerSkipped(found, epoch, "chest locked")
+    Else
         Invite(found, epoch)
     EndIf
+EndFunction
+
+Function VolunteerSkipped(ObjectReference chest, Int epoch, String reason) Global
+    MMELog.MasterDiagnostic("[MME Mimic Alerts] volunteer skipped | cast=" + epoch + " | chest=" + chest + " | reason=" + reason)
 EndFunction
 
 Float Function VolunteerRadius() Global
@@ -220,12 +234,28 @@ Bool Function Available(Actor maid, ObjectReference chest) Global
     Return maid && maid != player && MMEChestTrapTargets.IsEligible(maid, player, 4, VolunteerRadius()) && maid.GetDistance(chest) <= VolunteerRadius() && MMEActorPreparation.SocialBlockReason(maid) == "" && MMEAnimationSafety.GetOwner(maid) == "" && !MMEPatronEncounterCoordinator.Reserved(maid)
 EndFunction
 
+Bool Function MeetsVolunteerFullness(Float current, Float maximum) Global
+    Return maximum > 0.0 && current >= maximum * 0.5
+EndFunction
+
 Function Invite(ObjectReference chest, Int epoch) Global
     MilkQuest milk = Quest.GetQuest("MME_MilkQUEST") as MilkQuest
-    If !milk || !MMEMimicPlacement.CanStart(chest, Game.GetPlayer()) || StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active")
+    If !milk
+        VolunteerSkipped(chest, epoch, "MilkQuest unavailable")
+        Return
+    EndIf
+    String reason = MMEMimicPlacement.StartBlockReason(chest, Game.GetPlayer(), True)
+    If reason != ""
+        VolunteerSkipped(chest, epoch, reason)
+        Return
+    EndIf
+    Form activeTrap = StorageUtil.GetFormValue(None, "MMEExtensions.DungeonSurprise.Active")
+    If activeTrap
+        VolunteerSkipped(chest, epoch, "active trap " + activeTrap)
         Return
     EndIf
     If StorageUtil.GetIntValue(None, "MME.MimicAlerts.Walker", -1) == epoch
+        VolunteerSkipped(chest, epoch, "approach already assigned for cast")
         Return
     EndIf
     StorageUtil.SetIntValue(None, "MME.MimicAlerts.Walker", epoch)
@@ -235,9 +265,15 @@ Function Invite(ObjectReference chest, Int epoch) Global
     While i < milk.MilkMaid.Length
         Actor maid = milk.MilkMaid[i]
         If Available(maid, chest)
-            eligible += 1
-            If Utility.RandomInt(1, eligible) == 1
-                chosen = maid
+            Float current = MME_Storage.getMilkCurrent(maid)
+            Float maximum = MME_Storage.getMilkMaximum(maid)
+            Bool qualifies = MeetsVolunteerFullness(current, maximum)
+            MMELog.MasterDiagnostic("[MME Mimic Alerts] volunteer fullness | actor=" + maid + " | milk=" + current + " | capacity=" + maximum + " | at least half=" + qualifies)
+            If qualifies
+                eligible += 1
+                If Utility.RandomInt(1, eligible) == 1
+                    chosen = maid
+                EndIf
             EndIf
         EndIf
         i += 1

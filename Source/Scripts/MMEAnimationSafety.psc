@@ -119,7 +119,11 @@ String Function GetResetBlockReason(Actor target, MilkQUEST milkController, Stri
     If !Owns(target, owner)
         Return "animation ownership changed"
     EndIf
-    If target.IsDead() || target.IsDisabled() || target.IsUnconscious() || !target.Is3DLoaded()
+    Return ExternalResetBlockReason(target, milkController)
+EndFunction
+
+String Function ExternalResetBlockReason(Actor target, MilkQUEST milkController) Global
+    If target == None || target.IsDead() || target.IsDisabled() || target.IsUnconscious() || !target.Is3DLoaded()
         Return "actor unavailable"
     EndIf
     If target.IsInCombat()

@@ -35,6 +35,7 @@ Function Complete(Actor giver, String origin) Global
     If giver == None || giver.IsChild() || !MMEExtensionsAPI.IsMilkMaid(giver) || !MMEMilkingSource.Enabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableNippleSoreness", 1) == 0
         Return
     EndIf
+    StorageUtil.AdjustIntValue(giver, "MME.Soreness.Revision", 1)
     Int before = Level(giver)
     Int after = AfterCompletion(before)
     StorageUtil.SetIntValue(giver, "MME.Soreness.Level", after)
@@ -45,12 +46,119 @@ Function Complete(Actor giver, String origin) Global
     MMELog.MasterDiagnostic("[MME Soreness] completion | giver=" + giver + " | source=" + origin + " | level=" + before + "->" + after)
 EndFunction
 
-Function ApplyVisual(Actor maid, Int tier) Global
-    If !maid.Is3DLoaded() || SKSE.GetPluginVersion("skee") < 0 && SKSE.GetPluginVersion("skee64") < 0
-        Return
+Bool Function CanRetireVisual(Bool recovered, Bool cleanupVerified) Global
+    Return recovered && cleanupVerified
+EndFunction
+
+Bool Function OwnsVisual(String stored, String live, String texture) Global
+    If stored == texture
+        Return True
+    EndIf
+    Return (stored == "" || stored == "actors\\character\\overlays\\default.dds") && (live == texture || live == "textures\\" + texture)
+EndFunction
+
+Bool Function CleanupStillCurrent(Int startingRevision, Int currentRevision, Bool loaded) Global
+    Return loaded && startingRevision == currentRevision
+EndFunction
+
+Bool Function ClearVisual(Actor maid, Bool female, String texture) Global
+    String slotKey = "MME.Soreness.Slot"
+    String revisionKey = "MME.Soreness.Revision"
+    Int revision = StorageUtil.GetIntValue(maid, revisionKey, 0)
+    Int count = NiOverride.GetNumBodyOverlays()
+    If count <= 0
+        Return !StorageUtil.HasStringValue(maid, slotKey)
+    EndIf
+    ; Keep the neutral material installed until RaceMenu has had a frame to apply it.
+    ; Only release properties we replaced in this pass.
+    Int[] touched = Utility.CreateIntArray(count)
+    Bool changed = False
+    Int i = count
+    While i > 0
+        i -= 1
+        String node = "Body [ovl" + i + "]"
+        String stored = NiOverride.GetNodeOverrideString(maid, female, node, 9, 0)
+        String live = NiOverride.GetNodePropertyString(maid, False, node, 9, 0)
+        If OwnsVisual(stored, live, texture)
+            If StorageUtil.GetIntValue(maid, revisionKey, 0) != revision
+                Return False
+            EndIf
+            touched[i] = 1
+            changed = True
+            NiOverride.AddNodeOverrideFloat(maid, female, node, 8, -1, 0.0, True)
+            NiOverride.AddNodeOverrideString(maid, female, node, 9, 0, "actors\\character\\overlays\\default.dds", True)
+        EndIf
+    EndWhile
+    If changed
+        NiOverride.ApplyNodeOverrides(maid)
+        Bool immediate = ReadCleanup(maid, female, texture, count, "immediate")
+        If !immediate
+            Utility.Wait(0.25)
+            If !CleanupStillCurrent(revision, StorageUtil.GetIntValue(maid, revisionKey, 0), maid.Is3DLoaded())
+                Return False
+            EndIf
+            Bool delayed = ReadCleanup(maid, female, texture, count, "delayed")
+            MMELog.MasterDiagnostic("[MME Soreness] delayed readback | actor=" + maid + " | cleared=" + delayed)
+        EndIf
+        i = count
+        While i > 0
+            i -= 1
+            If touched[i] == 1
+                If StorageUtil.GetIntValue(maid, revisionKey, 0) != revision
+                    Return False
+                EndIf
+                String releaseNode = "Body [ovl" + i + "]"
+                If NiOverride.GetNodeOverrideString(maid, female, releaseNode, 9, 0) == "actors\\character\\overlays\\default.dds"
+                    NiOverride.RemoveNodeOverride(maid, female, releaseNode, 9, 0)
+                    NiOverride.RemoveNodeOverride(maid, female, releaseNode, 8, -1)
+                EndIf
+            EndIf
+        EndWhile
+        NiOverride.ApplyNodeOverrides(maid)
+    EndIf
+    Bool clear = ReadCleanup(maid, female, texture, count, "final")
+    If StorageUtil.GetIntValue(maid, revisionKey, 0) != revision
+        Return False
+    EndIf
+    If clear
+        StorageUtil.UnsetStringValue(maid, slotKey)
+    EndIf
+    MMELog.MasterDiagnostic("[MME Soreness] cleanup | actor=" + maid + " | cleared=" + clear)
+    Return clear
+EndFunction
+
+Bool Function ReadCleanup(Actor maid, Bool female, String texture, Int count, String phase) Global
+    Bool clear = True
+    Int i = count
+    While i > 0
+        i -= 1
+        String node = "Body [ovl" + i + "]"
+        String stored = NiOverride.GetNodeOverrideString(maid, female, node, 9, 0)
+        String live = NiOverride.GetNodePropertyString(maid, False, node, 9, 0)
+        If OwnsVisual(stored, live, texture)
+            clear = False
+            MMELog.MasterDiagnostic("[MME Soreness] residue | actor=" + maid + " | phase=" + phase + " | slot=" + node + " | stored=" + stored + " | visible=" + live)
+        EndIf
+    EndWhile
+    Return clear
+EndFunction
+
+Bool Function ApplyVisual(Actor maid, Int tier) Global
+    If !maid.Is3DLoaded()
+        Return False
+    EndIf
+    If SKSE.GetPluginVersion("skee") < 0 && SKSE.GetPluginVersion("skee64") < 0
+        Return !StorageUtil.HasStringValue(maid, "MME.Soreness.Slot")
     EndIf
     String texture = "MMEExtensions\\soreness.dds"
     Bool female = maid.GetLeveledActorBase().GetSex() == 1
+    Int opacity = 0
+    If tier > 1
+        opacity = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessOpacity" + tier, (tier - 1) * 25)
+    EndIf
+    If opacity <= 0
+        Return ClearVisual(maid, female, texture)
+    EndIf
     String slot = ""
     String spare = ""
     Int i = NiOverride.GetNumBodyOverlays()
@@ -58,28 +166,17 @@ Function ApplyVisual(Actor maid, Int tier) Global
         i -= 1
         String node = "Body [ovl" + i + "]"
         String path = NiOverride.GetNodeOverrideString(maid, female, node, 9, 0)
-        If path == texture
+        String live = NiOverride.GetNodePropertyString(maid, False, node, 9, 0)
+        If OwnsVisual(path, live, texture)
             slot = node
-        ElseIf spare == "" && (path == "" || path == "actors\\character\\overlays\\default.dds")
+        ElseIf spare == "" && (live == "" || live == "actors\\character\\overlays\\default.dds" || live == "textures\\actors\\character\\overlays\\default.dds") && (path == "" || path == "actors\\character\\overlays\\default.dds")
             spare = node
         EndIf
     EndWhile
-    Int opacity = 0
-    If tier > 1
-        opacity = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessOpacity" + tier, (tier - 1) * 25)
-    EndIf
-    If opacity <= 0
-        If slot != ""
-            NiOverride.RemoveNodeOverride(maid, female, slot, 9, 0)
-            NiOverride.RemoveNodeOverride(maid, female, slot, 8, -1)
-            NiOverride.ApplyNodeOverrides(maid)
-        EndIf
-        Return
-    EndIf
     If slot == ""
         If spare == ""
             MMELog.Diagnostic("[MME Soreness] overlay skipped | no free body slot | actor=" + maid)
-            Return
+            Return False
         EndIf
         slot = spare
         If !NiOverride.HasOverlays(maid)
@@ -87,8 +184,10 @@ Function ApplyVisual(Actor maid, Int tier) Global
         EndIf
         NiOverride.AddNodeOverrideString(maid, female, slot, 9, 0, texture, True)
     EndIf
+    StorageUtil.SetStringValue(maid, "MME.Soreness.Slot", slot)
     NiOverride.AddNodeOverrideFloat(maid, female, slot, 8, -1, opacity / 100.0, True)
     NiOverride.ApplyNodeOverrides(maid)
+    Return True
 EndFunction
 
 Bool Function Enabled() Global
@@ -130,21 +229,29 @@ Function RecordMilk(Actor giver, Int session) Global
     Complete(giver, "milking")
 EndFunction
 
-Function Observe(Actor maid, Int tier) Global
+Bool Function Observe(Actor maid, Int tier) Global
     Int previous = StorageUtil.GetIntValue(maid, "MME.Soreness.Seen", 1)
     StorageUtil.SetIntValue(maid, "MME.Soreness.Seen", tier)
-    ApplyVisual(maid, tier)
+    Bool verified = ApplyVisual(maid, tier)
     If previous != tier
         MMEActorPromptState.Refresh(maid)
     EndIf
-    If previous != tier && Enabled() && Nearby(maid)
+    If tier == StorageUtil.GetIntValue(maid, "MME.Soreness.Seen", 1) && previous != tier && Enabled() && Nearby(maid)
         StorageUtil.SetFloatValue(maid, "MME.Soreness.PendingUntil", Utility.GetCurrentGameTime() + 1.0 / 24.0)
         StorageUtil.SetIntValue(maid, "MME.Soreness.Pending", tier)
     EndIf
+    Return verified
 EndFunction
 
 Function Hour() Global
     String roster = "MME.Soreness.Tracked"
+    Actor player = Game.GetPlayer()
+    If !StorageUtil.HasIntValue(player, "MME.Soreness.CleanupMigration") && player.Is3DLoaded()
+        If StorageUtil.HasFloatValue(player, "MME.Soreness.Since")
+            StorageUtil.FormListAdd(None, roster, player, False)
+        EndIf
+        StorageUtil.SetIntValue(player, "MME.Soreness.CleanupMigration", 1)
+    EndIf
     Int i = StorageUtil.FormListCount(None, roster)
     While i > 0
         i -= 1
@@ -156,8 +263,13 @@ Function Hour() Global
             If Enabled() && MMEExtensionsAPI.IsMilkMaid(maid)
                 tier = Level(maid)
             EndIf
-            Observe(maid, tier)
-            If tier == 1 && (Level(maid) == 1 || !MMEExtensionsAPI.IsMilkMaid(maid))
+            Int previous = StorageUtil.GetIntValue(maid, "MME.Soreness.Seen", 1)
+            If previous != tier
+                Float elapsed = (Utility.GetCurrentGameTime() - StorageUtil.GetFloatValue(maid, "MME.Soreness.Since", Utility.GetCurrentGameTime())) * 24.0
+                MMELog.MasterDiagnostic("[MME Soreness] recovery | actor=" + maid + " | tier=" + previous + "->" + tier + " | hours=" + elapsed + " | interval=" + JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessRecoveryHours", 1))
+            EndIf
+            Bool verified = Observe(maid, tier)
+            If CanRetireVisual(tier == 1 && (Level(maid) == 1 || !MMEExtensionsAPI.IsMilkMaid(maid)), verified)
                 StorageUtil.FormListRemoveAt(None, roster, i)
             EndIf
         EndIf

@@ -24,11 +24,11 @@ def translate(name, parameters, source=SOURCE):
             continue
         if text.startswith(('ElseIf ', 'Else')):
             indent -= 1
-        text = re.sub(r'^(Int|Float|Bool|Actor|MilkQUEST|String)(\[\])? ', '', text)
+        text = re.sub(r'^(Int|Float|Bool|Actor|MilkQUEST|Idle|String)(\[\])? ', '', text)
         text = re.sub(r'new (?:Int|Float)\[(\d+)\]', r'[0] * \1', text)
         text = re.sub(r'^(\w+(?:\[\w+\])?) = (\w+) as Int$', r'\1 = int(\2)', text)
         text = text.replace(' as Float', '').replace('&&', ' and ').replace('||', ' or ')
-        text = text.replace(' as Actor', '').replace(' as Armor', '').replace(' as MilkQUEST', '')
+        text = text.replace(' as Actor', '').replace(' as Armor', '').replace(' as Idle', '').replace(' as MilkQUEST', '')
         text = re.sub(r'!(?!=)', 'not ', text).replace('.Length', '.__len__()')
         if text.startswith('requested ='):
             text = 'requested = int('+text.split('=',1)[1]+')'

@@ -794,11 +794,11 @@
     "미믹의 마법이 {actor}에게 스며든다. 두 멜론이 드디어 제철을 맞았다!"
   ],
   "Pools.DungeonTraps.notifications.mimic_complete": [
-    "미믹 입에서 굴러 나온 {actor}. 달콤한 독기운에 두 뺨이 발그레하다.",
-    "상자에서 풀려난 {actor}. 상자은 가벼운데 사랑의 독에 머리가 핑 돈다.",
-    "상자가 {actor}에게서 입을 뗀다. 짓궂은 독기운에 웃음이 새어 나온다.",
-    "미믹의 식사 끝! 밖으로 나온 {actor}의 두 뺨에 홍조가 번진다.",
-    "미믹에게서 빠져나온 {actor}. 달콤하고도 짓궂은 독에 얼굴이 달아오른다."
+    "The mimic releases {actor}, its sweet venom leaving her giggling with delight!",
+    "{actor} tumbles free, lighter in milk and suspiciously eager for another visit!",
+    "The chest releases {actor}; its enchanted poison leaves her giggling!",
+    "The mimic's feast ends. {actor} emerges blushing from its peculiar love poison!",
+    "{actor} tumbles free, exhausted and wearing a suspiciously enormous grin!"
   ],
   "Pools.DungeonTraps.notifications.worm_begin": [
     "던전 벌레 입에 반쯤 삼켜진 {actor}. 녀석이 젖을 홀짝이기 시작한다.",

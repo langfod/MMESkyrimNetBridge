@@ -28,6 +28,22 @@ class PatronPreparation(unittest.TestCase):
   code=translate('OnUpdate','',re.sub(r'(?m)^ +TraceHandoffWait\(.*\)\r?$','',source))
   code=code.replace('def OnUpdate():','def OnUpdate():\n    global Phase, Deadline, FeedRequest')
   exec(code,self.ns)
+ def test_installed_menu_signatures(self):
+  for name,count in [('MilkRole',3),('Candidate',2),('CandidateInSearch',5)]:
+   params=re.search(r'Bool Function '+name+r'\(([^)]*)\)', SOURCE).group(1)
+   self.assertEqual(len(params.split(',')),count,name)
+ def test_invited_maid_allowed_but_search_and_slave_exclusions_still_apply(self):
+  roles=[]
+  milk=NS(MilkSlave=NS(Find=lambda actor:-1),MilkMaid=NS(Find=lambda actor:0),MilkMaidFaction=None,MilkSlaveFaction=None)
+  ns=dict(StorageUtil=NS(HasFloatValue=lambda *args:True))
+  source=SOURCE.replace('Faction role = elsieRoles[i] as Faction','Actor role = elsieRoles[i]')
+  exec(translate('MilkRoleForOffer','target,milk,elsieRoles,allowInvitedMaid=False',source),ns)
+  blocked=ns['MilkRoleForOffer']
+  self.assertTrue(blocked(Actor(),milk,roles))
+  self.assertFalse(blocked(Actor(),milk,roles,True))
+  milk.MilkSlave.Find=lambda actor:0
+  self.assertTrue(blocked(Actor(),milk,roles,True))
+  self.assertIn('invitedMaidAllowed = mode == 2 && playerOffer && explicitPatron != None', SOURCE)
  def test_clicked_line_finishes_while_patron_stands(self):
   maid,patron=self.ns['Maid'],self.ns['Patron']
   maid.GetCurrentScene=patron.GetCurrentScene=lambda:None
@@ -51,6 +67,28 @@ class PatronPreparation(unittest.TestCase):
   early=(Path(__file__).resolve().parents[1]/"Source/Scripts/MMEDrinkTracker.psc").read_text().split("Event OnPatronSpeechStarted(")[1].split("EndEvent")[0]
   self.assertLess(early.index("IsMilkMaid(player)"),early.index("SendAnimationEvent"))
   self.assertNotIn("Utility.Wait",early)
+  self.assertLess(early.index("FeedingHasPairMember"),early.index("SendAnimationEvent"))
+  self.assertLess(clicked.index("FeedingHasPairMember"),clicked.index("SendAnimationEvent"))
+  cleanup=clicked.split("CloseClickObservers()",1)[1]
+  self.assertLess(cleanup.index("FeedingHasPairMember"),cleanup.index("IdleForceDefaultState"))
+  self.assertLess(cleanup.index("ExternalResetBlockReason"),cleanup.index("IdleForceDefaultState"))
+ def test_queued_feeding_and_external_scenes_block_either_participant(self):
+  api=(Path(__file__).resolve().parents[1]/"Source/Scripts/MMEPatronEncounterAPI.psc").read_text()
+  api=api.replace('MMEDebug service =','Actor service =').replace(' as MMEDebug','')
+  owned=set()
+  ostim=set()
+  sexlab=set()
+  ns=dict(Game=NS(GetFormFromFile=lambda *_:NS(OwnsParticipant=owned.__contains__)),
+          MMEOStimIntegration=NS(IsActorInScene=ostim.__contains__,IsActorInSexLab=sexlab.__contains__))
+  exec(translate('FeedingHasPairMember','source,receiver',api),ns)
+  blocked=ns['FeedingHasPairMember']
+  for system in (owned,ostim,sexlab):
+   system.add('someone else')
+   self.assertFalse(blocked('player','Jenassa'))
+   for actor in ('player','Jenassa'):
+    system.add(actor)
+    self.assertTrue(blocked('player','Jenassa'))
+    system.remove(actor)
  def test_offer_holds_the_pair_before_dialogue(self):
   hold=object()
   def request_hold(actor,owner):

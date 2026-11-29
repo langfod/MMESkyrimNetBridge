@@ -13,6 +13,13 @@ Bool Function IsAvailable() Global
     Return Game.GetModByName("SkyrimNet.esp") != 255
 EndFunction
 
+Function VoicePatronClosingLine(String line) Global
+    If line != "" && IsAvailable() && IsExtensionsEnabled() && JsonUtil.GetIntValue("/MMEAlerts/SkyrimNet", "enabled", 1) == 1
+        Int result = SkyrimNetApi.TriggerPlayerTTS(line)
+        MMELog.MasterDiagnostic("[MME Patron Encounter] closing player TTS | result=" + result)
+    EndIf
+EndFunction
+
 Bool Function IsExtensionsEnabled() Global
     Return JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableMMEExtensions", 1) == 1
 EndFunction

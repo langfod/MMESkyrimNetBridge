@@ -7,6 +7,40 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "Source/Scripts"
 
 class Alerts(unittest.TestCase):
+    def test_repeat_is_shout_only_and_default_on(self):
+        script = (SRC / "MMEMimicAlerts.psc").read_text()
+        self.assertIn('"mimicShoutRepeat", 1', script)
+        self.assertIn('ShoutMayReuse(StorageUtil.GetIntValue(chest, "MME.Mimic.Claimed", 0) != 0, allowRepeat)', script)
+        self.assertNotIn('UnsetIntValue(chest, "MME.Mimic.Claimed")', script)
+        self.assertIn('Allow Repeat Mimic Transformations', (SRC / "MMEAlertsMCM.psc").read_text())
+
+    def test_volunteer_fullness_and_activation_scope(self):
+        from test_tentacle_tiers import translate
+        alerts = (SRC / "MMEMimicAlerts.psc").read_text()
+        scope = {}
+        exec(translate("MeetsVolunteerFullness", "current,maximum", alerts), scope)
+        qualifies = scope["MeetsVolunteerFullness"]
+        self.assertEqual([qualifies(n, 10) for n in (4.99, 5, 10)], [False, True, True])
+        self.assertFalse(qualifies(0, 0))
+        self.assertIn("If qualifies\n                eligible += 1\n                If Utility.RandomInt(1, eligible) == 1", alerts)
+        for src in (SRC, ROOT / "fomod/choices/ostim-only/Source/Scripts"):
+            chest = (src / "MMEDungeonSurprise.psc").read_text()
+            self.assertIn("VolunteerOpener == akActionRef && VolunteerEpoch ==", chest)
+            self.assertIn("StartBlockReason(Self, opener, VolunteerFeeding)", chest)
+            self.assertEqual(chest.count("StartBlockReason(Self, maid, True)"), 2)
+            placement = (src / "MMEMimicPlacement.psc").read_text()
+            self.assertIn("Bool shoutVolunteer = False", placement)
+            self.assertIn("If !shoutVolunteer && now < nextAllowed", placement)
+
+    def test_mimic_audio_is_optional_without_disabling_the_reveal(self):
+        alerts = (SRC / "MMEMimicAlerts.psc").read_text()
+        cue = alerts.index('MMEReactionSounds.PlayEffect(flops, found, "enableMimicSounds")')
+        self.assertIn("EndIf", alerts[cue:alerts.index("glow.Play(found", cue)])
+        volunteer = (SRC / "MMEDungeonSurprise.psc").read_text()
+        self.assertIn('If MMEReactionSounds.Enabled("enableMimicSounds")', volunteer)
+        self.assertIn('MMEReactionSounds.PlayEffect(milk.MilkSound, target)',
+                      (SRC / "MMETrapMilking.psc").read_text())
+
     def test_pools(self):
         pools = json.loads((ROOT / "SKSE/Plugins/StorageUtilData/MMEAlerts/MimicAlerts.json").read_text(encoding="utf-8"))
         for key in ("room", "hit", "miss"):
@@ -99,7 +133,7 @@ class Alerts(unittest.TestCase):
         script = "\n".join("                    Bool diagnosticOnly = True" if "MMELog.Diagnostic(" in line
                            else line for line in script.splitlines()
                            if "MMELog.MasterDiagnostic(" not in line)
-        for name, args in (("CooldownReady", "elapsed"), ("TryTransform", "player,area,epoch")):
+        for name, args in (("ShoutMayReuse", "claimed,allowRepeat"), ("CooldownReady", "elapsed"), ("TryTransform", "player,area,epoch")):
             exec(translate(name, args, script), scope)
         transform = lambda: scope["TryTransform"](player, area, 1)
         self.assertIsNone(transform())  # Protected chest spends nothing.

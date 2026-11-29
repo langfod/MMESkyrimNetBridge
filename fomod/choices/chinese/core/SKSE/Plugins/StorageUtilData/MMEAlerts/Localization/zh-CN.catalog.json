@@ -794,11 +794,11 @@
     "拟态怪给{actor}注入乳汁魔法。这对蜜瓜突然有了大志向！"
   ],
   "Pools.DungeonTraps.notifications.mimic_complete": [
-    "拟态怪吐出{actor}。甜甜的毒液让她双颊泛红，晕乎乎地直乐！",
-    "{actor}跌了出来，胸前轻了，宝箱的情毒却还让她晕乎乎的！",
-    "宝箱放开{actor}，那股调皮的毒劲儿逗得她直笑！",
-    "拟态怪用完了餐。{actor}爬出来时，被那股促情的毒劲儿羞红了脸！",
-    "{actor}从拟态怪肚里爬出来，那甜蜜又狡黠的毒劲儿让她满脸通红！"
+    "The mimic releases {actor}, its sweet venom leaving her giggling with delight!",
+    "{actor} tumbles free, lighter in milk and suspiciously eager for another visit!",
+    "The chest releases {actor}; its enchanted poison leaves her giggling!",
+    "The mimic's feast ends. {actor} emerges blushing from its peculiar love poison!",
+    "{actor} tumbles free, exhausted and wearing a suspiciously enormous grin!"
   ],
   "Pools.DungeonTraps.notifications.worm_begin": [
     "地牢蠕虫一口吞下{actor}半个身子，开始品尝她的乳汁！",

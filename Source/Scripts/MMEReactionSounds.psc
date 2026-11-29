@@ -1,5 +1,49 @@
 Scriptname MMEReactionSounds Hidden
 
+; All MME-requested audio honors the master; child switches retain their saved preferences.
+Bool Function Allows(Bool master, Bool feature) Global
+    Return master && feature
+EndFunction
+
+Bool Function Enabled(String feature = "") Global
+    String settings = "/MMEAlerts/Settings"
+    Return Allows(JsonUtil.GetIntValue(settings, "enableReactionSounds", 1) == 1, feature == "" || JsonUtil.GetIntValue(settings, feature, 1) == 1)
+EndFunction
+
+String Function MuteReason(String feature) Global
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableReactionSounds", 1) != 1
+        Return "master off"
+    EndIf
+    Return feature + " off"
+EndFunction
+
+Int Function PlayEffect(Sound cue, ObjectReference source, String feature = "") Global
+    If !cue || !source || !Enabled(feature)
+        Return -1
+    EndIf
+    Int instance = cue.Play(source)
+    If instance >= 0
+        Sound.SetInstanceVolume(instance, JsonUtil.GetFloatValue("/MMEAlerts/Settings", "reactionSoundVolume", 100.0) / 100.0)
+    EndIf
+    Return instance
+EndFunction
+
+Int Function FemaleVoiceMarker(Int marker, Int style, Bool available) Global
+    If style == 1 && available && marker >= 0x854 && marker <= 0x856
+        Return 0xE83 + marker - 0x854
+    EndIf
+    Return marker
+EndFunction
+
+String Function VoiceTier(Int marker) Global
+    If marker == 0x854
+        Return "Mild"
+    ElseIf marker == 0x855
+        Return "Medium"
+    EndIf
+    Return "Hot"
+EndFunction
+
 ; Stable SOUN marker IDs authored by CreateMMEAlertMinimalSounds.pas.
 Int Function GetMarkerFormID(Actor sourceActor, Int femaleMarkerFormID) Global
     If sourceActor == None
@@ -7,6 +51,16 @@ Int Function GetMarkerFormID(Actor sourceActor, Int femaleMarkerFormID) Global
     EndIf
 
     ActorBase sourceBase = sourceActor.GetActorBase()
+    If sourceBase != None && sourceBase.GetSex() == 1
+        Int style = JsonUtil.GetIntValue("/MMEAlerts/Settings", "femaleReactionVoice", 0)
+        If style == 1 && femaleMarkerFormID >= 0x854 && femaleMarkerFormID <= 0x856
+            String tier = VoiceTier(femaleMarkerFormID)
+            Bool available = MiscUtil.FileExists("Data/Sound/fx/SexLab/VoiceSlot 04 (Female)/" + tier + " Sounds/001.wav")
+            Int chosen = FemaleVoiceMarker(femaleMarkerFormID, style, available)
+            MMELog.MasterDiagnostic("[MME Voice] actor=" + sourceActor + " | requested=Anime04 | tier=" + tier + " | available=" + available + " | marker=" + chosen)
+            Return chosen
+        EndIf
+    EndIf
     If sourceBase == None || sourceBase.GetSex() != 0
         Return femaleMarkerFormID
     EndIf

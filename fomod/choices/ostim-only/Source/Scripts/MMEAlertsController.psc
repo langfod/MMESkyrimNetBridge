@@ -2230,6 +2230,16 @@ Function ScheduleNextUpdate()
             delay = candidate
         EndIf
     EndIf
+    Float wardrobeDeadline = MMEDungeonTrapEquipment.RetryDeadline()
+    If wardrobeDeadline > 0.0
+        candidate = wardrobeDeadline - now
+        If candidate < 0.01
+            candidate = 0.01
+        EndIf
+        If delay <= 0.0 || candidate < delay
+            delay = candidate
+        EndIf
+    EndIf
     Float exhaustionDeadline = MMEExhaustion.NextDeadline()
     If exhaustionDeadline > 0.0
         candidate = exhaustionDeadline - now
@@ -2261,6 +2271,7 @@ EndFunction
 Event OnUpdate()
     MMEAutoRelief.Tick()
     MMEExhaustion.Tick()
+    MMEDungeonTrapEquipment.TickRetries()
     MMEActorPromptState.ExpireRecent()
     MMEActorPromptState.DrainRefreshRetries()
     If !IsExtensionsEnabled()

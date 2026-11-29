@@ -58,6 +58,7 @@ Function Complete(Actor target, Float removed, Int kind = 2) Global
         Return
     EndIf
     ; Completion only, never on abort. No bottles: the creature consumed it.
+    MMENippleSoreness.Complete(target, "DungeonTrap")
     MME_Storage.setLactacidCurrent(target, 10.0)
     If removed > 0.0
         StorageUtil.AdjustFloatValue(target, "MME.MilkMaid.TimesMilked", removed)
@@ -83,7 +84,7 @@ Int Function Start(Actor target, Int kind = 2) Global
     StorageUtil.SetIntValue(target, "MME.TrapMilk.MilkEffects", milkStatus)
     MilkQUEST milk = Quest.GetQuest("MME_MilkQUEST") as MilkQUEST
     If milk != None && milk.MilkSound != None
-        StorageUtil.SetIntValue(target, "MME.TrapMilk.Sound", milk.MilkSound.Play(target))
+        StorageUtil.SetIntValue(target, "MME.TrapMilk.Sound", MMEReactionSounds.PlayEffect(milk.MilkSound, target))
     EndIf
     StorageUtil.SetFloatValue(target, "MME.TrapMilk.NextVoice", 0.0)
     UpdateVoice(target)
@@ -98,6 +99,9 @@ Float Function Update(Actor target, Float fraction, Int kind = 2) Global
     If !MMEAlertsController.IsExtensionsEnabled() || !MMEDungeonTrapReactions.EffectEnabled(kind, "Milk")
         Stop(target)
         Return 0.0
+    EndIf
+    If !MMEReactionSounds.Enabled() && StorageUtil.GetIntValue(target, "MME.TrapMilk.Sound", -1) >= 0
+        Silence(target)
     EndIf
     UpdateVoice(target)
     If StorageUtil.GetIntValue(target, "MME.TrapMilk.MilkEffects", 0) > 0
@@ -141,10 +145,10 @@ Function Silence(Actor target) Global
     If StorageUtil.GetIntValue(target, "MME.TrapMilk.Epoch", -1) == MMEExtensionsNative.GetMovementSlapSession()
         Int milkSound = StorageUtil.GetIntValue(target, "MME.TrapMilk.Sound", -1)
         Int voiceSound = StorageUtil.GetIntValue(target, "MME.TrapMilk.Voice", -1)
-        If milkSound > 0
+        If milkSound >= 0
             Sound.StopInstance(milkSound)
         EndIf
-        If voiceSound > 0
+        If voiceSound >= 0
             Sound.StopInstance(voiceSound)
         EndIf
     EndIf

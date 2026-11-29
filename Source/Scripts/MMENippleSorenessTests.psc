@@ -9,6 +9,22 @@ EndFunction
 Int[] Function RunSuite() Global
     Int[] result = new Int[2]
     result[0] = result[0] + 1
+    result[1] = result[1] + Check("new milking invalidates cleanup", MMENippleSoreness.CleanupStillCurrent(4, 5, True) as Int, 0)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("unloaded actor defers readback", MMENippleSoreness.CleanupStillCurrent(4, 4, False) as Int, 0)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("unchanged actor can verify", MMENippleSoreness.CleanupStillCurrent(4, 4, True) as Int, 1)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("foreign slot is protected", MMENippleSoreness.OwnsVisual("other.dds", "ours.dds", "ours.dds") as Int, 0)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("legacy visible residue", MMENippleSoreness.OwnsVisual("", "ours.dds", "ours.dds") as Int, 1)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("four hour wait", MMENippleSoreness.Recovered(2, 4.0, 1), 1)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("failed cleanup stays tracked", MMENippleSoreness.CanRetireVisual(True, False) as Int, 0)
+    result[0] = result[0] + 1
+    result[1] = result[1] + Check("verified retry retires", MMENippleSoreness.CanRetireVisual(True, True) as Int, 1)
+    result[0] = result[0] + 1
     result[1] = result[1] + Check("dry completion", MMENippleSoreness.AfterCompletion(1), 2)
     result[0] = result[0] + 1
     result[1] = result[1] + Check("maximum", MMENippleSoreness.AfterCompletion(4), 4)

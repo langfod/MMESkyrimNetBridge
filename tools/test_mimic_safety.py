@@ -28,6 +28,9 @@ class Recovery(unittest.TestCase):
   self.store.SetFormValue(self.proxy,'MME.Mimic.Original',self.original);self.store.FormListAdd(None,'MME.Mimic.Proxies',self.proxy,False)
   self.settings={};self.safe=True;self.enabled=True;self.now=1
   self.ns={'MMEChestTrapTargets':NS(PlayerEnabled=lambda:self.settings.get('enableTrapPlayerTarget',1)==1),'MMEChestEventPool':NS(ResolveChest=lambda identity:identity,ScopeAllows=lambda chest:True),'StorageUtil':self.store,'JsonUtil':NS(GetIntValue=lambda p,k,d=0:self.settings.get(k,d),SetIntValue=lambda p,k,v:self.settings.__setitem__(k,v),GetFloatValue=lambda p,k,d=0:self.settings.get(k,d)),'MMEExtensionsNative':NS(IsSafeMimicChest=lambda *a:self.safe),'MMEDevQuickStart':NS(Enabled=lambda:False),'MMEAlertsController':NS(IsExtensionsEnabled=lambda:self.enabled),'Utility':NS(GetCurrentGameTime=lambda:self.now),'Game':NS(GetPlayer=lambda:'player'),'MMEExtensionsAPI':NS(IsMilkMaid=lambda _:False)}
+  # Papyrus implicitly converts the cooldown duration to text when reporting a refusal.
+  reason = translate('StartBlockReason', 'proxy,opener,shoutVolunteer=False', source)
+  exec(reason.replace('+ ((nextAllowed - now) * 24.0)', '+ str((nextAllowed - now) * 24.0)'), self.ns)
   for name,args in [('CanStart','proxy,opener'),('Accepted','proxy,opener'),('Restore','proxy'),('RestoreAll',''),('IsClaimed','identity')]:exec(translate(name,args,source),self.ns)
  def test_restore_preserves_original_identity_and_loot(self):
   result=self.ns['Restore'](self.proxy);self.assertIs(result,self.original);self.assertEqual(result.items,['original loot']);self.assertFalse(result.disabled);self.assertTrue(self.proxy.deleted);self.assertFalse(result.locked)

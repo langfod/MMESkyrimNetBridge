@@ -93,6 +93,7 @@ Int flatMilkHeavyOption
 Int flatMilkLightOption
 Int flatMilkClothingOption
 Int soundsOption
+Int femaleVoiceOption = -1
 Int volumeOption
 Int capacityOption
 Int pollingOption
@@ -495,12 +496,24 @@ Function EnsureDefaults()
         JsonUtil.SetIntValue(SettingsFile, "initialized", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableMMEExtensions", 1)
         MMETrapArmorDialogue.SyncVendorSwitch()
-        JsonUtil.SetIntValue(SettingsFile, "enableReactionSounds", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableMilkingMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1)
-        JsonUtil.SetFloatValue(SettingsFile, "reactionSoundVolume", 100.0)
+        If !JsonUtil.HasIntValue(SettingsFile, "enableReactionSounds")
+            JsonUtil.SetIntValue(SettingsFile, "enableReactionSounds", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableDrinkMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableFullnessMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableMilkingMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableMilkingMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableNewMilkMaidMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1)
+        EndIf
+        If !JsonUtil.HasFloatValue(SettingsFile, "reactionSoundVolume")
+            JsonUtil.SetFloatValue(SettingsFile, "reactionSoundVolume", 100.0)
+        EndIf
         JsonUtil.SetIntValue(SettingsFile, "enableCapacityReactions", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableCapacityPolling", 1)
         JsonUtil.SetFloatValue(SettingsFile, "pollingInterval", 15.0)
@@ -845,10 +858,18 @@ Function EnsureDefaults()
     EndIf
     ; Release candidate defaults: working features on, diagnostics and retired voice actions off.
     If JsonUtil.GetIntValue(SettingsFile, "releaseDefaultsMigration51", 0) == 0
-        JsonUtil.SetIntValue(SettingsFile, "enableReactionSounds", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableMilkingMoans", 1)
+        If !JsonUtil.HasIntValue(SettingsFile, "enableReactionSounds")
+            JsonUtil.SetIntValue(SettingsFile, "enableReactionSounds", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableDrinkMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableFullnessMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableMilkingMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableMilkingMoans", 1)
+        EndIf
         JsonUtil.SetIntValue(SettingsFile, "enableCapacityReactions", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableCapacityPolling", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableCapacityNotifications", 1)
@@ -935,9 +956,15 @@ Function EnsureDefaults()
         JsonUtil.Save(SettingsFile, False)
     EndIf
     If JsonUtil.GetIntValue(SettingsFile, "modularMoansMigration25", 0) == 0
-        JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
-        JsonUtil.SetIntValue(SettingsFile, "enableMilkingMoans", 1)
+        If !JsonUtil.HasIntValue(SettingsFile, "enableDrinkMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableDrinkMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableFullnessMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableFullnessMoans", 1)
+        EndIf
+        If !JsonUtil.HasIntValue(SettingsFile, "enableMilkingMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableMilkingMoans", 1)
+        EndIf
         JsonUtil.SetIntValue(SettingsFile, "modularMoansMigration25", 1)
         JsonUtil.Save(SettingsFile, False)
     EndIf
@@ -1511,7 +1538,9 @@ Function EnsureDefaults()
     If JsonUtil.GetIntValue(SettingsFile, "newMilkMaidFeedbackMigration128", 0) == 0
         Int previousStoryValue = JsonUtil.GetIntValue(SettingsFile, "enableForcedMilkMaidLactacidStory", 1)
         JsonUtil.SetIntValue(SettingsFile, "enableForcedMilkMaidStory", previousStoryValue)
-        JsonUtil.SetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1)
+        If !JsonUtil.HasIntValue(SettingsFile, "enableNewMilkMaidMoans")
+            JsonUtil.SetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1)
+        EndIf
         JsonUtil.SetIntValue(SettingsFile, "newMilkMaidFeedbackMigration128", 1)
         JsonUtil.Save(SettingsFile, False)
     EndIf
@@ -1757,7 +1786,9 @@ Function EnsureDefaults()
     EndIf
     ; Additive settings only: preserve every existing sound and strip choice.
     If JsonUtil.GetIntValue(SettingsFile, "movementSlapFlatStripMigration156", 0) == 0
-        JsonUtil.SetIntValue(SettingsFile, "enableMovementSlap", 1)
+        If !JsonUtil.HasIntValue(SettingsFile, "enableMovementSlap")
+            JsonUtil.SetIntValue(SettingsFile, "enableMovementSlap", 1)
+        EndIf
         JsonUtil.SetFloatValue(SettingsFile, "movementSlapVolume", 100.0)
         JsonUtil.SetIntValue(SettingsFile, "enableFlatMilkStripping", 0)
         JsonUtil.SetFloatValue(SettingsFile, "armorStripHeavyMilk", 4.0)
@@ -1935,6 +1966,7 @@ Event OnPageReset(String page)
     flatMilkHeavyOption = -1
     flatMilkLightOption = -1
     flatMilkClothingOption = -1
+    femaleVoiceOption = -1
     soundsOption = -1
     volumeOption = -1
     capacityOption = -1
@@ -2536,15 +2568,15 @@ Event OnOptionHighlight(Int option)
     If option == masterEnableOption
         SetInfoText(MMELocalization.Text("Turn MME Extensions on or off."))
     ElseIf option == soundsOption
-        SetInfoText(MMELocalization.Text("Controls milking and milk-drinking sounds, and enables the movement sounds configured on the Body page."))
+        SetInfoText(MMELocalization.Text("Controls MME sounds and moans. SkyrimNet dialogue and independent scene voices use their own settings."))
     ElseIf option == volumeOption
-        SetInfoText(MMELocalization.Text("Set the reaction sound volume."))
+        SetInfoText(MMELocalization.Text("Adjusts MME sound clips. SexLab controls the volume of its own voices."))
     ElseIf option == drinkMoansOption
         SetInfoText(MMELocalization.Text("Play a moan when the player drinks recognized milk."))
     ElseIf option == fullnessMoansOption
         SetInfoText(MMELocalization.Text("Play moans when a Milkmaid crosses half or full capacity."))
     ElseIf option == milkingMoansOption
-        SetInfoText(MMELocalization.Text("Play moans when milking starts and ends."))
+        SetInfoText(MMELocalization.Text("Allow moans during milking and at the start and end."))
     ElseIf option == newMilkMaidMoansOption
         SetInfoText(MMELocalization.Text("Play one high moan near the beginning of every confirmed new Milk Maid conversion. Default on and controlled by the master sound switch and volume."))
     ElseIf option == capacityOption
@@ -5674,7 +5706,7 @@ Function DrawBodyPage()
     SetCursorPosition(68)
     AddHeaderOption(MMELocalization.Text("Movement Sounds"))
     SetCursorPosition(70)
-    movementSlapOption = AddToggleOption(MMELocalization.Text("Enable Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) == 1)
+    movementSlapOption = AddToggleOption(MMELocalization.Text("Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) == 1)
     Int movementPollingFlags = OPTION_FLAG_NONE
     If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlap", 1) != 1 || JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) != 1
         movementPollingFlags = OPTION_FLAG_DISABLED
@@ -5692,7 +5724,7 @@ Function DrawBodyPage()
         movementSoundFlags = OPTION_FLAG_DISABLED
     EndIf
     SetCursorPosition(72)
-    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Slap Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
+    movementFlopThresholdOption = AddSliderOption(MMELocalization.Text("Movement Sound Fullness Threshold"), MMEMovementSounds.Threshold(), "{0}%", movementSoundFlags)
     SetCursorPosition(80)
     AddHeaderOption(MMELocalization.Text("Below Threshold"))
     SetCursorPosition(81)
@@ -5725,7 +5757,7 @@ Function DrawBodyPage()
     SetCursorPosition(75)
     movementSneakVolumeOption = AddSliderOption(MMELocalization.Text("Sneak Volume Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "movementSoundSneakVolume", 50.0), "{0}%", movementSoundFlags)
     SetCursorPosition(76)
-    movementSlapNotificationsOption = AddToggleOption(MMELocalization.Text("Movement Slap Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) == 1)
+    movementSlapNotificationsOption = AddToggleOption(MMELocalization.Text("Movement Sound Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) == 1)
     Int movementNotificationFlags = movementSoundFlags
     If JsonUtil.GetIntValue(SettingsFile, "enableMovementSlapNotifications", 1) != 1
         movementNotificationFlags = OPTION_FLAG_DISABLED
@@ -5760,6 +5792,9 @@ Function DrawBodyPage()
 EndFunction
 
 State enableNippleSoreness
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Milking and breastfeeding raise the giver’s soreness. Rest allows it to fade."))
+    EndEvent
     Event OnSelectST()
         JsonUtil.SetIntValue(SettingsFile, "enableNippleSoreness", 1 - JsonUtil.GetIntValue(SettingsFile, "enableNippleSoreness", 1))
         JsonUtil.Save(SettingsFile, False)
@@ -5768,6 +5803,9 @@ State enableNippleSoreness
 EndState
 
 State sorenessNotifications
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Show a notification when a nearby Milk Maid’s soreness level changes."))
+    EndEvent
     Event OnSelectST()
         JsonUtil.SetIntValue(SettingsFile, "sorenessNotifications", 1 - JsonUtil.GetIntValue(SettingsFile, "sorenessNotifications", 1))
         JsonUtil.Save(SettingsFile, False)
@@ -5776,6 +5814,9 @@ State sorenessNotifications
 EndState
 
 State sorenessMoans
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Play a reaction when soreness changes. Enable Sounds must also be on."))
+    EndEvent
     Event OnSelectST()
         JsonUtil.SetIntValue(SettingsFile, "sorenessMoans", 1 - JsonUtil.GetIntValue(SettingsFile, "sorenessMoans", 1))
         JsonUtil.Save(SettingsFile, False)
@@ -5784,6 +5825,9 @@ State sorenessMoans
 EndState
 
 State sorenessHourlyCap
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Limit notifications and sounds to one randomly chosen eligible maid per game hour. Every maid still recovers."))
+    EndEvent
     Event OnSelectST()
         JsonUtil.SetIntValue(SettingsFile, "sorenessHourlyCap", 1 - JsonUtil.GetIntValue(SettingsFile, "sorenessHourlyCap", 1))
         JsonUtil.Save(SettingsFile, False)
@@ -5792,6 +5836,9 @@ State sorenessHourlyCap
 EndState
 
 State sorenessRecoveryHours
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Game hours to recover one soreness level. Sleeping and waiting count."))
+    EndEvent
     Event OnSliderOpenST()
         SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessRecoveryHours", 1))
         SetSliderDialogDefaultValue(1)
@@ -5806,6 +5853,9 @@ State sorenessRecoveryHours
 EndState
 
 State sorenessDelay
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Real seconds before soreness feedback is checked. Helps space out notifications and sounds."))
+    EndEvent
     Event OnSliderOpenST()
         SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessDelay", 5))
         SetSliderDialogDefaultValue(5)
@@ -5820,6 +5870,9 @@ State sorenessDelay
 EndState
 
 State sorenessOpacity2
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Opacity of the redness at soreness level 2. Set to 0% to hide it at this level."))
+    EndEvent
     Event OnSliderOpenST()
         SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity2", 25))
         SetSliderDialogDefaultValue(25)
@@ -5834,6 +5887,9 @@ State sorenessOpacity2
 EndState
 
 State sorenessOpacity3
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Opacity of the redness at soreness level 3. Set to 0% to hide it at this level."))
+    EndEvent
     Event OnSliderOpenST()
         SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity3", 50))
         SetSliderDialogDefaultValue(50)
@@ -5848,6 +5904,9 @@ State sorenessOpacity3
 EndState
 
 State sorenessOpacity4
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Opacity of the redness at soreness level 4. Set to 0% to hide it at this level."))
+    EndEvent
     Event OnSliderOpenST()
         SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity4", 75))
         SetSliderDialogDefaultValue(75)
@@ -5944,7 +6003,9 @@ Function DrawTrapsPage()
     If trapSection == 0
         AddToggleOptionST("PoolMimic", MMELocalization.Text("Enable Mimics"), JsonUtil.GetIntValue(SettingsFile, "enableDungeonMimic", 1) == 1)
         AddToggleOptionST("mimicShoutTransform", MMELocalization.Text("Shout Can Transform Chests"), JsonUtil.GetIntValue(SettingsFile, "mimicShoutTransform", 1) == 1)
+        AddToggleOptionST("mimicShoutRepeat", MMELocalization.Text("Allow Repeat Mimic Transformations"), JsonUtil.GetIntValue(SettingsFile, "mimicShoutRepeat", 1) == 1, TrapSettingFlags("mimicShoutTransform"))
         AddSliderOptionST("ShoutTransformChance", MMELocalization.Text("Shout Transformation Chance"), JsonUtil.GetIntValue(SettingsFile, "mimicShoutChance", 30), "{0}%", TrapSettingFlags("mimicShoutTransform"))
+        AddToggleOptionST("mimicSounds", MMELocalization.Text("Mimic Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableMimicSounds", 1) == 1)
         AddToggleOptionST("mimicRoomWarning", MMELocalization.Text("Warn When a Mimic Is Nearby"), JsonUtil.GetIntValue(SettingsFile, "mimicRoomWarning", 1) == 1)
         If MMEMimicPlacement.ExternalEnabled("omnoms-mimics", "GR_MimicPlacer.esp") || MMEMimicPlacement.ExternalEnabled("oshit-mimics", "O Skyrim Has Insane Traps.esp")
             AddSliderOptionST("ExternalMimicShare", MMELocalization.Text("MME Share of External Mimics"), JsonUtil.GetIntValue(SettingsFile, "externalMimicShare", 50), "{0}%")
@@ -6137,13 +6198,14 @@ Function DrawMilkDrinkingPage()
         autoPatronFlags = OPTION_FLAG_DISABLED
     EndIf
     AddSliderOptionST("AutoPatronChance", MMELocalization.Text("Offer Patron Instead"), JsonUtil.GetIntValue(SettingsFile, "autoSelfMilkingPatronChance", 50), "{0}%", autoPatronFlags)
-    milkingMoansOption = AddToggleOption(MMELocalization.Text("Milking Start/End Moans"), JsonUtil.GetIntValue(SettingsFile, "enableMilkingMoans", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Milk Gain Per Drink"))
     milkmaidLevelBonusOption = AddToggleOption(MMELocalization.Text("MME Level Bonus"), JsonUtil.GetIntValue(SettingsFile, "enableMilkmaidLevelBonus", 1) == 1)
     flatMilkBonusOption = AddSliderOption(MMELocalization.Text("Flat Milk Bonus"), JsonUtil.GetFloatValue(SettingsFile, "flatMilkBonus", 1.0), MMELocalization.Text("+{1} milk"))
     lactacidMultiplierOption = AddSliderOption(MMELocalization.Text("Lactacid Multiplier"), JsonUtil.GetFloatValue(SettingsFile, "lactacidFlatMultiplier", 2.0), "x{1}")
-    AddHeaderOption(MMELocalization.Text("Drinking Feedback"))
-    drinkMoansOption = AddToggleOption(MMELocalization.Text("Drink Milk Moans"), JsonUtil.GetIntValue(SettingsFile, "enableDrinkMoans", 1) == 1)
+    AddHeaderOption(MMELocalization.Text("Milking Feedback"))
+    milkingMoansOption = AddToggleOption(MMELocalization.Text("Milking Moans"), JsonUtil.GetIntValue(SettingsFile, "enableMilkingMoans", 1) == 1)
+    newMilkMaidMoansOption = AddToggleOption(MMELocalization.Text("New Milk Maid Moans"), JsonUtil.GetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1) == 1)
+    drinkMoansOption = AddToggleOption(MMELocalization.Text("Drinking Moans"), JsonUtil.GetIntValue(SettingsFile, "enableDrinkMoans", 1) == 1)
     SetCursorPosition(1)
     AddHeaderOption(MMELocalization.Text("Breastfeeding"))
     breastfeedingMilkEffectsOption = AddToggleOption(MMELocalization.Text("Breastfeeding Gives Milk"), JsonUtil.GetIntValue(SettingsFile, "enableBreastfeedingMilkEffects", 1) == 1)
@@ -6210,7 +6272,7 @@ Function DrawArousalPage()
         arousalEffectFlags = OPTION_FLAG_DISABLED
     EndIf
     arousalEffectNotificationsOption = AddToggleOption(MMELocalization.Text("Show Arousal Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableArousalEffectNotifications", 1) == 1, arousalEffectFlags)
-    arousalEffectSoundsOption = AddToggleOption(MMELocalization.Text("Play Arousal Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableArousalEffectSounds", 1) == 1, arousalEffectFlags)
+    arousalEffectSoundsOption = AddToggleOption(MMELocalization.Text("Arousal Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableArousalEffectSounds", 1) == 1, arousalEffectFlags)
     arousalEffectAnimationsOption = AddToggleOption(MMELocalization.Text("Play Arousal Animations"), JsonUtil.GetIntValue(SettingsFile, "enableArousalEffectAnimations", 1) == 1, arousalEffectFlags)
     arousalMilkMaidRouteOption = AddToggleOption(MMELocalization.Text("Always React for Milk Maids"), JsonUtil.GetIntValue(SettingsFile, "enableArousalMilkMaidRoute", 1) == 1, arousalEffectFlags)
     arousalMilkDrinkRouteOption = AddToggleOption(MMELocalization.Text("React After Milk Drinking"), JsonUtil.GetIntValue(SettingsFile, "enableArousalMilkDrinkRoute", 1) == 1, arousalEffectFlags)
@@ -6412,7 +6474,7 @@ Function DrawArmorEffectsPage()
     armorInjectionChanceOption = AddSliderOption(MMELocalization.Text("Effect Chance"), JsonUtil.GetIntValue(SettingsFile, "armorInjectionChance", 100), "{0}%")
     AddHeaderOption(MMELocalization.Text("Notifications"))
     armorInjectionNotificationOption = AddToggleOption(MMELocalization.Text("Show Effect Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableArmorInjectionNotifications", 1) == 1)
-    armorInjectionSoundOption = AddToggleOption(MMELocalization.Text("Notification Sound"), JsonUtil.GetIntValue(SettingsFile, "enableArmorInjectionSounds", 1) == 1)
+    armorInjectionSoundOption = AddToggleOption(MMELocalization.Text("Tentacle Effect Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableArmorInjectionSounds", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Skyrim.Net Narration"))
     armorInjectionNarrationOption = AddToggleOption(MMELocalization.Text("Enable Narration"), JsonUtil.GetIntValue(SettingsFile, "enableArmorInjectionNarration", 1) == 1)
     armorInjectionPlayerNarrationOption = AddToggleOption(MMELocalization.Text("Enable Player Narration"), JsonUtil.GetIntValue(SettingsFile, "enableArmorInjectionPlayerNarration", 1) == 1)
@@ -6425,7 +6487,7 @@ Function DrawArmorEffectsPage()
     dwemerEffectChanceOption = AddSliderOption(MMELocalization.Text("Effect Chance"), JsonUtil.GetIntValue(SettingsFile, "dwemerEffectChance", 100), "{0}%")
     AddHeaderOption(MMELocalization.Text("Notifications"))
     dwemerEffectNotificationOption = AddToggleOption(MMELocalization.Text("Show Effect Notifications"), JsonUtil.GetIntValue(SettingsFile, "enableDwemerEffectNotifications", 1) == 1)
-    dwemerEffectSoundOption = AddToggleOption(MMELocalization.Text("Notification Sound"), JsonUtil.GetIntValue(SettingsFile, "enableDwemerEffectSounds", 1) == 1)
+    dwemerEffectSoundOption = AddToggleOption(MMELocalization.Text("Dwemer Effect Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableDwemerEffectSounds", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Skyrim.Net Narration"))
     dwemerEffectNarrationOption = AddToggleOption(MMELocalization.Text("Enable Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDwemerEffectNarration", 1) == 1)
     dwemerEffectPlayerNarrationOption = AddToggleOption(MMELocalization.Text("Enable Player Narration"), JsonUtil.GetIntValue(SettingsFile, "enableDwemerEffectPlayerNarration", 1) == 1)
@@ -6609,9 +6671,14 @@ Function DrawGeneralPage()
     rosterOpenOption = AddTextOption(MMELocalization.Text("Open Milk Maid Dashboard"), MMELocalization.Text("OPEN"), rosterFlags)
     rosterKeyOption = AddKeyMapOption(MMELocalization.Text("Milk Maid Dashboard Hotkey"), JsonUtil.GetIntValue(SettingsFile, "maidRosterHotkey", -1))
     AddHeaderOption(MMELocalization.Text("Sound Effects"))
-    soundsOption = AddToggleOption(MMELocalization.Text("Enable Reaction and Movement Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) == 1)
-    volumeOption = AddSliderOption(MMELocalization.Text("Moaning Sound Volume"), JsonUtil.GetFloatValue(SettingsFile, "reactionSoundVolume", 100.0), "{0}%")
-    newMilkMaidMoansOption = AddToggleOption(MMELocalization.Text("New Milk Maid Moans"), JsonUtil.GetIntValue(SettingsFile, "enableNewMilkMaidMoans", 1) == 1)
+    soundsOption = AddToggleOption(MMELocalization.Text("Enable Sounds"), JsonUtil.GetIntValue(SettingsFile, "enableReactionSounds", 1) == 1)
+    String[] voiceChoices = FemaleVoiceChoices()
+    Int voiceIndex = 0
+    If JsonUtil.GetIntValue(SettingsFile, "femaleReactionVoice", 0) == 1
+        voiceIndex = 1
+    EndIf
+    femaleVoiceOption = AddMenuOption(MMELocalization.Text("Female Reaction Voice"), voiceChoices[voiceIndex])
+    volumeOption = AddSliderOption(MMELocalization.Text("Sound Volume"), JsonUtil.GetFloatValue(SettingsFile, "reactionSoundVolume", 100.0), "{0}%")
     MMEOriginalSettings.DrawGeneralAt(Self, 9)
 EndFunction
 
@@ -6743,7 +6810,24 @@ String Function MovementRouteLabel(Int route)
     Return MMELocalization.Text("Walking")
 EndFunction
 
+String[] Function FemaleVoiceChoices()
+    String[] choices = new String[2]
+    choices[0] = MMELocalization.Text("English")
+    choices[1] = MMELocalization.Text("Anime")
+    Return choices
+EndFunction
+
 Event OnOptionMenuOpen(Int option)
+    If option == femaleVoiceOption && option >= 0
+        SetMenuDialogOptions(FemaleVoiceChoices())
+        SetMenuDialogDefaultIndex(0)
+        Int voiceStart = 0
+        If JsonUtil.GetIntValue(SettingsFile, "femaleReactionVoice", 0) == 1
+            voiceStart = 1
+        EndIf
+        SetMenuDialogStartIndex(voiceStart)
+        Return
+    EndIf
     Int route = MovementOptionRoute(option, True)
     MMELog.MasterDiagnostic("[MME Movement MCM] menu open | actor=N/A | option=" + option + " | route=" + route)
     If route < 0
@@ -6772,6 +6856,15 @@ Event OnOptionMenuOpen(Int option)
 EndEvent
 
 Event OnOptionMenuAccept(Int option, Int index)
+    If option == femaleVoiceOption && option >= 0
+        If index >= 0 && index <= 1
+            String[] choices = FemaleVoiceChoices()
+            JsonUtil.SetIntValue(SettingsFile, "femaleReactionVoice", index)
+            JsonUtil.Save(SettingsFile, False)
+            SetMenuOptionValue(option, choices[index])
+        EndIf
+        Return
+    EndIf
     Int route = MovementOptionRoute(option, True)
     If route < 0 || index < 0
         Return
@@ -6886,6 +6979,23 @@ State mimicShoutTransform
     EndEvent
     Event OnHighlightST()
         SetInfoText(MMELocalization.Text("Milk Chorus can transform one eligible chest per minute."))
+    EndEvent
+EndState
+
+State mimicShoutRepeat
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "mimicShoutRepeat", 1)
+        JsonUtil.SetIntValue(SettingsFile, "mimicShoutRepeat", value)
+        SetToggleOptionValueST(value == 1)
+        ForcePageReset()
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "mimicShoutRepeat", 1)
+        SetToggleOptionValueST(True)
+        ForcePageReset()
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Milk Chorus can awaken a previously restored chest again. The usual chance and cooldown still apply."))
     EndEvent
 EndState
 
@@ -7018,6 +7128,23 @@ State enableBossChestTraps
     EndEvent
     Event OnHighlightST()
         SetInfoText(MMELocalization.Text("Allow traps on boss chests."))
+    EndEvent
+EndState
+
+State mimicSounds
+    Event OnSelectST()
+        Int value = 1 - JsonUtil.GetIntValue(SettingsFile, "enableMimicSounds", 1)
+        JsonUtil.SetIntValue(SettingsFile, "enableMimicSounds", value)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(value == 1)
+    EndEvent
+    Event OnDefaultST()
+        JsonUtil.SetIntValue(SettingsFile, "enableMimicSounds", 1)
+        JsonUtil.Save(SettingsFile, False)
+        SetToggleOptionValueST(True)
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Play the mimic reveal sound and volunteer moan."))
     EndEvent
 EndState
 

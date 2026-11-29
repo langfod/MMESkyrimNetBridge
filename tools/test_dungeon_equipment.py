@@ -5,7 +5,7 @@ import unittest
 from test_tentacle_tiers import translate,Memory,ActorSnapshot
 ROOT=Path(__file__).resolve().parents[1]
 RAW=(ROOT/'Source/Scripts/MMEDungeonTrapEquipment.psc').read_text()
-SOURCE=RAW.replace('Armor[] seen = new Armor[32]','Actor[] seen = Slots([None] * 32)').replace('Armor item =','Actor item =').replace('Form worn =','Actor worn =')
+SOURCE=RAW.replace('Trace(target, "equip requested | awaiting readback | item=" + item)', 'pass').replace('Trace(target, "unequip pending | retained for restore | item=" + item)', 'pass').replace('Armor[] seen = new Armor[32]','Actor[] seen = Slots([None] * 32)').replace('Armor item =','Actor item =').replace('Form worn =','Actor worn =')
 class Item:
  def __init__(self,mask=4,protected=''):self.mask=mask;self.protected=protected
  def __radd__(self,other):return other+"item"
@@ -22,6 +22,7 @@ class Actor:
  def UnequipItem(self,item,*args):self.worn.discard(item);self.removals.append(item)
  def EquipItem(self,item,*args):
   if not self.reject:self.worn.add(item)
+ def EquipItemEx(self,item,*args):self.worn.add(item)
 class Equipment(unittest.TestCase):
  def setUp(self):
   self.actor=Actor();self.store=Memory();self.enabled=1;self.epoch=7;self.alarms=[];self.external=False
@@ -29,10 +30,12 @@ class Equipment(unittest.TestCase):
   self.store.GetStringValue=self.store.GetFloatValue;self.store.SetStringValue=self.store.SetFloatValue
   self.store.UnsetStringValue=self.store.UnsetFloatValue;self.store.UnsetIntValue=self.store.UnsetFloatValue
   self.ns=dict(MMEDungeonTrapReactions=NS(EffectEnabled=lambda *_:bool(self.enabled)),Root=lambda:'E.',StorageUtil=self.store,Slots=ActorSnapshot,Math=NS(LogicalAnd=lambda a,b:a&b),Armor=NS(GetMaskForSlot=lambda slot:1<<(slot-30)),
-   MMEAnimationSafety=NS(Owns=lambda a,o:a is not None and a.owner==o,GetOwner=lambda a:a.owner),
+   MMEAnimationSafety=NS(Owns=lambda a,o:a is not None and bool(o) and a.owner==o,GetOwner=lambda a:a.owner),
    MMEExtensionsNative=NS(GetMovementSlapSession=lambda:self.epoch),MMEAlertsController=NS(IsExtensionsEnabled=lambda:True),
    MMEOStimIntegration=NS(IsActorInScene=lambda a:self.external,IsActorInSexLab=lambda a:False),MMEArmorScript=NS(GetDungeonStripBlockReason=lambda a,i:i.protected),JsonUtil=NS(GetIntValue=lambda *a:self.enabled),
    StringUtil=NS(Find=lambda a,b:a.find(b)),Alarm=lambda *a:self.alarms.append(a))
+  self.store.FormListHas=lambda a,k,v:v in self.store.lists.get((a,k),[])
+  self.queued=[];self.ns["QueueRetry"]=lambda target:self.queued.append(target)
   for name,args in [('Current','target,owner'),('Strip','target,owner,kind=2'),('HasConflict','target,item'),('Restore','target,owner,reason="end"'),('Recover','')]:exec(translate(name,args,SOURCE),self.ns)
  def strip(self):return self.ns['Strip'](self.actor,'trap')
  def restore(self):self.ns['Restore'](self.actor,'trap')
@@ -42,6 +45,13 @@ class Equipment(unittest.TestCase):
  def test_protected_item_and_ambiguous_duplicates_stay_equipped(self):
   protected=self.actor.wear(Item(4,'DD'));duplicate=self.actor.wear(Item(8),2)
   self.assertEqual(0,self.strip());self.assertEqual({protected,duplicate},self.actor.worn)
+ def test_delayed_outfit_change_still_restores(self):
+  item=self.actor.wear(Item())
+  self.actor.UnequipItem=lambda *_:None
+  self.strip()
+  self.actor.worn.remove(item)
+  self.restore()
+  self.assertIn(item,self.actor.worn)
  def test_later_equipped_item_wins_slot(self):
   old=self.actor.wear(Item());self.strip();new=self.actor.wear(Item());self.restore()
   self.assertEqual({new},self.actor.worn);self.assertNotIn(old,self.actor.worn)
@@ -50,10 +60,24 @@ class Equipment(unittest.TestCase):
   self.assertNotIn(item,self.actor.worn);self.assertEqual(1,self.store.FormListCount(self.actor,'E.Removed'));self.assertTrue(self.alarms)
  def test_refused_equip_stays_pending(self):
   self.actor.wear(Item());self.strip();self.actor.reject=True;self.restore()
-  self.assertEqual(1,self.store.FormListCount(self.actor,'E.Removed'));self.assertTrue(self.alarms)
+  self.assertEqual(1,self.store.FormListCount(self.actor,'E.Removed'));self.assertFalse(self.alarms)
+  self.ns['Restore'](self.actor,'trap','load/disable recovery');self.assertFalse(self.alarms)
+ def test_rejected_equip_schedules_followup_only_while_pending(self):
+  piece=self.actor.wear(Item());self.strip();self.actor.reject=True
+  self.restore()
+  self.assertEqual(self.queued,[self.actor])
+  self.ns['Restore'](self.actor,'trap','wardrobe retry')
+  self.assertIn(piece,self.actor.worn)
+  self.assertEqual(len(self.queued),1)
  def test_unloaded_actor_defers_then_load_recovery_restores(self):
   item=self.actor.wear(Item());self.strip();self.actor.loaded=False;self.restore();self.assertEqual(1,self.store.FormListCount(self.actor,'E.Removed'))
   self.actor.loaded=True;self.epoch=8;self.actor.owner='';self.ns['Recover']();self.assertIn(item,self.actor.worn)
+ def test_saved_outfit_recovers_without_owner_string(self):
+  pieces=[self.actor.wear(Item(mask)) for mask in (2,4,8)]
+  self.strip();self.actor.owner=''
+  self.store.UnsetStringValue(self.actor,'E.Owner')
+  self.ns['Recover']()
+  self.assertEqual(self.actor.worn,set(pieces))
  def test_newer_animation_owner_is_respected(self):
   item=self.actor.wear(Item());self.strip();self.actor.owner='other';self.restore();self.assertNotIn(item,self.actor.worn);self.assertEqual(1,self.store.FormListCount(self.actor,'E.Removed'))
  def test_death_closes_ledger_without_destroying_clothes(self):

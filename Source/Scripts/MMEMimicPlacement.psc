@@ -208,19 +208,48 @@ ObjectReference Function FinishPlacement(ObjectReference original, String source
 EndFunction
 
 Bool Function CanStart(ObjectReference proxy, Actor opener) Global
+    Return StartBlockReason(proxy, opener) == ""
+EndFunction
+
+String Function StartBlockReason(ObjectReference proxy, Actor opener, Bool shoutVolunteer = False) Global
     ObjectReference original = StorageUtil.GetFormValue(proxy, "MME.Mimic.Original") as ObjectReference
-    If original == None || opener == None || proxy.IsLocked()
-        Return False
+    If original == None
+        Return "missing original chest"
     EndIf
-    If !MMEChestEventPool.ScopeAllows(original) || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1 || !MMEAlertsController.IsExtensionsEnabled() || (StorageUtil.GetStringValue(proxy, "MME.Mimic.Source") == "Ordinary" && !MMEExtensionsNative.IsOrdinaryMimicChest(original, False)) || (StorageUtil.GetStringValue(proxy, "MME.Mimic.Source") != "Ordinary" && StorageUtil.GetStringValue(proxy, "MME.Mimic.Source") != "OSHIT" && !MMEExtensionsNative.IsSafeMimicChest(original, MMEDevQuickStart.Enabled(), JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1))
-        Return False
+    If opener == None
+        Return "missing opener"
+    EndIf
+    If proxy.IsLocked()
+        Return "chest locked"
+    EndIf
+    If !MMEChestEventPool.ScopeAllows(original)
+        Return "chest scope disabled"
+    EndIf
+    If JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableDungeonMimic", 1) != 1
+        Return "mimics disabled"
+    EndIf
+    If !MMEAlertsController.IsExtensionsEnabled()
+        Return "extensions disabled"
+    EndIf
+    If (StorageUtil.GetStringValue(proxy, "MME.Mimic.Source") == "Ordinary" && !MMEExtensionsNative.IsOrdinaryMimicChest(original, False))
+        Return "ordinary chest safety check failed"
+    EndIf
+    If (StorageUtil.GetStringValue(proxy, "MME.Mimic.Source") != "Ordinary" && StorageUtil.GetStringValue(proxy, "MME.Mimic.Source") != "OSHIT" && !MMEExtensionsNative.IsSafeMimicChest(original, MMEDevQuickStart.Enabled(), JsonUtil.GetIntValue("/MMEAlerts/Settings", "enablePapyrusTrace", 0) == 1))
+        Return "chest safety check failed"
     EndIf
     Float nextAllowed = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestArmor.NextAllowedGameDay", -1.0)
     Float drinkNext = StorageUtil.GetFloatValue(None, "MMEExtensions.ChestDrink.NextAllowedGameDay", -1.0)
     If drinkNext > nextAllowed
         nextAllowed = drinkNext
     EndIf
-    Return Utility.GetCurrentGameTime() >= nextAllowed && !proxy.IsDisabled()
+    Float now = Utility.GetCurrentGameTime()
+    If !shoutVolunteer && now < nextAllowed
+        Return "shared trap cooldown | remaining game hours=" + ((nextAllowed - now) * 24.0)
+    EndIf
+    If proxy.IsDisabled()
+        Return "mimic disabled"
+    EndIf
+    Return ""
 EndFunction
 
 Function Accepted(ObjectReference proxy, Actor opener) Global

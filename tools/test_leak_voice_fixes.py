@@ -94,7 +94,8 @@ class Voices(unittest.TestCase):
   def pick(a):self.calls.append(('pick',a));return self.selected
   def random(a,b):self.calls.append(('random',a,b));return a
   self.framework=NS(Enabled=True,PickVoice=pick)
-  self.ns={'SexLab':self.framework,'StorageUtil':StoreText(),'MMEExtMissingVoiceActorReported':False,
+  self.sound_enabled=True
+  self.ns={'MMEReactionSounds':NS(Enabled=lambda key:self.sound_enabled, MuteReason=lambda key:"master off"), 'SexLab':self.framework,'StorageUtil':StoreText(),'MMEExtMissingVoiceActorReported':False,
    'Utility':NS(RandomInt=random),'MMELog':NS(Alarm=lambda t:self.alarms.append(t),MasterDiagnostic=lambda t:self.traces.append(t) if self.master else None)}
   # Erase types only. All branch bodies remain the authored Papyrus source.
   source=QUEST.replace('sslBaseVoice voice =','Actor voice =')
@@ -103,6 +104,9 @@ class Voices(unittest.TestCase):
    if name=='MMEExtPlayMilkingVoiceSafe':code=code.replace('\n','\n    global MMEExtMissingVoiceActorReported\n',1)
    exec(code,self.ns)
  def play(self,a,low=30,high=100,victim=False):self.ns['MMEExtPlayMilkingVoiceSafe'](a,low,high,victim)
+ def test_muting_during_milking_stops_the_next_voice(self):
+  actor=Actor();self.play(actor);self.sound_enabled=False;self.play(actor)
+  self.assertEqual(len(self.voice.calls),1)
  def test_valid_player_npc_preserves_order_strength_and_victim(self):
   a,b=Actor(),Actor();self.play(a,70,100,True);self.play(b,30,100,False)
   self.assertEqual(self.voice.calls,[(a,70,True),(b,30,False)])

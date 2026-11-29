@@ -113,6 +113,10 @@ Event OnEffectStart( Actor akTarget, Actor akCaster )
 EndEvent
 ; Presentation failure must never bypass animation/control cleanup or change the dose.
 Function MMEExtPlayVoiceSafe(MilkQUEST MilkQ, Actor akTarget)
+    If !MMEReactionSounds.Enabled("enableNewMilkMaidMoans")
+        MMELog.MasterDiagnostic("[MME Lactacid] conversion voice skipped | reason=" + MMEReactionSounds.MuteReason("enableNewMilkMaidMoans") + " | actor=" + akTarget)
+        Return
+    EndIf
     If MilkQ.SexLab == None
         MMEExtPlayVoiceFallback(akTarget, "SexLab framework unavailable")
         Return

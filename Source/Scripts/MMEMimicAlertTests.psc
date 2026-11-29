@@ -2,7 +2,7 @@ Scriptname MMEMimicAlertTests Hidden
 
 ; Isolated geometry, feedback, and volunteer-policy checks.
 Int[] Function Run() Global
-    Bool[] checks = new Bool[16]
+    Bool[] checks = new Bool[26]
     checks[0] = MMEMimicAlerts.InCone(300.0, 10.0)
     checks[1] = !MMEMimicAlerts.InCone(300.0, 22.0)
     checks[2] = !MMEMimicAlerts.InCone(2001.0, 0.0)
@@ -19,6 +19,16 @@ Int[] Function Run() Global
     checks[13] = !MMEMimicPlacement.WinsRoll(51, 50)
     checks[14] = !MMEMimicPlacement.WinsRoll(1, 0)
     checks[15] = MMEMimicPlacement.WinsRoll(100, 100)
+    checks[16] = MMEMimicAlerts.ShoutMayReuse(False, False)
+    checks[17] = !MMEMimicAlerts.ShoutMayReuse(True, False)
+    checks[18] = MMEMimicAlerts.ShoutMayReuse(True, True)
+    checks[19] = MMEExhaustion.TorsoState(0.0, 0.0, 0.0) == -1
+    checks[20] = MMEExhaustion.TorsoState(45.0, 8.0, 10.0) == 0
+    checks[21] = MMEExhaustion.TorsoState(4.0, 6.0, 51.0) == 1
+    checks[22] = !MMEMimicAlerts.MeetsVolunteerFullness(4.99, 10.0)
+    checks[23] = MMEMimicAlerts.MeetsVolunteerFullness(5.0, 10.0)
+    checks[24] = MMEMimicAlerts.MeetsVolunteerFullness(9.0, 10.0)
+    checks[25] = !MMEMimicAlerts.MeetsVolunteerFullness(0.0, 0.0)
     Int[] result = new Int[2]
     result[0] = checks.Length + 5
     result[1] = Check("mimic cooldown at 59 seconds", MMEMimicAlerts.CooldownReady(59.0) as Int, 0)

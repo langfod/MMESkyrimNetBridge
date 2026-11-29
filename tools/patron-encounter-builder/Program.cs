@@ -271,11 +271,10 @@ static void PatchPatronDialogue(string input,string output)
  var offerInfo=offer.Responses.Single();
  offerInfo.VirtualMachineAdapter!.ScriptFragments!.OnEnd=new ScriptFragment{ScriptName="TIF_MMEExtPatronInvite",FragmentName="Fragment_OfferEnd",ExtraBindDataVersion=1};
  offerInfo.Flags=new DialogResponseFlags{Flags=DialogResponses.Flag.Goodbye};
- // The player is the listener of this INFO. Skyrim owns this idle from the
- // menu selection through goodbye, even before Papyrus reserves the pair.
- offerInfo.Responses.Single().SpeakerIdleAnimation.SetTo(FormKey.Factory("075C5F:Skyrim.esm"));
+ // The begin fragment requests both idles after checking for a pending feeding scene.
+ offerInfo.Responses.Single().SpeakerIdleAnimation.Clear();
  offerInfo.Responses.Single().Flags &= ~DialogResponse.Flag.UseEmotionAnimation;
- offerInfo.Responses.Single().ListenerIdleAnimation.SetTo(FormKey.Factory("0B240A:Skyrim.esm"));
+ offerInfo.Responses.Single().ListenerIdleAnimation.Clear();
  var offerFaction=(GetInFactionConditionData)offerInfo.Conditions.Single().Data;
  offerFaction.RunOnType=Condition.RunOnType.Target;
  offerFaction.Reference.Clear();
@@ -290,7 +289,7 @@ static void PatchPatronDialogue(string input,string output)
  {
   var topic=verified.DialogTopics.Single(t=>t.EditorID=="MMEExt_PatronDialogue"+suffix);
   var info=topic.Responses.Single();
-  if(suffix=="Offer" && (root.LinkTo[0].FormKey!=topic.FormKey || info.Responses.Single().ListenerIdleAnimation.FormKey!=FormKey.Factory("0B240A:Skyrim.esm"))) throw new InvalidDataException("Player opening must cue the listener pose from the menu");
+  if(suffix=="Offer" && (root.LinkTo[0].FormKey!=topic.FormKey || !info.Responses.Single().ListenerIdleAnimation.IsNull || !info.Responses.Single().SpeakerIdleAnimation.IsNull)) throw new InvalidDataException("Clicked offer idles must respect the feeding guard");
   if(root.LinkTo.Count(l=>l.FormKey==topic.FormKey)!=1||info.Topic.FormKey!=topic.FormKey
       ||info.VirtualMachineAdapter?.ScriptFragments?.OnBegin?.FragmentName!="Fragment_"+suffix)
    throw new InvalidDataException("Patron dialogue choice failed validation: "+suffix);

@@ -1,3 +1,4 @@
+#include "../include/ArousalFramework.h"
 #include "../include/PromptRefreshGate.h"
 #include "../include/MimicSafety.h"
 #include "../include/ActorPreparation.h"
@@ -95,31 +96,25 @@ namespace
         return gPromptRefreshGate.End(actor ? actor->GetFormID() : 0, token, gMovementSlapSession.load(), replay);
     }
 
-    // Read-only VM metadata query. Papyrus casts can select another script on
-    // the same quest (OSL attaches both names), so they cannot identify the API
-    // implementation's actual parent chain. No faction properties are mutated.
+    std::atomic_bool gMasterTraceEnabled{false};
+    std::atomic_int gLastArousalKind{-2};
+
+    // Papyrus already verified the quest cast. OSL attaches a second script
+    // derived from the framework, so query the named class directly.
     std::int32_t GetArousalFrameworkKind(RE::StaticFunctionTag*, RE::TESQuest* quest)
     {
         auto* vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
-        auto* policy = vm ? vm->GetObjectHandlePolicy() : nullptr;
-        if (!quest || !policy) {
-            return -1;
+        RE::BSTSmartPointer<RE::BSScript::ObjectTypeInfo> type;
+        if (quest && vm) {
+            vm->GetScriptObjectTypeNoLoad("slaFrameworkScr", type);
         }
-        const auto handle = policy->GetHandleForObject(RE::FormType::Quest, quest);
-        RE::BSTSmartPointer<RE::BSScript::Object> framework;
-        if (!vm->FindBoundObject(handle, "slaFrameworkScr", framework) || !framework) {
-            return -1;
+        const auto kind = MME::ClassifyArousalFramework(type.get());
+        if (gMasterTraceEnabled.load() && gLastArousalKind.exchange(kind) != kind) {
+            const auto* parent = type ? type->GetParent() : nullptr;
+            SKSE::log::info("Arousal detector: type={} parent={} kind={}",
+                type ? type->GetName() : "<missing>", parent ? parent->GetName() : "<missing>", kind);
         }
-        const auto* type = framework->GetTypeInfo();
-        if (!type || _stricmp(type->GetName(), "slaFrameworkScr") != 0) {
-            return -1;
-        }
-        for (auto* parent = type->GetParent(); parent; parent = parent->GetParent()) {
-            if (_stricmp(parent->GetName(), "slaUtilScr") == 0) {
-                return 1;
-            }
-        }
-        return 0;
+        return kind;
     }
 
     enum class SocialVenueKind : std::uint32_t
@@ -1009,6 +1004,7 @@ namespace
 
     void ReportMasterLoggingState(RE::StaticFunctionTag*, bool enabled, RE::BSFixedString reason)
     {
+        if (!gMasterTraceEnabled.exchange(enabled) && enabled) gLastArousalKind.store(-2);
         SKSE::log::info("MME master Papyrus logging={} | {}", enabled ? "ON" : "OFF", reason.c_str());
     }
 
@@ -1453,7 +1449,9 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 
     SKSE::GetMessagingInterface()->RegisterListener(OnSKSEMessage);
     SKSE::GetPapyrusInterface()->Register(RegisterPapyrus);
-    SKSE::log::info("MME master Papyrus logging={} | startup (saved setting)", SavedMasterLoggingState());
+    const auto* savedLogging = SavedMasterLoggingState();
+    gMasterTraceEnabled.store(std::string_view(savedLogging) == "ON");
+    SKSE::log::info("MME master Papyrus logging={} | startup (saved setting)", savedLogging);
     SKSE::log::info("MME Extensions native bridge loaded");
     SKSE::log::info("Runtime version: {}", skse->RuntimeVersion().string());
     SKSE::log::info("Runtime family: {}", REL::Module::IsVR() ? "VR" : (REL::Module::IsAE() ? "AE" : "SE"));

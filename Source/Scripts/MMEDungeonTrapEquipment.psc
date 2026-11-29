@@ -23,7 +23,16 @@ Bool Function Current(Actor target, String owner) Global
 EndFunction
 
 Int Function Strip(Actor target, String owner, Int kind = 2) Global
-    If target == None || target.IsDead() || !MMEAnimationSafety.Owns(target, owner) || !MMEDungeonTrapReactions.EffectEnabled(kind, "Stripping")
+    If target == None || target.IsDead()
+        Trace(target, "strip skipped | missing or dead actor")
+        Return 0
+    EndIf
+    If !MMEAnimationSafety.Owns(target, owner)
+        Trace(target, "strip skipped | encounter ownership lost")
+        Return 0
+    EndIf
+    If !MMEDungeonTrapReactions.EffectEnabled(kind, "Stripping")
+        Trace(target, "strip skipped | stripping disabled")
         Return 0
     EndIf
     If StorageUtil.FormListCount(target, Root() + "Removed") > 0
@@ -45,15 +54,16 @@ Int Function Strip(Actor target, String owner, Int kind = 2) Global
             String reason = MMEArmorScript.GetDungeonStripBlockReason(target, item)
             ; Base-form APIs cannot restore an exact copy once identical-base copies coexist.
             If reason == "" && target.GetItemCount(item) != 1
-                reason = "ambiguous item copies"
+                reason = "item count is not one"
+                Trace(target, "inventory count=" + target.GetItemCount(item) + " | item=" + item)
             EndIf
             If reason == "" && Current(target, owner)
                 ; Save before removal so interruption/load recovery can restore the item.
                 StorageUtil.FormListAdd(target, Root() + "Removed", item, False)
                 target.UnequipItem(item, False, True)
                 If target.IsEquipped(item)
-                    StorageUtil.FormListRemove(target, Root() + "Removed", item, True)
-                    Trace(target, "removal declined | item=" + item)
+                    ; NPC outfits can update after UnequipItem returns. Restore reconciles what is actually worn.
+                    Trace(target, "unequip pending | retained for restore | item=" + item)
                 Else
                     total += 1
                     Trace(target, "removed | item=" + item)
@@ -88,7 +98,23 @@ Bool Function HasConflict(Actor target, Armor item) Global
 EndFunction
 
 Function Restore(Actor target, String owner, String reason = "encounter ended") Global
-    If target == None || owner == "" || StorageUtil.GetStringValue(target, Root() + "Owner", "") != owner
+    If target == None
+        Return
+    EndIf
+    String savedOwner = StorageUtil.GetStringValue(target, Root() + "Owner", "")
+    If savedOwner == "" && StorageUtil.FormListHas(None, Root() + "Actors", target) && StorageUtil.FormListCount(target, Root() + "Removed") > 0
+        ; Old co-saves can retain the exact item list but lose its owner string.
+        ; Only recover an orphan when the actor has no active animation owner.
+        If MMEAnimationSafety.GetOwner(target) != ""
+            Return
+        EndIf
+        owner = "WardrobeRecovery"
+        savedOwner = owner
+        StorageUtil.SetStringValue(target, Root() + "Owner", owner)
+        Trace(target, "adopted saved wardrobe | items=" + StorageUtil.FormListCount(target, Root() + "Removed"))
+    EndIf
+    If owner == "" || savedOwner != owner
+        Trace(target, "restore skipped | missing or different wardrobe owner | caller=" + owner)
         Return
     EndIf
     If target.IsDead()
@@ -124,12 +150,18 @@ Function Restore(Actor target, String owner, String reason = "encounter ended") 
         ElseIf target.GetItemCount(item) != 1
             Alarm(target, "exact item became ambiguous | item=" + item)
         Else
-            target.EquipItem(item, False, True)
+            If reason == "wardrobe retry"
+                ; SKSE can equip an NPC outfit entry that vanilla EquipItem declined.
+                target.EquipItemEx(item, 0, False, False)
+            Else
+                target.EquipItem(item, False, True)
+            EndIf
             If target.IsEquipped(item)
                 StorageUtil.FormListRemoveAt(target, Root() + "Removed", index)
                 Trace(target, "restored | item=" + item)
             Else
-                Alarm(target, "equipment restore declined | item=" + item)
+                ; The initial readback can lag the outfit change. Keep the ledger for recovery.
+                Trace(target, "equip requested | awaiting readback | item=" + item)
             EndIf
         EndIf
         index -= 1
@@ -139,10 +171,16 @@ Function Restore(Actor target, String owner, String reason = "encounter ended") 
         StorageUtil.UnsetIntValue(target, Root() + "Epoch")
         StorageUtil.FormListRemove(None, Root() + "Actors", target, True)
     EndIf
+    If reason != "wardrobe retry" && StorageUtil.FormListCount(target, Root() + "Removed") > 0
+        QueueRetry(target)
+    EndIf
     Trace(target, "restore finished | reason=" + reason + " | pending=" + StorageUtil.FormListCount(target, Root() + "Removed"))
 EndFunction
 
 Function Recover() Global
+    If StorageUtil.FormListCount(None, Root() + "RetryActors") > 0
+        StorageUtil.SetFloatValue(None, Root() + "RetryDue", Utility.GetCurrentRealTime() + 2.0)
+    EndIf
     Int index = StorageUtil.FormListCount(None, Root() + "Actors") - 1
     While index >= 0
         Actor target = StorageUtil.FormListGet(None, Root() + "Actors", index) as Actor
@@ -156,4 +194,55 @@ Function Recover() Global
         EndIf
         index -= 1
     EndWhile
+EndFunction
+
+; Only actors with unresolved pieces enter this short queue. The controller
+; supplies the clock, so a retry never holds up the trap's final cleanup.
+Function QueueRetry(Actor target) Global
+    If StorageUtil.FormListHas(None, Root() + "RetryActors", target)
+        Return
+    EndIf
+    StorageUtil.SetIntValue(target, Root() + "Retries", 0)
+    StorageUtil.FormListAdd(None, Root() + "RetryActors", target, False)
+    StorageUtil.SetFloatValue(None, Root() + "RetryDue", Utility.GetCurrentRealTime() + 2.0)
+    MMEAlertsController controller = Game.GetFormFromFile(0x800, "MMEAlert.esp") as MMEAlertsController
+    If controller
+        controller.ScheduleNextUpdate()
+    EndIf
+EndFunction
+
+Float Function RetryDeadline() Global
+    Return StorageUtil.GetFloatValue(None, Root() + "RetryDue", 0.0)
+EndFunction
+
+Function TickRetries() Global
+    Float due = RetryDeadline()
+    If due <= 0.0 || Utility.GetCurrentRealTime() < due
+        Return
+    EndIf
+    StorageUtil.SetFloatValue(None, Root() + "RetryDue", Utility.GetCurrentRealTime() + 2.0)
+    Int i = StorageUtil.FormListCount(None, Root() + "RetryActors")
+    While i > 0
+        i -= 1
+        Actor target = StorageUtil.FormListGet(None, Root() + "RetryActors", i) as Actor
+        If target
+            String owner = StorageUtil.GetStringValue(target, Root() + "Owner", "")
+            Int tries = StorageUtil.AdjustIntValue(target, Root() + "Retries", 1)
+            If owner != "" && !MMEAnimationSafety.Owns(target, owner)
+                Restore(target, owner, "wardrobe retry")
+            EndIf
+            If StorageUtil.FormListCount(target, Root() + "Removed") == 0 || tries >= 3
+                If tries >= 3 && StorageUtil.FormListCount(target, Root() + "Removed") > 0
+                    Alarm(target, "wardrobe retry limit | remaining=" + StorageUtil.FormListCount(target, Root() + "Removed") + " | item=" + StorageUtil.FormListGet(target, Root() + "Removed", 0))
+                EndIf
+                StorageUtil.FormListRemove(None, Root() + "RetryActors", target, True)
+                StorageUtil.UnsetIntValue(target, Root() + "Retries")
+            EndIf
+        Else
+            StorageUtil.FormListRemoveAt(None, Root() + "RetryActors", i)
+        EndIf
+    EndWhile
+    If StorageUtil.FormListCount(None, Root() + "RetryActors") == 0
+        StorageUtil.UnsetFloatValue(None, Root() + "RetryDue")
+    EndIf
 EndFunction

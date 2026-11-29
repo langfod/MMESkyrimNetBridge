@@ -10,6 +10,14 @@ MMEPatronEncounterController Function Get() Global
     Return Quest.GetQuest("MMEExt_PatronEncounter") as MMEPatronEncounterController
 EndFunction
 
+Bool Function FeedingHasPairMember(Actor source, Actor receiver) Global
+    MMEDebug service = Game.GetFormFromFile(0x000800, "MMEAlert.esp") as MMEDebug
+    If service && (service.OwnsParticipant(source) || service.OwnsParticipant(receiver))
+        Return True
+    EndIf
+    Return MMEOStimIntegration.IsActorInScene(source) || MMEOStimIntegration.IsActorInScene(receiver) || MMEOStimIntegration.IsActorInSexLab(source) || MMEOStimIntegration.IsActorInSexLab(receiver)
+EndFunction
+
 Int Function RequestPatronFeed(Actor maid, Actor patron = None, Int dialogueMode = 0) Global
     MMEPatronEncounterController service = Get()
     If service == None

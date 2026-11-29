@@ -44,11 +44,13 @@ class Tests(unittest.TestCase):
   self.assertNotRegex(preview,r'MMEDwemerAttachment\.(Has|Identity|Request)|Utility\.Wait')
  def test_missing_sexlab_voice_uses_shared_fallback_only(self):
   fallback=[];voice=[]
-  ns=dict(MMEExtPlayVoiceFallback=lambda *a:fallback.append(a),StorageUtil=NS(UnsetIntValue=lambda *a:None),Utility=NS(RandomInt=lambda *a:80))
+  ns=dict(MMEReactionSounds=NS(Enabled=lambda key:True),MMEExtPlayVoiceFallback=lambda *a:fallback.append(a),StorageUtil=NS(UnsetIntValue=lambda *a:None),Utility=NS(RandomInt=lambda *a:80))
   load('MMEExtPlayVoiceSafe','MilkQ,akTarget',V,ns)
   ns['MMEExtPlayVoiceSafe'](NS(SexLab=None),'actor')
   ns['MMEExtPlayVoiceSafe'](NS(SexLab=NS(PickVoice=lambda a:None)),'actor')
   ns['MMEExtPlayVoiceSafe'](NS(SexLab=NS(PickVoice=lambda a:NS(Moan=lambda *a:voice.append(a)))),'actor')
+  ns['MMEReactionSounds'].Enabled=lambda key:False
+  ns['MMEExtPlayVoiceSafe'](NS(SexLab=None),'actor')
   self.assertEqual(2,len(fallback));self.assertEqual([('actor',80,False)],voice)
  def test_fallback_suppression_is_not_a_failure(self):
   alarms=[];result=[0]
