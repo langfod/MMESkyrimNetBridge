@@ -45,6 +45,9 @@
   - When evidence is insufficient, add footprints at key points to locate failures.
 - **Footprints:** Gate Papyrus traces and similar diagnostics behind the master Papyrus logging switch.
   - Track key events and execution routes.
+  - Write code comments in plain language that describe what the player sees or experiences.
+  - Use low-tech terms the player can recognize from the game.
+  - Prefer moments when something activates, takes an action, or changes state.
 - **Alarms:** Log genuine failures, broken prerequisites and impossible states regardless of master logging.
   - Include the subsystem, operation, relevant actor and reason.
   - Deduplicate or rate-limit repeated alarms.
