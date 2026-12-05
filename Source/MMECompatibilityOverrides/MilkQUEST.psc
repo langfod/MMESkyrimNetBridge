@@ -486,7 +486,9 @@ Function GetCurrentHourOfDay()
 	if LastTimeMilked != 0
 		int scriptupdatetimes = ((Math.Floor(Time*24)) - (Math.Floor(LastTimeMilked*24)))
 		if scriptupdatetimes >= 1 
-			ActorCheck(scriptupdatetimes)
+			Int skipped = MMEFastTravelProduction.Consume(LastTimeMilked, Time)
+			MMELog.MasterDiagnostic("[MME Fast Travel] Milk poll. Elapsed hours " + scriptupdatetimes + ", travel hours skipped " + skipped + ", production hours " + (scriptupdatetimes - skipped))
+			RunActorCheck(scriptupdatetimes, skipped)
 			LastTimeMilked = Time
 		endif
 	else
@@ -591,6 +593,10 @@ EndEvent
 ;----------------------------------------------------------------------------
 
 Function ActorCheck(int t)
+    RunActorCheck(t, 0)
+EndFunction
+
+Function RunActorCheck(int t, int skipped)
 	debug.Trace("MilkModEconomy ActorCheck cycle")
 	int i = 0
 	If PlayerRef != None
@@ -606,7 +612,7 @@ Function ActorCheck(int t)
 					SingleMaidReset(MilkMaid[i])
 				elseif (MilkMaid[i].GetLeveledActorBase().GetSex() == 1 || MaleMaids == true)
 					debug.Trace("MilkModEconomy MilkCycle for milkmaid:" + MilkMaid[i].GetLeveledActorBase().GetName())
-					MilkCycle(MilkMaid[i] , t)
+					RunMilkCycle(MilkMaid[i], t, skipped)
 				endif
 			endif
 			;(GetNthAlias(Alias[0])).ForceRefTo(PlayerRef)
@@ -621,7 +627,7 @@ Function ActorCheck(int t)
 					SingleMaidReset(MilkSlave[i])
 				elseif (MilkSlave[i].GetLeveledActorBase().GetSex() == 1 || MaleMaids == true)
 					debug.Trace("MilkModEconomy MilkCycle for MilkSlave:" + MilkSlave[i].GetLeveledActorBase().GetName())
-					MilkCycle(MilkSlave[i] , t)
+					RunMilkCycle(MilkSlave[i], t, skipped)
 				endif
 			endif
 			i += 1
@@ -656,6 +662,10 @@ Function UpdateActors()
 EndFunction
 
 Function MilkCycle(Actor akActor, int t)
+    RunMilkCycle(akActor, t, 0)
+EndFunction
+
+Function RunMilkCycle(Actor akActor, int t, int skipped)
 	Float MilkTick
 	Float MilkTickCycle
 	Float PainTick
@@ -721,6 +731,8 @@ Function MilkCycle(Actor akActor, int t)
 
 	; Preserve elapsed fuel time even when MME caps production catch-up.
 	Int MMEElapsedHours = t
+    Float milkBeforeTravelPass = MilkCnt
+    t -= skipped
 	if t > MilkMax && BreastScaleLimit
 		t = MilkMax as int
 	endif
@@ -901,6 +913,9 @@ Function MilkCycle(Actor akActor, int t)
 	MME_Storage.setPainCurrent(akActor, PainCnt)
 	MME_Storage.setMilkCurrent(akActor, MilkCnt, BreastScaleLimit)
 
+    If skipped > 0
+        MMELog.MasterDiagnostic("[MME Fast Travel] Milk pass for " + MaidName + ". Before " + milkBeforeTravelPass + ", passive gain " + MilkTick + ", after " + MME_Storage.getMilkCurrent(akActor))
+    EndIf
 	CurrentSize(akActor)
 	PostMilk(akActor)
 	

@@ -5779,15 +5779,19 @@ Function DrawBodyPage()
     AddToggleOptionST("sorenessMoans", MMELocalization.Text("Soreness Moans"), JsonUtil.GetIntValue(SettingsFile, "sorenessMoans", 1) == 1)
     SetCursorPosition(122)
     AddToggleOptionST("sorenessHourlyCap", MMELocalization.Text("One Maid per Game Hour"), JsonUtil.GetIntValue(SettingsFile, "sorenessHourlyCap", 1) == 1)
+    SetCursorPosition(124)
+    AddToggleOptionST("sorenessLength", MMELocalization.Text("Scale Nipple Length with Soreness"), JsonUtil.GetIntValue(SettingsFile, "sorenessNippleLength", 0) == 1)
     SetCursorPosition(115)
     AddSliderOptionST("sorenessRecoveryHours", MMELocalization.Text("Recovery Interval"), JsonUtil.GetIntValue(SettingsFile, "sorenessRecoveryHours", 1), "{0} game hours")
     SetCursorPosition(117)
     AddSliderOptionST("sorenessDelay", MMELocalization.Text("Feedback Delay"), JsonUtil.GetIntValue(SettingsFile, "sorenessDelay", 5), "{0} seconds")
     SetCursorPosition(119)
-    AddSliderOptionST("sorenessOpacity2", MMELocalization.Text("Level 2 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity2", 25), "{0}%")
+    AddSliderOptionST("sorenessRadius", MMELocalization.Text("Soreness Radius"), JsonUtil.GetIntValue(SettingsFile, "sorenessRadius", 100), "{0}%")
     SetCursorPosition(121)
-    AddSliderOptionST("sorenessOpacity3", MMELocalization.Text("Level 3 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity3", 50), "{0}%")
+    AddSliderOptionST("sorenessOpacity2", MMELocalization.Text("Level 2 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity2", 25), "{0}%")
     SetCursorPosition(123)
+    AddSliderOptionST("sorenessOpacity3", MMELocalization.Text("Level 3 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity3", 50), "{0}%")
+    SetCursorPosition(125)
     AddSliderOptionST("sorenessOpacity4", MMELocalization.Text("Level 4 Redness"), JsonUtil.GetIntValue(SettingsFile, "sorenessOpacity4", 75), "{0}%")
 EndFunction
 
@@ -5798,6 +5802,7 @@ State enableNippleSoreness
     Event OnSelectST()
         JsonUtil.SetIntValue(SettingsFile, "enableNippleSoreness", 1 - JsonUtil.GetIntValue(SettingsFile, "enableNippleSoreness", 1))
         JsonUtil.Save(SettingsFile, False)
+        MMENippleSoreness.RefreshLength()
         ForcePageReset()
     EndEvent
 EndState
@@ -5865,6 +5870,32 @@ State sorenessDelay
     Event OnSliderAcceptST(Float value)
         JsonUtil.SetIntValue(SettingsFile, "sorenessDelay", value as Int)
         JsonUtil.Save(SettingsFile, False)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessLength
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Adds nipple length as soreness rises, up to 100% at level 4. Recovery or turning this off removes the added length. Requires a body or outfit built with morphs."))
+    EndEvent
+    Event OnSelectST()
+        MMENippleSoreness.SetLengthEnabled(JsonUtil.GetIntValue(SettingsFile, "sorenessNippleLength", 0) == 0)
+        ForcePageReset()
+    EndEvent
+EndState
+
+State sorenessRadius
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Changes how far redness spreads around each nipple. 100% uses the original size."))
+    EndEvent
+    Event OnSliderOpenST()
+        SetSliderDialogStartValue(JsonUtil.GetIntValue(SettingsFile, "sorenessRadius", 100))
+        SetSliderDialogDefaultValue(100)
+        SetSliderDialogRange(25, 100)
+        SetSliderDialogInterval(25)
+    EndEvent
+    Event OnSliderAcceptST(Float value)
+        MMENippleSoreness.SetRadius(value as Int)
         ForcePageReset()
     EndEvent
 EndState
@@ -6646,6 +6677,9 @@ Function DrawDebugPage()
 EndFunction
 
 Function DrawGeneralPage()
+    AddHeaderOption(MMELocalization.Text("Milk Production"))
+    String[] travelModes = TravelModes()
+    AddMenuOptionST("FastTravelMilk", MMELocalization.Text("Milk during fast travel"), travelModes[MMEFastTravelProduction.Mode()])
     AddHeaderOption(MMELocalization.Text("MME Extensions"))
     masterEnableOption = AddToggleOption(MMELocalization.Text("Enable MME Extensions"), JsonUtil.GetIntValue(SettingsFile, "enableMMEExtensions", 1) == 1)
     AddHeaderOption(MMELocalization.Text("Framework & Integration"))
@@ -6679,7 +6713,7 @@ Function DrawGeneralPage()
     EndIf
     femaleVoiceOption = AddMenuOption(MMELocalization.Text("Female Reaction Voice"), voiceChoices[voiceIndex])
     volumeOption = AddSliderOption(MMELocalization.Text("Sound Volume"), JsonUtil.GetFloatValue(SettingsFile, "reactionSoundVolume", 100.0), "{0}%")
-    MMEOriginalSettings.DrawGeneralAt(Self, 9)
+    MMEOriginalSettings.DrawGeneralAt(Self, 10)
 EndFunction
 
 String Function InstalledBackendLabel()
@@ -6702,6 +6736,42 @@ Function DrawMilkLeakOptions()
     AddToggleOptionST("LeakClothing", MMELocalization.Text("Leak Through Clothing"), JsonUtil.GetIntValue(SettingsFile, "milkLeakThroughClothing", 1) == 1, flags)
     AddSliderOptionST("LeakThreshold", MMELocalization.Text("Milk Fullness Threshold"), JsonUtil.GetFloatValue(SettingsFile, "milkLeakThreshold", 100.0), "{0}%", flags)
 EndFunction
+
+String[] Function TravelModes()
+    String[] names = new String[3]
+    names[0] = MMELocalization.Text("Produce normally")
+    names[1] = MMELocalization.Text("Pause production")
+    names[2] = MMELocalization.Text("Self-milk on arrival")
+    Return names
+EndFunction
+
+State FastTravelMilk
+    Event OnMenuOpenST()
+        SetMenuDialogOptions(TravelModes())
+        SetMenuDialogStartIndex(MMEFastTravelProduction.Mode())
+        SetMenuDialogDefaultIndex(1)
+    EndEvent
+    Event OnMenuAcceptST(Int index)
+        If index >= 0 && index <= 2
+            Int old = MMEFastTravelProduction.Mode()
+            JsonUtil.SetIntValue(SettingsFile, "fastTravelMilkMode", index)
+            If JsonUtil.Save(SettingsFile, False)
+                If old != index
+                    StorageUtil.IntListClear(None, "MME.FastTravel.Hours")
+                EndIf
+                String[] names = TravelModes()
+                SetMenuOptionValueST(names[index])
+                MMEFastTravelProduction.Report("Setting accepted. " + names[old] + " to " + names[index])
+            Else
+                JsonUtil.SetIntValue(SettingsFile, "fastTravelMilkMode", old)
+                MMELog.Alarm("[MME Fast Travel] Could not save travel setting.")
+            EndIf
+        EndIf
+    EndEvent
+    Event OnHighlightST()
+        SetInfoText(MMELocalization.Text("Pause milk gain, produce normally, or let nearby milkmaids milk themselves after the journey. Waiting and sleeping use normal production."))
+    EndEvent
+EndState
 
 State LeakDetected
     Event OnHighlightST()

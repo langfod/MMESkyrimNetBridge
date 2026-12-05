@@ -7,6 +7,10 @@ Scriptname MMEDrinkTracker extends ReferenceAlias
 ; ALCH forms for Player and NPC. Native form identity avoids unreliable inventory
 ; polling. Player and NPC branches converge only on reusable effect helpers.
 
+Event OnPlayerFastTravelEnd(Float travelHours)
+    MMEFastTravelProduction.Arrived(travelHours)
+EndEvent
+
 String SettingsFile = "/MMEAlerts/Settings"
 
 ; The core dialogue INFO cues the player in an unvoiced game. SkyrimNet can hold that

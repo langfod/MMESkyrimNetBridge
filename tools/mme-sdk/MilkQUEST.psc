@@ -89,3 +89,9 @@ EndFunction
 
 ; Original MME property used by the bounded custom-animation audio adapter.
 Sound Property MilkSound Auto
+
+Float Property LastTimeMilked Auto
+Int Property MilkPoll Auto
+
+String Function akActorSex(Actor akActor)
+EndFunction

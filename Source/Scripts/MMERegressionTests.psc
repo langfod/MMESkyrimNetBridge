@@ -19,8 +19,9 @@ String Function RunAll() Global
         patronFailures = 1
         MMELog.MasterDiagnostic("[MME Regression] patron legacy menu call failed")
     EndIf
-    Int failed = patronFailures + sounds[1] + drink[1] + rescue[1] + soreness[1] + mimic[1] + targets[1]
-    Int total = 1 + sounds[0] + drink[0] + rescue[0] + soreness[0] + mimic[0] + targets[0]
+    Int[] travel = MMEFastTravelProductionTests.Run()
+    Int failed = travel[1] + patronFailures + sounds[1] + drink[1] + rescue[1] + soreness[1] + mimic[1] + targets[1]
+    Int total = travel[0] + 1 + sounds[0] + drink[0] + rescue[0] + soreness[0] + mimic[0] + targets[0]
     String result = "Regression tests: " + (total - failed) + " passed, " + failed + " failed."
     MMELog.MasterDiagnostic("[MME Regression] " + result)
     Return result

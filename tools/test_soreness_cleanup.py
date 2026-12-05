@@ -35,10 +35,11 @@ class Cleanup(unittest.TestCase):
         storage = Namespace(GetIntValue=lambda _, key, default: self.memory.get(key, default), GetStringValue=lambda _, key, default: self.memory.get(key, default),
                             UnsetStringValue=lambda _, key: self.memory.pop(key, None))
         self.wait = lambda: None
-        self.ns = dict(Utility=Namespace(Wait=lambda seconds: self.wait(), CreateIntArray=lambda count: [0]*count), NiOverride=ni, StorageUtil=storage, SKSE=Namespace(GetPluginVersion=lambda _: 1))
+        self.ns = dict(StringUtil=Namespace(Find=lambda s, part: s.find(part), Substring=lambda s, offset: s[offset:]), Utility=Namespace(Wait=lambda seconds: self.wait(), CreateIntArray=lambda count: [0]*count), NiOverride=ni, StorageUtil=storage, SKSE=Namespace(GetPluginVersion=lambda _: 1))
         source = re.sub(r'(?m)^(\s*)MMELog\.[^\n]+',r'\1pass', SOURCE)
         source = source.replace('"Body [ovl" + i', '"Body [ovl" + str(i)')
-        for name, args in [('OwnsVisual','stored,live,texture'),('CleanupStillCurrent','startingRevision,currentRevision,loaded'),('ClearVisual','maid,female,texture'),('ReadCleanup','maid,female,texture,count,phase'),('ApplyVisual','maid,tier')]:
+        source = source.replace(' + radius + ', ' + str(radius) + ')
+        for name, args in [('RadiusTexture','radius'),('SorenessPath','path,texture'),('OwnsVisual','stored,live,texture'),('CleanupStillCurrent','startingRevision,currentRevision,loaded'),('ClearVisual','maid,female,texture'),('ReadCleanup','maid,female,texture,count,phase'),('ApplyVisual','maid,tier')]:
             exec(translate(name, args, source), self.ns)
 
     def test_readback_retries_if_live_skin_is_still_red(self):
@@ -48,6 +49,12 @@ class Cleanup(unittest.TestCase):
         self.assertTrue(self.ns['ApplyVisual'](self.maid, 1))
         self.assertEqual(self.visible[SLOT], DEFAULT)
         self.assertFalse(self.memory)
+
+    def test_previous_radius_clears_from_same_slot(self):
+        self.fail = False
+        self.store[SLOT] = self.visible[SLOT] = r'MMEExtensions\soreness25.dds'
+        self.assertTrue(self.ns['ApplyVisual'](self.maid, 1))
+        self.assertEqual(self.visible[SLOT], DEFAULT)
 
     def test_reclaimed_slot_is_left_alone(self):
         self.store[SLOT] = self.visible[SLOT] = 'other.dds'

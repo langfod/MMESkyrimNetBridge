@@ -158,6 +158,7 @@ if ($LASTEXITCODE) { throw 'NPC movement playback regressions failed' }
 $scriptNames += "MMEShoutBreastfeedingBridge"
 $scriptNames += "MMEBreastfeedingShoutEffect"
 $scriptNames += @("MMEGroupShoutController", "MMEBreastfeedingSession", "MMEActorPreparation")
+$scriptNames += "MMEFastTravelProduction", "MMEFastTravelProductionTests"
 $scriptNames += "MMEOriginalSettings"
 $scriptNames += "MMELocalization"
 $scriptNames += "MMEMilkingSource"
@@ -630,7 +631,9 @@ Copy-Item -LiteralPath (Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MME
 
 $sorenessTextures = Join-Path $stageDir "textures/MMEExtensions"
 New-Item -ItemType Directory -Force -Path $sorenessTextures | Out-Null
-Copy-Item -LiteralPath (Join-Path $projectRoot "textures/MMEExtensions/soreness.dds") -Destination $sorenessTextures
+foreach ($mask in "soreness.dds","soreness25.dds","soreness50.dds","soreness75.dds") {
+    Copy-Item -LiteralPath (Join-Path $projectRoot "textures/MMEExtensions/$mask") -Destination $sorenessTextures
+}
 foreach ($configName in @("MimicAlerts.json", "SorenessNotifications.json", "SkyrimNet.json", "DungeonTraps.json", "DungeonTrapStories.json", "FlavorNotifications.json", "Thoughts.json", "MilkCravings.json", "ArousalEffects.json", "BreastBounceNotifications.json", "Injection.json", "TentacleEffectNarration.json", "DwemerEffectNotifications.json", "DwemerEffectNarration.json", "DwemerSuitNarration.json", "DwemerAttachmentNarration.json", "ArmorCheckReminders.json", "NonMilkmaidDrinkNotifications.json", "ForcedMilkMaidConversion.json", "CustomArmorRegistry.json", "DwemerArmorStories.json", "ArmorIntroductionStories.json", "TimedArmorRegistry.json", "TimedArmorNotifications.json", "ShoutBreastfeedingNotifications.json")) {
     $configPath = Join-Path $projectRoot "SKSE\Plugins\StorageUtilData\MMEAlerts\$configName"
     if (!(Test-Path -LiteralPath $configPath)) {

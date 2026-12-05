@@ -50,11 +50,131 @@ Bool Function CanRetireVisual(Bool recovered, Bool cleanupVerified) Global
     Return recovered && cleanupVerified
 EndFunction
 
-Bool Function OwnsVisual(String stored, String live, String texture) Global
-    If stored == texture
+Float Function LengthForTier(Int tier) Global
+    If tier <= 1
+        Return 0.0
+    ElseIf tier >= 4
+        Return 1.0
+    EndIf
+    Return (tier - 1) / 3.0
+EndFunction
+
+Bool Function ApplyLength(Actor maid, Int tier) Global
+    If maid == None || !maid.Is3DLoaded()
+        Return False
+    EndIf
+    Bool scaling = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessNippleLength", 0) == 1 && Enabled()
+    Float target = 0.0
+    If scaling
+        target = LengthForTier(tier)
+    EndIf
+    If SKSE.GetPluginVersion("skee") < 0 && SKSE.GetPluginVersion("skee64") < 0
+        Return target == 0.0
+    EndIf
+    String owner = "MMEExtensions.Soreness"
+    Float previous = NiOverride.GetBodyMorph(maid, "NippleLength", owner)
+    If previous == target
         Return True
     EndIf
-    Return (stored == "" || stored == "actors\\character\\overlays\\default.dds") && (live == texture || live == "textures\\" + texture)
+    If target == 0.0
+        NiOverride.ClearBodyMorph(maid, "NippleLength", owner)
+    Else
+        NiOverride.SetBodyMorph(maid, "NippleLength", owner, target)
+    EndIf
+    NiOverride.UpdateModelWeight(maid)
+    Float confirmed = NiOverride.GetBodyMorph(maid, "NippleLength", owner)
+    If Math.Abs(confirmed - target) > 0.0001
+        If !StorageUtil.HasIntValue(maid, "MME.Soreness.LengthMismatch")
+            StorageUtil.SetIntValue(maid, "MME.Soreness.LengthMismatch", 1)
+            MMELog.Alarm("[MME Soreness] Nipple length update failed for " + maid.GetDisplayName() + ". Requested " + target + ", RaceMenu reported " + confirmed)
+        EndIf
+        Return False
+    EndIf
+    StorageUtil.UnsetIntValue(maid, "MME.Soreness.LengthMismatch")
+    MMELog.MasterDiagnostic("[MME Soreness] " + maid.GetDisplayName() + ": level " + tier + ", length scaling enabled=" + scaling + ". MME length changed from " + Math.Floor(previous * 100 + 0.5) + "% to " + Math.Floor(target * 100 + 0.5) + "%. RaceMenu confirmed " + Math.Floor(confirmed * 100 + 0.5) + "%.")
+    Return True
+EndFunction
+
+Function RefreshLength() Global
+    Int i = StorageUtil.FormListCount(None, "MME.Soreness.Tracked")
+    While i > 0
+        i -= 1
+        Actor maid = StorageUtil.FormListGet(None, "MME.Soreness.Tracked", i) as Actor
+        If maid != None && maid.Is3DLoaded()
+            Int tier = 1
+            If MMEExtensionsAPI.IsMilkMaid(maid)
+                tier = Level(maid)
+            EndIf
+            ApplyLength(maid, tier)
+        EndIf
+    EndWhile
+EndFunction
+
+Bool Function SetLengthEnabled(Bool enabledValue) Global
+    String settings = "/MMEAlerts/Settings"
+    Int previous = JsonUtil.GetIntValue(settings, "sorenessNippleLength", 0)
+    JsonUtil.SetIntValue(settings, "sorenessNippleLength", enabledValue as Int)
+    If !JsonUtil.Save(settings, False)
+        JsonUtil.SetIntValue(settings, "sorenessNippleLength", previous)
+        WarnOnce("length setting", None, "Could not save nipple length setting.")
+        Return False
+    EndIf
+    MMELog.MasterDiagnostic("[MME Soreness] Nipple length scaling enabled=" + enabledValue)
+    RefreshLength()
+    Return True
+EndFunction
+
+Bool Function SetRadius(Int radius) Global
+    String settings = "/MMEAlerts/Settings"
+    Int previous = JsonUtil.GetIntValue(settings, "sorenessRadius", 100)
+    If radius != 25 && radius != 50 && radius != 75 && radius != 100
+        Return False
+    EndIf
+    If previous == radius
+        Return True
+    EndIf
+    JsonUtil.SetIntValue(settings, "sorenessRadius", radius)
+    If !JsonUtil.Save(settings, False)
+        JsonUtil.SetIntValue(settings, "sorenessRadius", previous)
+        WarnOnce("radius save", None, "Could not save the selected soreness radius.")
+        Return False
+    EndIf
+    MMELog.MasterDiagnostic("[MME Soreness] Radius accepted. " + previous + "% to " + radius + "%.")
+    If Enabled()
+        Int i = StorageUtil.FormListCount(None, "MME.Soreness.Tracked")
+        While i > 0
+            i -= 1
+            Actor maid = StorageUtil.FormListGet(None, "MME.Soreness.Tracked", i) as Actor
+            If maid != None && maid.Is3DLoaded() && MMEExtensionsAPI.IsMilkMaid(maid)
+                Int tier = Level(maid)
+                If tier > 1
+                    ApplyVisual(maid, tier)
+                EndIf
+            EndIf
+        EndWhile
+    EndIf
+    Return True
+EndFunction
+
+String Function RadiusTexture(Int radius) Global
+    If radius == 25 || radius == 50 || radius == 75
+        Return "MMEExtensions\\soreness" + radius + ".dds"
+    EndIf
+    Return "MMEExtensions\\soreness.dds"
+EndFunction
+
+Bool Function SorenessPath(String path, String texture) Global
+    Return path == texture || path == RadiusTexture(100) || path == RadiusTexture(75) || path == RadiusTexture(50) || path == RadiusTexture(25)
+EndFunction
+
+Bool Function OwnsVisual(String stored, String live, String texture) Global
+    If SorenessPath(stored, texture)
+        Return True
+    EndIf
+    If StringUtil.Find(live, "textures\\") == 0
+        live = StringUtil.Substring(live, 9)
+    EndIf
+    Return (stored == "" || stored == "actors\\character\\overlays\\default.dds") && SorenessPath(live, texture)
 EndFunction
 
 Bool Function CleanupStillCurrent(Int startingRevision, Int currentRevision, Bool loaded) Global
@@ -159,6 +279,8 @@ Bool Function ApplyVisual(Actor maid, Int tier) Global
     If opacity <= 0
         Return ClearVisual(maid, female, texture)
     EndIf
+    Int radius = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessRadius", 100)
+    texture = RadiusTexture(radius)
     String slot = ""
     String spare = ""
     Int i = NiOverride.GetNumBodyOverlays()
@@ -182,11 +304,28 @@ Bool Function ApplyVisual(Actor maid, Int tier) Global
         If !NiOverride.HasOverlays(maid)
             NiOverride.AddOverlays(maid)
         EndIf
+    EndIf
+    String prior = NiOverride.GetNodeOverrideString(maid, female, slot, 9, 0)
+    If prior != texture
+        StorageUtil.AdjustIntValue(maid, "MME.Soreness.Revision", 1)
         NiOverride.AddNodeOverrideString(maid, female, slot, 9, 0, texture, True)
     EndIf
     StorageUtil.SetStringValue(maid, "MME.Soreness.Slot", slot)
     NiOverride.AddNodeOverrideFloat(maid, female, slot, 8, -1, opacity / 100.0, True)
     NiOverride.ApplyNodeOverrides(maid)
+    If prior != texture
+        String visible = NiOverride.GetNodePropertyString(maid, False, slot, 9, 0)
+        If visible != texture && visible != "textures\\" + texture
+            Utility.WaitMenuMode(0.25)
+            visible = NiOverride.GetNodePropertyString(maid, False, slot, 9, 0)
+        EndIf
+        If visible == texture || visible == "textures\\" + texture
+            MMELog.MasterDiagnostic("[MME Soreness] Radius applied to " + maid.GetDisplayName() + ". Radius " + radius + "%, redness " + opacity + "%, slot " + slot)
+        Else
+            MMELog.MasterDiagnostic("[MME Soreness] Radius readback pending for " + maid.GetDisplayName() + ". Requested " + texture + ", visible " + visible)
+            Return False
+        EndIf
+    EndIf
     Return True
 EndFunction
 
@@ -232,7 +371,8 @@ EndFunction
 Bool Function Observe(Actor maid, Int tier) Global
     Int previous = StorageUtil.GetIntValue(maid, "MME.Soreness.Seen", 1)
     StorageUtil.SetIntValue(maid, "MME.Soreness.Seen", tier)
-    Bool verified = ApplyVisual(maid, tier)
+    Bool lengthVerified = ApplyLength(maid, tier)
+    Bool verified = ApplyVisual(maid, tier) && lengthVerified
     If previous != tier
         MMEActorPromptState.Refresh(maid)
     EndIf

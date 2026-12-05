@@ -8,6 +8,23 @@ EndFunction
 
 Int[] Function RunSuite() Global
     Int[] result = new Int[2]
+    Int level = 1
+    While level <= 4
+        result[0] = result[0] + 1
+        result[1] = result[1] + Check("nipple length by soreness level", Math.Floor(MMENippleSoreness.LengthForTier(level) * 100 + 0.5), Math.Floor((level - 1) * 100.0 / 3.0 + 0.5))
+        level += 1
+    EndWhile
+    Int radius = 25
+    While radius <= 100
+        String expected = "MMEExtensions\\soreness" + radius + ".dds"
+        If radius == 100
+            expected = "MMEExtensions\\soreness.dds"
+        EndIf
+        result[0] = result[0] + 2
+        result[1] = result[1] + Check("radius texture", (MMENippleSoreness.RadiusTexture(radius) == expected) as Int, 1)
+        result[1] = result[1] + Check("prior radius slot", MMENippleSoreness.OwnsVisual(expected, expected, MMENippleSoreness.RadiusTexture(50)) as Int, 1)
+        radius += 25
+    EndWhile
     result[0] = result[0] + 1
     result[1] = result[1] + Check("new milking invalidates cleanup", MMENippleSoreness.CleanupStillCurrent(4, 5, True) as Int, 0)
     result[0] = result[0] + 1
