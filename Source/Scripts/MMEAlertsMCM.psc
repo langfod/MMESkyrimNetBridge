@@ -6749,7 +6749,7 @@ State FastTravelMilk
     Event OnMenuOpenST()
         SetMenuDialogOptions(TravelModes())
         SetMenuDialogStartIndex(MMEFastTravelProduction.Mode())
-        SetMenuDialogDefaultIndex(1)
+        SetMenuDialogDefaultIndex(2)
     EndEvent
     Event OnMenuAcceptST(Int index)
         If index >= 0 && index <= 2

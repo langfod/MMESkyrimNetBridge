@@ -2,7 +2,10 @@ Scriptname MMEFastTravelProductionTests Hidden
 
 Int[] Function Run() Global
     Int[] result = new Int[2]
-    result[0] = 6
+    result[0] = 7
+    If MMEFastTravelProduction.ResolveMode(-1, -1) != 2
+        result[1] = result[1] + 1
+    EndIf
     If MMEFastTravelProduction.HourBoundary(8.9) != 8
         result[1] = result[1] + 1
     EndIf

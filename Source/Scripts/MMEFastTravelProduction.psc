@@ -4,12 +4,15 @@ Int Function ResolveMode(Int value, Int legacy) Global
     If value >= 0 && value <= 2
         Return value
     EndIf
+    If legacy == -1
+        Return 2
+    EndIf
     Return (legacy == 1) as Int
 EndFunction
 
 Int Function Mode() Global
     String settings = "/MMEAlerts/Settings"
-    Return ResolveMode(JsonUtil.GetIntValue(settings, "fastTravelMilkMode", -1), JsonUtil.GetIntValue(settings, "skipFastTravelMilk", 1))
+    Return ResolveMode(JsonUtil.GetIntValue(settings, "fastTravelMilkMode", -1), JsonUtil.GetIntValue(settings, "skipFastTravelMilk", -1))
 EndFunction
 
 Bool Function Enabled() Global
