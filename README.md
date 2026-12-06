@@ -1,6 +1,6 @@
 🥛 Milk Mod Economy EXTENSIONS
 
-Release status: 1.8.2 beta\
+Release status: 1.8.2\
 Main requirement: Milk Mod Economy (and its requirements)
 
 📥 Download:\
