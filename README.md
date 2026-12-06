@@ -68,6 +68,7 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 - **(NEW)** Offer a thirsty patron a drink through the **Hey there!** dialogue option.
 - **(NEW)** Dwemer and tentacle armor attachments milk you automatically!
 - **(NEW)** Automatic milking occurs roughly 2 hours after reaching 100% capacity.
+- **(NEW)** Milk Maids can automatically milk themselves after a long fast travel trip. Who can stand all that bouncing?
 
 ### 💰 How to Sell Milk
 
@@ -145,7 +146,11 @@ See [Full Requirements & Recommended Setup](https://github.com/s709gaming/MMESky
 ### 🌶️ Nipple Soreness
 
 - The more often Milk Maids are milked or breastfeed, the redder and sorer their nipples get. Luckily, they heal quickly. It's the good kind of sore!
+- **Nipple Hardness:** Repeated milking and breastfeeding make nipples firmer. Always ready!
+- **Adjustable Redness:** Shrink the area affected by soreness redness. Nobody has a mouth *that* big!
 - **AI Roleplay:** AI Milk Maids notice their newfound soreness and may mention it in dialogue.
+
+> Find the nipple settings in the **Body** section of the MCM.
 
 ## 📦 Trapped Treasure Chests
 
