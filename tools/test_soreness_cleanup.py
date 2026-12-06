@@ -33,7 +33,7 @@ class Cleanup(unittest.TestCase):
                        RemoveNodeOverride=remove)
         self.maid = Namespace(Is3DLoaded=lambda: True, GetLeveledActorBase=lambda: Namespace(GetSex=lambda: 1))
         storage = Namespace(GetIntValue=lambda _, key, default: self.memory.get(key, default), GetStringValue=lambda _, key, default: self.memory.get(key, default),
-                            UnsetStringValue=lambda _, key: self.memory.pop(key, None))
+                            UnsetFloatValue=lambda _, key: self.memory.pop(key, None), UnsetStringValue=lambda _, key: self.memory.pop(key, None))
         self.wait = lambda: None
         self.ns = dict(StringUtil=Namespace(Find=lambda s, part: s.find(part), Substring=lambda s, offset: s[offset:]), Utility=Namespace(Wait=lambda seconds: self.wait(), CreateIntArray=lambda count: [0]*count), NiOverride=ni, StorageUtil=storage, SKSE=Namespace(GetPluginVersion=lambda _: 1))
         source = re.sub(r'(?m)^(\s*)MMELog\.[^\n]+',r'\1pass', SOURCE)
@@ -41,6 +41,22 @@ class Cleanup(unittest.TestCase):
         source = source.replace(' + radius + ', ' + str(radius) + ')
         for name, args in [('RadiusTexture','radius'),('SorenessPath','path,texture'),('OwnsVisual','stored,live,texture'),('CleanupStillCurrent','startingRevision,currentRevision,loaded'),('ClearVisual','maid,female,texture'),('ReadCleanup','maid,female,texture,count,phase'),('ApplyVisual','maid,tier')]:
             exec(translate(name, args, source), self.ns)
+
+    def test_live_overlay_requires_node_texture_and_opacity(self):
+        alpha = 0.75
+        has_node = False
+        self.ns.update(NetImmerse=Namespace(HasNode=lambda *_: has_node), Math=Namespace(Abs=abs))
+        self.ns['NiOverride'].GetNodePropertyFloat = lambda *_: alpha
+        exec(translate('VisualMatches', 'maid,slot,texture,expectedAlpha', SOURCE), self.ns)
+        matches = self.ns['VisualMatches']
+        self.assertFalse(matches(self.maid, SLOT, TEXTURE, 0.75))
+        has_node = True
+        self.assertTrue(matches(self.maid, SLOT, TEXTURE, 0.75))
+        alpha = 0.0
+        self.assertFalse(matches(self.maid, SLOT, TEXTURE, 0.75))
+        alpha = 0.75
+        self.visible[SLOT] = DEFAULT
+        self.assertFalse(matches(self.maid, SLOT, TEXTURE, 0.75))
 
     def test_readback_retries_if_live_skin_is_still_red(self):
         self.assertFalse(self.ns['ApplyVisual'](self.maid, 1))

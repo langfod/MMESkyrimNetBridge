@@ -106,6 +106,7 @@ Bool Function ProcessNearbyActors(Actor[] scannedActors) Global
     Int generation = StorageUtil.GetIntValue(None, "MMEExtensions.ArousalEffects.Generation", 1)
     Int crossingCount = 0
     Int baselineCount = 0
+    Int eligibleCount = 0
     Int readableCount = 0
     Int queuedCount = 0
     Actor selectedActor = None
@@ -115,6 +116,7 @@ Bool Function ProcessNearbyActors(Actor[] scannedActors) Global
     While index < scannedActors.Length
         Actor candidate = scannedActors[index]
         If IsValidCandidate(candidate)
+            eligibleCount += 1
             Int arousal = MMEArousalBridge.GetCurrentArousal(candidate)
             If arousal >= 0 && StorageUtil.GetIntValue(candidate, "MMEExtensions.Tentacle.SuppressCrossing", 0) == 1
                 StorageUtil.SetIntValue(candidate, "MMEExtensions.ArousalEffects.Tier", DetermineTier(arousal, thresholds))
@@ -184,6 +186,9 @@ Bool Function ProcessNearbyActors(Actor[] scannedActors) Global
         index += 1
     EndWhile
 
+    If eligibleCount == 0
+        Return False
+    EndIf
     If readableCount <= 0
         AlarmOnce("MMEExtensions.ArousalEffects.Alarm.NoReadableActors", "[MME Extensions Arousal Effects] FAILURE: no valid nearby actor returned a readable arousal value")
         Return False

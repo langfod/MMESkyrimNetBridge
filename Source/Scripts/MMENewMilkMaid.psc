@@ -184,6 +184,7 @@ Function HandleBreastfeedingCompleted(Actor milkSource, Actor candidate, String 
         StorageUtil.SetFloatValue(candidate, "MMEExtensions.NPCDrink.SuppressTime", Utility.GetCurrentRealTime())
         StorageUtil.SetIntValue(candidate, "MMEExtensions.NPCDrink.SuppressForm", lactacid.GetFormID())
     EndIf
+    Int previousDeclines = StorageUtil.GetIntValue(candidate, "MME.Lactacid.Declines", 0)
     candidate.EquipItem(lactacid, False, True)
     Utility.Wait(0.5)
 
@@ -203,11 +204,15 @@ Function HandleBreastfeedingCompleted(Actor milkSource, Actor candidate, String 
     TraceStep("native effect started")
     TraceStep("assigning slot")
     Int assignmentAttempt = 0
-    While assignmentAttempt < 60 && !MMEArmorScript.IsMMEMilkMaid(candidate, milkController)
+    While assignmentAttempt < 60 && !MMEArmorScript.IsMMEMilkMaid(candidate, milkController) && StorageUtil.GetIntValue(candidate, "MME.Lactacid.Declines", 0) == previousDeclines
         Utility.Wait(0.25)
         assignmentAttempt += 1
     EndWhile
     If !MMEArmorScript.IsMMEMilkMaid(candidate, milkController)
+        If StorageUtil.GetIntValue(candidate, "MME.Lactacid.Declines", 0) != previousDeclines
+            Report(diagnostic, "conversion declined by player")
+            Return
+        EndIf
         TraceStep("assignment failed", True)
         If sexLabRoute
             TraceSexLabStop(14, "native MME effect did not assign a Milk Maid slot", True)
@@ -336,6 +341,7 @@ Function MakeTargetNewMilkMaid(Actor candidate) Global
     EndIf
 
     MMELog.Diagnostic("[MME Extensions Create Milk Maid] Skyrim.Net action committed | target=" + GetActorIdentity(candidate))
+    Int previousDeclines = StorageUtil.GetIntValue(candidate, "MME.Lactacid.Declines", 0)
     HandleBreastfeedingCompleted(Game.GetPlayer(), candidate, "CreateMilkMaidAction", False)
 
     Bool assigned = MMEArmorScript.IsMMEMilkMaid(candidate, milkController)
@@ -354,6 +360,8 @@ Function MakeTargetNewMilkMaid(Actor candidate) Global
         Else
             FailAction(candidate, "MME did not initialize Lactacid; its partial conversion was rolled back.", True)
         EndIf
+    ElseIf StorageUtil.GetIntValue(candidate, "MME.Lactacid.Declines", 0) != previousDeclines
+        MMELog.Diagnostic("[MME Extensions Create Milk Maid] declined | target=" + GetActorIdentity(candidate))
     Else
         FailAction(candidate, "MME did not assign a Milk Maid slot. Its capacity may be too low or its registry may be full. Check the Papyrus log.", True)
     EndIf

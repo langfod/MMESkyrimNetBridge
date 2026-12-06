@@ -298,6 +298,7 @@ Bool Function ApplyVisual(Actor maid, Int tier) Global
         opacity = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessOpacity" + tier, (tier - 1) * 25)
     EndIf
     If opacity <= 0
+        StorageUtil.UnsetFloatValue(maid, "MME.Soreness.NodeRefresh")
         Return ClearVisual(maid, female, texture)
     EndIf
     Int radius = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessRadius", 100)
@@ -334,20 +335,42 @@ Bool Function ApplyVisual(Actor maid, Int tier) Global
     StorageUtil.SetStringValue(maid, "MME.Soreness.Slot", slot)
     NiOverride.AddNodeOverrideFloat(maid, female, slot, 8, -1, opacity / 100.0, True)
     NiOverride.ApplyNodeOverrides(maid)
-    If prior != texture
-        String visible = NiOverride.GetNodePropertyString(maid, False, slot, 9, 0)
-        If visible != texture && visible != "textures\\" + texture
-            Utility.WaitMenuMode(0.25)
-            visible = NiOverride.GetNodePropertyString(maid, False, slot, 9, 0)
+    Float expectedAlpha = opacity / 100.0
+    String refreshKey = "MME.Soreness.NodeRefresh"
+    If !VisualMatches(maid, slot, texture, expectedAlpha)
+        ; The player's HasOverlays flag is always true, even with no body nodes.
+        ; Throttle rebuilds, including after reloading into a new real-time session.
+        Float now = Utility.GetCurrentRealTime()
+        Float previous = StorageUtil.GetFloatValue(maid, refreshKey, -1.0)
+        If !NetImmerse.HasNode(maid, slot, False) && !maid.IsOnMount() && RefreshDue(now, previous)
+            StorageUtil.SetFloatValue(maid, refreshKey, now)
+            MMELog.MasterDiagnostic("[MME Soreness] requesting body node refresh | actor=" + maid + " | slot=" + slot)
+            maid.QueueNiNodeUpdate()
         EndIf
-        If visible == texture || visible == "textures\\" + texture
-            MMELog.MasterDiagnostic("[MME Soreness] Radius applied to " + maid.GetDisplayName() + ". Radius " + radius + "%, redness " + opacity + "%, slot " + slot)
-        Else
-            MMELog.MasterDiagnostic("[MME Soreness] Radius readback pending for " + maid.GetDisplayName() + ". Requested " + texture + ", visible " + visible)
+        Utility.WaitMenuMode(0.25)
+        If !maid.Is3DLoaded() || !VisualMatches(maid, slot, texture, expectedAlpha)
+            MMELog.MasterDiagnostic("[MME Soreness] Overlay pending | actor=" + maid + " | slot=" + slot + " | requested=" + texture)
             Return False
         EndIf
     EndIf
+    StorageUtil.UnsetFloatValue(maid, refreshKey)
+    If prior != texture
+        MMELog.MasterDiagnostic("[MME Soreness] Radius applied to " + maid.GetDisplayName() + ". Radius " + radius + "%, redness " + opacity + "%, slot " + slot)
+    EndIf
     Return True
+EndFunction
+
+Bool Function RefreshDue(Float now, Float previous) Global
+    Return previous < 0.0 || now < previous || now - previous >= 30.0
+EndFunction
+
+Bool Function VisualMatches(Actor maid, String slot, String texture, Float expectedAlpha) Global
+    If !NetImmerse.HasNode(maid, slot, False)
+        Return False
+    EndIf
+    String visible = NiOverride.GetNodePropertyString(maid, False, slot, 9, 0)
+    Float alpha = NiOverride.GetNodePropertyFloat(maid, False, slot, 8, -1)
+    Return (visible == texture || visible == "textures\\" + texture) && Math.Abs(alpha - expectedAlpha) <= 0.005
 EndFunction
 
 Bool Function Enabled() Global

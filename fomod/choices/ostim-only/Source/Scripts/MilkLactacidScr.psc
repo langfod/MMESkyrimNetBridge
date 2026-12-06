@@ -53,6 +53,9 @@ Event OnEffectStart( Actor akTarget, Actor akCaster )
 			if akTarget == MilkQ.PlayerREF || count < MilkQ.Milklvl0fix()
 				if akTarget != PlayerREF
 					ButtonPressed = (MilkQ.MakeMilkMaid).Show()
+                    If ButtonPressed != 0
+                        StorageUtil.AdjustIntValue(akTarget, "MME.Lactacid.Declines", 1)
+                    EndIf
 				EndIf
 				
 				if akTarget == PlayerREF || ButtonPressed == 0
@@ -67,6 +70,29 @@ Event OnEffectStart( Actor akTarget, Actor akCaster )
 				EndIf
 			EndIf
 			
+            If MilkQ.MilkMaid.Find(akTarget) < 0
+                MMELog.MasterDiagnostic("[MME Lactacid] reaction skipped | actor=" + akTarget + " | conversion not assigned")
+                Return
+            EndIf
+            String owner = "LactacidReaction"
+            Int request = 0
+            If akTarget != PlayerREF && akTarget.GetSitState() != 0
+                request = MMEActorPreparation.BeginSocial(akTarget, owner)
+                Int ready = 0
+                Int polls = 0
+                While request > 0 && ready == 0 && polls < 32
+                    Utility.Wait(0.25)
+                    ready = MMEActorPreparation.GetReadiness(akTarget, owner, request)
+                    polls += 1
+                EndWhile
+                MMELog.MasterDiagnostic("[MME Lactacid] stand for reaction | actor=" + akTarget + " | request=" + request + " | ready=" + ready + " | sit=" + akTarget.GetSitState())
+                If ready != 1
+                    If request > 0
+                        MMEActorPreparation.Release(akTarget, owner, "stand failed")
+                    EndIf
+                    Return
+                EndIf
+            EndIf
 			If (MMEFrameworkBackend.IsValidActor(akTarget))
 				If !(akTarget.GetSitState() <= 3 && akTarget.GetSitState() > 0)
 					if (akTarget == PlayerREF)
@@ -82,6 +108,7 @@ Event OnEffectStart( Actor akTarget, Actor akCaster )
 					endif
 					
 					Debug.SendAnimationEvent(akTarget,"ZaZAPCHorFd")
+                    MMELog.MasterDiagnostic("[MME Lactacid] reaction dispatched | actor=" + akTarget + " | event=ZaZAPCHorFd | sit=" + akTarget.GetSitState())
 					akTarget.Setunconscious(true)
 					
 					MMEExtPlayVoiceSafe(MilkQ, akTarget)
@@ -109,6 +136,9 @@ Event OnEffectStart( Actor akTarget, Actor akCaster )
 					endif
 				endif
 			endif
+            If request > 0
+                MMEActorPreparation.Release(akTarget, owner)
+            EndIf
 		endif
 	endif
 EndEvent

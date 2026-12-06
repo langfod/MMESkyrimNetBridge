@@ -1607,7 +1607,7 @@ Function MilkingCycle(Actor akActor, int i, int Mode, int MilkingType, objectref
 	elseif mode == 4 || StopMilking
 		;do nothing
 	elseif MilkCnt < 1
-		Debug.Notification(akActor.GetLeveledActorBase().GetName() + MMELocalization.Text(" have no milk!"))
+		Debug.Notification(akActor.GetLeveledActorBase().GetName() + MMELocalization.Text(" has no milk!"))
 		akActor.RemoveSpell( BeingMilkedPassive )
 		return
 	else
