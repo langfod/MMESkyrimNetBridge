@@ -103,6 +103,10 @@ EndFunction
 
 ; Local token survives the original MME stack/save. Stop is not completion.
 Function Complete(Actor target, Int sessionId, Int bottles, Int boobgasms, Int cumCount) Global
+    Finish(target, sessionId, bottles, boobgasms, cumCount, -1.0)
+EndFunction
+
+Function Finish(Actor target, Int sessionId, Int bottles, Int boobgasms, Int cumCount, Float journeyDay) Global
     If sessionId <= 0
         Return
     EndIf
@@ -142,12 +146,20 @@ Function Complete(Actor target, Int sessionId, Int bottles, Int boobgasms, Int c
     StorageUtil.SetIntValue(target, "MME.Source.LastBottles", bottles)
     StorageUtil.SetFloatValue(target, "MME.Source.LastDelta", beforeMilk - afterMilk)
     StorageUtil.SetFloatValue(target, "MME.Source.LastAfter", afterMilk)
-    StorageUtil.SetFloatValue(target, "MME.Source.LastFinishedDays", Utility.GetCurrentGameTime())
+    Float finishedDay = journeyDay
+    If finishedDay < 0
+        finishedDay = Utility.GetCurrentGameTime()
+    EndIf
+    StorageUtil.SetFloatValue(target, "MME.Source.LastFinishedDays", finishedDay)
     StorageUtil.SetFormValue(target, "MME.Source.LastEquipment", StorageUtil.GetFormValue(target, "MME.Source.Equipment"))
     StorageUtil.SetIntValue(target, "MME.Source.LastSession", sessionId)
     ClearActive(target)
     Trace("COMPLETE | actor=" + target + " | session=" + sessionId + " | method=" + MethodName(method) + " | bottles=" + bottles + " | milkRemoved=" + removed + " | before=" + beforeMilk + " | after=" + afterMilk)
-    MMENippleSoreness.RecordMilk(target, sessionId)
+    If journeyDay >= 0
+        MMENippleSoreness.JourneyCompletion(target, journeyDay)
+    Else
+        MMENippleSoreness.RecordMilk(target, sessionId)
+    EndIf
     MMEPostMilking.RecordCompletion(target, sessionId, method, afterMilk, beforeMilk - afterMilk, removed)
 EndFunction
 

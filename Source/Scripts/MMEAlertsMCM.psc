@@ -6741,7 +6741,7 @@ String[] Function TravelModes()
     String[] names = new String[3]
     names[0] = MMELocalization.Text("Produce normally")
     names[1] = MMELocalization.Text("Pause production")
-    names[2] = MMELocalization.Text("Self-milk on arrival")
+    names[2] = MMELocalization.Text("Self-milk during travel")
     Return names
 EndFunction
 
@@ -6769,7 +6769,7 @@ State FastTravelMilk
         EndIf
     EndEvent
     Event OnHighlightST()
-        SetInfoText(MMELocalization.Text("Pause milk gain, produce normally, or let nearby milkmaids milk themselves after the journey. Waiting and sleeping use normal production."))
+        SetInfoText(MMELocalization.Text("Pause milk gain, produce normally, or collect milk during the journey. On arrival you get one notification and, if enabled, one moan. Waiting and sleeping use normal production."))
     EndEvent
 EndState
 

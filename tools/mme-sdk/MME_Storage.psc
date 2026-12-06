@@ -32,3 +32,18 @@ Function changeMilkCurrent(Actor akActor, Float Delta, Bool enforceMaxValue) Glo
 EndFunction
 Function setMilkCurrent(Actor akActor, Float Value, Bool enforceMaxValue) Global
 EndFunction
+
+Function updateMilkMaximum(Actor akActor) Global
+EndFunction
+Float Function getPainCurrent(Actor akActor) Global
+    Return 0
+EndFunction
+Float Function getPainMaximum(Actor akActor) Global
+    Return 0
+EndFunction
+Bool Function setPainCurrent(Actor akActor, Float value) Global
+    Return False
+EndFunction
+Float Function getBreastNodeScale(Actor akActor) Global
+    Return 0
+EndFunction

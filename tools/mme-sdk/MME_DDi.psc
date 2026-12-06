@@ -12,3 +12,10 @@ EndFunction
 Bool Function IsMilkingBlocked_Yoke(Actor akActor)
     Return False
 EndFunction
+
+Bool Function IsMilkingBlocked_Bra(Actor akActor)
+    Return False
+EndFunction
+Bool Function IsWearingDDMilker(Actor akActor)
+    Return False
+EndFunction

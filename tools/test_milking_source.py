@@ -32,7 +32,7 @@ class Tracking(unittest.TestCase):
                  'Utility':NS(GetCurrentGameTime=lambda:123.0),
                  'Quest':NS(GetQuest=lambda name:NS(BeingMilkedPassive='passive')),
                  'MMEDwemerArmor':NS(IsSequenceActive=lambda actor:actor in self.dwemer),
-                 'MMENippleSoreness':NS(RecordMilk=lambda *args:self.soreness.append(args)),
+                 'MMENippleSoreness':NS(JourneyCompletion=lambda *args:self.soreness.append(args), RecordMilk=lambda *args:self.soreness.append(args)),
                  'MMEPostMilking':NS(RecordCompletion=lambda *args:self.completions.append(args)),
                  'Noop':lambda:None,'Alarm':lambda *a:self.alarms.append(a)}
         # Diagnostics are separately checked below; don't emulate Papyrus string casts.
@@ -40,12 +40,22 @@ class Tracking(unittest.TestCase):
         source=re.sub(r'(?m)^(\s*)Alarm\(.*$',r'\1Alarm(None,"test","test")',source)
         functions={'Enabled':'','MethodName':'method','ResolveMethod':'target,mode','ClearActive':'target',
                    'Begin':'target,mode,equipment','Complete':'target,sessionId,bottles,boobgasms,cumCount',
+                   'Finish':'target,sessionId,bottles,boobgasms,cumCount,journeyDay',
                    'IsMilking':'target','GetCurrentSession':'target','GetCurrentMethod':'target','GetLastMethod':'target','GetLastSession':'target',
                    'WasMilkRemoved':'target','GetLastNetMilkRemoved':'target','GetLastFinishedDays':'target'}
         for name,args in functions.items():exec(translate(name,args,source),self.ns)
     def actor(self,milk=10,child=False):
         actor=Actor(child);self.store.SetFloatValue(actor,'MME.MilkMaid.Level',1)
         self.store.SetFloatValue(actor,'MME.MilkMaid.MilkCount',milk);return actor
+    def test_journey_records_once_at_journey_time(self):
+        actor = self.actor()
+        session = self.ns['Begin'](actor, 4, None)
+        self.store.SetFloatValue(actor, 'MME.MilkMaid.MilkCount', 0.5)
+        for _ in range(2):
+            self.ns['Finish'](actor, session, 9, 0, 0, 122.75)
+        self.assertEqual([(actor, 122.75)], self.soreness)
+        self.assertEqual(1, len(self.completions))
+        self.assertEqual(122.75, self.ns['GetLastFinishedDays'](actor))
     def test_all_modes_generic_and_dwemer(self):
         a=self.actor()
         for mode,expected in [(0,2),(1,1),(2,3),(3,4),(4,0)]:

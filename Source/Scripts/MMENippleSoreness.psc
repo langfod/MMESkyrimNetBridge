@@ -31,6 +31,27 @@ Int Function Level(Actor giver) Global
     Return Recovered(raw, (Utility.GetCurrentGameTime() - since) * 24, JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessRecoveryHours", 1))
 EndFunction
 
+Function JourneyCompletion(Actor giver, Float day) Global
+    If !Enabled()
+        Return
+    EndIf
+    Int interval = JsonUtil.GetIntValue("/MMEAlerts/Settings", "sorenessRecoveryHours", 1)
+    Float since = StorageUtil.GetFloatValue(giver, "MME.Soreness.Since", day)
+    If since > day
+        day = since
+    EndIf
+    Int prior = Recovered(StorageUtil.GetIntValue(giver, "MME.Soreness.Level", 1), (day - since) * 24, interval)
+    StorageUtil.AdjustIntValue(giver, "MME.Soreness.Revision", 1)
+    StorageUtil.SetIntValue(giver, "MME.Soreness.Level", AfterCompletion(prior))
+    StorageUtil.SetFloatValue(giver, "MME.Soreness.Since", day)
+    StorageUtil.FormListAdd(None, "MME.Soreness.Tracked", giver, False)
+    Int tier = Level(giver)
+    StorageUtil.SetIntValue(giver, "MME.Soreness.Seen", tier)
+    ApplyLength(giver, tier)
+    ApplyVisual(giver, tier)
+    MMEActorPromptState.Refresh(giver)
+EndFunction
+
 Function Complete(Actor giver, String origin) Global
     If giver == None || giver.IsChild() || !MMEExtensionsAPI.IsMilkMaid(giver) || !MMEMilkingSource.Enabled() || JsonUtil.GetIntValue("/MMEAlerts/Settings", "enableNippleSoreness", 1) == 0
         Return

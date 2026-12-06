@@ -95,3 +95,9 @@ Int Property MilkPoll Auto
 
 String Function akActorSex(Actor akActor)
 EndFunction
+
+Int Property MilkLvlCap Auto
+Bool Property Plugin_DDI Auto
+MME_SlSD Property SLSD Auto
+Bool Property PainSystem Auto
+Bool Property PainKills Auto
