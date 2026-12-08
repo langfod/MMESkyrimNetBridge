@@ -44,10 +44,10 @@ namespace MME::DwemerAttachments {
         auto& usable = state.usable;
         constexpr std::uint32_t signature = 0x44454D4D;  // MMED; plugin-specific SKSE serialization signature
         void Alarm(const std::string& text) {
-            if (failures.insert(text).second) SKSE::log::error("[MME Item Attachments] {}", text);
+            if (failures.insert(text).second) SPDLOG_ERROR("[MME Item Attachments] {}", text);
         }
         void Trace(bool enabled, const std::string& text) {
-            if (enabled) SKSE::log::info("[MME Item Attachments] {}", text);
+            if (enabled) SPDLOG_INFO("[MME Item Attachments] {}", text);
         }
         // The engine caches temper text inside displayName. Compare only the custom-name
         // prefix, so tempering doesn't look like a player rename or duplicate '(Fine)'.

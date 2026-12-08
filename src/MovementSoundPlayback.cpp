@@ -38,7 +38,7 @@ namespace MME::MovementPlayback
                 if (!input) throw std::runtime_error("MovementSounds.json missing");
                 entries = ParseCatalog(nlohmann::json::parse(input));
             } catch (const std::exception& error) {
-                SKSE::log::error("[MME Movement Catalog] FAILURE: {}; using six legacy sounds", error.what());
+                SPDLOG_ERROR("[MME Movement Catalog] FAILURE: {}; using six legacy sounds", error.what());
                 entries = {{1,"slow_slaps","Slow slaps","MMEAlert.esp",0x8D4}, {2,"fast_slaps","Fast slaps","MMEAlert.esp",0x8D6},
                     {3,"slow_flops","Slow flops","MMEAlert.esp",0x8D8}, {4,"fast_flops","Fast flops","MMEAlert.esp",0x8C5},
                     {5,"faster_slaps","Faster slaps","MMEAlert.esp",0x9E3}, {6,"faster_flops","Faster flops","MMEAlert.esp",0x9E5}};
@@ -48,7 +48,7 @@ namespace MME::MovementPlayback
             for (auto& entry : entries) {
                 auto* sound = handler ? handler->LookupForm<RE::TESSound>(entry.form, entry.plugin) : nullptr;
                 if (!sound || !sound->descriptor)
-                    SKSE::log::error("[MME Movement Catalog] missing sound | id={} | {}:{:06X}", entry.id, entry.plugin, entry.form);
+                    SPDLOG_ERROR("[MME Movement Catalog] missing sound | id={} | {}:{:06X}", entry.id, entry.plugin, entry.form);
                 values.push_back({std::move(entry), sound});
             }
         }
@@ -76,7 +76,7 @@ namespace MME::MovementPlayback
         void Trace(RE::FormID id, const Slot& slot, std::string_view action)
         {
             if (!slot.trace) return;
-            SKSE::log::info("[MME Movement Native] actor={:08X} | {} | instance={}", id, action, slot.sound.soundID);
+            SPDLOG_INFO("[MME Movement Native] actor={:08X} | {} | instance={}", id, action, slot.sound.soundID);
             if (auto* source = SKSE::GetModCallbackEventSource()) {
                 const SKSE::ModCallbackEvent event{ "MMEExtensions_MovementAudioTrace",
                     std::string(action) + " | actor=" + std::to_string(id), 0.0F, nullptr };
@@ -85,7 +85,7 @@ namespace MME::MovementPlayback
         }
         void Alarm(RE::FormID id, std::string_view reason)
         {
-            SKSE::log::error("[MME Movement Native] actor={:08X} | {}", id, reason);
+            SPDLOG_ERROR("[MME Movement Native] actor={:08X} | {}", id, reason);
             if (auto* source = SKSE::GetModCallbackEventSource()) {
                 const SKSE::ModCallbackEvent event{ "MMEExtensions_MovementAudioAlarm",
                     std::string(reason) + " | actor=" + std::to_string(id), 0.0F, nullptr };
@@ -286,7 +286,7 @@ namespace MME::MovementPlayback
         LoadCatalog();
         static auto* sink = new Footsteps;
         if (auto* source = RE::BGSFootstepManager::GetSingleton()) source->AddEventSink(sink);
-        else SKSE::log::error("[MME Movement Native] footstep event source unavailable");
+        else SPDLOG_ERROR("[MME Movement Native] footstep event source unavailable");
         std::thread(Worker).detach();
     }
     void Configure(RE::StaticFunctionTag*, RE::Actor* actor, std::vector<std::int32_t> choices,

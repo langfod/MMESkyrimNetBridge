@@ -798,7 +798,7 @@ class ServiceTests(unittest.TestCase):
         self.assertIn('MMEExtensions_MilkmaidCreated', docs)
 
     def test_dungeon_boss_chests_use_forced_animated_api_once(self):
-        native = (ROOT / 'src/Plugin.cpp').read_text()
+        native = '\n'.join(path.read_text() for path in sorted((ROOT / 'src').glob('*.cpp')))
         controller = (ROOT / 'Source/Scripts/MMEAlertsController.psc').read_text()
         chest = (ROOT / 'Source/Scripts/MMEDungeonChestConversion.psc').read_text()
         conversion = (ROOT / 'Source/Scripts/MMENewMilkMaid.psc').read_text()
@@ -818,7 +818,7 @@ class ServiceTests(unittest.TestCase):
         self.assertIn('dungeonChestMilkMaidChance", 100', mcm)
 
     def test_regular_chests_and_forced_feedback_are_separate_and_configurable(self):
-        native = (ROOT / 'src/Plugin.cpp').read_text()
+        native = '\n'.join(path.read_text() for path in sorted((ROOT / 'src').glob('*.cpp')))
         chest = (ROOT / 'Source/Scripts/MMEDungeonChestConversion.psc').read_text()
         new_maid = (ROOT / 'Source/Scripts/MMENewMilkMaid.psc').read_text()
         controller = (ROOT / 'Source/Scripts/MMEAlertsController.psc').read_text()

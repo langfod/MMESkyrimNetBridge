@@ -108,7 +108,7 @@ class EstrusTests(unittest.TestCase):
                                 ('compiledSHA256', 'Scripts/MilkQUEST.pex')]:
                 digest = hashlib.sha256((CHOICE / pair['backend'] / suffix).read_bytes()).hexdigest()
                 self.assertEqual(digest, pair[key].lower())
-        for file in ['src/Plugin.cpp', 'Source/Scripts/MMEExtensionsNative.psc',
+        for file in ['src/' + path.name for path in sorted((ROOT / 'src').glob('*.cpp'))] + ['Source/Scripts/MMEExtensionsNative.psc',
                      'build-package.ps1', 'tools/Build-OStimOnly.ps1']:
             text = (ROOT / file).read_text()
             self.assertNotIn('MMEEstrusUnified', text)

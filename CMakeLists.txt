@@ -34,7 +34,25 @@ add_commonlibsse_plugin(
     VERSION ${PROJECT_VERSION}
     USE_ADDRESS_LIBRARY
     MINIMUM_SKSE_VERSION "2.0.1.04"
-    SOURCES src/ActorPreparation.cpp src/MilkFullnessState.cpp src/MilkIdleConditions.cpp src/OARConditionAPI.cpp src/MovementSoundPlayback.cpp src/Plugin.cpp src/NarrationStore.cpp src/LockProtection.cpp src/DwemerAttachmentRegistry.cpp
+    SOURCES
+    src/ActorPreparation.cpp
+    src/MilkFullnessState.cpp
+    src/MilkIdleConditions.cpp
+    src/OARConditionAPI.cpp
+    src/MovementSoundPlayback.cpp
+    src/Plugin.cpp
+    src/NarrationStore.cpp
+    src/LockProtection.cpp
+    src/DwemerAttachmentRegistry.cpp
+    src/ActorNatives.cpp
+    src/ActorPromptRefresh.cpp
+    src/ArousalNatives.cpp
+    src/DungeonChestEvents.cpp
+    src/FormNatives.cpp
+    src/LifecycleEvents.cpp
+    src/LocalizationNatives.cpp
+    src/MaidBodyMorphs.cpp
+    src/SocialVenues.cpp
 )
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)

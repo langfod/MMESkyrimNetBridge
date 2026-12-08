@@ -2,10 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "dependencies": [
     "commonlibsse-ng",
-    "nlohmann-json",
-    "directxtk",
-    "fmt",
     "oar-api",
-    "spdlog"
+    "nlohmann-json",
+    {
+      "name": "spdlog",
+      "default-features": false,
+      "features": ["wchar"]
+    }
   ]
 }

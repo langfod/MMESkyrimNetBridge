@@ -13,7 +13,8 @@
 param(
     [ValidateSet("papyrus", "release-msvc")]
     [string]$Preset = "release-msvc",
-    [string]$DeployDir = ""
+    [string]$DeployDir = "",
+    [switch]$fresh
 )
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -40,6 +41,7 @@ if ($Preset -eq "release-msvc" -and -not $env:VCPKG_ROOT) {
 
 $configureArgs = @("--preset", $Preset)
 if ($DeployDir) { $configureArgs += "-DDEPLOY_DIR=$DeployDir" }
+if ($fresh) { $configureArgs += "--fresh" }
 cmake @configureArgs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 cmake --build --preset $Preset

@@ -75,7 +75,7 @@ namespace MME::LockProtection {
                 }
                 it->second.result = ok ? 1 : -1;
                 if (ok) failedOwners.erase(owner);
-                else if (failedOwners.insert(owner).second) SKSE::log::error("[MME Lock Protection] operation={} actor={:08X} armor={:08X}: loaded framework keyword missing, armor/actor unresolved, or keyword mutation failed", armorID ? "acquire" : "release", owner, armorID);
+                else if (failedOwners.insert(owner).second) SPDLOG_ERROR("[MME Lock Protection] operation={} actor={:08X} armor={:08X}: loaded framework keyword missing, armor/actor unresolved, or keyword mutation failed", armorID ? "acquire" : "release", owner, armorID);
             });
             return token;
         }
@@ -100,7 +100,7 @@ namespace MME::LockProtection {
         SKSE::GetTaskInterface()->AddTask([session]() {
             std::scoped_lock taskLock(mutex);
             if (generation != session) return;
-            if (!state.Reset(access)) SKSE::log::error("[MME Lock Protection] session cleanup failed: owned keyword removal failed");
+            if (!state.Reset(access)) SPDLOG_ERROR("[MME Lock Protection] session cleanup failed: owned keyword removal failed");
         });
     }
 

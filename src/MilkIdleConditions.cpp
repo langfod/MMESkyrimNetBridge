@@ -26,7 +26,7 @@ namespace MME::Fullness
         const auto full = OAR_API::Conditions::AddCustomCondition<MilkIdleCondition<true>>();
         const auto half = OAR_API::Conditions::AddCustomCondition<MilkIdleCondition<false>>();
         if (full != OAR_API::Conditions::APIResult::OK || half != OAR_API::Conditions::APIResult::OK)
-            SKSE::log::error("[MME Fullness] optional OAR condition registration failed | full={} half={}", static_cast<int>(full), static_cast<int>(half));
-        else SKSE::log::info("[MME Fullness] OAR fullness idle conditions registered");
+            SPDLOG_ERROR("[MME Fullness] optional OAR condition registration failed | full={} half={}", static_cast<int>(full), static_cast<int>(half));
+        else SPDLOG_INFO("[MME Fullness] OAR fullness idle conditions registered");
     }
 }
