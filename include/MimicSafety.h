@@ -10,7 +10,7 @@ namespace MME::MimicSafety {
 inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool developer, bool tracing, bool worm = false, bool starter = false, std::string* rejection = nullptr) {
     auto rejected = [&](const char* reason) {
         if (rejection) *rejection = reason;
-        if (tracing && chest) SKSE::log::info("[MME Chest Safety] safety skip | chest={:08X} | reason={}", chest->GetFormID(), reason);
+        if (tracing && chest) SPDLOG_INFO("[MME Chest Safety] safety skip | chest={:08X} | reason={}", chest->GetFormID(), reason);
         return false;
     };
     if (!chest || chest->IsDeleted() || (!starter && chest->GetOwner())) return rejected("missing, deleted or owned reference");
@@ -42,7 +42,7 @@ inline bool Check(RE::StaticFunctionTag*, RE::TESObjectREFR* chest, bool develop
                 const char* name = type ? type->GetName() : nullptr;
                 // Native base bindings are created even for an otherwise unscripted chest.
                 if (name && (_stricmp(name, "ObjectReference") == 0 || _stricmp(name, "Form") == 0)) continue;
-                if (tracing) SKSE::log::info("[MME Mimic Placement] attached script | chest={:08X} | class={}", chest->GetFormID(), name ? name : "unresolved");
+                if (tracing) SPDLOG_INFO("[MME Mimic Placement] attached script | chest={:08X} | class={}", chest->GetFormID(), name ? name : "unresolved");
                 return rejected("custom attached script");
             }
         }

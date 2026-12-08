@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "oar-api",
+  "version": "3.2.1",
+  "port-version": 0,
+  "description": "Open Animation Replacer's public condition API sources (src/API), unmodified, for plugins that add custom OAR conditions. Consumers compile the installed .cpp files themselves against CommonLibSSE.",
+  "homepage": "https://github.com/ersh1/OpenAnimationReplacer",
+  "license": "GPL-3.0-only WITH LicenseRef-Modding-Exception",
+  "supports": "windows & x64"
+}

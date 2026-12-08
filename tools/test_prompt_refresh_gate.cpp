@@ -1,4 +1,4 @@
-#include "../include/PromptRefreshGate.h"
+#include "PromptRefreshGate.h"
 #include <cassert>
 #include <thread>
 #include <vector>

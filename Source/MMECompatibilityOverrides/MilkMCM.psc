@@ -5,6 +5,7 @@ MilkQUEST Property MilkQ Auto
 
 int Settings_WeightUpScale_T
 int Debug_MM_RemoveMaid_OID
+int Debug_MM_MaidLimit_OID
 
 ;note to self, max states per script is 128, use oids for spells
 ;note to self, max states reached, game will probably ctd if add more
@@ -117,8 +118,8 @@ event OnPageReset(string page)
 		self.RefreshStrings()
 		int i = 0
 		if MaidlistModeIndex == 0
-			Maidlist = new string[20]
-			MaidlistA = new Actor[20]
+			Maidlist = PapyrusUtil.StringArray(MilkQ.MilkMaid.Length)
+			MaidlistA = PapyrusUtil.ActorArray(MilkQ.MilkMaid.Length)
 			while i < MilkQ.MilkMaid.Length
 				if MilkQ.MilkMaid[i] != None
 					Maidlist[i] = MilkQ.MilkMaid[i].GetLeveledActorBase().GetName()
@@ -654,6 +655,7 @@ function Page_MilkMaidDebug()
 				AddEmptyOption()
 				Debug_MM_RemoveMaid_OID = AddToggleOption("$MME_MENU_PAGE_Debug_Milk_Maid_H1_S20", MaidRemove)
 			endif
+			Debug_MM_MaidLimit_OID = AddToggleOption(MMELocalization.Text("Increase Maid Limit"), MilkQ.MaidLimitIsExtended())
 		endif
 	
 	SetCursorPosition(1)
@@ -853,6 +855,8 @@ endfunction
 event OnOptionHighlight(int option)
 	if option == Settings_WeightUpScale_T
 		SetInfoText("$MME_MENU_PAGE_Settings_H1_S8_Higlight")
+	elseif option == Debug_MM_MaidLimit_OID
+		SetInfoText(MMELocalization.Text("Raises the maid array from 20 to 120 slots. Slots unlocked by mastery level are unchanged until max mastery, which then allows every slot. Turning it off is refused while a maid uses a slot above 20."))
 	endif
 endevent
 
@@ -879,6 +883,14 @@ event OnOptionSelect(int option)
 			MilkQ.MCMMaidReset(MaidlistModeIndex,MaidIndex)
 			SetToggleOptionValue(Debug_MM_RemoveMaid_OID, true)
 			MaidRemove = false
+	elseif option == Debug_MM_MaidLimit_OID
+		if MilkQ.MaidLimitIsExtended()
+			MilkQ.MaidLimitDecrease()
+		else
+			MilkQ.MaidLimitIncrease()
+		endif
+		SetToggleOptionValue(Debug_MM_MaidLimit_OID, MilkQ.MaidLimitIsExtended())
+		ForcePageReset()
 	elseif option == Debug_MM_SP_Spell_T
 		if !MaidlistA[MaidIndex].HasSpell( MilkQ.MilkForSprigganPassive )
 			MaidlistA[MaidIndex].AddSpell( MilkQ.MilkForSprigganPassive )
@@ -1972,8 +1984,8 @@ state MaidlistMode_Menu
 		MaidlistModeIndex = index
 		int i = 0
 		if MaidlistModeIndex == 0
-			Maidlist = new string[20]
-			MaidlistA = new Actor[20]
+			Maidlist = PapyrusUtil.StringArray(MilkQ.MilkMaid.Length)
+			MaidlistA = PapyrusUtil.ActorArray(MilkQ.MilkMaid.Length)
 			while i < MilkQ.MilkMaid.Length
 				if MilkQ.MilkMaid[i] != None
 					Maidlist[i] = MilkQ.MilkMaid[i].GetLeveledActorBase().GetName()

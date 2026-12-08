@@ -1,6 +1,6 @@
-#include "../include/Localization.h"
+#include "Localization.h"
 #include "NarrationStore.h"
-#include "../include/NarrationCatalog.h"
+#include "NarrationCatalog.h"
 
 #include <Windows.h>
 #include <bcrypt.h>

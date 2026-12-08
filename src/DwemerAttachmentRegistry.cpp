@@ -1,119 +1,166 @@
-#include <SKSE/SKSE.h>
-#include <RE/Skyrim.h>
+#include "DwemerAttachmentRegistry.h"
+
 #include <RE/N/NativeFunction.h>
 #include <RE/S/SendUIMessage.h>
-#include <nlohmann/json.hpp>
+#include <RE/Skyrim.h>
+#include <SKSE/SKSE.h>
+
 #include <map>
-#include <set>
 #include <mutex>
+#include <nlohmann/json.hpp>
+#include <set>
 #include <sstream>
-#include "../include/DwemerAttachmentRegistry.h"
-#include "../include/DwemerAttachmentState.h"
+
+#include "DwemerAttachmentState.h"
+
 
 namespace MME::DwemerAttachments {
-namespace {
-using ID=RE::FormID;
-struct View { ID armor=0; Key key; bool labelPending=false; bool unenchanted=false; };
-struct Request { ID actor,armor; int op,level; std::string expected,result; std::uint64_t generation; bool trace; int category; };
-std::recursive_mutex mutex;
-State state;
-auto& records=state.records;
-auto& nextSerial=state.nextSerial;
-std::map<ID,View> views;
-std::set<ID> refreshing;
-std::map<int,Request> requests;
-std::set<std::string> failures;
-std::uint64_t generation=0;
-int nextRequest=0;
-auto& usable=state.usable;
-constexpr std::uint32_t signature=0x44454D4D; // MMED; plugin-specific SKSE serialization signature
-void Alarm(const std::string& text) {
- if(failures.insert(text).second) SKSE::log::error("[MME Item Attachments] {}",text);
-}
-void Trace(bool enabled,const std::string& text) { if(enabled) SKSE::log::info("[MME Item Attachments] {}",text); }
-// The engine caches temper text inside displayName. Compare only the custom-name
-// prefix, so tempering doesn't look like a player rename or duplicate '(Fine)'.
-NameSnapshot ReadName(RE::ExtraDataList* list) {
- NameSnapshot snapshot;
- if(auto* text=list->GetByType<RE::ExtraTextDisplayData>()) {
-  snapshot.present=true;snapshot.kind=static_cast<int>(text->ownerInstance.underlying());
-  const auto* name=text->displayName.c_str();snapshot.text=name?name:"";snapshot.temper=text->temperFactor;snapshot.length=text->customNameLength;
-  if(snapshot.kind==-2) {snapshot.text=snapshot.text.substr(0,snapshot.length);snapshot.temper=1.0F;}
- }
- return snapshot;
-}
-bool ProtectedName(RE::ExtraDataList* list) {
- auto* local=list->GetByType<RE::ExtraTextDisplayData>();
- // Original dropped-reference and quest/alias names have another owner.
- if(list->GetExtraTextDisplayData()!=local)return true;
- return local && (local->ownerQuest || local->displayNameText ||
-  (local->ownerInstance.underlying()!=-1 && local->ownerInstance.underlying()!=-2));
-}
-void NameChanged(RE::Actor* wearer,RE::TESObjectARMO* armor) {
- if(auto* inventory=wearer->GetInventoryChanges())inventory->changed=true;
- wearer->AddChange(RE::TESObjectREFR::ChangeFlags::kInventory | RE::TESObjectREFR::ChangeFlags::kItemExtraData);
- RE::SendUIMessage::SendInventoryUpdateMessage(wearer,armor);
-}
-std::string Label(RE::Actor* wearer,RE::TESObjectARMO* armor,RE::ExtraDataList* list,Attachment& record,bool trace) {
- auto& label=record.label;const auto before=ReadName(list);const bool protectedName=ProtectedName(list);
- const auto context=" actor="+std::to_string(wearer->GetFormID())+" armor="+std::to_string(armor->GetFormID())+" serial="+std::to_string(record.serial);
- if(protectedName && label.examined)label.owns=false;
- const auto* baseName=armor->GetName();
- if(!label.Plan(before,protectedName,baseName?baseName:"",record.category)) {
-  const std::string reason=protectedName?"protected name":label.Matches(before)?"already labelled":"existing/player name preserved";
-  Trace(trace,"label skip"+context+" reason="+reason);return "ok|label skipped: "+reason;
- }
- list->SetOverrideName(label.applied.c_str());
- if(!label.Matches(ReadName(list))) {
-  // Do not roll back a valid gameplay attachment for a cosmetic failure.
-  label=LabelState{};Alarm("label apply readback failed"+context);return "error|label apply readback failed";
- }
- NameChanged(wearer,armor);Trace(trace,"label applied"+context);return "ok|label applied";
-}
-bool RestoreName(RE::Actor* wearer,RE::TESObjectARMO* armor,RE::ExtraDataList* list,const Attachment& record,bool trace) {
- const auto& label=record.label;
- const auto context=" actor="+std::to_string(wearer->GetFormID())+" armor="+std::to_string(armor->GetFormID())+" serial="+std::to_string(record.serial);
- if(ProtectedName(list) || !label.Matches(ReadName(list))) {Trace(trace,"label removal preserves external/unowned name"+context);return true;}
- if(label.previous.present) {
-  auto* text=list->GetByType<RE::ExtraTextDisplayData>();
-  text->displayName=label.previous.text;text->ownerInstance=static_cast<RE::ExtraTextDisplayData::DisplayDataType>(label.previous.kind);
-  text->temperFactor=label.previous.temper;text->customNameLength=label.previous.length;
- } else if(!list->RemoveByType(RE::ExtraDataType::kTextDisplayData)) {
-  Alarm("label restore removal failed"+context);return false;
- }
- NameChanged(wearer,armor);Trace(trace,"label restored"+context);return true;
-}
-// Only called on the game thread. Never retain inventory pointers across tasks.
-View Inspect(RE::Actor* actor,bool assign,RE::ExtraDataList** selectedOut=nullptr) {
- if(selectedOut)*selectedOut=nullptr;
- if(!actor || actor->IsDeleted()) return {};
- auto* armor=actor->GetWornArmor(RE::BIPED_MODEL::BipedObjectSlot::kBody);
- if(!armor) return {};
- auto* inv=actor->GetInventoryChanges();
- if(!inv || !inv->entryList) return {};
- RE::ExtraDataList* selected=nullptr;bool questItem=false;
- for(auto* entry:*inv->entryList) {
-  if(!entry || entry->object!=armor || !entry->extraLists) continue;
-  questItem=questItem || entry->IsQuestObject();
-  for(auto* list:*entry->extraLists) if(list && list->HasType<RE::ExtraWorn>()) {
-   if(selected) return {}; selected=list;
-  }
- }
- if(!selected || selected->GetCount()!=1) return {}; // never modify an ambiguous stack
- if(selectedOut)*selectedOut=selected;
- auto* unique=selected->GetByType<RE::ExtraUniqueID>();
- if(!unique && assign) {
-  for(std::uint32_t n=0;n<65535;++n) {
-   const auto uid=inv->GetNextUniqueID();
-   if(!uid || records.contains(Key{actor->GetFormID(),armor->GetFormID(),uid})) continue;
-   unique=new RE::ExtraUniqueID(actor->GetFormID(),uid);
-   selected->Add(unique);
-   inv->changed=true;
-   actor->AddChange(RE::TESObjectREFR::ChangeFlags::kInventory | RE::TESObjectREFR::ChangeFlags::kItemExtraData);
-   break;
-  }
- }
- View view; view.armor=armor->GetFormID();
+    namespace {
+        using ID = RE::FormID;
+        struct View {
+            ID armor = 0;
+            Key key;
+            bool labelPending = false;
+            bool unenchanted = false;
+        };
+        struct Request {
+            ID actor, armor;
+            int op, level;
+            std::string expected, result;
+            std::uint64_t generation;
+            bool trace;
+            int category;
+        };
+        std::recursive_mutex mutex;
+        State state;
+        auto& records = state.records;
+        auto& nextSerial = state.nextSerial;
+        std::map<ID, View> views;
+        std::set<ID> refreshing;
+        std::map<int, Request> requests;
+        std::set<std::string> failures;
+        std::uint64_t generation = 0;
+        int nextRequest = 0;
+        auto& usable = state.usable;
+        constexpr std::uint32_t signature = 0x44454D4D;  // MMED; plugin-specific SKSE serialization signature
+        void Alarm(const std::string& text) {
+            if (failures.insert(text).second) SPDLOG_ERROR("[MME Item Attachments] {}", text);
+        }
+        void Trace(bool enabled, const std::string& text) {
+            if (enabled) SPDLOG_INFO("[MME Item Attachments] {}", text);
+        }
+        // The engine caches temper text inside displayName. Compare only the custom-name
+        // prefix, so tempering doesn't look like a player rename or duplicate '(Fine)'.
+        NameSnapshot ReadName(RE::ExtraDataList* list) {
+            NameSnapshot snapshot;
+            if (auto* text = list->GetByType<RE::ExtraTextDisplayData>()) {
+                snapshot.present = true;
+                snapshot.kind = static_cast<int>(text->ownerInstance.underlying());
+                const auto* name = text->displayName.c_str();
+                snapshot.text = name ? name : "";
+                snapshot.temper = text->temperFactor;
+                snapshot.length = text->customNameLength;
+                if (snapshot.kind == -2) {
+                    snapshot.text = snapshot.text.substr(0, snapshot.length);
+                    snapshot.temper = 1.0F;
+                }
+            }
+            return snapshot;
+        }
+        bool ProtectedName(RE::ExtraDataList* list) {
+            auto* local = list->GetByType<RE::ExtraTextDisplayData>();
+            // Original dropped-reference and quest/alias names have another owner.
+            if (list->GetExtraTextDisplayData() != local) return true;
+            return local && (local->ownerQuest || local->displayNameText ||
+                             (local->ownerInstance.underlying() != -1 && local->ownerInstance.underlying() != -2));
+        }
+        void NameChanged(RE::Actor* wearer, RE::TESObjectARMO* armor) {
+            if (auto* inventory = wearer->GetInventoryChanges()) inventory->changed = true;
+            wearer->AddChange(RE::TESObjectREFR::ChangeFlags::kInventory | RE::TESObjectREFR::ChangeFlags::kItemExtraData);
+            RE::SendUIMessage::SendInventoryUpdateMessage(wearer, armor);
+        }
+        std::string Label(RE::Actor* wearer, RE::TESObjectARMO* armor, RE::ExtraDataList* list, Attachment& record, bool trace) {
+            auto& label = record.label;
+            const auto before = ReadName(list);
+            const bool protectedName = ProtectedName(list);
+            const auto context = " actor=" + std::to_string(wearer->GetFormID()) + " armor=" + std::to_string(armor->GetFormID()) +
+                                 " serial=" + std::to_string(record.serial);
+            if (protectedName && label.examined) label.owns = false;
+            const auto* baseName = armor->GetName();
+            if (!label.Plan(before, protectedName, baseName ? baseName : "", record.category)) {
+                const std::string reason = protectedName           ? "protected name"
+                                           : label.Matches(before) ? "already labelled"
+                                                                   : "existing/player name preserved";
+                Trace(trace, "label skip" + context + " reason=" + reason);
+                return "ok|label skipped: " + reason;
+            }
+            list->SetOverrideName(label.applied.c_str());
+            if (!label.Matches(ReadName(list))) {
+                // Do not roll back a valid gameplay attachment for a cosmetic failure.
+                label = LabelState{};
+                Alarm("label apply readback failed" + context);
+                return "error|label apply readback failed";
+            }
+            NameChanged(wearer, armor);
+            Trace(trace, "label applied" + context);
+            return "ok|label applied";
+        }
+        bool RestoreName(RE::Actor* wearer, RE::TESObjectARMO* armor, RE::ExtraDataList* list, const Attachment& record, bool trace) {
+            const auto& label = record.label;
+            const auto context = " actor=" + std::to_string(wearer->GetFormID()) + " armor=" + std::to_string(armor->GetFormID()) +
+                                 " serial=" + std::to_string(record.serial);
+            if (ProtectedName(list) || !label.Matches(ReadName(list))) {
+                Trace(trace, "label removal preserves external/unowned name" + context);
+                return true;
+            }
+            if (label.previous.present) {
+                auto* text = list->GetByType<RE::ExtraTextDisplayData>();
+                text->displayName = label.previous.text;
+                text->ownerInstance = static_cast<RE::ExtraTextDisplayData::DisplayDataType>(label.previous.kind);
+                text->temperFactor = label.previous.temper;
+                text->customNameLength = label.previous.length;
+            } else if (!list->RemoveByType(RE::ExtraDataType::kTextDisplayData)) {
+                Alarm("label restore removal failed" + context);
+                return false;
+            }
+            NameChanged(wearer, armor);
+            Trace(trace, "label restored" + context);
+            return true;
+        }
+        // Only called on the game thread. Never retain inventory pointers across tasks.
+        View Inspect(RE::Actor* actor, bool assign, RE::ExtraDataList** selectedOut = nullptr) {
+            if (selectedOut) *selectedOut = nullptr;
+            if (!actor || actor->IsDeleted()) return {};
+            auto* armor = actor->GetWornArmor(RE::BIPED_MODEL::BipedObjectSlot::kBody);
+            if (!armor) return {};
+            auto* inv = actor->GetInventoryChanges();
+            if (!inv || !inv->entryList) return {};
+            RE::ExtraDataList* selected = nullptr;
+            bool questItem = false;
+            for (auto* entry : *inv->entryList) {
+                if (!entry || entry->object != armor || !entry->extraLists) continue;
+                questItem = questItem || entry->IsQuestObject();
+                for (auto* list : *entry->extraLists)
+                    if (list && list->HasType<RE::ExtraWorn>()) {
+                        if (selected) return {};
+                        selected = list;
+                    }
+            }
+            if (!selected || selected->GetCount() != 1) return {};  // never modify an ambiguous stack
+            if (selectedOut) *selectedOut = selected;
+            auto* unique = selected->GetByType<RE::ExtraUniqueID>();
+            if (!unique && assign) {
+                for (std::uint32_t n = 0; n < 65535; ++n) {
+                    const auto uid = inv->GetNextUniqueID();
+                    if (!uid || records.contains(Key{actor->GetFormID(), armor->GetFormID(), uid})) continue;
+                    unique = new RE::ExtraUniqueID(actor->GetFormID(), uid);
+                    selected->Add(unique);
+                    inv->changed = true;
+                    actor->AddChange(RE::TESObjectREFR::ChangeFlags::kInventory | RE::TESObjectREFR::ChangeFlags::kItemExtraData);
+                    break;
+                }
+            }
+            View view; view.armor=armor->GetFormID();
  view.unenchanted=!questItem && !armor->formEnchanting && !selected->HasType<RE::ExtraEnchantment>() && !selected->HasType<RE::ExtraCannotWear>() && !ProtectedName(selected);
  if(unique) view.key={unique->baseID,armor->GetFormID(),unique->uniqueID};
  if(const auto r=records.find(view.key);r!=records.end()) {

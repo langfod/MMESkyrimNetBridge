@@ -1,14 +1,15 @@
 #pragma once
-#include "NarrationStore.h"
-#include "../include/LoreEditorDefaults.h"
 #include <SKSE/SKSE.h>
+
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <thread>
-#include <atomic>
 
-namespace MME::NarrationEditor
-{
+#include "LoreEditorDefaults.h"
+#include "NarrationStore.h"
+
+namespace MME::NarrationEditor {
     inline Narration::Store& GetStore()
     {
         static Narration::Store store([] {

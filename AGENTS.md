@@ -38,6 +38,7 @@
   - Skyrim.Net, SexLab/P+, OStim, DD, Elsie LaVache, JUGS and supported armor mods.
 - **Overrides:** Use only when necessary. Isolate by target or FOMOD option.
 - **Ownership:** Prefer focused scripts and reusable APIs.
+- **Lines of Code:** Keep changes localized and minimal. Try to keep files under 600 lines when possible.
 
 ## Diagnostics
 

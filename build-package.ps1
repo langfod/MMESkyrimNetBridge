@@ -576,7 +576,7 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\Tentacle-Four-Tier-Implemen
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Shout-Breastfeeding.md') -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/Actor-Preparation-API.md') -Destination $packageDocs
 New-Item -ItemType Directory -Force (Join-Path $packageDocs 'licenses') | Out-Null
-Copy-Item -LiteralPath (Join-Path $projectRoot "extern/oar-api") -Destination (Join-Path $packageDocs "licenses/OAR-API") -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot "build/vcpkg_installed/skyrim-x64-windows-release/share/oar-api") -Destination (Join-Path $packageDocs "licenses/OAR-API") -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs/Milk-Fullness-API.md") -Destination $packageDocs
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\licenses\nlohmann-json.txt') -Destination (Join-Path $packageDocs 'licenses')
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\OStim-Only-Compatibility.md") -Destination $packageDocs

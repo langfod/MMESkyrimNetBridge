@@ -3050,13 +3050,68 @@ Function DLCcheck()
 EndFunction
 
 int Function Milklvl0fix()
-	int milklvl = ((StorageUtil.GetFloatValue(none,"MME.Progression.Level") + 1) / 2) as int
+	float masteryLevel = StorageUtil.GetFloatValue(none,"MME.Progression.Level")
+	If masteryLevel >= 40
+		; Max mastery: no progression limit, only the MilkMaid array size (20 by default, larger after MaidLimitIncrease)
+		return MilkMaid.Length
+	EndIf
+	int milklvl = ((masteryLevel + 1) / 2) as int
 	;Debug.notification(milklvl) 		;0.5 => int 0
 	If milklvl < 1
 		return 1
 	Else
 		return milklvl
 	EndIf
+EndFunction
+
+; Extended MilkMaid array size. The original MME size is MaidLimitDefault() (the quest property's 20 slots).
+int Function MaidLimitDefault()
+	return 20
+EndFunction
+
+int Function MaidLimitExtended()
+	return 120
+EndFunction
+
+bool Function MaidLimitIsExtended()
+	return MilkMaid.Length > MaidLimitDefault()
+EndFunction
+
+; Resizes MilkMaid, keeping every maid at its current index. Shrinking is refused while any
+; maid occupies a slot that would be cut off. Slot 0 stays reserved for the player.
+bool Function SetMaidLimit(int newLimit)
+	newLimit = PapyrusUtil.ClampInt(newLimit, MaidLimitDefault(), 128)
+	int oldLimit = MilkMaid.Length
+	MMELog.MasterDiagnostic("[MME Extensions MME Compatibility] maid limit change requested | from=" + oldLimit + " | to=" + newLimit)
+	if newLimit == oldLimit
+		return true
+	endif
+	if newLimit < oldLimit
+		int i = oldLimit - 1
+		while i >= newLimit
+			if MilkMaid[i] != None
+				MMELog.MasterDiagnostic("[MME Extensions MME Compatibility] maid limit decrease skipped; slot occupied | slot=" + i + " | actor=" + MilkMaid[i])
+				Debug.Notification(MMELocalization.Text("Cannot lower the maid limit while a maid uses a higher slot"))
+				return false
+			endif
+			i -= 1
+		endwhile
+	endif
+	MilkMaid = PapyrusUtil.ResizeActorArray(MilkMaid, newLimit)
+	if MilkMaid.Length != newLimit
+		MMELog.Alarm("[MME Extensions MME Compatibility] maid limit resize failed | from=" + oldLimit + " | wanted=" + newLimit + " | actual=" + MilkMaid.Length)
+		return false
+	endif
+	MMELog.MasterDiagnostic("[MME Extensions MME Compatibility] maid limit changed | from=" + oldLimit + " | to=" + newLimit)
+	return true
+EndFunction
+
+bool Function MaidLimitIncrease()
+	return SetMaidLimit(MaidLimitExtended())
+EndFunction
+
+bool Function MaidLimitDecrease()
+	return SetMaidLimit(MaidLimitDefault())
 EndFunction
 
 string Function ReduceFloat(String ReduceFloat)
@@ -3486,7 +3541,7 @@ Function MaidReset()
 		i += 1
 	endWhile
 	
-	MilkMaid = new Actor[20]
+	MilkMaid = PapyrusUtil.ActorArray(MilkMaid.Length)	; keep the current (possibly extended) size
 	StorageUtil.FormListClear(none,"MME.MilkMaid.List")
 EndFunction
 

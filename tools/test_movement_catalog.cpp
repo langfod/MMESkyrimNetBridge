@@ -1,4 +1,4 @@
-#include "../include/MovementSoundCatalog.h"
+#include "MovementSoundCatalog.h"
 #include <cassert>
 #include <fstream>
 #include <iostream>

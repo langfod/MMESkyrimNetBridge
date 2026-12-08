@@ -7,40 +7,54 @@
   },
   "configurePresets": [
     {
-      "name": "release-msvc",
-      "displayName": "MME Extensions - Release (MSVC)",
+      "name": "base",
+      "hidden": true,
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/native-release",
-      "toolchainFile": "${sourceDir}/extern/vcpkg/scripts/buildsystems/vcpkg.cmake",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/install/${presetName}",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "warnings": {
+        "dev": false
+      },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "VCPKG_TARGET_TRIPLET": "x64-windows-static-md"
+        "CMAKE_CXX_COMPILER": "cl.exe",
+
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_TARGET_TRIPLET": "skyrim-x64-windows-release",
+        "VCPKG_HOST_TRIPLET": "skyrim-x64-windows-release",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed",
+        "VCPKG_INSTALL_OPTIONS": "--no-print-usage",
+        "VCPKG_VERBOSE": "OFF",
+
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS /utf-8",
+        "CMAKE_CXX_FLAGS": "/permissive- /Zc:preprocessor /W4 /utf-8",
+        "CMAKE_C_FLAGS_DEBUG": "/DWIN32_LEAN_AND_MEAN /DNOMINMAX /DUNICODE /D_UNICODE",
+        "CMAKE_CXX_FLAGS_DEBUG": "/DWIN32_LEAN_AND_MEAN /DNOMINMAX /DUNICODE /D_UNICODE",
+        "CMAKE_C_FLAGS_RELEASE": "/DWIN32_LEAN_AND_MEAN /DNOMINMAX /DUNICODE /D_UNICODE",
+        "CMAKE_CXX_FLAGS_RELEASE": "/DWIN32_LEAN_AND_MEAN /DNOMINMAX /DUNICODE /D_UNICODE",
+
+        "CMAKE_CXX_STANDARD": "23",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_CXX_EXTENSIONS": "OFF"
       }
     },
     {
-      "name": "vr-release-msvc",
-      "displayName": "MME Extensions - Skyrim VR Release (MSVC)",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/native-vr-release",
-      "toolchainFile": "${sourceDir}/extern/vcpkg/scripts/buildsystems/vcpkg.cmake",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "VCPKG_TARGET_TRIPLET": "x64-windows-static-md",
-        "ENABLE_SKYRIM_SE": "OFF",
-        "ENABLE_SKYRIM_AE": "OFF",
-        "ENABLE_SKYRIM_VR": "ON"
-      }
+      "name": "release-msvc",
+      "displayName": "MME Extensions - Release (MSVC)",
+      "inherits": ["base"]
     }
   ],
   "buildPresets": [
     {
       "name": "release-msvc",
       "configurePreset": "release-msvc",
-      "targets": ["MMEExtensions"]
-    },
-    {
-      "name": "vr-release-msvc",
-      "configurePreset": "vr-release-msvc",
       "targets": ["MMEExtensions"]
     }
   ]

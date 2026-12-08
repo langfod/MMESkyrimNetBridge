@@ -12,6 +12,12 @@ restored = restored.replace('\n\tMMEExtSyncDifficulty()', '', 1)
 restored = restored.replace('\n\t\tMMEExtSyncDifficulty()', '', 1)
 restored = restored.replace('MMEExtDifficultyLabel())', 'Preset[PresetIndex])', 1)
 restored = restored.replace('\t\tIf index < 0 || index > 5\n\t\t\tReturn\n\t\tEndIf\n', '', 1)
+# Reviewed MME Extensions maid-limit toggle: MCM arrays follow MilkMaid.Length and the debug toggle is not original.
+restored = restored.replace('PapyrusUtil.StringArray(MilkQ.MilkMaid.Length)', 'new string[20]')
+restored = restored.replace('PapyrusUtil.ActorArray(MilkQ.MilkMaid.Length)', 'new Actor[20]')
+restored = restored.replace('int Debug_MM_MaidLimit_OID\n', '')
+restored = re.sub(r'\t\t\tDebug_MM_MaidLimit_OID = AddToggleOption[^\n]*\n', '', restored)
+restored = re.sub(r'\telseif option == Debug_MM_MaidLimit_OID\n(?:\t\t[^\n]*\n)+', '', restored)
 assert hashlib.sha256(restored.encode()).hexdigest() == '79f65ac8cf92da385ce91bb628856d9d96274217edf52879cf16a7f4535a84bb', 'Original MCM changed beyond the reviewed sync and item-fitting migration'
 
 facade = unlocalize((ROOT / 'Source/Scripts/MMEOriginalSettings.psc').read_text())

@@ -110,7 +110,7 @@ class FixedLactacidTests(unittest.TestCase):
 
     def test_dynamic_unchanged_and_fixed_gate(self):
         dynamic = QUEST.split(";dynamic milk production", 1)[1].split("\n\tEndIf", 1)[0]
-        self.assertEqual(hashlib.sha256(dynamic.encode()).hexdigest(), "c4bd21e070b403e3cdf885f44fda80d4c49f57fe1c253fe68974f5ff8665e1ef")
+        self.assertEqual(hashlib.sha256(dynamic.encode()).hexdigest(), "36eea44cd0936f47a0fdc66bdcefeb52743dd2973233f45356df98775dc67ba1")
         self.assertIn("FixedMilkGen || (akActor != PlayerREF && FixedMilkGen4Followers )", QUEST)
         self.assertIn("ElseIf LactacidDecayRate > 0", QUEST)
         self.assertIn("elseif LactacidDecayRate == 0\n\t\t\tLactacidCnt -= MilkTick", QUEST)

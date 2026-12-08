@@ -1,10 +1,13 @@
-#include "../include/ActorPreparation.h"
-#include <SKSE/SKSE.h>
+#include "ActorPreparation.h"
+
 #include <RE/N/NativeFunction.h>
+#include <SKSE/SKSE.h>
+
 #include <atomic>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+
 
 namespace MME::ActorPreparation {
 namespace {
@@ -27,7 +30,7 @@ namespace {
   {
    std::scoped_lock lock(mutex);
    if (requests.size()>=64) {
-    if (!capacityAlarm) { capacityAlarm=true; SKSE::log::error("[MME Actor Preparation] request capacity exhausted"); }
+    if (!capacityAlarm) { capacityAlarm=true; SPDLOG_ERROR("[MME Actor Preparation] request capacity exhausted"); }
     return 0;
    }
    if (nextID>=2000000000) nextID=0;

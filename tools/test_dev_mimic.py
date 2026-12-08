@@ -48,7 +48,7 @@ class Gates(unittest.TestCase):
  def test_active_encounter_blocks_reset(self):
   self.memory.GetFormValue=lambda *a:'active';self.assertFalse(self.ns['ResetMimicTest']())
  def test_native_exact_reference_branch_precedes_normal_classifier(self):
-  source=(ROOT/'src/Plugin.cpp').read_text(encoding='utf-8');body=source.split('void ProcessOpenedDungeonChest(',1)[1].split('SocialVenue FindSocialVenue',1)[0]
+  source=(ROOT/'src/DungeonChestEvents.cpp').read_text(encoding='utf-8');body=source.split('void ProcessOpened(',1)[1].split('\n}\n',1)[0]
   self.assertIn('0x317E7D, "AlternatePerspective.esp"',body)
   self.assertIn('developerChest && chest == developerChest',body)
   self.assertLess(body.index('MMEExtensions_DevMimicChestOpened'),body.index('IsCuratedDungeonBossChest(baseObject)'))

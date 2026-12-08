@@ -1,8 +1,12 @@
-#include "../include/MilkFullnessState.h"
-#include "../include/MilkFullnessNative.h"
+#include "MilkFullnessState.h"
+
 #include <SKSE/SKSE.h>
-#include <nlohmann/json.hpp>
+
 #include <chrono>
+#include <nlohmann/json.hpp>
+
+#include "MilkFullnessNative.h"
+
 
 namespace MME::Fullness
 {

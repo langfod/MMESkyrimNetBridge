@@ -1,5 +1,5 @@
-#include "../include/MovementPlaybackPolicy.h"
-#include "../include/ShoutTargeting.h"
+#include "MovementPlaybackPolicy.h"
+#include "ShoutTargeting.h"
 #include <cassert>
 #include <iostream>
 using namespace MME::MovementPlayback;

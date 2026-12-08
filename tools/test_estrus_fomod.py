@@ -83,7 +83,7 @@ class EstrusTests(unittest.TestCase):
             self.assertNotIn('EstrusUnified', base)
             self.assertEqual(patched[:patched.index('; Estrus Unified compatibility,')],
                              base[:base.index(entry) + 1])
-            marker = 'String akActorName = akActor.GetLeveledActorBase().GetName()'
+            marker = ';SL Procreation\n\tif SLP.IsPregnant(akActor) == true'
             self.assertEqual(patched[patched.index(marker, patched.index(entry)):],
                              base[base.index(marker, base.index(entry)):])
             for call in ['EstrusUnifiedAPI.GetPregnancyType(akActor)',
@@ -108,7 +108,7 @@ class EstrusTests(unittest.TestCase):
                                 ('compiledSHA256', 'Scripts/MilkQUEST.pex')]:
                 digest = hashlib.sha256((CHOICE / pair['backend'] / suffix).read_bytes()).hexdigest()
                 self.assertEqual(digest, pair[key].lower())
-        for file in ['src/Plugin.cpp', 'Source/Scripts/MMEExtensionsNative.psc',
+        for file in ['src/' + path.name for path in sorted((ROOT / 'src').glob('*.cpp'))] + ['Source/Scripts/MMEExtensionsNative.psc',
                      'build-package.ps1', 'tools/Build-OStimOnly.ps1']:
             text = (ROOT / file).read_text()
             self.assertNotIn('MMEEstrusUnified', text)

@@ -1,0 +1,8 @@
+{
+  "default-registry": {
+    "kind": "git",
+    "repository": "https://github.com/microsoft/vcpkg.git",
+    "baseline": "b108317a9117d36182ce050ddd3ffba94dd2b7c6"
+  },
+  "overlay-ports": ["./cmake/vcpkg-ports"]
+}

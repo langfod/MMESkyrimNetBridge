@@ -1,4 +1,4 @@
-#include "../include/MaidMorphValidation.h"
+#include "MaidMorphValidation.h"
 
 #include <iostream>
 #include <limits>

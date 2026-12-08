@@ -1,15 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
-  "name": "mme-extensions",
-  "version-semver": "0.5.0",
-  "builtin-baseline": "aae277acf4e7de287ddb5e208b5316614de6aad7",
   "dependencies": [
+    "commonlibsse-ng",
+    "oar-api",
     "nlohmann-json",
-    "directxmath",
-    "directxtk",
-    "fmt",
-    "rapidcsv",
-    "spdlog",
-    "xbyak"
+    {
+      "name": "spdlog",
+      "default-features": false,
+      "features": ["wchar"]
+    }
   ]
 }
