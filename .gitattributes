@@ -34,6 +34,7 @@ vcpkg-ports/**/*.diff text eol=lf
 *.bsa binary
 *.ba2 binary
 *.nif binary
+*.hkx binary
 
 # SKSE plugin files
 *.dll binary

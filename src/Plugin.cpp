@@ -194,6 +194,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
     InitializeLogging();
     SKSE::Init(skse, false );
+    MME::MaidBodyMorphs::SetLoadInterface(skse);
 
     SKSE::GetMessagingInterface()->RegisterListener(OnSKSEMessage);
     SKSE::GetPapyrusInterface()->Register(RegisterPapyrus);

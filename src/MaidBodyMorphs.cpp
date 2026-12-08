@@ -221,6 +221,11 @@ void Register(RE::BSScript::IVirtualMachine* vm)
     vm->RegisterFunction("ApplyMaidBodyMorphs", "MMEExtensionsNative", ApplyMaidBodyMorphs);
 }
 
+void SetLoadInterface(const SKSE::LoadInterface* skse)
+{
+    gSKSELoad = skse;
+}
+
 void ResetSession()
 {
     std::scoped_lock lock(gMaidMorphFailureMutex);
